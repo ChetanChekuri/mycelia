@@ -1,0 +1,690 @@
+"""The four agent roles.
+
+Prompts are written for cheap models, which means:
+
+  * short and concrete, no role-play preamble
+  * one job per call, never "and also"
+  * the output format stated twice, once as a rule and once as a literal example
+  * the failure mode named explicitly ("do not assert a number you did not
+     retrieve"), because a weak model will otherwise fill the gap from priors
+
+The orchestrator never receives a science tool. The workers never receive the
+whole registry. Both constraints come straight from the published failure
+analyses.
+"""
+
+from __future__ import annotations
+
+import itertools
+import json
+import time
+from dataclasses import dataclass, field
+
+from .blackboard import Artifact, Blackboard, Provenance
+from .llm import Completion, ModelClient, extract_json_object
+from .tools import ToolRegistry
+from .tools.chem import smiles_plausible
+from .tools.registry import ToolResult
+
+_job_ids = itertools.count(1)
+
+ROLE_BRIEFS: dict[str, str] = {
+    "literature": "find and summarise published evidence, with citations",
+    "target": "assess whether a protein is a credible, druggable target",
+    "structure": "obtain and judge 3D structural information",
+    "chem": "work with compounds: known actives, properties, liabilities",
+    "clinical": "map trial precedent and what has already failed",
+    "compute": "do arithmetic and data wrangling on retrieved numbers",
+}
+
+
+@dataclass
+class Job:
+    role: str
+    objective: str
+    success: str = ""
+    question_id: str = ""
+    id: str = ""
+    status: str = "pending"      # pending | running | done | failed
+    started: float = 0.0
+    ended: float = 0.0
+    steps: int = 0
+    strikes: int = 0
+    note: str = ""
+    artifacts: list[str] = field(default_factory=list)
+    transcript: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if not self.id:
+            self.id = f"job-{next(_job_ids):04d}"
+
+    @property
+    def elapsed(self) -> float:
+        return (self.ended or time.time()) - (self.started or time.time())
+
+
+# ==========================================================================
+# orchestrator
+# ==========================================================================
+
+ORCH_SYSTEM = """\
+You are the planner of a drug-discovery research loop. You do not use scientific \
+tools yourself; you decide what work other agents do next.
+
+Your output is a batch of INDEPENDENT jobs. Independent means no job needs \
+another job's result, because they all run at the same time. If a step needs a \
+previous answer, do not plan it now — plan it next cycle, once the answer is on \
+the blackboard.
+
+Worker roles available, with what each is for:
+{roles}
+
+Rules:
+- Each job gets ONE concrete objective naming a specific entity (a disease, a \
+gene symbol, a ChEMBL id, a UniProt accession). "Investigate the target" is a \
+bad objective. "Get the Open Targets association score for SNCA in Parkinson \
+disease" is a good one.
+- Prefer jobs that close an open question on the blackboard.
+- Do not re-plan work already in ADMITTED FINDINGS. Build on it.
+- If the frontier is thin, open new questions by widening: adjacent targets, \
+competing mechanisms, failed trials, selectivity risks, patent space.
+- Obey standing constraints and the active focus absolutely.
+- {budget_line}
+
+Reply with ONLY a JSON object in this exact shape:
+{{"rationale": "one sentence on why this batch",
+  "jobs": [{{"role": "target", "objective": "...", "success": "..."}}],
+  "new_questions": ["a question worth opening", "..."],
+  "retire_questions": ["q-0003"]}}
+"""
+
+
+class Orchestrator:
+    def __init__(self, client: ModelClient, cfg) -> None:
+        self.client = client
+        self.cfg = cfg
+
+    def plan(
+        self, bb: Blackboard, steering_block: str, n_jobs: int, budget_note: str
+    ) -> tuple[list[Job], str, list[str], list[str]]:
+        roles = "\n".join(f"  - {r}: {d}" for r, d in ROLE_BRIEFS.items())
+        system = ORCH_SYSTEM.format(
+            roles=roles,
+            budget_line=budget_note,
+        )
+        ctx = bb.context_block()
+        skills = bb.skill_block(ctx)
+        user = "\n\n".join(
+            p
+            for p in (
+                ctx,
+                skills,
+                steering_block,
+                f"Plan exactly {n_jobs} independent jobs for this cycle.",
+            )
+            if p
+        )
+
+        comp = self.client.complete(
+            [{"role": "system", "content": system}, {"role": "user", "content": user}],
+            model=self.cfg.model_plan,
+            max_tokens=1400,
+        )
+        obj = extract_json_object(comp.text) or {}
+        raw_jobs = obj.get("jobs") or []
+        jobs: list[Job] = []
+        for rj in raw_jobs[: n_jobs * 2]:
+            if not isinstance(rj, dict):
+                continue
+            role = str(rj.get("role", "")).strip().lower()
+            if role not in ROLE_BRIEFS:
+                role = "literature"
+            objective = str(rj.get("objective", "")).strip()
+            if not objective:
+                continue
+            jobs.append(
+                Job(role=role, objective=objective, success=str(rj.get("success", "")).strip())
+            )
+
+        rationale = str(obj.get("rationale", "")).strip()
+        new_qs = [str(q).strip() for q in (obj.get("new_questions") or []) if str(q).strip()]
+        retire = [str(q).strip() for q in (obj.get("retire_questions") or []) if str(q).strip()]
+        return jobs[:n_jobs], rationale, new_qs, retire
+
+    def seed(self, goal: str) -> list[str]:
+        """Turn a one-line goal into an opening frontier."""
+        comp = self.client.complete(
+            [
+                {
+                    "role": "system",
+                    "content": (
+                        "Break a drug-discovery goal into 5 to 8 concrete, separately "
+                        "answerable research questions. Each must name a specific "
+                        "entity or ask for a specific, retrievable fact. No vague "
+                        "questions. Reply with ONLY "
+                        '{"questions": ["...", "..."]}'
+                    ),
+                },
+                {"role": "user", "content": f"GOAL: {goal}"},
+            ],
+            model=self.cfg.model_plan,
+            max_tokens=700,
+        )
+        obj = extract_json_object(comp.text) or {}
+        qs = [str(q).strip() for q in (obj.get("questions") or []) if str(q).strip()]
+        return qs or [
+            f"What are the highest-evidence protein targets for: {goal}?",
+            f"What has already been tried clinically for: {goal}?",
+            f"What published evidence exists for: {goal}?",
+        ]
+
+    def answer(self, bb: Blackboard, question: str) -> str:
+        """Out-of-band /ask, answered from the blackboard only."""
+        comp = self.client.complete(
+            [
+                {
+                    "role": "system",
+                    "content": (
+                        "Answer using ONLY the run state given. If it does not contain "
+                        "the answer, say exactly what is missing. Never fill a gap from "
+                        "your own knowledge. Be brief — under 120 words. Plain prose, "
+                        "no JSON."
+                    ),
+                },
+                {
+                    "role": "user",
+                    "content": f"{bb.context_block(limit=25)}\n\nQUESTION: {question}",
+                },
+            ],
+            model=self.cfg.model_plan,
+            max_tokens=400,
+        )
+        text = comp.text.strip()
+        # Some models wrap prose in JSON despite being told not to.
+        if text.startswith("{") or "```" in text:
+            obj = extract_json_object(text) or {}
+            for key in ("answer", "response", "text"):
+                if isinstance(obj.get(key), str) and obj[key].strip():
+                    return obj[key].strip()
+        return text or "(no answer produced)"
+
+
+# ==========================================================================
+# worker
+# ==========================================================================
+
+WORKER_SYSTEM = """\
+You are a {role} agent in a drug-discovery loop. Your brief: {brief}.
+
+You have {n} tools, listed below. Use them. You are being run BECAUSE tools are \
+needed — an answer from your own memory is worthless here and will be rejected.
+
+{tools}
+
+How to work:
+1. Call a tool.
+2. Read the result.
+3. Either call another tool to go deeper, or finish.
+
+Hard rules:
+- Never state a number, accession, score or citation you did not get from a tool \
+result in this conversation.
+- If a tool returns an error, read it. Fix the arguments and retry ONCE. If it \
+fails again, try a different tool or finish with what you have.
+- If a tool is unavailable, say so in your finding. Do not estimate what it \
+would have returned.
+- Do not search repeatedly for the same thing. {steps} tool calls maximum.
+
+When you are done, reply with ONLY this JSON and no tool call:
+{{"findings": [{{"title": "short label",
+                "summary": "what you established, with the numbers",
+                "source": "URL or accession the tool returned",
+                "confidence": 0.7}}],
+  "candidates": [{{"name": "...", "smiles": "...", "why": "..."}}],
+  "next_questions": ["a follow-up worth a new job"],
+  "dead_end": false}}
+
+"candidates" is only for actual molecules with a SMILES string; omit it \
+otherwise. Set dead_end true if this line of work is not worth continuing.
+"""
+
+
+class Worker:
+    def __init__(self, client: ModelClient, cfg, registry: ToolRegistry) -> None:
+        self.client = client
+        self.cfg = cfg
+        self.registry = registry
+
+    def run(self, job: Job, bb: Blackboard, on_event=None) -> list[Artifact]:
+        tools = self.registry.specs_for_role(job.role)
+        tool_doc = "\n".join(
+            f"  - {t['name']}({', '.join((t['parameters'].get('properties') or {}).keys())})"
+            f"\n      {t['description']}"
+            for t in tools
+        )
+        system = WORKER_SYSTEM.format(
+            role=job.role,
+            brief=ROLE_BRIEFS.get(job.role, "do the work"),
+            n=len(tools),
+            tools=tool_doc,
+            steps=self.cfg.max_job_steps,
+        )
+        skills = bb.skill_block(job.objective)
+        user = f"GOAL OF THE RUN: {bb.goal}\n\nYOUR JOB: {job.objective}"
+        if job.success:
+            user += f"\nDONE WHEN: {job.success}"
+        if skills:
+            user += f"\n\n{skills}"
+
+        messages = [
+            {"role": "system", "content": system},
+            {"role": "user", "content": user},
+        ]
+
+        results: list[ToolResult] = []
+        last_text = ""
+        searches_without_execute = 0
+
+        for step in range(self.cfg.max_job_steps):
+            job.steps = step + 1
+            comp: Completion = self.client.complete(
+                messages,
+                model=self.cfg.model_work,
+                tools=tools,
+                max_tokens=1200,
+            )
+            last_text = comp.text or ""
+
+            if not comp.tool_calls:
+                break
+
+            call = comp.tool_calls[0]
+            if on_event:
+                on_event(job, "tool", f"{call.name}({json.dumps(call.args, default=str)[:90]})")
+
+            res = self.registry.call(call.name, call.args)
+            results.append(res)
+            job.transcript.append(
+                f"{call.name} {'ok' if res.ok else 'ERR'} "
+                f"{(res.summary if res.ok else res.error)[:160]}"
+            )
+
+            if not res.ok:
+                job.strikes += 1
+                if job.strikes > self.cfg.max_tool_strikes:
+                    job.note = f"killed after {job.strikes} failed tool calls"
+                    job.status = "failed"
+                    if on_event:
+                        on_event(job, "strike", job.note)
+                    break
+
+            # Alternation guard: block "search forever, never compute".
+            if res.tool in ("pubmed_search", "europepmc_abstracts") and res.ok:
+                searches_without_execute += 1
+            elif res.ok:
+                searches_without_execute = 0
+            nudge = ""
+            if searches_without_execute >= 2:
+                nudge = (
+                    "\n\nYou have run two literature searches in a row. Stop searching. "
+                    "Either use a database or structural tool now, or finish with what "
+                    "you have."
+                )
+
+            messages.append({"role": "assistant", "content": comp.text or f"calling {call.name}"})
+            messages.append(
+                {"role": "user", "content": res.for_model()[:2500] + nudge}
+            )
+
+        return self._harvest(job, last_text, results, bb)
+
+    # ------------------------------------------------------------------
+
+    def _harvest(
+        self, job: Job, text: str, results: list[ToolResult], bb: Blackboard
+    ) -> list[Artifact]:
+        obj = extract_json_object(text) or {}
+        grounded = [r for r in results if r.ok]
+        best = grounded[-1] if grounded else None
+        made: list[Artifact] = []
+
+        for f in (obj.get("findings") or [])[:6]:
+            if not isinstance(f, dict):
+                continue
+            title = str(f.get("title") or "untitled").strip()[:120]
+            summary = str(f.get("summary") or "").strip()
+            if not summary:
+                continue
+            src = str(f.get("source") or (best.source if best else "")).strip()
+            # Attribute to the tool whose result actually mentions this source,
+            # so provenance is not just "the last tool that ran".
+            tool_name, params, matched = "", {}, None
+            for r in grounded:
+                if src and (src in (r.source or "") or (r.source or "") in src):
+                    tool_name, params, matched = r.tool, r.params, r
+                    break
+            if not tool_name and best:
+                tool_name, params, matched = best.tool, best.params, best
+            try:
+                conf = float(f.get("confidence", 0.5))
+            except (TypeError, ValueError):
+                conf = 0.5
+
+            made.append(
+                bb.add(
+                    Artifact(
+                        kind="finding",
+                        title=title,
+                        data={
+                            "summary": summary,
+                            "claimed_confidence": max(0.0, min(1.0, conf)),
+                            # Carried so the gate can tell a retrieved fact from
+                            # a claim resting on a search that matched nothing.
+                            "from_empty_result": bool(matched is not None and matched.empty),
+                        },
+                        provenance=Provenance(
+                            agent=job.role,
+                            tool=tool_name or "model_assertion",
+                            params=params,
+                            source=src,
+                            note=f"job {job.id}",
+                        ),
+                        job_id=job.id,
+                    )
+                )
+            )
+
+        for c in (obj.get("candidates") or [])[:12]:
+            if not isinstance(c, dict):
+                continue
+            smiles = str(c.get("smiles") or "").strip()
+            if not smiles:
+                continue
+            ok, why = smiles_plausible(smiles)
+            made.append(
+                bb.add(
+                    Artifact(
+                        kind="candidate",
+                        title=str(c.get("name") or smiles[:40])[:120],
+                        data={
+                            "smiles": smiles,
+                            "name": str(c.get("name") or "")[:120],
+                            "why": str(c.get("why") or "")[:400],
+                            "smiles_valid": ok,
+                            "smiles_note": why,
+                        },
+                        provenance=Provenance(
+                            agent=job.role,
+                            tool=(best.tool if best else "model_assertion"),
+                            params=(best.params if best else {}),
+                            source=(best.source if best else ""),
+                            note=f"job {job.id}",
+                        ),
+                        job_id=job.id,
+                    )
+                )
+            )
+
+        # Salvage path. A weak model often burns its step budget on tool calls
+        # and never emits the closing JSON. The data it retrieved is still real,
+        # so rather than throw the job away we record the last grounded result
+        # as a finding and mark it auto-harvested. The critic still has to pass
+        # it, and the lower confidence reflects that no model summarised it.
+        if not made and grounded:
+            r = grounded[-1]
+            made.append(
+                bb.add(
+                    Artifact(
+                        kind="finding",
+                        title=f"{r.tool} result for: {job.objective[:70]}",
+                        data={
+                            "summary": (r.summary or "")[:1200],
+                            "auto_harvested": True,
+                            "claimed_confidence": 0.35,
+                            "from_empty_result": bool(r.empty),
+                        },
+                        provenance=Provenance(
+                            agent=job.role,
+                            tool=r.tool,
+                            params=r.params,
+                            source=r.source,
+                            note=f"job {job.id}: auto-harvested, worker never emitted a findings block",
+                        ),
+                        job_id=job.id,
+                    )
+                )
+            )
+            job.note = job.note or "auto-harvested from tool output"
+
+        job.artifacts = [a.id for a in made]
+        job.note = job.note or (
+            "dead end" if obj.get("dead_end") else f"{len(made)} artifact(s)"
+        )
+        nxt = [str(q).strip() for q in (obj.get("next_questions") or []) if str(q).strip()]
+        if nxt:
+            bb.seed_questions(nxt[:3], origin=f"{job.role}:{job.id}")
+        return made
+
+
+# ==========================================================================
+# critic
+# ==========================================================================
+
+CRITIC_SYSTEM = """\
+You are the verifier. You decide whether a finding enters the shared record.
+
+Verdicts:
+  admit   the claim is specific, supported by its cited source, and useful
+  defer   plausible but under-evidenced; it may return with better support
+  reject  unsupported, vague, internally inconsistent, or contradicts the record
+
+Reject in particular:
+- numbers or accessions with no source
+- claims restating the goal instead of answering it
+- confident claims about a tool that was unavailable
+
+Reply with ONLY {"verdict": "admit", "confidence": 0.8, "reason": "one sentence"}
+"""
+
+
+class Critic:
+    """Hard deterministic gates first, model second.
+
+    This ordering is where the cheap-model economics actually come from: most
+    bad artifacts are killed by free, deterministic checks, so a model only
+    ever looks at the survivors.
+    """
+
+    def __init__(self, client: ModelClient, cfg) -> None:
+        self.client = client
+        self.cfg = cfg
+        self.hard_rejects = 0
+        self.model_calls = 0
+
+    def judge(self, art: Artifact, bb: Blackboard) -> tuple[str, float, str]:
+        verdict, score, reason = self._hard_gates(art)
+        if verdict is not None:
+            self.hard_rejects += 1
+            return verdict, score, reason
+
+        self.model_calls += 1
+        body = art.data.get("summary") or json.dumps(art.data, default=str)[:600]
+        user = (
+            f"RUN GOAL: {bb.goal}\n\n"
+            f"CLAIM: {art.title}\n{body}\n\n"
+            f"CITED SOURCE: {art.provenance.source or '(none)'}\n"
+            f"PRODUCED BY TOOL: {art.provenance.tool or '(none — model assertion)'}\n"
+            f"GROUNDED IN A TOOL CALL: {art.provenance.grounded}"
+        )
+        try:
+            comp = self.client.complete(
+                [
+                    {"role": "system", "content": CRITIC_SYSTEM},
+                    {"role": "user", "content": user},
+                ],
+                model=self.cfg.model_crit,
+                max_tokens=250,
+            )
+        except Exception as exc:  # noqa: BLE001
+            return "defer", 0.3, f"critic unavailable: {type(exc).__name__}"
+
+        obj = extract_json_object(comp.text) or {}
+        verdict = str(obj.get("verdict", "defer")).lower().strip()
+        if verdict not in ("admit", "defer", "reject"):
+            verdict = "defer"
+        try:
+            conf = float(obj.get("confidence", 0.5))
+        except (TypeError, ValueError):
+            conf = 0.5
+        reason = str(obj.get("reason", "")).strip()[:300] or "no reason given"
+        return verdict, max(0.0, min(1.0, conf)), reason
+
+    # ------------------------------------------------------------------
+
+    def _hard_gates(self, art: Artifact) -> tuple[str | None, float, str]:
+        if art.kind == "candidate":
+            if not art.data.get("smiles_valid", True):
+                return "reject", 0.0, f"invalid SMILES: {art.data.get('smiles_note')}"
+            if not art.provenance.grounded:
+                return "defer", 0.2, "molecule proposed with no tool behind it"
+            return None, 0.0, ""
+
+        summary = str(art.data.get("summary") or "")
+        if len(summary) < 25:
+            return "reject", 0.0, "too short to be a finding"
+        if not art.provenance.grounded:
+            return (
+                "reject",
+                0.0,
+                "no tool call produced this — model assertion, not a retrieved fact",
+            )
+        # A search that matched nothing is a real answer to "what is there?",
+        # but it is not evidence for a positive claim. Without this gate the
+        # loop launders "no PubMed hits for X" into an admitted finding about
+        # X, which is the most expensive kind of wrong: confidently empty.
+        if art.data.get("from_empty_result"):
+            return (
+                "defer",
+                0.15,
+                "the tool ran but matched nothing — an empty result is informative, "
+                "not a finding; re-query with different terms before claiming this",
+            )
+
+        low = summary.lower()
+        hedges = ("i cannot", "unable to", "as an ai", "no information", "i do not have")
+        if any(h in low for h in hedges):
+            return "reject", 0.0, "a refusal, not a finding"
+        return None, 0.0, ""
+
+
+# ==========================================================================
+# skill induction — the cheap-model multiplier
+# ==========================================================================
+
+INDUCE_SYSTEM = """\
+You turn completed work into reusable procedure.
+
+Read the job records. Find a pattern worth reusing: a tool order that worked, an \
+argument that avoided an error, a check that caught a bad result, a dead end \
+worth skipping next time.
+
+Each skill needs an OBSERVABLE condition — something an agent can check against \
+what is in front of it, not a guess about the world. "when the target is a \
+kinase" is observable. "when the compound will be toxic" is not.
+
+Propose at most 2. Only propose what the records actually support. Reply with ONLY
+{"skills": [{"name": "snake_case_name",
+             "goal": "what this achieves",
+             "condition": "observable precondition",
+             "action": "what to do",
+             "evidence": "which job showed this"}]}
+"""
+
+REVIEW_SYSTEM = """\
+You review a proposed skill before it is given to other agents. A bad skill \
+propagates to every future job, so the bar is high.
+
+  admit   supported by the cited evidence, condition is genuinely observable, \
+action is specific
+  defer   plausible but the evidence is thin
+  reject  overgeneralised from one case, condition is unobservable, action is \
+vague, or it contradicts sound practice
+
+Reply with ONLY {"verdict": "admit", "reason": "one sentence"}
+"""
+
+
+class Inducer:
+    def __init__(self, client: ModelClient, cfg) -> None:
+        self.client = client
+        self.cfg = cfg
+        self.proposed = 0
+        self.admitted = 0
+        self.rejected = 0
+
+    def induce(self, jobs: list[Job], bb: Blackboard) -> list[dict]:
+        if not jobs:
+            return []
+        records = []
+        for j in jobs[-14:]:
+            records.append(
+                f"- [{j.role}] {j.objective}\n"
+                f"    outcome: {j.status}, {j.note}, {j.steps} tool calls, "
+                f"{j.strikes} failures\n"
+                f"    trace: {' | '.join(j.transcript[:5])[:500]}"
+            )
+        try:
+            comp = self.client.complete(
+                [
+                    {"role": "system", "content": INDUCE_SYSTEM},
+                    {
+                        "role": "user",
+                        "content": f"RUN GOAL: {bb.goal}\n\nJOB RECORDS:\n"
+                        + "\n".join(records),
+                    },
+                ],
+                model=self.cfg.model_crit,
+                max_tokens=800,
+            )
+        except Exception:
+            return []
+
+        out: list[dict] = []
+        for s in ((extract_json_object(comp.text) or {}).get("skills") or [])[:2]:
+            if not isinstance(s, dict):
+                continue
+            if not (s.get("condition") and s.get("action")):
+                continue
+            self.proposed += 1
+            verdict, reason = self._review(s, bb)
+            s["review"] = {"verdict": verdict, "reason": reason}
+            if verdict == "admit":
+                self.admitted += 1
+                bb.add_skill(s)
+                out.append(s)
+            else:
+                self.rejected += 1
+                bb.write_event("skill_rejected", {"skill": s, "reason": reason})
+        return out
+
+    def _review(self, skill: dict, bb: Blackboard) -> tuple[str, str]:
+        try:
+            comp = self.client.complete(
+                [
+                    {"role": "system", "content": REVIEW_SYSTEM},
+                    {
+                        "role": "user",
+                        "content": "PROPOSED SKILL:\n"
+                        + json.dumps(skill, indent=2, default=str),
+                    },
+                ],
+                model=self.cfg.model_crit,
+                max_tokens=220,
+            )
+        except Exception as exc:  # noqa: BLE001
+            return "defer", f"reviewer unavailable: {type(exc).__name__}"
+        obj = extract_json_object(comp.text) or {}
+        verdict = str(obj.get("verdict", "defer")).lower().strip()
+        if verdict not in ("admit", "defer", "reject"):
+            verdict = "defer"
+        return verdict, str(obj.get("reason", ""))[:200]

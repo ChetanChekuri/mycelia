@@ -1,0 +1,26 @@
+# byte code
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# secrets — never commit a real one
+.env
+
+# harness output: run transcripts and the HTTP response cache
+runs/
+.cache/
+
+# environments
+.venv/
+venv/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# stray tooling debris
+debug.log
