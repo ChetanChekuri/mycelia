@@ -35,8 +35,10 @@ chem = ["rdkit>=2023.9"]
 [project.scripts]
 mycelia = "mycelia.cli:main"
 
-# [project.urls] is deliberately absent until there is a repository to
-# point at — a dead link in package metadata is worse than no link.
+[project.urls]
+Source = "https://github.com/ChetanChekuri/mycelia"
+Documentation = "https://github.com/ChetanChekuri/mycelia/blob/main/docs/ARCHITECTURE.md"
+Issues = "https://github.com/ChetanChekuri/mycelia/issues"
 
 [tool.setuptools.packages.find]
 include = ["mycelia*"]
