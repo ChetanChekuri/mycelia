@@ -35,6 +35,15 @@ walkthrough, use the arrow keys, or select **Play story** for a guided demo.
 The website uses a fixed sample in memory. It never connects to the Python
 harness, reads run logs or starts external research.
 
+Pushes to `main` publish `web/` to GitHub Pages through
+`.github/workflows/pages.yml`. Enable it once in the repository under
+Settings > Pages > Source: GitHub Actions. After the first deploy, change the
+`og:image` and `twitter:image` URLs in `web/index.html` to absolute URLs.
+The **Private access** button opens a waitlist form. Set
+`data-waitlist-endpoint` on the `#waitlist` dialog in `web/index.html` to a
+Formspree- or Tally-style form URL. While it is empty, the form is disabled and
+shows "Waitlist opens soon".
+
 To use real public database tools with mock reasoning, run
 
 ```sh
@@ -88,6 +97,19 @@ py -m unittest discover -s tests
 The offline suite covers terminal layout and input, automatic reporting,
 worker counts, cancellation, steering, budget stops and review decisions.
 The optional browser console checks run with `node --test tests/console.test.cjs`.
+GitHub Actions (`.github/workflows/ci.yml`) runs both on Linux, macOS and
+Windows with Python 3.10 and 3.13.
+
+### Evaluation
+
+`evals/` holds a first scored evaluation: 40 target–disease questions
+(24 supported, 11 not supported, 5 unclear) built from public knowledge, 28 of
+them source-checked. It is a small v1 check, not a benchmark. Run
+`python3 evals/run_eval.py --provider <p>`, then `python3 evals/score.py` for
+accuracy, a confusion matrix, false-admit rate, coverage and cost per item.
+Mock-provider scores are meaningless because mock verdicts are simulated. The
+verdict rule is a keyword heuristic over admitted findings, so audit the
+per-item table by hand. See [evals/README.md](evals/README.md).
 
 ---
 
@@ -148,6 +170,19 @@ Every run writes to `runs/<timestamp>-<unique suffix>/`:
 - `events.jsonl` — append-only questions, artifacts, decisions and run metrics
 - `report.md` — admitted findings with provenance, candidates, induced skills,
   and the caveats
+- `report.html` — the same report as one self-contained page with no
+  JavaScript, light and dark themes and print styles. Each finding shows its
+  review decision, reason, confidence and provenance, with sources linked to
+  PubMed, ChEMBL, UniProt, PDB, ClinicalTrials.gov, DOI and similar records.
+  All text from tools is escaped.
+
+`--resume <run-dir>` (or `--resume latest`) continues a stopped run. It
+replays `events.jsonl`, keeps appending to the same log and reports, carries
+estimated spend over so `--budget` stays honest, and re-plans any jobs that
+were in flight. With `--resume`, `--cycles N` is a total and must exceed the
+cycle already reached. Demo runs resume in demo mode. A truncated last log line
+from a forced kill is set aside with a warning. Logs written before resume
+support was added are refused.
 
 The first completed cycle saves a progress report. Longer runs refresh it
 at cycle boundaries at least 60 seconds apart, when pausing after a cycle,
