@@ -73,6 +73,13 @@ class LinkTests(unittest.TestCase):
 
 
 class RenderTests(unittest.TestCase):
+    def tmpdir(self):
+        # Registered before bb.close, so cleanups (LIFO) close the log first:
+        # Windows cannot delete a file that is still open.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        return tmp.name
+
     def board(self, tmp):
         bb = Blackboard("Goal <b>x</b>", Path(tmp))
         self.addCleanup(bb.close)
@@ -88,68 +95,71 @@ class RenderTests(unittest.TestCase):
 
     def test_escapes_everything(self):
         evil = "<script>alert(1)</script>"
-        with tempfile.TemporaryDirectory() as tmp:
-            bb = self.board(tmp)
-            bb.goal = f"G {evil}"
-            a = Artifact("finding", f"title {evil}",
-                         {"summary": f"abstract {evil}", "k": evil, "claimed_confidence": evil},
-                         Provenance(agent=evil, tool=f"t{evil}", params={"p": evil},
-                                    source="javascript:alert(1)", note=evil, result_hash=evil))
-            bb.add(a)
-            bb.set_verdict(a.id, "admit", f"why {evil}", 0.5)
-            bb.add(Artifact("candidate", "c", {"name": evil, "smiles": evil}, Provenance(agent="x")))
-            bb.skills.append({"name": evil, "condition": evil, "action": evil})
-            doc = render_html(bb, "mock", {"spent_usd": 0, "calls": 0}, f"r {evil}")
-            self.assertNotIn("<script", doc.lower())
-            self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", doc)
-            p = Anchors()
-            p.feed(doc)
-            self.assertEqual(p.hrefs, [])   # javascript: source is shown as text, not linked
+        tmp = self.tmpdir()
+        bb = self.board(tmp)
+        bb.goal = f"G {evil}"
+        a = Artifact("finding", f"title {evil}",
+                     {"summary": f"abstract {evil}", "k": evil, "claimed_confidence": evil},
+                     Provenance(agent=evil, tool=f"t{evil}", params={"p": evil},
+                                source="javascript:alert(1)", note=evil, result_hash=evil))
+        bb.add(a)
+        bb.set_verdict(a.id, "admit", f"why {evil}", 0.5)
+        bb.add(Artifact("candidate", "c", {"name": evil, "smiles": evil}, Provenance(agent="x")))
+        bb.skills.append({"name": evil, "condition": evil, "action": evil})
+        doc = render_html(bb, "mock", {"spent_usd": 0, "calls": 0}, f"r {evil}")
+        self.assertNotIn("<script", doc.lower())
+        self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", doc)
+        p = Anchors()
+        p.feed(doc)
+        self.assertEqual(p.hrefs, [])   # javascript: source is shown as text, not linked
 
     def test_attribute_injection_in_url(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            bb = self.board(tmp)
-            self.art(bb, "admit", 'https://x.org/a"onmouseover="alert(1)')
-            p = Anchors()
-            p.feed(render_html(bb, ""))
-            self.assertEqual(len(p.hrefs), 1)
-            self.assertNotIn("onmouseover", p.hrefs[0])
-            self.assertEqual(p.hrefs[0]["rel"], "noopener noreferrer")
+        tmp = self.tmpdir()
+        bb = self.board(tmp)
+        self.art(bb, "admit", 'https://x.org/a"onmouseover="alert(1)')
+        p = Anchors()
+        p.feed(render_html(bb, ""))
+        self.assertEqual(len(p.hrefs), 1)
+        self.assertNotIn("onmouseover", p.hrefs[0])
+        self.assertEqual(p.hrefs[0]["rel"], "noopener noreferrer")
 
     def test_decisions_provenance_and_links(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            bb = self.board(tmp)
-            self.art(bb, "admit", "PMID: 123", title="Alpha")
-            self.art(bb, "defer", "NCT01234567", title="Beta")
-            self.art(bb, "reject", "https://example.org/r", title="Gamma")
-            bb.add(Artifact("finding", "Delta", {"summary": "s"}, Provenance(agent="x")))
-            doc = render_html(bb, "mock", {"spent_usd": 0.01, "calls": 2}, "done")
-            for want in ("Alpha", "Beta", "Gamma", "Delta", "because", "0.70", "pubmed_search",
-                         "https://pubmed.ncbi.nlm.nih.gov/123/",
-                         "https://clinicaltrials.gov/study/NCT01234567", "https://example.org/r",
-                         "badge admit", "badge defer", "badge reject", "badge pending",
-                         "prefers-color-scheme:dark", "Simulation", "Caveats", "ungrounded",
-                         "not reviewed"):
-                self.assertIn(want, doc)
-            self.assertNotRegex(doc, r"<script|<link|<img|src=")
-            self.assertIn('rel="noopener noreferrer"', doc)
-            self.assertNotIn("Simulation", render_html(bb, "deepseek"))
+        tmp = self.tmpdir()
+        bb = self.board(tmp)
+        self.art(bb, "admit", "PMID: 123", title="Alpha")
+        self.art(bb, "defer", "NCT01234567", title="Beta")
+        self.art(bb, "reject", "https://example.org/r", title="Gamma")
+        bb.add(Artifact("finding", "Delta", {"summary": "s"}, Provenance(agent="x")))
+        doc = render_html(bb, "mock", {"spent_usd": 0.01, "calls": 2}, "done")
+        for want in ("Alpha", "Beta", "Gamma", "Delta", "because", "0.70", "pubmed_search",
+                     "https://pubmed.ncbi.nlm.nih.gov/123/",
+                     "https://clinicaltrials.gov/study/NCT01234567", "https://example.org/r",
+                     "badge admit", "badge defer", "badge reject", "badge pending",
+                     "prefers-color-scheme:dark", "Simulation", "Caveats", "ungrounded",
+                     "not reviewed"):
+            self.assertIn(want, doc)
+        self.assertNotRegex(doc, r"<script|<link|<img|src=")
+        self.assertIn('rel="noopener noreferrer"', doc)
+        self.assertNotIn("Simulation", render_html(bb, "deepseek"))
 
 
 class DemoFileTests(unittest.TestCase):
     @patch("mycelia.llm.time.sleep")
     def test_demo_writes_html(self, _):
-        with tempfile.TemporaryDirectory() as tmp:
-            h = Harness("Review sample records", Config(run_dir=Path(tmp), demo=True, max_cycles=2))
-            h.start()
-            h.join(10)
-            html = (h.run_dir / "report.html").read_text(encoding="utf-8")
-            self.assertTrue(html.startswith("<!DOCTYPE html>"))
-            self.assertIn("Simulation", html)
-            self.assertIn("Admitted findings", html)
-            self.assertIn("cycle limit reached", html)
-            self.assertFalse(list(h.run_dir.glob("*.tmp")))
-            self.assertIsNotNone(re.search(r"badge (admit|defer|reject)", html))
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        h = Harness("Review sample records",
+                    Config(run_dir=Path(tmp.name), demo=True, max_cycles=2))
+        self.addCleanup(h.bb.close)
+        h.start()
+        h.join(10)
+        html = (h.run_dir / "report.html").read_text(encoding="utf-8")
+        self.assertTrue(html.startswith("<!DOCTYPE html>"))
+        self.assertIn("Simulation", html)
+        self.assertIn("Admitted findings", html)
+        self.assertIn("cycle limit reached", html)
+        self.assertFalse(list(h.run_dir.glob("*.tmp")))
+        self.assertIsNotNone(re.search(r"badge (admit|defer|reject)", html))
 
 
 if __name__ == "__main__":

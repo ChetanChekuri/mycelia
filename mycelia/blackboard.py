@@ -141,7 +141,8 @@ class Blackboard:
         self.started = time.time()
         self._summary = ""
         self.resumes = 0
-        self._log = (self.run_dir / "events.jsonl").open("a", encoding="utf-8")
+        # newline="\n": JSONL stays LF-only on Windows too; resume counts bytes by b"\n".
+        self._log = (self.run_dir / "events.jsonl").open("a", encoding="utf-8", newline="\n")
         # One writer per log. A killed process drops the lock, so a stale log resumes.
         if fcntl is not None:
             try:

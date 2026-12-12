@@ -216,8 +216,10 @@ class ResumeTests(unittest.TestCase):
         h = Harness("Real-ish goal", Config(run_dir=self.root, provider="mock", max_cycles=1))
         self.addCleanup(h.bb.close)
         h.bb.write_event("cycle_start", {"cycle": 1})
-        with self.assertRaisesRegex(R.ResumeError, "in use"):
-            Harness("x", Config(run_dir=self.root, provider="mock", max_cycles=2), resume=h.run_dir)
+        if blackboard.fcntl is not None:   # the single-writer lock is POSIX-only
+            with self.assertRaisesRegex(R.ResumeError, "in use"):
+                Harness("x", Config(run_dir=self.root, provider="mock", max_cycles=2),
+                        resume=h.run_dir)
         h.bb.close()
         with self.assertRaisesRegex(R.ResumeError, "--demo cannot resume"):
             Harness("x", self.cfg(max_cycles=2), resume=h.run_dir)
