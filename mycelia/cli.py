@@ -82,7 +82,20 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     return p
 
 
+def _utf8_streams() -> None:
+    """Windows consoles and pipes may use a legacy code page that cannot encode
+    the transcript's symbols. Switch to UTF-8 instead of crashing mid-run."""
+    for stream in (sys.stdout, sys.stderr):
+        encoding = (getattr(stream, "encoding", "") or "").lower().replace("-", "")
+        if encoding != "utf8" and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def main(argv: list[str] | None = None) -> int:
+    _utf8_streams()
     argv = sys.argv[1:] if argv is None else argv
     parser = build_parser(detailed="--help-all" in argv)
     args = parser.parse_args(argv)
