@@ -6,10 +6,24 @@
   <meta name="theme-color" content="#03050a">
   <meta name="description" content="Mycelia is a private research platform for computational drug discovery. Follow three agents through a simulated search and try the research console.">
   <title>Mycelia — AI agents for drug discovery</title>
-  <link rel="icon" href="mark.svg">
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mycelia">
+  <meta property="og:title" content="Mycelia — AI agents for drug discovery">
+  <meta property="og:description" content="Your AI research team for drug discovery. Follow three agents through a simulated search and try the research console.">
+  <!-- set og:image, og:url and twitter:image to absolute URLs after deploy, e.g. https://<user>.github.io/mycelia/og.png -->
+  <meta property="og:image" content="og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Mycelia: your AI research team for drug discovery.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Mycelia — AI agents for drug discovery">
+  <meta name="twitter:description" content="Your AI research team for drug discovery. Follow three agents through a simulated search and try the research console.">
+  <meta name="twitter:image" content="og.png">
   <link rel="stylesheet" href="style.css">
   <script defer src="app.js"></script>
   <script defer src="console.js"></script>
+  <script defer src="waitlist.js"></script>
   <script defer src="field.js"></script>
   <script defer src="film.js"></script>
 </head>
@@ -34,7 +48,7 @@
           <nav aria-label="Main">
             <a href="#console">Try console</a>
             <a href="#faq">FAQ</a>
-            <button class="access" id="access-button">Private access <svg aria-hidden="true"><use href="#out"/></svg></button>
+            <button class="access" id="access-button" aria-haspopup="dialog">Private access <svg aria-hidden="true"><use href="#out"/></svg></button>
           </nav>
         </header>
         <div class="frames">
@@ -156,10 +170,27 @@
       <div id="detail-extra"></div>
       <a href="#console" id="detail-link"><span>Try the console</span> <svg><use href="#arrow"/></svg></a>
     </dialog>
+    <!-- Waitlist: set data-waitlist-endpoint to a Formspree/Tally-style form URL. Empty = form shows "Waitlist opens soon" and cannot submit. -->
+    <dialog id="waitlist" aria-labelledby="waitlist-heading" data-waitlist-endpoint="">
+      <button id="close-waitlist" type="button" aria-label="Close"><svg><use href="#plus"/></svg></button>
+      <div class="eyebrow">Private preview</div>
+      <h2 id="waitlist-heading">Request access</h2>
+      <p id="waitlist-intro">The full research environment is available by invitation. Leave your email and we will be in touch.</p>
+      <p id="waitlist-note" class="note" hidden>Waitlist opens soon. Requests cannot be sent yet.</p>
+      <form id="waitlist-form" method="post" novalidate>
+        <label for="wl-email">Email</label>
+        <input id="wl-email" name="email" type="email" autocomplete="email" required aria-describedby="waitlist-status">
+        <label for="wl-org">Organisation or role <span>(optional)</span></label>
+        <input id="wl-org" name="organisation" type="text" autocomplete="organization" maxlength="120">
+        <input name="_gotcha" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap">
+        <button type="submit" id="waitlist-submit">Request access</button>
+        <p id="waitlist-status" role="status" aria-live="polite"></p>
+      </form>
+    </dialog>
     <section class="wrap" id="faq">
       <div class="kicker reveal">Frequently asked questions</div>
       <h2 class="reveal">About Mycelia.</h2>
-      <details id="access"><summary>How can I access Mycelia?</summary><p>Mycelia is in private preview. The full research environment is available by invitation. If you already have access, use your team’s setup instructions. You can <a href="#console">try the mock console</a> here without an account.</p></details>
+      <details id="access"><summary>How can I access Mycelia?</summary><p>Mycelia is in private preview. The full research environment is available by invitation. If you already have access, use your team’s setup instructions. You can <a href="#console">try the mock console</a> here without an account.</p><p><button type="button" class="request-link" data-request-access>Request access</button></p></details>
       <details><summary>Which sources can agents search?</summary><p>Agents can search PubMed and Europe PMC for papers, ClinicalTrials.gov for trials, and resources including Open Targets, UniProt, ChEMBL, PubChem and the Protein Data Bank.</p></details>
       <details><summary>Can I change direction during a run?</summary><p>Yes. Pin a topic, add a constraint or ask a question about existing evidence. The planner takes your input into account at the next cycle.</p></details>
       <details><summary>Is the console running live research?</summary><p>This browser demo uses simulated records. Commands only affect this page, and reloading clears the session. The full harness produces computational hypotheses that require independent review.</p></details>

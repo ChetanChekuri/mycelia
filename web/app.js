@@ -59,9 +59,6 @@ function inspectCase(index,report) {
 }
 document.querySelectorAll('.agent').forEach((agent,i)=>agent.onclick=()=>inspectCase(i,false));
 document.querySelectorAll('[data-result]').forEach(row=>row.onclick=()=>inspectCase(row.dataset.result,true));
-get('access-button').onclick=()=>showDetail('Private preview','Access to Mycelia',
-  'The full research environment is available by invitation. If you already have access, use your team’s setup instructions.',
-  [['Explore without an account','Follow a simulated search and try commands in the mock console. The demo runs entirely in your browser.']]);
 get('close-detail').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{
   if(e.target!==dialog) return;
