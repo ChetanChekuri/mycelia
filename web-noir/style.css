@@ -442,3 +442,30 @@ img[src="mark.svg"],img[src="terminal-mark.svg"]{image-rendering:pixelated}
 @keyframes hop{40%{transform:translateY(-6px)}}
 @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 @media (prefers-reduced-motion:reduce){.endcard img,.agent:hover .agent-shroom{animation:none}}
+
+/* Get started */
+.start{padding:clamp(70px,10vw,130px) 0 0}
+.start-kicker{font:500 11px/1.5 "SFMono-Regular",Consolas,"Liberation Mono",monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+.start-head h2{margin-bottom:16px}
+.start-head p{margin-bottom:24px;max-width:60ch}
+.os-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;margin-bottom:34px}
+.os-tabs button{padding:7px 16px;border-radius:999px;color:var(--sub);font-size:14px}
+.os-tabs button[aria-selected="true"]{background:var(--white);color:var(--void)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;flex-direction:column;gap:10px;padding:24px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(#ffffff06,#ffffff02)}
+.steps h3{display:flex;align-items:center;gap:12px;font-size:22px;letter-spacing:-.03em}
+.steps h3 span{font:500 11px/1 "SFMono-Regular",Consolas,monospace;letter-spacing:.12em;color:var(--blue)}
+.steps p{font-size:15px}
+.steps p b{color:var(--white);font-weight:500}
+.steps p code{padding:1px 6px;border-radius:5px;background:#ffffff10;color:var(--white);font-size:.9em}
+.steps .fine{font-size:13px}
+.cmd{display:flex;align-items:center;gap:10px;padding:9px 9px 9px 14px;border:1px solid var(--line);border-radius:10px;background:#00000066;font:13px/1.5 "SFMono-Regular",Consolas,monospace}
+.cmd:before{content:"$";color:var(--blue)}
+.cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;color:var(--white);scrollbar-width:thin}
+.cmd .copy-btn{flex:none;padding:6px 11px;border:1px solid var(--line);border-radius:99px;color:var(--sub);font-size:12px}
+.cmd .copy-btn:hover{color:var(--white);border-color:var(--blue)}
+.howto{margin:44px 0 0}
+#howto{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;background:#111}
+.howto figcaption{margin-top:14px;font-size:14px;color:var(--sub)}
+@media (max-width:540px){header nav a[href="#start"]{display:none}}
+.steps li{min-width:0}
