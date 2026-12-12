@@ -76,6 +76,7 @@ class Budget:
         self.tokens_out = 0
         self.calls = 0
         self.errors = 0
+        self.estimated = 0     # calls priced from an estimate (provider sent no usage)
 
     def record(self, tin: int, tout: int) -> None:
         with self._lock:
@@ -83,9 +84,23 @@ class Budget:
             self.tokens_out += tout
             self.calls += 1
 
+    def restore(self, snap: dict) -> None:
+        """Carry spend over from an earlier session of the same run (see resume.py)."""
+        with self._lock:
+            self.tokens_in = int(snap.get("tokens_in", 0))
+            self.tokens_out = int(snap.get("tokens_out", 0))
+            self.calls = int(snap.get("calls", 0))
+            self.errors = int(snap.get("errors", 0))
+            self.estimated = int(snap.get("estimated", 0))
+
     def record_error(self) -> None:
         with self._lock:
             self.errors += 1
+
+    def record_estimate(self) -> None:
+        """Count a call whose tokens were estimated because the provider sent no usage."""
+        with self._lock:
+            self.estimated += 1
 
     @property
     def spent(self) -> float:
@@ -112,11 +127,19 @@ class Budget:
             return {
                 "calls": self.calls,
                 "errors": self.errors,
+                "estimated": self.estimated,
                 "tokens_in": self.tokens_in,
                 "tokens_out": self.tokens_out,
                 "spent_usd": round(self.cfg.price(self.tokens_in, self.tokens_out), 4),
                 "budget_usd": self.cfg.budget_usd,
             }
+
+
+def _estimate_tokens(messages: list[dict], tools: list[dict] | None, comp: "Completion") -> tuple[int, int]:
+    """Rough token counts (~4 characters a token) for a reply that carried no usage."""
+    sent = json.dumps(messages, default=str) + (json.dumps(tools, default=str) if tools else "")
+    got = (comp.text or "") + "".join(c.name + json.dumps(c.args, default=str) for c in comp.tool_calls)
+    return max(1, len(sent) // 4), max(1, len(got) // 4)
 
 
 # --------------------------------------------------------------------------
@@ -254,6 +277,11 @@ class ModelClient:
                     comp = self._anthropic(messages, model, tools, max_tokens, temperature)
                 else:
                     comp = self._openai(messages, model, tools, max_tokens, temperature)
+                if not comp.tokens_in and not comp.tokens_out:
+                    # Some endpoints omit usage. Counting the call as free would let
+                    # --budget be overrun silently, so estimate ~4 characters a token.
+                    comp.tokens_in, comp.tokens_out = _estimate_tokens(messages, tools, comp)
+                    self.budget.record_estimate()
                 self.budget.record(comp.tokens_in, comp.tokens_out)
                 if not comp.tool_calls and tools and comp.text:
                     comp.tool_calls = parse_json_tool_calls(comp.text)

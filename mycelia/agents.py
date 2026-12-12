@@ -28,6 +28,12 @@ from .tools.registry import ToolResult
 
 _job_ids = itertools.count(1)
 
+
+def advance_job_ids(used: int) -> None:
+    """A resumed run must not reuse job ids already in its log."""
+    global _job_ids
+    _job_ids = itertools.count(max(next(_job_ids), used + 1))
+
 ROLE_BRIEFS: dict[str, str] = {
     "literature": "find and summarise published evidence, with citations",
     "target": "assess whether a protein is a credible, druggable target",

@@ -1,10 +1,14 @@
 (() => {
+  // Always start the story at the top, so a reload never lands mid-chapter.
+  if ('scrollRestoration' in history) history.scrollRestoration='manual';
+  if (!location.hash) scrollTo(0,0);
   const stage=get('stage'), story=get('story');
   const canvas=get('space'), ctx=canvas.getContext('2d');
   const lens=new ParticleLens();
   const frames=[...stage.querySelectorAll('.frame')];
   const agents=[...stage.querySelectorAll('.agent')];
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow=matchMedia('(max-width:760px) and (orientation:portrait), (max-width:690px) and (min-height:510px)');
   const rand=randomStream(1000);
   const dust=Array.from({length:1600},()=>[rand(),rand(),rand(),rand()]);
   const colors=['54,123,255','28,209,218','135,89,255','252,147,57'];
@@ -269,7 +273,10 @@
     frames.forEach((el,i)=>{
       const k=layers[i],end=k===2?3:k;
       const delta=p-Math.min(end,Math.max(k,p));
-      const fade=k===6 ? ease(5.51,5.83,p) : 1-ease(.31,.5,Math.abs(delta));
+      // On narrow screens the agents fly over the review copy on their way to
+      // the reviewer, so that copy appears only once they have converged.
+      const fade=k===6 ? ease(5.51,5.83,p) : k===4 && narrow.matches && delta<0 ?
+        1-ease(.1,.24,-delta) : 1-ease(.31,.5,Math.abs(delta));
       // Only textual children move here. The layout anchors are never
       // displaced, even if a resize occurs in the middle of a transition.
       reveal(el,fade);

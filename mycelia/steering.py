@@ -39,7 +39,10 @@ class Directive:
 class SteeringQueue:
     """Thread-safe. Producer is the UI thread, consumer is the loop thread."""
 
-    def __init__(self) -> None:
+    def __init__(self, listener=None) -> None:
+        # listener(event_kind, payload) is how directives reach the run log,
+        # so a resumed run can rebuild the queue.
+        self._listener = listener
         self._lock = threading.RLock()
         self._pending: list[Directive] = []
         self._constraints: list[Directive] = []
@@ -64,17 +67,46 @@ class SteeringQueue:
                 self._asks.append(d)
             else:
                 self._pending.append(d)
+        self._notify("directive", {"id": d.id, "directive_kind": d.kind, "text": d.text,
+                                   "directive_at": d.at})
         return d
+
+    def _notify(self, kind: str, payload: dict) -> None:
+        if self._listener:
+            try:
+                self._listener(kind, payload)
+            except Exception:
+                pass
+
+    def restore(self, directives: list[Directive], *, pending: set[int],
+                focus: int | None, constraints: list[int]) -> None:
+        """Rebuild the queue from a replayed log. Does not notify the listener."""
+        global _ids
+        with self._lock:
+            for d in directives:
+                self._history.append(d)
+                if d.id in constraints:
+                    self._constraints.append(d)
+                elif d.id == focus:
+                    self._focus = d
+                elif d.id in pending:
+                    self._pending.append(d)
+            top = max((d.id for d in directives), default=0)
+            _ids = itertools.count(max(next(_ids), top + 1))
 
     def drop_constraint(self, cid: int) -> bool:
         with self._lock:
             before = len(self._constraints)
             self._constraints = [c for c in self._constraints if c.id != cid]
-            return len(self._constraints) != before
+            dropped = len(self._constraints) != before
+        if dropped:
+            self._notify("constraint_drop", {"id": cid})
+        return dropped
 
     def clear_focus(self) -> None:
         with self._lock:
             self._focus = None
+        self._notify("focus_clear", {})
 
     # ---------------------------------------------------------------- read
 
@@ -84,11 +116,15 @@ class SteeringQueue:
             out, self._pending = self._pending, []
         for d in out:
             d.consumed = True
+        if out:
+            self._notify("directive_applied", {"ids": [d.id for d in out]})
         return out
 
     def drain_asks(self) -> list[Directive]:
         with self._lock:
             out, self._asks = self._asks, []
+        if out:
+            self._notify("directive_applied", {"ids": [d.id for d in out]})
         return out
 
     def constraints(self) -> list[Directive]:

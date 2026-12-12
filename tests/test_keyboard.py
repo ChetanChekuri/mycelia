@@ -113,4 +113,10 @@ class KeyboardTests(unittest.TestCase):
                 self.console.navigate.assert_called_with("escape")
                 os.write(master, b"\x03")
                 self.assertEqual(keyboard.poll(), "\x03")
-            self.assertEqual(termios.tcgetattr(slave), old)
+            # PENDIN is a kernel-set transient flag on BSD/macOS (retype pending
+            # input); it is not part of the settings the code restores.
+            pendin = getattr(termios, "PENDIN", 0)
+            restored = termios.tcgetattr(slave)
+            old[3] &= ~pendin
+            restored[3] &= ~pendin
+            self.assertEqual(restored, old)
