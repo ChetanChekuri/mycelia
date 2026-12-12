@@ -17,17 +17,44 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+import os
 import threading
 import time
 from dataclasses import asdict, dataclass, field
 from itertools import islice
 from pathlib import Path
 
+try:  # POSIX only; elsewhere the single-writer guard is skipped.
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None
+
+# Version of the events.jsonl layout. Bump when replay (resume.py) could
+# misread an older log. Recorded in the run_start event.
+LOG_SCHEMA = 1
+
 _ids = itertools.count(1)
 
 
 def _nid(prefix: str) -> str:
     return f"{prefix}-{next(_ids):04d}"
+
+
+def advance_ids(used: int) -> None:
+    """Make newly minted ids start above `used`. A resumed run must not reuse ids."""
+    global _ids
+    nxt = next(_ids)
+    _ids = itertools.count(max(nxt, used + 1))
+
+
+def claim_key(art: "Artifact") -> bytes | None:
+    """Fingerprint of a claim backed by a tool result, or None if it has none."""
+    p = art.provenance
+    if not p.grounded or not p.result_hash:
+        return None
+    data = {k: v for k, v in art.data.items() if k != "claimed_confidence"}
+    claim = (art.kind, art.title, data, p.result_hash)
+    return hashlib.sha256(json.dumps(claim, sort_keys=True, default=str).encode()).digest()
 
 
 @dataclass
@@ -94,7 +121,7 @@ class Question:
 
 
 class Blackboard:
-    def __init__(self, goal: str, run_dir: Path) -> None:
+    def __init__(self, goal: str, run_dir: Path, *, resume: bool = False) -> None:
         self.goal = goal
         self.run_dir = Path(run_dir)
         self.run_dir.mkdir(parents=True, exist_ok=True)
@@ -113,9 +140,21 @@ class Blackboard:
         self.jobs_cancelled = 0
         self.started = time.time()
         self._summary = ""
+        self.resumes = 0
         self._log = (self.run_dir / "events.jsonl").open("a", encoding="utf-8")
+        # One writer per log. A killed process drops the lock, so a stale log resumes.
+        if fcntl is not None:
+            try:
+                fcntl.flock(self._log.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError:
+                if resume:
+                    self._log.close()
+                    raise RuntimeError(f"{self.run_dir} is in use by another running process")
 
-        self.write_event("run_start", {"goal": goal})
+        if not resume:
+            from . import __version__
+            self.write_event("run_start", {"goal": goal, "schema": LOG_SCHEMA,
+                                           "version": __version__})
 
     # ------------------------------------------------------------- events
 
@@ -124,6 +163,12 @@ class Blackboard:
         with self._lock:
             self._log.write(json.dumps(rec, default=str) + "\n")
             self._log.flush()
+
+    def truncate_log(self, offset: int) -> None:
+        """Cut the log back to `offset` bytes (used to drop a half-written last line)."""
+        with self._lock:
+            self._log.flush()
+            os.ftruncate(self._log.fileno(), offset)
 
     def close(self) -> None:
         with self._lock:
@@ -211,9 +256,7 @@ class Blackboard:
         p = art.provenance
         if not p.grounded or not p.result_hash:
             return self.add(art)
-        data = {k: v for k, v in art.data.items() if k != "claimed_confidence"}
-        claim = (art.kind, art.title, data, p.result_hash)
-        key = hashlib.sha256(json.dumps(claim, sort_keys=True, default=str).encode()).digest()
+        key = claim_key(art)
         # Two concurrent workers can finish the same lookup at the same time.
         with self._lock:
             previous = self._claims.get(key)
@@ -246,12 +289,15 @@ class Blackboard:
             art.verdict = verdict
             art.verdict_reason = reason
             art.score = score
-            if (verdict in ("admit", "defer") and art.provenance.grounded
-                    and art.provenance.result_hash and not art.data.get("from_empty_result")):
-                self._observations.add(art.provenance.result_hash)
+            self._note_observation(art)
         self.write_event(
             "verdict", {"id": aid, "verdict": verdict, "reason": reason, "score": score}
         )
+
+    def _note_observation(self, art: Artifact) -> None:
+        if (art.verdict in ("admit", "defer") and art.provenance.grounded
+                and art.provenance.result_hash and not art.data.get("from_empty_result")):
+            self._observations.add(art.provenance.result_hash)
 
     def by_verdict(self, verdict: str) -> list[Artifact]:
         with self._lock:
@@ -382,7 +428,8 @@ class Blackboard:
             f"**Goal:** {self.goal}",
             "",
             f"Cycles: {st['cycle']} · artifacts: {st['artifacts']} · "
-            f"skills induced: {st['skills']} · elapsed: {st['elapsed_s']}s",
+            f"skills induced: {st['skills']} · elapsed: {st['elapsed_s']}s"
+            + (f" · resumed {self.resumes}x" if self.resumes else ""),
             "",
             *(["> **Simulation** · Mock reasoning and verdicts. Do not use as evidence.", ""]
               if provider == "mock" else []),
@@ -451,7 +498,13 @@ class Blackboard:
             "",
         ]
         path = self.run_dir / "report.md"
-        draft = path.with_suffix(".md.tmp")
-        draft.write_text("\n".join(lines), encoding="utf-8")
-        draft.replace(path)
+        self._atomic_write(path, "\n".join(lines))
+        from .htmlreport import render_html
+        self._atomic_write(self.run_dir / "report.html", render_html(self, provider, budget, reason))
         return path
+
+    @staticmethod
+    def _atomic_write(path: Path, text: str) -> None:
+        draft = path.with_suffix(path.suffix + ".tmp")
+        draft.write_text(text, encoding="utf-8")
+        draft.replace(path)
