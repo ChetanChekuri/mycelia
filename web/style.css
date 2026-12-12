@@ -326,11 +326,12 @@ footer small,footer .wrap>a:last-child{color:var(--sub);font-size:14px}
   @keyframes listen{0%{transform:scaleY(.34)}70%{transform:scaleY(1.22)}100%{transform:scaleY(.75)}}
   #advance svg{animation:scroll 2.3s ease-in-out infinite}
   @keyframes scroll{0%,100%{transform:translateY(-2px) rotate(90deg);opacity:.6}50%{transform:translateY(4px) rotate(90deg)}}
-  .intro h1,.intro p{animation:arrive 1.45s .68s var(--ease) backwards}
-  .intro p{animation-delay:.95s}
+  .intro h1,.intro p{animation:rise .9s var(--ease) backwards}
+  .intro p{animation-delay:.12s}
   dialog[open],details[open] p{animation:arrive .44s var(--ease)}
   .reveal{transition:opacity .8s,transform 1s var(--ease)}
   .reveal.waiting{opacity:0;transform:translateY(30px)}
+  @keyframes rise{from{transform:translateY(14px)}}
   @keyframes arrive{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
 }
 #space{cursor:grab}
@@ -394,3 +395,22 @@ footer small,footer .wrap>a:last-child{color:var(--sub);font-size:14px}
   .term-summary{flex-direction:row;align-items:center;gap:20px;padding-block:2px;font-size:11px}
   .term-metrics,.term-decisions{flex:1;gap:4px}
 }
+
+/* Waitlist dialog */
+#waitlist{width:min(460px,92vw)}
+#waitlist h2{margin:20px 0 14px}
+#waitlist .note{color:#f9bf80}
+#waitlist form{display:grid;gap:8px;margin-top:22px}
+#waitlist label{font-size:14px;color:var(--sub)}
+#waitlist label span{opacity:.7}
+#waitlist input:not(.trap){width:100%;background:#ffffff0d;border:1px solid #ffffff3a;border-radius:10px;color:var(--white);padding:12px 14px;font-size:16px;margin-bottom:8px}
+#waitlist input[aria-invalid]{border-color:#ff969f}
+#waitlist input:disabled,#waitlist button:disabled{opacity:.5;cursor:not-allowed}
+#waitlist .trap{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+#waitlist-submit{background:var(--white);color:var(--void);border-radius:99px;padding:13px 20px;text-align:center;font-weight:500;margin-top:6px}
+#waitlist-submit:not(:disabled):hover{background:#cfe2ff}
+#waitlist-status{font-size:15px;min-height:1.5em;margin:6px 0 0}
+#waitlist-status[data-kind=success]{color:#80ead0}
+#waitlist-status[data-kind=error]{color:#ff969f}
+#close-waitlist{position:absolute;top:16px;right:16px;padding:8px;display:grid;place-items:center;transform:rotate(45deg)}
+.request-link{color:var(--blue);text-decoration:underline;font-size:17px}
