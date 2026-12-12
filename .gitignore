@@ -24,3 +24,7 @@ Thumbs.db
 
 # stray tooling debris
 debug.log
+
+# Vercel CLI project link (local only)
+.vercel/
+.env.local

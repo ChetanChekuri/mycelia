@@ -1,0 +1,5 @@
+# Deploy only the static site. Everything else (Python code, run logs,
+# caches, evals, local tool folders) stays off Vercel.
+/*
+!/web
+!/vercel.json
