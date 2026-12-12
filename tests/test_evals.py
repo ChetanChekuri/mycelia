@@ -1,0 +1,152 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "evals"))
+
+import run_eval  # noqa: E402
+import score  # noqa: E402
+
+ITEMS = ROOT / "evals" / "target_id_v1.jsonl"
+
+
+def item(i, expected, sym="TNF", disease="Crohn disease", **kw):
+    d = {"id": i, "goal": f"goal {i}", "disease": disease,
+         "target": {"symbol": sym, "uniprot": "P01375"}, "expected": expected,
+         "target_aliases": [], "disease_aliases": []}
+    d.update(kw)
+    return d
+
+
+def write_run(runs, iid, goal, findings, spend=0.01, stop=True, provider="anthropic"):
+    d = Path(runs) / iid / "20260101-000000-abc"
+    d.mkdir(parents=True)
+    ev = [{"kind": "run_start", "goal": goal},
+          {"kind": "configuration", "provider": provider}]
+    for n, (text, verdict, grounded) in enumerate(findings):
+        aid = f"find-{n}"
+        ev.append({"kind": "artifact", "id": aid, "artifact_kind": "finding", "title": "t",
+                   "data": {"summary": text}, "verdict": "pending",
+                   "provenance": {"grounded": grounded}})
+        ev.append({"kind": "verdict", "id": aid, "verdict": verdict})
+    ev.append({"kind": "cycle_end", "cycle": 1, "budget": {"spent_usd": spend / 2}})
+    if stop:
+        ev.append({"kind": "run_stop", "budget": {"spent_usd": spend}})
+    (d / "events.jsonl").write_text("\n".join(json.dumps(e) for e in ev) + "\ntorn{", encoding="utf-8")
+
+
+class ClassifyTest(unittest.TestCase):
+    def test_stances(self):
+        it = item("a", "supported")
+        self.assertEqual(score.classify_finding("Infliximab is approved for Crohn disease; TNF inhibitor", it), "supporting")
+        self.assertEqual(score.classify_finding("TNF blockade failed in Crohn disease", it), "contradicting")
+        self.assertEqual(score.classify_finding("TNF is not approved for Crohn disease", it), "contradicting")
+        self.assertEqual(score.classify_finding("TNF expression noted in Crohn disease", it), "neutral")
+        self.assertEqual(score.classify_finding("TNF approved for psoriasis", it), "irrelevant")
+        self.assertEqual(score.classify_finding("Crohn disease approved drugs", it), "irrelevant")
+        # word boundary: TNFSF11 is not TNF
+        self.assertEqual(score.classify_finding("TNFSF11 approved for Crohn disease", it), "irrelevant")
+
+
+class ScoreTest(unittest.TestCase):
+    def test_end_to_end(self):
+        items = [item("s", "supported"), item("n", "not_supported"), item("u", "unclear"),
+                 item("fa", "not_supported"), item("x", "supported"), item("m", "supported"),
+                 item("inc", "supported")]
+        with tempfile.TemporaryDirectory() as td:
+            ok = ("TNF inhibitors are approved for Crohn disease", "admit", True)
+            bad = ("TNF trial in Crohn disease failed, no efficacy", "admit", True)
+            write_run(td, "s", "goal s", [ok])
+            write_run(td, "n", "goal n", [bad], spend=0.03)
+            write_run(td, "u", "goal u", [])
+            write_run(td, "fa", "goal fa", [ok, ("TNF Crohn disease approved for use", "reject", True)])
+            write_run(td, "m", "WRONG GOAL", [ok])
+            write_run(td, "inc", "goal inc", [ok], stop=False)
+            # ungrounded admit must not count; deferred must not count
+            write_run(td, "x", "goal x", [(ok[0], "admit", False), (ok[0], "defer", True)])
+            r = score.score(items, Path(td))
+        by = {x["id"]: x for x in r["rows"]}
+        self.assertEqual(by["s"]["verdict"], "supported")
+        self.assertEqual(by["n"]["verdict"], "not_supported")
+        self.assertEqual(by["u"]["verdict"], "unclear")
+        self.assertEqual(by["fa"]["verdict"], "supported")
+        self.assertEqual(by["x"]["verdict"], "unclear")
+        self.assertEqual(by["m"]["status"], "goal_mismatch")
+        self.assertEqual(by["inc"]["status"], "incomplete")
+        self.assertEqual(r["n_scored"], 5)
+        self.assertEqual(r["false_admit_rate"], 0.5)  # n ok, fa wrong
+        self.assertEqual(r["false_admit_items"], ["fa"])
+        self.assertEqual(r["false_admit_claims"], 1)
+        self.assertEqual(r["accuracy"], 0.6)  # s, n, u correct of 5
+        self.assertEqual(r["coverage"], 0.6)  # s, n, fa decisive
+        self.assertEqual(r["confusion_matrix"]["not_supported"]["supported"], 1)
+        self.assertAlmostEqual(by["n"]["spend_usd"], 0.03)
+        self.assertFalse(r["mock_warning"])
+        self.assertIn("False-admit", score.to_markdown(r))
+
+    def test_conflict_is_unclear_and_mock_warns(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, "c", "goal c", [("TNF approved for Crohn disease", "admit", True),
+                                          ("TNF Crohn disease trial failed", "admit", True)],
+                      provider="mock")
+            r = score.score([item("c", "unclear")], Path(td))
+        self.assertEqual(r["rows"][0]["verdict"], "unclear")
+        self.assertTrue(r["mock_warning"])
+        self.assertIn("WARNING", score.to_markdown(r))
+
+    def test_no_runs(self):
+        with tempfile.TemporaryDirectory() as td:
+            r = score.score([item("z", "supported")], Path(td))
+        self.assertEqual(r["n_scored"], 0)
+        self.assertIsNone(r["accuracy"])
+
+
+class RunnerTest(unittest.TestCase):
+    def test_done_and_select(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_run(td, "a", "g", [], stop=True)
+            write_run(td, "b", "g", [], stop=False)
+            self.assertTrue(run_eval.is_done(Path(td) / "a"))
+            self.assertFalse(run_eval.is_done(Path(td) / "b"))
+        items = [{"id": "a"}, {"id": "b"}, {"id": "c"}]
+        self.assertEqual([i["id"] for i in run_eval.select(items, ["c", "a"], None)], ["a", "c"])
+        with self.assertRaises(SystemExit):
+            run_eval.select(items, ["zzz"], None)
+
+    def test_cmd(self):
+        cmd = run_eval.build_cmd("G", "mock", 2, 0.5, Path("/x"))
+        self.assertIn("--plain", cmd)
+        self.assertEqual(cmd[-1], "G")
+        self.assertEqual(cmd[cmd.index("--provider") + 1], "mock")
+
+
+class DatasetTest(unittest.TestCase):
+    def test_schema(self):
+        lines = [l for l in ITEMS.read_text(encoding="utf-8").splitlines() if l.strip()]
+        self.assertTrue(30 <= len(lines) <= 40)
+        ids = set()
+        for l in lines:
+            d = json.loads(l)
+            for k in ("id", "goal", "disease", "target", "expected", "evidence", "notes",
+                      "source_checked", "target_aliases", "disease_aliases"):
+                self.assertIn(k, d, d.get("id"))
+            self.assertNotIn(d["id"], ids)
+            ids.add(d["id"])
+            self.assertIn(d["expected"], score.LABELS)
+            self.assertRegex(d["target"]["symbol"], r"^[A-Z0-9]+$")
+            self.assertRegex(d["target"]["uniprot"], r"^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})$")
+            self.assertTrue(1 <= len(d["evidence"]) <= 3, d["id"])
+            self.assertIsInstance(d["source_checked"], bool)
+            self.assertIn(d["target"]["symbol"], d["goal"])
+            self.assertIn(d["disease"], d["goal"])
+            self.assertTrue(d["disease_aliases"] and d["target_aliases"])
+        exp = [json.loads(l)["expected"] for l in lines]
+        for lab in score.LABELS:
+            self.assertGreater(exp.count(lab), 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
