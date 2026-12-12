@@ -267,3 +267,4 @@ dialog .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:non
 /* No anti-aliasing between sprite cells, so no hairline seams. */
 symbol rect,svg rect{shape-rendering:crispEdges}
 .agent.cream .mini{filter:drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink))}
+.lost{min-height:100svh}
