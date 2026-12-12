@@ -43,8 +43,10 @@ repository root. If the site moves to its own domain, update `og:url`,
 `og:image`, `twitter:image` and the canonical link in `web/index.html`.
 The **Private access** button opens a waitlist form. Set
 `data-waitlist-endpoint` on the `#waitlist` dialog in `web/index.html` to a
-Formspree- or Tally-style form URL. While it is empty, the form is disabled and
-shows "Waitlist opens soon".
+Formspree form URL. While it is empty, the form is disabled and shows
+"Waitlist opens soon". The Content-Security-Policy in `vercel.json` only lets
+the page send data to `https://formspree.io`; another form service needs its
+host added to `connect-src` and `form-action`.
 
 To use real public database tools with mock reasoning, run
 
