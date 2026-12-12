@@ -8,77 +8,116 @@ keyboard, drains the queue, redraws the bottom line, sleeps ~80 ms, repeats.
 from __future__ import annotations
 
 import argparse
+import math
+import os
 import queue
+import signal
 import sys
+import threading
 import time
 from pathlib import Path
 
 from .config import PRESETS, Config
+from .dashboard import Dashboard, VIEWS
 from .loop import Event, Harness
 from .tools import build_registry
-from .ui import HELP, Console, Keyboard, Theme, banner, width
+from .ui import Console, Keyboard, Theme, banner, clean, clip, help_lines, identity, width, _unicode_ok
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="mycelia",
-        description="A steerable, perpetual agent harness for computational drug discovery.",
+        usage="mycelia [options] [goal]",
+        description="Give Mycelia a goal. It runs automatically and saves a report.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
-            "examples:\n"
-            "  py -m mycelia --provider mock \"find a tractable target for Crohn disease\"\n"
-            "  py -m mycelia --provider deepseek --workers 8 --budget 2 \"...\"\n"
-            "  py -m mycelia --list-tools\n"
+            "Try   mycelia --demo\n"
+            "Type / during a run for controls. Use /quit to stop and save."
         ),
     )
-    p.add_argument("goal", nargs="*", help="the research goal; prompted for if omitted")
+    p.add_argument("goal", nargs="*", help="what to investigate")
+    p.add_argument("--demo", action="store_true", help="offline walkthrough with one automatic follow-up")
     p.add_argument(
         "--provider",
         default=None,
+        metavar="NAME",
         choices=sorted(PRESETS),
-        help="model backend (default: mock, which needs no API key)",
+        help="model backend" + (" · " + ", ".join(sorted(PRESETS)) if detailed else " (mock can use live tools)"),
     )
-    p.add_argument("--model", default=None, help="override the model id for all three roles")
-    p.add_argument("--plan-model", default=None, help="use a stronger model for planning only")
-    p.add_argument("--workers", type=int, default=None, help="parallel workers (default 6)")
-    p.add_argument("--jobs", type=int, default=None, help="jobs planned per cycle")
-    p.add_argument("--steps", type=int, default=None, help="max tool calls per job")
-    p.add_argument("--budget", type=float, default=None, help="spend cap in USD (default 5)")
-    p.add_argument("--temperature", type=float, default=None)
-    p.add_argument("--induce-every", type=int, default=None, help="cycles between skill induction")
-    p.add_argument("--cycle-pause", type=float, default=None, help="seconds between cycles")
-    p.add_argument("--run-dir", default=None, help="where to write runs (default ./runs)")
-    p.add_argument(
+    p.add_argument("--cycles", type=int, metavar="N", help="limit total cycles (demo 2, otherwise no fixed limit)")
+    p.add_argument("--budget", type=float, metavar="USD", help="estimated spend threshold (default $5)")
+    p.add_argument("--plain", action="store_true", help="print a scrolling transcript")
+    p.add_argument("--help-all", action="help", help="show every option")
+    group = p.add_argument_group("advanced options")
+
+    def option(flag, **kwargs):
+        if not detailed:
+            kwargs["help"] = argparse.SUPPRESS
+        group.add_argument(flag, **kwargs)
+
+    option("--step", action="store_true", help="hold after each cycle until /next or /resume")
+    option("--model", help="override the model id for all three roles")
+    option("--plan-model", help="use a stronger model for planning only")
+    option("--workers", type=int, help="parallel workers (default 6)")
+    option("--jobs", type=int, help="jobs planned per cycle")
+    option("--steps", type=int, help="max tool calls per job")
+    option("--temperature", type=float, help="model sampling temperature")
+    option("--induce-every", type=int, help="cycles between skill induction")
+    option("--cycle-pause", type=float, help="seconds between cycles")
+    option("--stall-cycles", type=int, metavar="N",
+           help="stop after N cycles without new source data (default 5, 0 disables)")
+    option("--run-dir", help="where to write runs (default ./runs)")
+    option(
         "--allow-code-exec",
         action="store_true",
         help="enable python_exec. Read the security note in tools/compute.py first.",
     )
-    p.add_argument("--no-cache", action="store_true", help="disable the HTTP response cache")
-    p.add_argument("--no-color", action="store_true")
-    p.add_argument("--list-tools", action="store_true", help="print the registry and exit")
+    option("--no-cache", action="store_true", help="disable the HTTP response cache")
+    option("--no-color", action="store_true", help="disable ANSI styling and the dashboard")
+    option("--list-tools", action="store_true", help="print the registry and exit")
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser(detailed="--help-all" in (sys.argv[1:] if argv is None else argv))
+    args = parser.parse_args(argv)
+    for name in ("cycles", "workers", "jobs", "steps", "induce_every"):
+        value = getattr(args, name)
+        if value is not None and value < 1:
+            parser.error(f"--{name.replace('_', '-')} must be positive")
+    if args.demo and (args.provider not in (None, "mock") or args.allow_code_exec):
+        parser.error("--demo requires mock mode with code execution disabled")
+    for name in ("budget", "cycle_pause", "temperature"):
+        value = getattr(args, name)
+        if value is not None and (not math.isfinite(value) or value < 0):
+            parser.error(f"--{name.replace('_', '-')} must be finite and nonnegative")
+    if args.budget == 0:
+        parser.error("--budget must be positive")
+    if args.stall_cycles is not None and args.stall_cycles < 0:
+        parser.error("--stall-cycles must be nonnegative")
     theme = Theme(enabled=not args.no_color)
 
     if args.list_tools:
         return _list_tools(theme, args.allow_code_exec)
+    if args.step and not (sys.stdin.isatty() and sys.stdout.isatty()):
+        parser.error("--step needs an interactive terminal to receive /next or /resume")
 
-    overrides: dict = {}
+    overrides = {"demo": args.demo, "max_cycles": args.cycles, "stall_cycles": args.stall_cycles}
+    if args.demo:
+        args.provider = "mock"
+        overrides["max_cycles"] = args.cycles or 2
     if args.workers is not None:
-        overrides["max_workers"] = max(1, args.workers)
+        overrides["max_workers"] = args.workers
     if args.jobs is not None:
-        overrides["jobs_per_cycle"] = max(1, args.jobs)
+        overrides["jobs_per_cycle"] = args.jobs
     if args.steps is not None:
-        overrides["max_job_steps"] = max(1, args.steps)
+        overrides["max_job_steps"] = args.steps
     if args.budget is not None:
-        overrides["budget_usd"] = max(0.01, args.budget)
+        overrides["budget_usd"] = args.budget
     if args.temperature is not None:
         overrides["temperature"] = args.temperature
     if args.induce_every is not None:
-        overrides["induce_every"] = max(1, args.induce_every)
+        overrides["induce_every"] = args.induce_every
     if args.cycle_pause is not None:
         overrides["cycle_pause"] = max(0.0, args.cycle_pause)
     if args.run_dir:
@@ -89,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         cfg = Config.load(provider=args.provider, **overrides)
     except SystemExit as exc:
-        print(theme.red("configuration error:"), exc, file=sys.stderr)
+        print(theme.warning("configuration error:"), exc, file=sys.stderr)
         return 2
 
     if args.model:
@@ -98,18 +137,36 @@ def main(argv: list[str] | None = None) -> int:
         cfg.model_plan = args.plan_model
 
     goal = " ".join(args.goal).strip()
+    if args.demo:
+        goal = goal or "Review the sample evidence library"
     if not goal:
-        print(theme.teal("what should it work on?"))
-        print(theme.dim("  e.g. find a tractable small-molecule target for Crohn disease"))
+        if sys.stdout.isatty() and _unicode_ok():
+            print("\n" + "\n".join(identity(theme, cfg, width() - 1)) + "\n")
+        print(theme.white("What would you like to investigate?"))
+        print(theme.dim("  Enter a goal to start. Type / during a run for controls."))
         try:
-            goal = input(theme.teal("› ")).strip()
+            goal = input(theme.gold("❯ ")).strip()
         except (EOFError, KeyboardInterrupt):
             return 1
         if not goal:
-            print(theme.red("no goal given."))
+            print(theme.warning("no goal given."))
             return 1
 
-    return App(goal, cfg, theme, allow_code_exec=args.allow_code_exec).run()
+    app = App(goal, cfg, theme, allow_code_exec=args.allow_code_exec,
+              step=args.step, plain=args.plain)
+    if os.name != "posix" or threading.current_thread() is not threading.main_thread():
+        return app.run()
+
+    def terminate(signum, frame):
+        # Signal handlers can interrupt a lock holder. Let the UI thread do
+        # the normal cooperative cancellation and final report on its next tick.
+        app.termination_requested = True
+
+    previous = signal.signal(signal.SIGTERM, terminate)
+    try:
+        return app.run()
+    finally:
+        signal.signal(signal.SIGTERM, previous)
 
 
 def _list_tools(theme: Theme, allow_exec: bool) -> int:
@@ -121,11 +178,11 @@ def _list_tools(theme: Theme, allow_exec: bool) -> int:
     for r in rows:
         if r["category"] != cat:
             cat = r["category"]
-            print(theme.teal(f"  {cat.replace('_', ' ')}"))
-        mark = theme.green("  ✓") if r["available"] else theme.dim("  ·")
+            print(theme.gold(f"  {cat.replace('_', ' ')}"))
+        mark = theme.white("  ✓") if r["available"] else theme.dim("  ·")
         line = f"{mark} {r['name']:<28}" + theme.dim(f"roles: {r['roles']}")
         if not r["available"]:
-            line += theme.dim(f"\n      needs: {r['requires']}")
+            line += "\n" + theme.dim(f"      needs: {r['requires']}")
         print(line)
     print()
     print(theme.dim("  roles see only their own tools, which is why the counts below are small:"))
@@ -139,29 +196,36 @@ def _list_tools(theme: Theme, allow_exec: bool) -> int:
 
 
 class App:
-    def __init__(self, goal: str, cfg: Config, theme: Theme, *, allow_code_exec: bool) -> None:
+    def __init__(self, goal: str, cfg: Config, theme: Theme, *, allow_code_exec: bool,
+                 step: bool = False, plain: bool = False) -> None:
         self.t = theme
         self.cfg = cfg
         self.goal = goal
         self.q: "queue.Queue[Event]" = queue.Queue()
-        self.console = Console(theme)
+        self.step = step
         self.harness = Harness(
             goal,
             cfg,
             on_event=self.q.put,
             allow_code_exec=allow_code_exec,
         )
+        self.dashboard = (Dashboard(theme, self.harness)
+                          if not plain and theme.on and sys.stdin.isatty() and _unicode_ok()
+                          else None)
+        self.console = self.dashboard or Console(theme)
         self.quitting = False
+        self.termination_requested = False
+        self.last_error = ""
         self._last_interrupt = 0.0
 
     # ------------------------------------------------------------------
 
-    def run(self) -> int:
+    def _welcome(self) -> None:
         reg = self.harness.registry
         rows = reg.inventory()
         for line in banner(
             self.t,
-            self.goal,
+            clean(self.goal),
             self.cfg,
             len(rows),
             sum(1 for r in rows if r["available"]),
@@ -169,9 +233,11 @@ class App:
         ):
             print(line)
 
-        if self.cfg.provider == "mock":
+        if self.cfg.demo:
+            print(self.t.gold("  Offline demo · synthetic records and simulated costs"))
+        elif self.cfg.provider == "mock":
             print(
-                self.t.yellow("  running with the mock model provider.")
+                self.t.gold("  running with the mock model provider.")
                 + self.t.dim(" the control flow, tools and UI are real; the reasoning is not.")
             )
             print(
@@ -179,49 +245,71 @@ class App:
                            "openrouter, anthropic, ollama)")
             )
             print()
+        if self.step:
+            print(self.t.gold("  Step mode · /next for one cycle · /resume to run continuously"))
 
-        self.harness.start()
-        code = 0
+    def run(self) -> int:
         try:
+            if self.dashboard:
+                self.dashboard.start()
+            else:
+                self._welcome()
             with Keyboard(self.console) as kb:
-                self.console.draw_bottom()
-                while True:
+                self.harness.start(step=self.step)
+                while not self.termination_requested:
                     line = kb.poll()
                     if line is not None:
                         if line == "\x03":
                             if not self._confirm_interrupt():
                                 break
                         elif line.strip():
+                            if self.dashboard:
+                                self.dashboard.begin_command(line.strip())
                             self.handle(line.strip())
                             if self.quitting:
                                 break
 
                     self.drain()
-                    self.console.set_status(self.status_text())
+                    if not self.dashboard and self.console.interactive:
+                        self.console.set_status(self.status_text())
                     self.console.draw_bottom(tick=True)
 
                     if not self.harness.running and self.q.empty():
                         break
-                    time.sleep(0.08)
+                    time.sleep(0.055)
         except KeyboardInterrupt:
             pass
         finally:
-            self.harness.stop("operator quit")
-            self.harness.join(timeout=20.0)
-            self.drain()
-            self.console.finish()
+            self.harness.stop("SIGTERM received" if self.termination_requested else "operator quit")
+            try:
+                try:
+                    if self.harness.running:
+                        if self.dashboard:
+                            self.dashboard.alert(self.t.gold("Finishing in-flight calls and saving the report…"))
+                            self.dashboard.draw_bottom(tick=True)
+                        else:
+                            self.console.print(self.t.dim("  Finishing in-flight calls and saving the report…"))
+                finally:
+                    # Even if stdout disappears, let the run finish its report.
+                    self.harness.join()
+                while not self.q.empty():
+                    self.drain()
+            finally:
+                self.console.finish()
             self.epilogue()
-        return code
+        return int(self.harness.failed)
 
     def _confirm_interrupt(self) -> bool:
         now = time.time()
         if now - self._last_interrupt < 2.0:
-            self.console.print(self.t.red("  interrupted twice — stopping."))
+            self.console.print(self.t.warning("  interrupted twice — stopping."))
             return False
         self._last_interrupt = now
-        self.console.print(
-            self.t.yellow("  ctrl-c again within 2s to stop, or type /quit")
-        )
+        message = self.t.gold("  Ctrl+C again within 2s to stop, or type /quit")
+        if self.dashboard:
+            self.dashboard.alert(message)
+        else:
+            self.console.print(message)
         return True
 
     # ------------------------------------------------------------------ status
@@ -231,10 +319,13 @@ class App:
         snap = h.snapshot()
         act = snap["active"]
         b = snap["budget"]
-        bits = [f"cycle {snap['cycle']}"]
+        limit = f"/{self.cfg.max_cycles}" if self.cfg.max_cycles else ""
+        bits = [f"cycle {snap['cycle']}{limit}", f"{snap['board']['verdicts'].get('admit', 0)} admitted"]
         if h.paused:
-            bits.append("PAUSED")
+            bits.insert(0, "PAUSED · /next" if snap["phase"] == "paused" else "PAUSING")
         bits.append(f"{len(act)} running")
+        if snap["queued"]:
+            bits.append(f"{len(snap['queued'])} queued")
         bits.append(f"{snap['board']['frontier_open']} open")
         bits.append(f"${b['spent_usd']:.3f}/${b['budget_usd']:.2f}")
         return " · ".join(bits)
@@ -248,7 +339,13 @@ class App:
                 ev = self.q.get_nowait()
             except queue.Empty:
                 return
-            self.render(ev)
+            if ev.kind == "error":
+                self.last_error = clean(ev.text)
+            if self.dashboard:
+                self.dashboard.event(ev)
+            else:
+                ev.text = clean(ev.text)
+                self.render(ev)
             n += 1
 
     def render(self, ev: Event) -> None:
@@ -260,61 +357,63 @@ class App:
         if k == "boot":
             c.print(t.dim("  " + ev.text))
         elif k == "seeded":
-            c.print(t.teal("  ● ") + t.white(ev.text))
+            c.print(t.gold("  ● ") + t.white(ev.text))
             for qn in (ev.data or {}).get("questions", [])[:8]:
                 c.print(t.dim("      - ") + t.grey(qn[: width() - 10]))
             c.blank()
         elif k == "cycle":
             c.blank()
-            c.print(t.bold(t.teal("● " + ev.text)))
+            label = f"  {ev.text.upper()}  "
+            c.print(t.bold(t.gold(label)) + t.dim("─" * max(0, min(78, width()-2) - len(label))))
         elif k == "plan":
             c.print(t.dim("  ⎿ plan  ") + t.grey(ev.text[: width() - 12]))
         elif k == "questions":
             c.print(t.dim("  ⎿ ") + t.grey(ev.text))
         elif k == "focus":
-            c.print(t.violet("  ⎿ focus  ") + t.grey(ev.text))
+            c.print(t.gold("  ⎿ focus  ") + t.grey(ev.text))
         elif k == "steer_applied":
-            c.print(t.violet("  ↯ steering  ") + t.white(ev.text))
+            c.print(t.gold("  ↯ steering  ") + t.white(ev.text))
         elif k == "dispatch":
-            c.print(t.dim("  ⎿ ") + t.grey(ev.text))
+            c.print(t.gold("  ├─ ") + t.white(ev.text))
         elif k == "job_start":
             c.print(
-                t.blue("  ◇ ") + t.dim(f"[{tag}] ") + t.white(ev.text[: width() - 16])
+                t.grey("  ◇ ") + t.dim(f"[{tag}] ") + t.white(ev.text[: width() - 16])
             )
         elif k == "job_tool":
-            c.print(t.dim("      ↳ ") + t.grey(ev.text[: width() - 12]))
+            c.print(t.dim(f"    ↳ {tag:<11} ") + t.grey(ev.text[: max(10, width() - 20)]))
         elif k == "job_strike":
-            c.print(t.orange("      ⚠ ") + t.grey(ev.text[: width() - 12]))
+            c.print(t.gold("      ⚠ ") + t.grey(ev.text[: width() - 12]))
         elif k == "job_done":
-            c.print(t.green("    ✓ ") + t.dim(f"{job.id if job else ''} ") + t.grey(ev.text))
-        elif k == "job_fail":
-            c.print(t.red("    ✗ ") + t.dim(f"{job.id if job else ''} ") + t.grey(ev.text))
+            c.print(t.white("    ✓ ") + t.dim(f"{job.id if job else ''} ") + t.grey(ev.text))
+        elif k in ("job_fail", "job_cancelled"):
+            c.print(t.warning("    ✗ ") + t.dim(f"{job.id if job else ''} ") + t.grey(ev.text))
         elif k == "verdict":
             v = (ev.data or {}).get("verdict", "")
-            paint = {"admit": t.green, "reject": t.red, "defer": t.yellow}.get(v, t.grey)
-            c.print(t.dim("    ") + paint("· " + ev.text[: width() - 8]))
+            c.print(t.verdict(v)(f"    ● {v:<7}") + t.white(clean(ev.data["title"]))
+                    + t.dim(f"  {ev.data['artifact']}  {ev.data['score']:.2f}"))
+            c.print(t.grey("      " + clean(ev.data["reason"])))
         elif k == "cycle_done":
             c.print(t.dim("  ⎿ ") + t.white(ev.text))
         elif k == "skill":
-            c.print(t.violet("  ★ skill  ") + t.white(ev.text[: width() - 14]))
+            c.print(t.gold("  ★ skill  ") + t.white(ev.text[: width() - 14]))
         elif k == "skill_none":
             c.print(t.dim("  ⎿ ") + t.grey(ev.text))
         elif k == "ask_answer":
             qn = (ev.data or {}).get("question", "")
             c.blank()
-            c.print(t.cyan("  ? ") + t.dim(qn))
+            c.print(t.gold("  ? ") + t.dim(qn))
             for line in _wrap(ev.text, width() - 8):
-                c.print(t.cyan("    ") + t.white(line))
+                c.print(t.gold("    ") + t.white(line))
             c.blank()
         elif k == "idle":
-            c.print(t.yellow("  ⎿ ") + t.grey(ev.text))
+            c.print(t.gold("  ⎿ ") + t.grey(ev.text))
         elif k == "error":
-            c.print(t.red("  ! ") + t.grey(ev.text[: width() - 8]))
+            c.print(t.warning("  ! ") + t.grey(ev.text[: width() - 8]))
         elif k == "report":
             c.print(t.dim("  ⎿ report  ") + t.grey(ev.text))
         elif k == "stopped":
             c.blank()
-            c.print(t.orange("● stopped  ") + t.grey(ev.text))
+            c.print(t.gold("● stopped  ") + t.grey(ev.text))
         else:
             c.print(t.dim(f"  {k}  ") + t.grey(ev.text))
 
@@ -323,12 +422,32 @@ class App:
     def handle(self, line: str) -> None:
         t, c, h = self.t, self.console, self.harness
         if not line.startswith("/"):
-            d = h.steering.push("steer", line)
-            c.print(t.violet("  ↯ queued  ") + t.dim("applies at the next cycle boundary"))
+            if self.cfg.max_cycles and h.bb.cycle >= self.cfg.max_cycles:
+                c.print(t.dim("  The final cycle is running. No further directions can be applied."))
+                return
+            h.steering.push("steer", line)
+            c.print(t.dim("  Queued for the next cycle."))
             return
 
         cmd, _, rest = line[1:].partition(" ")
         cmd, rest = cmd.lower().strip(), rest.strip()
+
+        if self.dashboard and cmd in VIEWS:
+            self.dashboard.navigate(cmd)
+            return
+        if cmd == "activity":
+            c.print(t.dim("  Activity is shown in the transcript."))
+            return
+        if cmd == "workers":
+            snap = h.snapshot()
+            for job in snap["active"] + snap["queued"] + snap["recent"]:
+                c.print(t.grey(f"  {job['id']}  {job['role']:<12} {job['status']:<10} ")
+                        + t.white(clean(job["objective"])))
+            if not any(snap[key] for key in ("active", "queued", "recent")):
+                c.print(t.grey("  No jobs yet."))
+            return
+        if cmd == "findings":
+            cmd = "review"
 
         if cmd in ("quit", "exit", "stop", "q"):
             self.quitting = True
@@ -336,16 +455,16 @@ class App:
             return
 
         if cmd in ("help", "h", "?"):
-            for ln in HELP.splitlines():
-                c.print(t.grey(ln) if ln.startswith("    ") else t.teal(ln))
+            for ln in help_lines(paused=h.paused, dashboard=bool(self.dashboard), expanded=rest == "all"):
+                c.print(t.grey(ln) if ln.startswith("    ") else t.gold(ln))
             return
 
         if cmd == "focus":
             if not rest:
-                c.print(t.red("  usage: /focus <subject>"))
+                c.print(t.warning("  usage: /focus <subject>"))
                 return
             h.steering.push("focus", rest)
-            c.print(t.violet("  ↯ focus set  ") + t.white(rest))
+            c.print(t.gold("  ↯ focus set  ") + t.white(rest))
             return
 
         if cmd == "nofocus":
@@ -355,10 +474,10 @@ class App:
 
         if cmd == "constrain":
             if not rest:
-                c.print(t.red("  usage: /constrain <rule>"))
+                c.print(t.warning("  usage: /constrain <rule>"))
                 return
             d = h.steering.push("constrain", rest)
-            c.print(t.violet(f"  ↯ rule c{d.id} added  ") + t.white(rest))
+            c.print(t.gold(f"  ↯ rule c{d.id} added  ") + t.white(rest))
             return
 
         if cmd == "rules":
@@ -373,14 +492,14 @@ class App:
             try:
                 cid = int(rest.lstrip("c"))
             except ValueError:
-                c.print(t.red("  usage: /drop <rule number>"))
+                c.print(t.warning("  usage: /drop <rule number>"))
                 return
             c.print(t.dim("  dropped" if h.steering.drop_constraint(cid) else "  no such rule"))
             return
 
         if cmd == "ask":
             if not rest:
-                c.print(t.red("  usage: /ask <question>"))
+                c.print(t.warning("  usage: /ask <question>"))
                 return
             h.steering.push("ask", rest)
             c.print(t.dim("  queued; answered at the next cycle boundary"))
@@ -388,12 +507,19 @@ class App:
 
         if cmd == "pause":
             h.pause()
-            c.print(t.yellow("  paused at the next cycle boundary"))
+            c.print(t.gold("  Pausing after this cycle. Use /resume to continue."))
+            return
+
+        if cmd == "next":
+            if h.next_cycle():
+                c.print(t.gold("  Running one cycle."))
+            else:
+                c.print(t.gold("  Use /pause and wait for the cycle to finish before /next."))
             return
 
         if cmd == "resume":
             h.resume()
-            c.print(t.green("  resumed"))
+            c.print(t.white("  resumed"))
             return
 
         if cmd == "status":
@@ -405,11 +531,11 @@ class App:
             if not arts:
                 c.print(t.dim("  nothing admitted yet"))
             for a in arts[:25]:
-                c.print(t.green("  ✓ ") + t.white(a.title[:70]) + t.dim(f"  {a.score:.2f}"))
+                c.print(t.white("  ✓ ") + t.white(a.title[:70]) + t.dim(f"  {a.score:.2f}"))
                 for ln in _wrap(str(a.data.get("summary", ""))[:600], width() - 10):
                     c.print(t.dim("      ") + t.grey(ln))
                 if a.provenance.source:
-                    c.print(t.dim("      source ") + t.blue(a.provenance.source[:100]))
+                    c.print(t.dim("      source ") + t.grey(a.provenance.source[:100]))
             return
 
         if cmd in ("cands", "candidates"):
@@ -417,7 +543,7 @@ class App:
             if not cands:
                 c.print(t.dim("  no candidate molecules yet"))
             for a in cands[:30]:
-                paint = t.green if a.verdict == "admit" else t.yellow
+                paint = t.verdict(a.verdict)
                 c.print(
                     paint(f"  {a.verdict:<7}")
                     + t.white(f" {a.data.get('name','')[:28]:<28}")
@@ -425,18 +551,52 @@ class App:
                 )
             return
 
+        if cmd == "inspect":
+            item = h.bb.get_artifact(rest.lower())
+            if item is None:
+                c.print(t.gold("  Choose a record ID from /findings or /review."))
+                return
+            paint = t.verdict(item.verdict)
+            c.print(paint(f"  ● {item.verdict}  ") + t.white(item.title) + t.dim(f"   {item.id}"))
+            summary = str(item.data.get("summary") or item.data.get("why") or item.data.get("text") or "")
+            evidence = str(item.data.get("evidence") or "")
+            for label, body in [
+                ("Finding", summary), ("Review", item.verdict_reason or "Awaiting review"),
+                ("Score", f"{item.score:.2f}" if item.verdict != "pending" else ""),
+                ("Source", item.provenance.source or "Unspecified"),
+                ("Tool", item.provenance.tool), ("Job", item.job_id),
+                ("Excerpt", evidence if evidence != summary else ""),
+            ]:
+                if body:
+                    c.print(t.dim(f"    {label:<10}") + t.white(body))
+            return
+
+        if cmd == "review":
+            colors = {"admit": t.white, "defer": t.gold, "reject": t.warning, "pending": t.grey}
+            if rest and rest not in colors:
+                c.print(t.warning("  usage: /review [admit|defer|reject|pending]"))
+                return
+            for state, paint in colors.items():
+                if rest and state != rest:
+                    continue
+                items = h.bb.by_verdict(state)
+                c.print(paint(f"  ● {state}  {len(items)}"))
+                for item in items[-5:]:
+                    c.print(t.dim(f"    {item.id}  ") + t.white(item.title))
+                    c.print(t.grey(f"      {item.verdict_reason or 'Awaiting review'}"))
+            return
+
         if cmd == "skills":
             if not h.bb.skills:
                 c.print(t.dim("  no skills induced yet"))
             for s in h.bb.skills:
-                c.print(t.violet("  ★ ") + t.white(str(s.get("name"))))
+                c.print(t.gold("  ★ ") + t.white(str(s.get("name"))))
                 c.print(t.dim("      when ") + t.grey(str(s.get("condition"))))
                 c.print(t.dim("      then ") + t.grey(str(s.get("action"))))
             return
 
         if cmd == "questions":
-            opens = [q for q in h.bb.frontier.values() if q.status == "open"]
-            opens.sort(key=lambda q: -q.priority)
+            opens = h.bb.open_questions()
             c.print(t.dim(f"  {len(opens)} open of {len(h.bb.frontier)} total"))
             for q in opens[:25]:
                 c.print(t.dim(f"  {q.id}  p={q.priority:.2f}  ") + t.grey(q.text[:110]))
@@ -446,29 +606,38 @@ class App:
             reg = h.registry
             for role in ("literature", "target", "structure", "chem", "clinical", "compute"):
                 names = reg.names_for_role(role)
-                c.print(t.teal(f"  {role:<11}") + t.dim(f"{len(names)}  ") + t.grey(", ".join(names)))
+                c.print(t.gold(f"  {role:<11}") + t.dim(f"{len(names)}  ") + t.grey(", ".join(names)))
             un = [r for r in reg.inventory() if not r["available"]]
             if un:
                 c.print(t.dim(f"  unavailable ({len(un)}): ") + t.grey(", ".join(r["name"] for r in un)))
             return
 
         if cmd == "report":
-            path = h.bb.write_report()
+            try:
+                path = h.bb.write_report(provider=self.cfg.provider,
+                                         budget=h.budget.snapshot(), reason="snapshot")
+            except OSError as exc:
+                c.print(t.warning(f"  Could not save snapshot: {exc}"))
+                return
             c.print(t.dim("  wrote ") + t.white(str(path)))
             return
 
-        c.print(t.red(f"  unknown command /{cmd}") + t.dim("  — /help"))
+        c.print(t.warning(f"  unknown command /{cmd}") + t.dim("  — /help"))
 
     def _print_status(self) -> None:
         t, c = self.t, self.console
         s = self.harness.snapshot()
         b, board = s["budget"], s["board"]
         c.blank()
-        c.print(t.teal("  run state"))
-        c.print(t.dim("    cycle        ") + f"{s['cycle']}" + (t.yellow("  PAUSED") if s["paused"] else ""))
-        c.print(t.dim("    jobs         ") + f"{board['jobs_done']} done, {board['jobs_failed']} failed")
-        c.print(t.dim("    artifacts    ") + f"{board['artifacts']}  " + t.dim(str(board["verdicts"])))
+        c.print(t.gold("  run state"))
+        c.print(t.dim("    cycle        ") + f"{s['cycle']}   {s['phase']}")
+        c.print(t.dim("    jobs         ") + f"{len(s['active'])} running, {len(s['queued'])} queued, "
+                f"{board['jobs_done']} done, {board['jobs_failed']} failed, {board['jobs_cancelled']} cancelled")
+        c.print(t.dim("    artifacts    ") + "   ".join(
+            t.verdict(v)(f"{board['verdicts'].get(v, 0)} {v}") for v in ("admit","defer","reject","pending")))
         c.print(t.dim("    frontier     ") + f"{board['frontier_open']} open / {board['frontier_total']} total")
+        c.print(t.dim("    source data  ") + f"distinct results {board['distinct_results']}  ·  "
+                f"repeats skipped {board['repeats']}  ·  cycles since new data {board['stalled_cycles']}")
         c.print(
             t.dim("    critic       ")
             + f"{s['critic']['hard_rejects']} killed by hard gates, "
@@ -503,12 +672,29 @@ class App:
         s = self.harness.snapshot()
         board, b = s["board"], s["budget"]
         print()
-        print(t.teal("  run finished"))
+        title = t.warning("Run failed") if self.harness.failed else t.gold("Run finished")
+        if self.dashboard:
+            for row in identity(t, self.cfg, width() - 4):
+                print("  " + row)
+            print()
+        print(t.gold("  ● ") + title + t.grey(f"   {board['elapsed_s']:.1f}s"))
+        if self.dashboard:
+            print(t.white("    " + clean(self.goal)))
+            if self.cfg.provider == "mock":
+                print(t.gold("    Simulation · mock decisions and estimated spend"))
+            print()
+            for a in self.harness.bb.recent_artifacts(5):
+                print(t.verdict(a.verdict)(f"    ● {a.verdict:<9}") +
+                      t.white(clip(clean(a.title), width() - 30)) + t.dim(f"  {a.id}"))
+                if a.verdict_reason:
+                    for part in _wrap(clean(a.verdict_reason), width() - 8):
+                        print(t.grey("      " + part))
+            print()
         print(
             t.dim("    cycles ")
             + f"{board['cycle']}"
             + t.dim("  jobs ")
-            + f"{board['jobs_done']} ok / {board['jobs_failed']} failed"
+            + f"{board['jobs_done']} ok / {board['jobs_failed']} failed / {board['jobs_cancelled']} cancelled"
             + t.dim("  artifacts ")
             + f"{board['artifacts']}"
             + t.dim("  admitted ")
@@ -520,8 +706,11 @@ class App:
             + t.dim(f"  over {b['calls']} model calls")
         )
         if self.harness.stop_reason:
-            print(t.dim("    reason ") + t.grey(self.harness.stop_reason))
-        print(t.dim("    report ") + t.white(str(self.harness.run_dir / "report.md")))
+            print(t.dim("    reason ") + t.grey(clean(self.harness.stop_reason)))
+        if self.dashboard and self.harness.failed and self.last_error:
+            print(t.warning("    " + self.last_error))
+        if self.harness.report_path:
+            print(t.dim("    report ") + t.white(str(self.harness.report_path)))
         print(t.dim("    events ") + t.white(str(self.harness.run_dir / "events.jsonl")))
         print()
 

@@ -29,6 +29,7 @@ only when you understand the above.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -44,7 +45,8 @@ from fractions import Fraction
 
 def register(reg: ToolRegistry, *, enabled: bool = False, workdir: Path | None = None) -> None:
     wd = Path(workdir or Path(tempfile.gettempdir()) / "mycelia-scratch")
-    wd.mkdir(parents=True, exist_ok=True)
+    if enabled:
+        wd.mkdir(parents=True, exist_ok=True)
 
     @reg.add(
         "python_exec",
@@ -69,16 +71,22 @@ def register(reg: ToolRegistry, *, enabled: bool = False, workdir: Path | None =
         requires="restart with --allow-code-exec (read the security note in tools/compute.py first)",
     )
     def python_exec(code: str, timeout_s: int = 10) -> ToolResult:
-        script = wd / "snippet.py"
-        script.write_text(PREAMBLE + "\n" + code, encoding="utf-8")
+        # Never share a script path between workers or inherit provider keys.
+        # The interpreter still has the user's filesystem and network access.
+        env = {k: os.environ[k] for k in ("SystemRoot", "WINDIR") if k in os.environ}
         try:
-            proc = subprocess.run(
-                [sys.executable, "-I", "-S", str(script)],
-                capture_output=True,
-                text=True,
-                timeout=timeout_s,
-                cwd=str(wd),
-            )
+            with tempfile.TemporaryDirectory(dir=wd) as scratch:
+                proc = subprocess.run(
+                    [sys.executable, "-I", "-S", "-"],
+                    input=PREAMBLE + "\n" + code,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=timeout_s,
+                    cwd=scratch,
+                    env=env,
+                )
         except subprocess.TimeoutExpired:
             return ToolResult(
                 ok=False,

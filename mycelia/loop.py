@@ -7,14 +7,13 @@ steering at any moment. One cycle:
     ->  critic gates every artifact  ->  update the frontier
     ->  (periodically) induce and review skills  ->  repeat
 
-There is no terminating condition. Drug discovery has no "done" state, so the
-loop has none either. It stops when you stop it, when the budget runs out, or
-when the frontier is empty and the planner cannot think of anything to open —
-and even then it widens rather than exits.
+Runs end on a stop request, an explicit limit, access failure or sustained
+lack of new source data. The final report is written on every exit path.
 """
 
 from __future__ import annotations
 
+import tempfile
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -24,9 +23,14 @@ from pathlib import Path
 from .agents import Critic, Inducer, Job, Orchestrator, Worker
 from .blackboard import Blackboard
 from .config import Config
-from .llm import Budget, BudgetExhausted, ModelClient
+from .demo import demo_registry
+from .llm import Budget, CallCancelled, ModelClient, ProviderFailure, RunStop
 from .steering import SteeringQueue
 from .tools import ToolRegistry, build_registry
+
+
+def _count(n: int, noun: str) -> str:
+    return f"{n} {noun}{'s' if n != 1 else ''}"
 
 
 @dataclass
@@ -48,16 +52,27 @@ class Harness:
         registry: ToolRegistry | None = None,
         allow_code_exec: bool = False,
     ) -> None:
+        if cfg.demo:
+            if cfg.provider != "mock" or allow_code_exec or registry is not None:
+                raise ValueError("Demo requires mock mode and the offline registry")
+            registry = demo_registry()
         self.cfg = cfg
         self.goal = goal
         self._emit_cb = on_event
 
         stamp = time.strftime("%Y%m%d-%H%M%S")
-        self.run_dir = Path(cfg.run_dir) / stamp
+        Path(cfg.run_dir).mkdir(parents=True, exist_ok=True)
+        self.run_dir = Path(tempfile.mkdtemp(prefix=stamp + "-", dir=cfg.run_dir))
+        self.failed = False
+        self.report_path = None
         self.bb = Blackboard(goal, self.run_dir)
+        self.bb.write_event("configuration", {"provider": cfg.provider, "demo": cfg.demo,
+                                              "model": cfg.model_work, "max_cycles": cfg.max_cycles,
+                                              "stall_cycles": cfg.stall_cycles})
         self.steering = SteeringQueue()
         self.budget = Budget(cfg)
-        self.client = ModelClient(cfg, self.budget)
+        self._stop = threading.Event()
+        self.client = ModelClient(cfg, self.budget, stop=self._stop)
         self.registry = registry or build_registry(
             allow_code_exec=allow_code_exec,
             http_cache=cfg.http_cache,
@@ -69,32 +84,72 @@ class Harness:
         self.critic = Critic(self.client, cfg)
         self.inducer = Inducer(self.client, cfg)
 
-        self._stop = threading.Event()
-        self._pause = threading.Event()
+        self._lock = threading.RLock()
+        self._gate = threading.Condition(self._lock)
+        self._pause = False
+        self._step = False
+        self._phase = "ready"
         self._thread: threading.Thread | None = None
+        self.queued: dict[str, Job] = {}
         self.active: dict[str, Job] = {}
         self.history: list[Job] = []
         self.stop_reason = ""
-        self._lock = threading.RLock()
         self._planner_misses = 0
+        self._next_report = 0.0
 
     # ---------------------------------------------------------------- api
 
-    def start(self) -> None:
-        if self._thread and self._thread.is_alive():
-            return
-        self._thread = threading.Thread(target=self._main, name="mycelia-loop", daemon=True)
-        self._thread.start()
+    def start(self, *, step: bool = False) -> None:
+        with self._gate:
+            if self._thread is not None:
+                return  # A completed run owns a closed log.
+            if step:
+                self._pause = self._step = True
+            self._thread = threading.Thread(target=self._main, name="mycelia-loop", daemon=True)
+            self._thread.start()
 
     def stop(self, reason: str = "operator stopped the run") -> None:
-        self.stop_reason = self.stop_reason or reason
-        self._stop.set()
+        with self._gate:
+            self.stop_reason = self.stop_reason or reason
+            self._stop.set()
+            self._gate.notify_all()
+
+    def _handle_stop(self, exc: RunStop) -> None:
+        if isinstance(exc, ProviderFailure):
+            self.failed = True
+            self._emit("error", str(exc))
+        self.stop(str(exc))
 
     def pause(self) -> None:
-        self._pause.set()
+        with self._gate:
+            self._pause, self._step = True, False
+            self._gate.notify_all()
 
     def resume(self) -> None:
-        self._pause.clear()
+        with self._gate:
+            self._pause = self._step = False
+            self._gate.notify_all()
+
+    def next_cycle(self) -> bool:
+        """Grant one planning turn, only at an actual pause boundary."""
+        with self._gate:
+            if self._phase != "paused" or self._step or not self._pause or self._stop.is_set():
+                return False
+            self._step = True
+            self._gate.notify_all()
+            return True
+
+    def _await_cycle(self) -> bool:
+        with self._gate:
+            if self._pause and not self._step:
+                self._phase = "paused"
+                self._gate.notify_all()
+                self._gate.wait_for(lambda: not self._pause or self._step or self._stop.is_set())
+            if self._stop.is_set():
+                return False
+            self._step = False
+            self._phase = "planning"
+            return True
 
     @property
     def running(self) -> bool:
@@ -102,20 +157,26 @@ class Harness:
 
     @property
     def paused(self) -> bool:
-        return self._pause.is_set()
+        with self._lock:
+            return self._pause
 
     def join(self, timeout: float | None = None) -> None:
         if self._thread:
             self._thread.join(timeout)
 
     def snapshot(self) -> dict:
+        def describe(job: Job) -> dict:
+            return {"id": job.id, "role": job.role, "objective": job.objective,
+                    "steps": job.steps, "status": job.status, "note": job.note,
+                    "elapsed": round(job.elapsed, 1) if job.started else 0}
+
         with self._lock:
             return {
                 "cycle": self.bb.cycle,
-                "active": [
-                    {"id": j.id, "role": j.role, "objective": j.objective, "steps": j.steps}
-                    for j in self.active.values()
-                ],
+                "phase": self._phase,
+                "queued": [describe(j) for j in self.queued.values()],
+                "active": [describe(j) for j in self.active.values()],
+                "recent": [describe(j) for j in reversed(self.history[-25:])],
                 "budget": self.budget.snapshot(),
                 "board": self.bb.stats(),
                 "steering": self.steering.snapshot(),
@@ -146,48 +207,114 @@ class Harness:
 
     def _main(self) -> None:
         try:
+            if self._stop.is_set():
+                return
+            self._phase = "seeding"
             self._emit("boot", f"seeding frontier from goal")
             seeds = self.orch.seed(self.goal)
             self.bb.seed_questions(seeds, origin="seed")
             self._emit("seeded", f"{len(seeds)} opening questions", data={"questions": seeds})
 
-            while not self._stop.is_set():
-                if self._pause.is_set():
-                    time.sleep(0.25)
-                    continue
-                try:
-                    self.budget.check()
-                except BudgetExhausted as exc:
-                    self.stop(str(exc))
-                    break
+            while self._await_cycle():
+                self.budget.check()
                 self._cycle()
+                if self._stop.is_set():
+                    break
+                if self.cfg.max_cycles and self.bb.cycle >= self.cfg.max_cycles:
+                    self.stop("cycle limit reached")
+                    break
+                self.budget.check()
+                # Leave a readable report during long unattended runs, too.
+                if self.paused or time.monotonic() >= self._next_report:
+                    self._save_progress()
                 if self.cfg.cycle_pause:
-                    time.sleep(self.cfg.cycle_pause)
+                    with self._gate:
+                        self._phase = "waiting"
+                        self._gate.wait_for(lambda: self._pause or self._stop.is_set(),
+                                            self.cfg.cycle_pause)
 
-        except BudgetExhausted as exc:
-            self.stop(str(exc))
+        except RunStop as exc:
+            self._handle_stop(exc)
         except Exception as exc:  # noqa: BLE001
+            self.failed = True
             self.stop(f"loop crashed: {type(exc).__name__}: {exc}")
             self._emit("error", f"{type(exc).__name__}: {exc}")
         finally:
+            self._phase = "saving"
             try:
-                path = self.bb.write_report()
-                self._emit("report", str(path))
-            except Exception:
-                pass
-            self.bb.write_event("run_stop", {"reason": self.stop_reason})
-            self.bb.close()
+                self.report_path = self.bb.write_report(provider=self.cfg.provider,
+                                                        budget=self.budget.snapshot(),
+                                                        reason=self.stop_reason)
+                self._emit("report", str(self.report_path))
+            except Exception as exc:
+                self.failed = True
+                self._emit("error", f"Could not save report: {exc}")
+            try:
+                self.bb.write_event("run_stop", {"reason": self.stop_reason,
+                                                 "budget": self.budget.snapshot(), "failed": self.failed})
+            except Exception as exc:
+                self.failed = True
+                self._emit("error", f"Could not finish log: {exc}")
+            finally:
+                self.bb.close()
+            self._phase = "failed" if self.failed else "finished"
             self._emit("stopped", self.stop_reason or "stopped")
+
+    def _save_progress(self) -> None:
+        try:
+            self.bb.write_report(provider=self.cfg.provider, budget=self.budget.snapshot(),
+                                 reason="in progress")
+        except OSError as exc:
+            self._emit("error", f"Could not save progress: {exc}")
+        self._next_report = time.monotonic() + 60
 
     # --------------------------------------------------------------- cycle
 
     def _cycle(self) -> None:
         self.bb.cycle += 1
         cyc = self.bb.cycle
+        self.bb.write_event("cycle_start", {"cycle": cyc})
         self._emit("cycle", f"cycle {cyc}")
+        before = self.bb.observation_count()
+        try:
+            outcome = self._run_batch(cyc)
+        except RunStop as exc:
+            self._handle_stop(exc)
+            outcome = None
+        produced, admitted = outcome or (0, 0)
+        fresh = self.bb.observation_count() - before
+        if not self._stop.is_set():
+            self.bb.stalled_cycles = 0 if fresh else self.bb.stalled_cycles + 1
+        self.bb.write_event("cycle_end", {"cycle": cyc, "admitted": admitted, "new_results": fresh,
+                                          "board": self.bb.stats(), "budget": self.budget.snapshot()})
+        self._emit(
+            "cycle_done",
+            f"Cycle {cyc}  ·  {_count(produced, 'artifact')}  ·  {admitted} admitted  ·  "
+            f"{self.bb.open_count()} open  ·  ${self.budget.spent:.4f} total",
+        )
+        if self._stop.is_set():
+            return
+        limit, stalled = self.cfg.stall_cycles, self.bb.stalled_cycles
+        at_limit = self.cfg.max_cycles and cyc >= self.cfg.max_cycles
+        if (at_limit or (limit and stalled >= limit)) and self.bb.jobs_failed and not self.bb.jobs_done:
+            self.failed = True
+            self.stop("all dispatched jobs failed")
+            return
+        if at_limit:
+            return
+        if limit and stalled >= limit:
+            self.stop(f"no new source data in {_count(stalled, 'cycle')}")
+            return
+        if limit and stalled:
+            self._emit("idle", f"No new source data · automatic stop after {_count(limit - stalled, 'more cycle')}")
+        if outcome and cyc % max(1, self.cfg.induce_every) == 0:
+            self._learn()
 
+    def _run_batch(self, cyc: int) -> tuple[int, int] | None:
         # 1. steering, drained at the turn boundary
         self._serve_asks()
+        if self._stop.is_set():
+            return
         pending = self.steering.drain_pending()
         for d in pending:
             self._emit("steer_applied", d.render())
@@ -196,8 +323,7 @@ class Harness:
             n = self.bb.reprioritise(focus.text)
             self._emit(
                 "focus",
-                f"'{focus.text}' — {n} open question(s) matched and boosted"
-                + ("" if n else "; none matched yet, so new work will be steered instead"),
+                f"{focus.text}  ·  " + (_count(n, "question") + " boosted" if n else "pinned for planning"),
             )
         steering_block = self.steering.prompt_block(pending)
 
@@ -210,13 +336,15 @@ class Harness:
             jobs, rationale, new_qs, retire = self.orch.plan(
                 self.bb, steering_block, self.cfg.jobs_per_cycle, budget_note
             )
-        except BudgetExhausted:
+        except RunStop:
             raise
         except Exception as exc:  # noqa: BLE001
             self._emit("error", f"planner failed: {type(exc).__name__}: {exc}")
-            time.sleep(2.0)
-            return
+            jobs, rationale, new_qs, retire = [], "", [], []
+            self._stop.wait(2)
 
+        if self._stop.is_set():
+            return
         if rationale:
             self._emit("plan", rationale, data={"jobs": len(jobs)})
         if new_qs:
@@ -249,123 +377,114 @@ class Harness:
                     ],
                     origin="widen",
                 )
-                time.sleep(1.0)
+                self._stop.wait(1.0)
                 return
         else:
             self._planner_misses = 0
 
-        # Attach jobs to open questions so the frontier actually drains.
-        # Fallback jobs already carry a question id; mark those claimed in place
-        # and only draw fresh questions for the rest.
-        with self._lock:
-            for job in jobs:
-                if job.question_id:
-                    q = self.bb.frontier.get(job.question_id)
-                    if q and q.status == "open":
-                        q.status = "claimed"
-        unattached = [j for j in jobs if not j.question_id]
-        for job, q in zip(unattached, self.bb.claim_questions(len(unattached))):
-            job.question_id = q.id
+        # Only explicitly assigned work may resolve a question.
+        for job in jobs:
+            if job.question_id and not self.bb.claim_question(job.question_id):
+                job.question_id = ""
 
         # 3. run in parallel
-        self._emit("dispatch", f"{len(jobs)} job(s) on {self.cfg.max_workers} workers")
+        with self._lock:
+            self._phase = "working"
+            self.queued.update((job.id, job) for job in jobs)
+        self._emit("dispatch", f"{_count(len(jobs), 'job')}  ·  "
+                   f"{_count(min(len(jobs), self.cfg.max_workers), 'worker')} assigned")
         produced: list = []
         with ThreadPoolExecutor(max_workers=self.cfg.max_workers) as pool:
-            futures = {}
-            for job in jobs:
-                job.status = "running"
-                job.started = time.time()
-                with self._lock:
-                    self.active[job.id] = job
-                self._emit("job_start", job.objective, job=job)
-                futures[pool.submit(self._run_job, job)] = job
+            futures = {pool.submit(self._execute_job, job): job for job in jobs}
 
             for fut in as_completed(futures):
                 job = futures[fut]
                 try:
                     arts = fut.result()
-                except BudgetExhausted as exc:
-                    job.status = "failed"
-                    job.note = "budget exhausted"
-                    self.stop(str(exc))
+                except RunStop as exc:
+                    # _execute_job already stopped dispatch before releasing this worker.
+                    job.status = "cancelled" if isinstance(exc, CallCancelled) else "failed"
+                    job.note = str(exc)
                     arts = []
                 except Exception as exc:  # noqa: BLE001
                     job.status = "failed"
                     job.note = f"{type(exc).__name__}: {exc}"
                     arts = []
-                job.ended = time.time()
+                if job.status == "running":
+                    job.status = "done"
                 with self._lock:
-                    self.active.pop(job.id, None)
                     self.history.append(job)
-                if job.status == "failed":
+                    del self.history[:-100]
+                self.bb.write_event("job_end", {"cycle": cyc, "id": job.id, "role": job.role,
+                                               "question": job.question_id, "status": job.status,
+                                               "steps": job.steps, "artifacts": job.artifacts})
+                if job.status == "cancelled":
+                    self.bb.jobs_cancelled += 1
+                    self._emit("job_cancelled", job.note, job=job)
+                elif job.status == "failed":
                     self.bb.jobs_failed += 1
                     if job.question_id:
                         self.bb.release_question(job.question_id)
                     self._emit("job_fail", job.note, job=job)
                 else:
-                    job.status = "done"
                     self.bb.jobs_done += 1
                     produced.extend(arts)
-                    self._emit(
-                        "job_done",
-                        f"{len(arts)} artifact(s) in {job.elapsed:.1f}s, {job.steps} tool call(s)",
-                        job=job,
-                    )
+                    result = job.note if job.note and not arts else _count(len(arts), "artifact")
+                    self._emit("job_done", f"{result}  ·  {_count(job.steps, 'tool call')}  ·  "
+                               f"{job.elapsed:.1f}s", job=job)
 
         # 4. critic gates everything
-        admitted = 0
+        self._phase = "reviewing"
+        admitted_ids = set()
         for art in produced:
             if self._stop.is_set():
                 break
             try:
                 verdict, score, reason = self.critic.judge(art, self.bb)
-            except BudgetExhausted as exc:
-                self.stop(str(exc))
+            except RunStop as exc:
+                self._handle_stop(exc)
                 break
             except Exception as exc:  # noqa: BLE001
                 verdict, score, reason = "defer", 0.2, f"critic error: {exc}"
             self.bb.set_verdict(art.id, verdict, reason, score)
-            admitted += verdict == "admit"
+            if verdict == "admit":
+                admitted_ids.add(art.id)
             self._emit(
                 "verdict",
                 f"{art.id} {verdict} ({score:.2f}) — {reason}",
-                data={"verdict": verdict, "artifact": art.id},
+                data={"verdict": verdict, "artifact": art.id, "title": art.title,
+                      "score": score, "reason": reason},
             )
 
         # 5. frontier bookkeeping
         for job in jobs:
             if not job.question_id:
                 continue
-            if job.status == "done" and job.artifacts:
+            if job.status == "done" and admitted_ids.intersection(job.artifacts):
                 self.bb.close_question(job.question_id, f"answered by {job.id}")
             else:
                 self.bb.release_question(job.question_id)
 
-        self._emit(
-            "cycle_done",
-            f"cycle {cyc}: {len(produced)} artifact(s), {admitted} admitted, "
-            f"${self.budget.spent:.3f} spent, {self.bb.open_count()} question(s) open",
-        )
+        return len(produced), len(admitted_ids)
 
-        # 6. skill induction
-        if cyc % max(1, self.cfg.induce_every) == 0:
-            try:
-                skills = self.inducer.induce(self.history, self.bb)
-            except BudgetExhausted as exc:
-                self.stop(str(exc))
-                return
-            except Exception as exc:  # noqa: BLE001
-                self._emit("error", f"induction failed: {exc}")
-                skills = []
-            for s in skills:
-                self._emit("skill", f"{s.get('name')}: when {s.get('condition')} → {s.get('action')}")
-            if self.inducer.proposed and not skills:
-                self._emit(
-                    "skill_none",
-                    f"induction proposed {self.inducer.proposed} skill(s) so far, "
-                    f"{self.inducer.rejected} rejected by review",
-                )
-
+    def _learn(self) -> None:
+        self._phase = "learning"
+        try:
+            skills = self.inducer.induce(self.history, self.bb)
+        except RunStop as exc:
+            self._handle_stop(exc)
+            return
+        except Exception as exc:  # noqa: BLE001
+            self._emit("error", f"induction failed: {exc}")
+            skills = []
+        for s in skills:
+            self._emit("skill", f"{s.get('name')}: when {s.get('condition')} → {s.get('action')}")
+        if self.inducer.proposed and not skills:
+            self._emit(
+                "skill_none",
+                f"induction proposed {self.inducer.proposed} skill(s) so far, "
+                f"{self.inducer.rejected} rejected by review",
+            )
     # ------------------------------------------------------------------
 
     # Keyword → role routing for the model-free fallback path. Crude on
@@ -397,9 +516,7 @@ class Harness:
 
     def _jobs_from_frontier(self, n: int) -> list[Job]:
         """Deterministic job construction. No model call, so it cannot fail."""
-        with self._lock:
-            opens = [q for q in self.bb.frontier.values() if q.status == "open"]
-        opens.sort(key=lambda q: (-q.priority, q.opened))
+        opens = self.bb.open_questions()
         focus = self.steering.focus()
         jobs: list[Job] = []
         for q in opens[:n]:
@@ -416,16 +533,39 @@ class Harness:
             )
         return jobs
 
+    def _execute_job(self, job: Job):
+        # Start the clock when the executor actually gives the job a worker.
+        with self._lock:
+            self.queued.pop(job.id)
+            if self._stop.is_set():
+                job.status, job.note = "cancelled", "stopped before dispatch"
+                return []
+            job.status = "running"
+            job.started = time.time()
+            self.active[job.id] = job
+        try:
+            self._emit("job_start", job.objective, job=job)
+            return self._run_job(job)
+        except RunStop as exc:
+            self._handle_stop(exc)
+            raise
+        finally:
+            with self._lock:
+                job.ended = time.time()
+                self.active.pop(job.id)
+
     def _run_job(self, job: Job):
         def on_event(j: Job, kind: str, text: str) -> None:
             self._emit(f"job_{kind}", text, job=j)
 
-        return self.worker.run(job, self.bb, on_event=on_event)
+        return self.worker.run(job, self.bb, on_event=on_event, stopped=self._stop.is_set)
 
     def _serve_asks(self) -> None:
         for d in self.steering.drain_asks():
             try:
                 ans = self.orch.answer(self.bb, d.text)
+            except RunStop:
+                raise
             except Exception as exc:  # noqa: BLE001
                 ans = f"(could not answer: {exc})"
             self._emit("ask_answer", ans, data={"question": d.text})

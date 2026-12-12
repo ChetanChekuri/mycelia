@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#03050a">
+  <meta name="description" content="Mycelia is a private research platform for computational drug discovery. Follow three agents through a simulated search and try the research console.">
+  <title>Mycelia — AI agents for drug discovery</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+  <script defer src="console.js"></script>
+  <script defer src="field.js"></script>
+  <script defer src="film.js"></script>
+</head>
+<body id="top">
+  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.6"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
+    <symbol id="collapse" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+  </svg>
+  <a class="skip" href="#console">Skip to the mock console</a>
+  <main>
+    <div class="story" id="story">
+      <div id="console" tabindex="-1"></div>
+      <div class="stage" id="stage" role="region" aria-label="Interactive walkthrough of Mycelia">
+        <canvas id="space" aria-hidden="true"></canvas>
+        <header>
+          <a class="brand" href="#top"><img src="mark.svg" alt="">Mycelia</a>
+          <nav aria-label="Main">
+            <a href="#console">Try console</a>
+            <a href="#faq">FAQ</a>
+            <button class="access" id="access-button">Private access <svg aria-hidden="true"><use href="#out"/></svg></button>
+          </nav>
+        </header>
+        <div class="frames">
+          <section class="frame centered intro" data-title="Introduction">
+            <div class="orb" id="origin" aria-hidden="true"></div>
+            <h1>Meet Mycelia<span>.</span></h1>
+            <p>Your AI research team for drug discovery.</p>
+          </section>
+          <section class="frame duo interview" data-title="The question" inert>
+            <div class="copy">
+              <div class="eyebrow"><span class="wave"></span>Researcher · Simulation</div>
+              <h2 id="question">“Is there clinical evidence for this Crohn’s disease target?”</h2>
+              <div class="reply">
+                <div class="eyebrow"><img src="mark.svg" alt="">Mycelia</div>
+                <p>I’ll compare the papers, protein records and trial registry.</p>
+              </div>
+            </div>
+            <div id="listener" class="orb"></div>
+          </section>
+          <section class="frame dispatch" data-title="The team" inert>
+            <div class="dispatch-heading">
+              <div id="team-title">
+                <h2>One question. Three agents.</h2>
+                <p>Each agent searches a different source at the same time.</p>
+              </div>
+              <div id="checks-title">
+                <h2>What did they find?</h2>
+                <p>Choose an agent to see its question and the record it found.</p>
+              </div>
+            </div>
+            <div class="agents">
+              <button class="agent" aria-haspopup="dialog">
+                <span class="seed" id="seed-0"></span>
+                <span class="role"><strong>Literature</strong><span>PubMed</span><span class="task">Checking citations</span><span class="bar"><i></i></span></span>
+              </button>
+              <button class="agent" aria-haspopup="dialog">
+                <span class="seed" id="seed-1"></span>
+                <span class="role"><strong>Targets</strong><span>UniProt</span><span class="task">Matching identifiers</span><span class="bar"><i></i></span></span>
+              </button>
+              <button class="agent" aria-haspopup="dialog">
+                <span class="seed" id="seed-2"></span>
+                <span class="role"><strong>Clinical trials</strong><span>ClinicalTrials.gov</span><span class="task">Checking outcomes</span><span class="bar"><i></i></span></span>
+              </button>
+            </div>
+          </section>
+          <section class="frame centered audit" data-title="Review" inert>
+            <div id="reviewer" class="orb"></div>
+            <h2>What holds up?</h2>
+            <p>The agents report back. Mycelia checks each claim against its source before it can guide the next search.</p>
+          </section>
+          <section class="frame duo report" data-title="The findings" inert>
+            <div class="holder"><div class="orb" id="archive"></div></div>
+            <div class="copy">
+              <div class="eyebrow">Simulated report &nbsp; / &nbsp; Cycle 01</div>
+              <h2>Only the citations <br>check out.</h2>
+              <div class="outcomes">
+                <button data-result="0"><span>Citations</span><small class="admit">Admitted</small><svg><use href="#out"/></svg></button>
+                <button data-result="2"><span>Trial outcomes</span><small class="defer">Deferred</small><svg><use href="#out"/></svg></button>
+                <button data-result="1"><span>Protein link</span><small class="reject">Rejected</small><svg><use href="#out"/></svg></button>
+              </div>
+              <p>The trial lists planned outcomes. We still need results.</p>
+            </div>
+          </section>
+          <section class="frame console-scene" data-title="The console" inert>
+            <h2>Watch Mycelia work.</h2>
+            <div class="terminal" role="region" aria-label="Mock Mycelia research console">
+              <div class="term-title">
+                <div class="orb" id="guide" aria-hidden="true"><img src="terminal-mark.svg" alt=""></div>
+                <strong>Mycelia</strong><span class="term-mode">Mock console</span>
+                <span id="run-state" role="status">Ready</span>
+              </div>
+              <div class="term-workspace">
+                <div class="transcript" id="output" role="log" aria-label="Console output" tabindex="0" aria-relevant="additions"></div>
+                <div class="term-summary" role="group" aria-label="Simulated run summary">
+                  <div class="term-metrics">
+                    <span>Cycle <b id="term-cycle">01</b></span>
+                    <span>Workers <b id="term-workers">0/3</b></span>
+                    <span title="Simulated spend">Spend <b>$0.000</b></span>
+                  </div>
+                  <div class="term-decisions" role="group" aria-label="Inspect decisions">
+                    <button class="admit" data-verdict="admit">Admitted <b>0</b></button>
+                    <button class="defer" data-verdict="defer">Deferred <b>0</b></button>
+                    <button class="reject" data-verdict="reject">Rejected <b>0</b></button>
+                  </div>
+                </div>
+              </div>
+              <form id="prompt" autocomplete="off">
+                <label for="command">❯</label>
+                <input id="command" aria-label="Enter a console command" placeholder="Try “trial results”" spellcheck="false" autocapitalize="off" maxlength="180" enterkeyhint="send">
+                <span id="term-hint">↑ ↓ history</span>
+                <button aria-label="Send command"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+              </form>
+            </div>
+            <div class="shortcuts" id="shortcuts" role="group" aria-label="Try a console command">
+              <button>/findings</button>
+              <button>/status</button>
+              <button id="term-pause">/pause</button>
+            </div>
+          </section>
+        </div>
+
+        <nav id="rail" aria-label="Story chapters"></nav>
+        <div class="transport">
+          <button id="sound" aria-pressed="false"><span class="wave"></span><span>Sound off</span></button>
+          <button id="advance"><span>Scroll to explore</span><svg><use href="#arrow"/></svg></button>
+          <div class="player">
+            <button id="auto"><svg><use href="#play"/></svg><span>Play story</span></button>
+            <button id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen"><svg><use href="#expand"/></svg></button>
+          </div>
+        </div>
+        <div class="timeline"><div id="progress"></div></div>
+      </div>
+    </div>
+    <dialog id="detail" aria-labelledby="detail-heading">
+      <button id="close-detail" aria-label="Close"><svg><use href="#plus"/></svg></button>
+      <div class="eyebrow" id="detail-type"></div>
+      <h2 id="detail-heading"></h2>
+      <p id="detail-text"></p>
+      <div id="detail-extra"></div>
+      <a href="#console" id="detail-link"><span>Try the console</span> <svg><use href="#arrow"/></svg></a>
+    </dialog>
+    <section class="wrap" id="faq">
+      <div class="kicker reveal">Frequently asked questions</div>
+      <h2 class="reveal">About Mycelia.</h2>
+      <details id="access"><summary>How can I access Mycelia?</summary><p>Mycelia is in private preview. The full research environment is available by invitation. If you already have access, use your team’s setup instructions. You can <a href="#console">try the mock console</a> here without an account.</p></details>
+      <details><summary>Which sources can agents search?</summary><p>Agents can search PubMed and Europe PMC for papers, ClinicalTrials.gov for trials, and resources including Open Targets, UniProt, ChEMBL, PubChem and the Protein Data Bank.</p></details>
+      <details><summary>Can I change direction during a run?</summary><p>Yes. Pin a topic, add a constraint or ask a question about existing evidence. The planner takes your input into account at the next cycle.</p></details>
+      <details><summary>Is the console running live research?</summary><p>This browser demo uses simulated records. Commands only affect this page, and reloading clears the session. The full harness produces computational hypotheses that require independent review.</p></details>
+    </section>
+  </main>
+  <footer><div class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="30" alt="">Mycelia</a><small>© 2026 Mycelia. All rights reserved.</small><a href="#top">Back to top ↑</a></div></footer>
+</body></html>

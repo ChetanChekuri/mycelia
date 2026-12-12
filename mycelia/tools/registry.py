@@ -12,6 +12,9 @@ Two findings from the published post-mortems drive this file:
 
 from __future__ import annotations
 
+import hashlib
+import json
+import math
 import time
 import traceback
 from dataclasses import dataclass, field
@@ -40,6 +43,14 @@ class ToolResult:
     #: this to stop an empty search being laundered into a finding, which is
     #: a failure no amount of model quality fixes.
     empty: bool = False
+
+    def fingerprint(self) -> str:
+        """Identify the returned content independently of query wording and runtime."""
+        if not self.ok or self.empty or not (self.summary.strip() or self.data):
+            return ""
+        payload = (self.tool, self.source, self.summary.strip(), self.data)
+        raw = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+        return hashlib.sha256(raw.encode()).hexdigest()
 
     def for_model(self) -> str:
         """What the worker sees. Deliberately terse."""
@@ -141,6 +152,9 @@ def validate(schema: dict, args: dict) -> tuple[dict, list[str]]:
             continue
 
         if typ == "integer" or typ == "number":
+            if isinstance(val, bool) or (isinstance(val, float) and not math.isfinite(val)):
+                problems.append(f"{key!r} must be a finite {typ}")
+                continue
             lo, hi = meta.get("minimum"), meta.get("maximum")
             if lo is not None and val < lo:
                 val = lo

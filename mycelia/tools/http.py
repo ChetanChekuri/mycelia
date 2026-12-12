@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tempfile
 import threading
 import time
 import urllib.error
@@ -37,6 +38,7 @@ _RATE: dict[str, float] = {
 _DEFAULT_RATE = 0.2
 
 _last_hit: dict[str, float] = {}
+_host_locks: dict[str, threading.Lock] = {}
 _rate_lock = threading.Lock()
 
 
@@ -54,11 +56,23 @@ def configure(cache: bool = True) -> None:
 def _throttle(host: str) -> None:
     gap = _RATE.get(host, _DEFAULT_RATE)
     with _rate_lock:
-        last = _last_hit.get(host, 0.0)
-        wait = gap - (time.time() - last)
+        lock = _host_locks.setdefault(host, threading.Lock())
+    with lock:
+        wait = gap - (time.monotonic() - _last_hit.get(host, 0))
         if wait > 0:
             time.sleep(wait)
-        _last_hit[host] = time.time()
+        _last_hit[host] = time.monotonic()
+
+
+def _save_cache(path: Path, raw: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as draft:
+        tmp = Path(draft.name)
+    try:
+        tmp.write_text(raw, encoding="utf-8")
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def _cache_path(key: str) -> Path:
@@ -128,8 +142,7 @@ def _fetch(
             data = json.loads(raw)
             if _cache_enabled:
                 try:
-                    cp.parent.mkdir(parents=True, exist_ok=True)
-                    cp.write_text(raw, encoding="utf-8")
+                    _save_cache(cp, raw)
                 except Exception:
                     pass
             return data
@@ -143,12 +156,14 @@ def _fetch(
                 except Exception:
                     pass
                 raise HttpError(f"HTTP {exc.code} for {url} {detail}") from exc
-            time.sleep(1.2 * (2**attempt))
+            if attempt + 1 < retries:
+                time.sleep(1.2 * (2**attempt))
         except json.JSONDecodeError as exc:
             raise HttpError(f"non-JSON response from {url}") from exc
         except Exception as exc:  # timeouts, DNS, resets
             last = exc
-            time.sleep(1.0 * (2**attempt))
+            if attempt + 1 < retries:
+                time.sleep(1.0 * (2**attempt))
 
     raise HttpError(f"{url} failed after {retries} attempts: {last}")
 

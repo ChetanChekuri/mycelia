@@ -68,7 +68,7 @@ class Config:
     # --- model routing -------------------------------------------------
     provider: str = "mock"
     base_url: str = ""
-    api_key: str = ""
+    api_key: str = field(default="", repr=False)
     # Three roles, so you can route the planner to something smarter than
     # the workers if you want. Default: same cheap model everywhere.
     model_plan: str = ""
@@ -85,6 +85,9 @@ class Config:
     max_job_steps: int = 8          # tool calls allowed inside one job
     max_tool_strikes: int = 2       # malformed/failed calls before the job dies
     induce_every: int = 3           # cycles between skill-induction passes
+    max_cycles: int | None = None
+    stall_cycles: int = 5        # consecutive cycles without fresh source data, 0 disables
+    demo: bool = False
     cycle_pause: float = 0.0        # seconds between cycles, for rate limits
 
     # --- money ---------------------------------------------------------
@@ -155,5 +158,5 @@ class Config:
         d = asdict(self)
         d["run_dir"] = str(self.run_dir)
         if d["api_key"]:
-            d["api_key"] = d["api_key"][:6] + "…"
+            d["api_key"] = "[redacted]"
         return d

@@ -9,16 +9,18 @@ Three jobs:
   3. Maintain the frontier: the open questions that make the loop perpetual.
      Jobs do not end the run, they mutate the frontier.
 
-Everything is append-only on disk (JSONL) so a run is fully reconstructible.
+An append-only JSONL log records questions, artifacts and review decisions.
 """
 
 from __future__ import annotations
 
+import hashlib
 import itertools
 import json
 import threading
 import time
 from dataclasses import asdict, dataclass, field
+from itertools import islice
 from pathlib import Path
 
 _ids = itertools.count(1)
@@ -36,6 +38,7 @@ class Provenance:
     source: str = ""           # URL / accession / DOI
     at: float = field(default_factory=time.time)
     note: str = ""
+    result_hash: str = ""
 
     @property
     def grounded(self) -> bool:
@@ -98,11 +101,16 @@ class Blackboard:
         self._lock = threading.RLock()
 
         self.artifacts: dict[str, Artifact] = {}
+        self._claims: dict[bytes, str] = {}
+        self._observations: set[str] = set()
+        self.repeats = 0
+        self.stalled_cycles = 0
         self.frontier: dict[str, Question] = {}
         self.skills: list[dict] = []
         self.cycle = 0
         self.jobs_done = 0
         self.jobs_failed = 0
+        self.jobs_cancelled = 0
         self.started = time.time()
         self._summary = ""
         self._log = (self.run_dir / "events.jsonl").open("a", encoding="utf-8")
@@ -112,7 +120,7 @@ class Blackboard:
     # ------------------------------------------------------------- events
 
     def write_event(self, kind: str, payload: dict) -> None:
-        rec = {"at": round(time.time(), 3), "kind": kind, **payload}
+        rec = {**payload, "at": round(time.time(), 3), "kind": kind}
         with self._lock:
             self._log.write(json.dumps(rec, default=str) + "\n")
             self._log.flush()
@@ -142,10 +150,22 @@ class Blackboard:
             self.write_event("question_open", {"id": q.id, "text": q.text, "origin": origin})
         return made
 
+    def open_questions(self) -> list[Question]:
+        with self._lock:
+            return sorted((q for q in self.frontier.values() if q.status == "open"),
+                          key=lambda q: (-q.priority, q.opened))
+
+    def claim_question(self, qid: str) -> bool:
+        with self._lock:
+            q = self.frontier.get(qid)
+            if not q or q.status != "open":
+                return False
+            q.status = "claimed"
+            return True
+
     def claim_questions(self, n: int) -> list[Question]:
         with self._lock:
-            opens = [q for q in self.frontier.values() if q.status == "open"]
-            opens.sort(key=lambda q: (-q.priority, q.opened))
+            opens = self.open_questions()
             taken = opens[:n]
             for q in taken:
                 q.status = "claimed"
@@ -186,10 +206,36 @@ class Blackboard:
 
     # --------------------------------------------------------- artifacts
 
+    def add_once(self, art: Artifact) -> Artifact | None:
+        """Keep one copy of a repeated claim backed by an identical tool result."""
+        p = art.provenance
+        if not p.grounded or not p.result_hash:
+            return self.add(art)
+        data = {k: v for k, v in art.data.items() if k != "claimed_confidence"}
+        claim = (art.kind, art.title, data, p.result_hash)
+        key = hashlib.sha256(json.dumps(claim, sort_keys=True, default=str).encode()).digest()
+        # Two concurrent workers can finish the same lookup at the same time.
+        with self._lock:
+            previous = self._claims.get(key)
+            if previous is not None:
+                self.repeats += 1
+                self.write_event("artifact_repeat", {"original": previous, "job": art.job_id,
+                                                     "cycle": self.cycle})
+                return None
+            self.add(art)
+            self._claims[key] = art.id
+            return art
+
+    def observation_count(self) -> int:
+        with self._lock:
+            return len(self._observations)
+
     def add(self, art: Artifact) -> Artifact:
         with self._lock:
             self.artifacts[art.id] = art
-        self.write_event("artifact", art.to_json())
+        payload = art.to_json()
+        payload["artifact_kind"] = payload.pop("kind")
+        self.write_event("artifact", payload)
         return art
 
     def set_verdict(self, aid: str, verdict: str, reason: str, score: float = 0.0) -> None:
@@ -200,6 +246,9 @@ class Blackboard:
             art.verdict = verdict
             art.verdict_reason = reason
             art.score = score
+            if (verdict in ("admit", "defer") and art.provenance.grounded
+                    and art.provenance.result_hash and not art.data.get("from_empty_result")):
+                self._observations.add(art.provenance.result_hash)
         self.write_event(
             "verdict", {"id": aid, "verdict": verdict, "reason": reason, "score": score}
         )
@@ -207,6 +256,15 @@ class Blackboard:
     def by_verdict(self, verdict: str) -> list[Artifact]:
         with self._lock:
             return [a for a in self.artifacts.values() if a.verdict == verdict]
+
+    def recent_artifacts(self, count: int | None = None) -> list[Artifact]:
+        """Newest first, without copying the whole board on each screen refresh."""
+        with self._lock:
+            return list(islice(reversed(self.artifacts.values()), count))
+
+    def get_artifact(self, aid: str) -> Artifact | None:
+        with self._lock:
+            return self.artifacts.get(aid)
 
     def admitted(self) -> list[Artifact]:
         return sorted(self.by_verdict("admit"), key=lambda a: -a.score)
@@ -294,6 +352,9 @@ class Blackboard:
             return {
                 "cycle": self.cycle,
                 "artifacts": len(self.artifacts),
+                "distinct_results": len(self._observations),
+                "repeats": self.repeats,
+                "stalled_cycles": self.stalled_cycles,
                 "verdicts": verdicts,
                 "frontier_open": sum(
                     1 for q in self.frontier.values() if q.status == "open"
@@ -302,13 +363,19 @@ class Blackboard:
                 "skills": len(self.skills),
                 "jobs_done": self.jobs_done,
                 "jobs_failed": self.jobs_failed,
+                "jobs_cancelled": self.jobs_cancelled,
                 "elapsed_s": round(time.time() - self.started, 1),
             }
 
-    def write_report(self) -> Path:
+    def write_report(self, *, provider="", budget=None, reason="") -> Path:
+        with self._lock:
+            return self._write_report(provider, budget, reason)
+
+    def _write_report(self, provider, budget, reason) -> Path:
         adm = self.admitted()
         cands = self.candidates()
         st = self.stats()
+        state_label = "Run status" if reason in ("snapshot", "in progress") else "Stop reason"
         lines = [
             "# Mycelia run report",
             "",
@@ -316,6 +383,17 @@ class Blackboard:
             "",
             f"Cycles: {st['cycle']} · artifacts: {st['artifacts']} · "
             f"skills induced: {st['skills']} · elapsed: {st['elapsed_s']}s",
+            "",
+            *(["> **Simulation** · Mock reasoning and verdicts. Do not use as evidence.", ""]
+              if provider == "mock" else []),
+            *([f"**Provider** {provider} · **Estimated spend** ${budget['spent_usd']:.4f} "
+               f"· **Model calls** {budget['calls']} · **{state_label}** {reason}", ""] if budget else []),
+            f"**Jobs** {st['jobs_done']} completed · {st['jobs_failed']} failed · "
+            f"{st['jobs_cancelled']} cancelled · "
+            f"{st['frontier_open']} open questions",
+            "",
+            f"**Distinct results supporting admitted or deferred claims** {st['distinct_results']}"
+            f" · **Repeats skipped** {st['repeats']} · **Cycles since new data** {st['stalled_cycles']}",
             "",
             "## Admitted findings",
             "",
@@ -329,6 +407,7 @@ class Blackboard:
                     f"{a.data.get('summary') or a.data.get('text') or json.dumps(a.data, default=str)}",
                     "",
                     f"- score: {a.score:.2f}",
+                    f"- review: {a.verdict_reason}",
                     f"- tool: `{a.provenance.tool or 'none'}`"
                     f"{'  **(ungrounded)**' if not a.provenance.grounded else ''}",
                     f"- source: {src}",
@@ -336,6 +415,13 @@ class Blackboard:
                 ]
         else:
             lines += ["_None admitted._", ""]
+
+        other = [a for state in ("defer", "reject", "pending") for a in self.by_verdict(state)]
+        if other:
+            lines += ["## Other review decisions", ""]
+            for a in other:
+                lines.append(f"- **{a.verdict}** `{a.id}` {a.title} — {a.verdict_reason or 'Not reviewed'}")
+            lines.append("")
 
         if cands:
             lines += ["## Candidate molecules", "", "| id | name | SMILES | score | verdict |", "|---|---|---|---|---|"]
@@ -365,5 +451,7 @@ class Blackboard:
             "",
         ]
         path = self.run_dir / "report.md"
-        path.write_text("\n".join(lines), encoding="utf-8")
+        draft = path.with_suffix(".md.tmp")
+        draft.write_text("\n".join(lines), encoding="utf-8")
+        draft.replace(path)
         return path

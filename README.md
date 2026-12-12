@@ -1,29 +1,56 @@
 # Mycelia
 
-A perpetual, steerable agent harness for computational drug discovery.
+A multi-agent harness for computational drug discovery.
 
-You give it one goal. It opens a frontier of research questions, runs them in
-parallel across public biomedical databases with cheap models, gates every
-result through a verifier, and keeps going until you stop it. You steer it
-mid-run without restarting.
+Give Mycelia a goal. It opens questions, assigns parallel jobs, reviews the
+results and writes a report. Runs continue until they reach a configured
+limit or you stop them. You can leave a run alone or add directions as it works.
 
-**Working name — check trademark availability before using it publicly.**
-
----
+**Private software.** Access and redistribution require authorization.
+See [LICENSE](LICENSE) and the [engineering review](docs/REVIEW.md).
 
 ## Quickstart
 
-No dependencies. Python 3.10+. On this machine the interpreter is `py`.
+Use Python 3.10+ from the project directory. On Windows, substitute `py` for `python3`.
+Try the offline walkthrough with synthetic records and simulated reasoning.
 
-```powershell
-py -m mycelia --provider mock "find a tractable small-molecule target for Crohn disease"
+```sh
+python3 -m mycelia --demo
 ```
 
-The mock provider needs no API key. The control flow, the tool registry and the
-database calls are all real; only the reasoning is fake. It is there so you can
-watch the loop work before spending anything.
+The demo checks three sample records, automatically revisits one unresolved
+question, saves a report and exits. The sample stays unchanged, so the recheck
+adds no duplicate findings. No API key or network connection is needed.
+For a single pass, add `--cycles 1`. To pause between passes, add `--step`.
 
-With a real cheap model:
+![Mycelia automatically following up on a sample record](docs/terminal-activity.png)
+
+[Command menu](docs/terminal-commands.png) · [Finding selection](docs/terminal-findings.png)
+
+Open [the website](web/index.html) directly, or serve only the web directory
+with `python3 -m http.server 8020 --bind 127.0.0.1 -d web`. Scroll through the
+walkthrough, use the arrow keys, or select **Play story** for a guided demo.
+**Try console** jumps to the mock terminal. Watch both passes, select
+**/findings** and click a record ID, or type `trial results` to recheck it.
+The website uses a fixed sample in memory. It never connects to the Python
+harness, reads run logs or starts external research.
+
+To use real public database tools with mock reasoning, run
+
+```sh
+python3 -m mycelia --provider mock --cycles 2 "review the evidence for Crohn disease"
+```
+
+Without `--cycles`, a normal run has no fixed cycle count. By default it
+stops after **five consecutive cycles without new source data**. Set
+`--stall-cycles N` to change that threshold or `--stall-cycles 0` to disable
+it. Use `/quit` to stop after in-flight calls finish. Mock findings and
+verdicts are simulations.
+For paid providers, `--budget` is an estimated stopping threshold.
+Pricing depends on your configuration and usage reported by the provider.
+Concurrent calls can exceed the threshold.
+
+For a configured model provider on Windows, run
 
 ```powershell
 $env:DEEPSEEK_API_KEY = "sk-..."
@@ -42,7 +69,7 @@ Providers: `mock`, `deepseek`, `groq`, `together`, `openrouter`, `openai`,
 
 ### Installing it
 
-Running from a clone needs no install at all. To put `mycelia` on your PATH:
+Running from the private checkout requires no installation. To put `mycelia` on your PATH:
 
 ```powershell
 py -m pip install -e .
@@ -58,29 +85,36 @@ back to their own parser when it is absent.
 py -m unittest discover -s tests
 ```
 
-58 tests, no network, under a second. They cover argument validation, the
-steering queue's ordering guarantees, JSON salvage from sloppy model output,
-and the critic's deterministic gates.
+The offline suite covers terminal layout and input, automatic reporting,
+worker counts, cancellation, steering, budget stops and review decisions.
+The optional browser console checks run with `node --test tests/console.test.cjs`.
 
 ---
 
-## Steering it while it runs
+## During a run
 
-Type at any time. Input is queued and applied at the next cycle boundary, so it
-never lands mid-tool-call and never gets lost.
+The terminal accepts plain text. A direction applies to the next cycle if
+one remains. In the offline demo, try `citations` to change the follow-up.
+Leave the prompt empty to keep working automatically.
 
-| you type | effect |
+Type `/` to open the menu. Select with the arrow keys and press Enter.
+Tab completes a command. Esc goes back.
+
+| Control | Action |
 |---|---|
-| `any text` | a nudge, consumed by the next planning turn |
-| `/focus <subject>` | pins the frontier; matching questions are boosted, others decay |
-| `/constrain <rule>` | a standing rule injected into every future prompt |
-| `/ask <question>` | answered from the blackboard only, without disturbing the loop |
-| `/pause` `/resume` | hold at the next cycle boundary |
-| `/status` | cycles, jobs, spend, critic stats, in-flight work |
-| `/board` `/cands` `/skills` `/questions` | the record so far |
-| `/tools` | what each role can see |
-| `/report` | write `report.md` now |
-| `/quit` | stop and write the report |
+| `/findings` | Select a record with ↑ or ↓. Press Enter for the source and review. |
+| `/status` | View progress, worker counts and estimated spend. |
+| `/pause` or `/resume` | Hold after the current cycle or continue automatically. |
+| `/quit` | Stop, finish in-flight calls and save the report. |
+
+Press **?** for shortcuts. **F1** through **F4** switch between activity,
+workers, findings and questions. **PgUp** and **PgDn** scroll. While paused,
+`/next` runs one cycle. Use `/help all` for advanced commands and
+`mycelia --help-all` for all startup options.
+
+The dashboard needs an interactive UTF-8 color terminal. Use `--plain` for a
+scrolling transcript. Redirecting output or setting `NO_COLOR` also switches
+to a transcript. Manual stepping requires interactive input and output.
 
 ---
 
@@ -89,8 +123,10 @@ never lands mid-tool-call and never gets lost.
 ```
 mycelia/
   cli.py          terminal app: rendering, commands, the input loop
-  ui.py           colour, non-blocking keyboard, sticky bottom prompt
-  loop.py         the perpetual cycle and parallel dispatch
+  ui.py           terminal styles, input and command help
+  dashboard.py    live transcript, keyboard navigation and record inspector
+  demo.py         offline sample library and scripted reviews
+  loop.py         cycle limits, parallel dispatch and automatic shutdown
   agents.py       orchestrator, worker, critic, skill inducer
   blackboard.py   artifacts, provenance, the question frontier, reporting
   steering.py     the directive queue
@@ -101,31 +137,52 @@ mycelia/
     bio.py        evidence, target, structure, clinical
     chem.py       compounds, activity, cheminformatics
     stubs.py      GPU/licensed tools, registered as unavailable
-    compute.py    sandboxed Python (off by default)
+    compute.py    optional Python execution without a security sandbox (off by default)
     http.py       caching, retry, per-host rate limiting
 docs/ARCHITECTURE.md   the research: what a harness needs, and why this shape
-web/index.html         the landing page
+web/index.html         interactive walkthrough and mock research console
 ```
 
-Every run writes to `runs/<timestamp>/`:
+Every run writes to `runs/<timestamp>-<unique suffix>/`:
 
-- `events.jsonl` — append-only log of everything, fully reconstructible
+- `events.jsonl` — append-only questions, artifacts, decisions and run metrics
 - `report.md` — admitted findings with provenance, candidates, induced skills,
   and the caveats
+
+The first completed cycle saves a progress report. Longer runs refresh it
+at cycle boundaries at least 60 seconds apart, when pausing after a cycle,
+and on exit. Each successful save replaces the previous report atomically.
+The event log remains available between saves.
 
 ---
 
 ## The design in one page
 
-**Perpetual.** The loop maintains a frontier of open questions. A finished job
-mutates the frontier rather than ending the run. Drug discovery has no done
-state, so neither does this.
+**Automatic stopping.** A cycle makes progress when an admitted or deferred
+claim cites a new, nonempty tool result. Mycelia compares the tool name,
+source, summary and returned data across this run. Rewording a claim,
+changing a confidence score or opening extra questions cannot reset the
+counter. A changed record at the same address can. The comparison is exact,
+so incidental changes in source metadata can register as fresh data.
+
+**Duplicate work.** Each plan drops duplicate jobs with the same role,
+objective, success condition and question ID. When workers repeat the same
+claim against identical data, the event log links the repeat to the original
+record. Separate claims can still be reviewed against that record.
+Use `/status` or the report to check distinct results and skipped repeats.
+
+**Unattended operation.** Model requests back off after transient failures.
+A numeric `Retry-After` longer than the configured request timeout ends the run.
+HTTP 401 and 403 also end the run and signal failure. On POSIX, sending
+SIGTERM to the CLI initiates a graceful stop and report save. In-flight
+network calls can still take until their timeout. A forced kill can leave only
+the last completed snapshot.
 
 **The orchestrator has no science tools.** It plans and nothing else. Small,
 stable context is what cheap models need.
 
 **Workers are role-scoped.** Tool-selection accuracy falls as a registry grows,
-so a literature worker sees 5 tools and a chemistry worker sees 9. Never 23.
+so a literature worker sees 5 tools and a chemistry worker sees 8. Never 23.
 
 **Hard gates before model gates.** Deterministic checks run first and cost
 nothing: does the SMILES parse, is there a provenance record, is this a refusal
@@ -158,18 +215,16 @@ a malformed response cannot stall the run.
 
 ## Tools
 
-15 of 23 work right now with no key and no install, against APIs verified
-reachable on 2026-12-10:
+The default registry enables 15 of 23 tools. Network tools depend on upstream availability.
 
 Open Targets (disease→target association, tractability), UniProt, RCSB PDB,
 AlphaFold DB, ChEMBL (targets + measured IC50/Ki/EC50), PubChem, PubMed,
 Europe PMC, bioRxiv, ClinicalTrials.gov v2, plus local SMILES validation,
 Lipinski/Veber filtering and a reactive-substructure pre-screen.
 
-8 are registered as **unavailable** rather than hidden, each with the exact
-install command: AutoDock Vina, Boltz-2, ADMET-AI, DiffSBDD, AiZynthFinder,
-fpocket/P2Rank, PDBFixer/Meeko. The planner can see that the capability exists
-and is blocked, so it routes around it instead of inventing a number.
+Seven entries are placeholders for external tools. Installing their dependencies
+alone does not enable them. Python execution is separately disabled by default.
+Use `--list-tools` to inspect the current registry.
 
 RDKit is optional and detected at import. Without it, properties come from
 PubChem rather than from a hand-rolled approximation, and the result says so.

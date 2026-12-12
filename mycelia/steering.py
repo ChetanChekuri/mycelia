@@ -1,11 +1,7 @@
 """The steering queue.
 
-The whole point of the harness: you set a goal, it runs forever, and you can
-change its mind mid-flight without restarting it.
-
-Directives are queued, not applied as interrupts. The loop drains the queue at
-turn boundaries, so a directive can never land in the middle of a tool call and
-can never be silently dropped.
+Operators can add directions without restarting a run. The loop drains the
+queue at cycle boundaries. Directions still queued at shutdown remain unapplied.
 
 Four kinds:
 
@@ -132,5 +128,6 @@ class SteeringQueue:
                     {"id": c.id, "text": c.text} for c in self._constraints
                 ],
                 "pending": len(self._pending),
+                "asks": len(self._asks),
                 "history": len(self._history),
             }

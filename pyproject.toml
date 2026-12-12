@@ -11,6 +11,7 @@ requires-python = ">=3.10"
 license = { file = "LICENSE" }
 keywords = ["agents", "llm", "drug-discovery", "cheminformatics", "bioinformatics"]
 classifiers = [
+  "Private :: Do Not Upload",
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
   "Intended Audience :: Science/Research",
@@ -34,11 +35,6 @@ chem = ["rdkit>=2023.9"]
 
 [project.scripts]
 mycelia = "mycelia.cli:main"
-
-[project.urls]
-Source = "https://github.com/ChetanChekuri/mycelia"
-Documentation = "https://github.com/ChetanChekuri/mycelia/blob/main/docs/ARCHITECTURE.md"
-Issues = "https://github.com/ChetanChekuri/mycelia/issues"
 
 [tool.setuptools.packages.find]
 include = ["mycelia*"]

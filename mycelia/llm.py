@@ -11,6 +11,7 @@ fallback parser is not optional.
 
 from __future__ import annotations
 
+import http.client
 import json
 import random
 import re
@@ -27,7 +28,19 @@ class ModelError(RuntimeError):
     pass
 
 
-class BudgetExhausted(RuntimeError):
+class RunStop(RuntimeError):
+    """A stop signal that also has to cross best-effort model calls."""
+
+
+class BudgetExhausted(RunStop):
+    pass
+
+
+class ProviderFailure(RunStop):
+    pass
+
+
+class CallCancelled(RunStop):
     pass
 
 
@@ -203,10 +216,11 @@ def extract_json_object(text: str) -> dict | None:
 
 
 class ModelClient:
-    def __init__(self, cfg: Config, budget: Budget) -> None:
+    def __init__(self, cfg: Config, budget: Budget, *, stop: threading.Event | None = None) -> None:
         self.cfg = cfg
         self.budget = budget
-        self._mock = _MockBackend() if cfg.provider == "mock" else None
+        self._stop = stop if stop is not None else threading.Event()
+        self._mock = _MockBackend(demo=cfg.demo) if cfg.provider == "mock" else None
 
     # ------------------------------------------------------------------
 
@@ -220,18 +234,21 @@ class ModelClient:
         temperature: float | None = None,
         retries: int = 2,
     ) -> Completion:
-        self.budget.check()
+        if retries < 0:
+            raise ValueError("retries must be nonnegative")
         model = model or self.cfg.model_work
         max_tokens = max_tokens or self.cfg.max_tokens
         temperature = self.cfg.temperature if temperature is None else temperature
 
-        if self._mock is not None:
-            comp = self._mock.complete(messages, tools)
-            self.budget.record(comp.tokens_in, comp.tokens_out)
-            return comp
-
-        last: Exception | None = None
         for attempt in range(retries + 1):
+            if self._stop.is_set():
+                raise CallCancelled("run stopped")
+            self.budget.check()
+            if self._mock is not None:
+                comp = self._mock.complete(messages, tools)
+                self.budget.record(comp.tokens_in, comp.tokens_out)
+                return comp
+            retry_after = 0
             try:
                 if self.cfg.provider == "anthropic":
                     comp = self._anthropic(messages, model, tools, max_tokens, temperature)
@@ -241,11 +258,32 @@ class ModelClient:
                 if not comp.tool_calls and tools and comp.text:
                     comp.tool_calls = parse_json_tool_calls(comp.text)
                 return comp
-            except Exception as exc:  # noqa: BLE001 - surfaced to caller below
-                last = exc
+            except RunStop:
+                raise
+            except urllib.error.HTTPError as exc:
+                # A provider's response body or URL may contain credentials.
+                # Keep only the status code in job notes and reports.
+                exc.close()
                 self.budget.record_error()
-                if attempt < retries:
-                    time.sleep(1.5 * (attempt + 1) + random.random())
+                last = f"provider returned HTTP {exc.code}"
+                if exc.code in (401, 403):
+                    raise ProviderFailure(f"{last}. Check the configured key and model access.") from None
+                if 400 <= exc.code < 500 and exc.code not in (408, 409, 425, 429):
+                    raise ModelError(last) from None
+                delay = str((exc.headers or {}).get("Retry-After", "")).strip()
+                if delay.isascii() and delay.isdigit():
+                    if len(delay) > 9 or int(delay) > self.cfg.request_timeout:
+                        raise ProviderFailure(f"{last}. Requested retry delay exceeds the request timeout.") from None
+                    retry_after = int(delay)
+            except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError,
+                    AttributeError, IndexError) as exc:
+                self.budget.record_error()
+                last = type(exc).__name__
+            if attempt >= retries:
+                break
+            delay = max(retry_after, 1.5 * 2**attempt + random.random())
+            if self._stop.wait(delay):
+                raise CallCancelled("run stopped during retry")
         raise ModelError(f"model call failed after {retries + 1} attempts: {last}")
 
     # ------------------------------------------------------------------
@@ -253,12 +291,8 @@ class ModelClient:
     def _post(self, url: str, payload: dict, headers: dict) -> dict:
         body = json.dumps(payload).encode()
         req = urllib.request.Request(url, data=body, headers=headers, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=self.cfg.request_timeout) as resp:
-                return json.loads(resp.read().decode("utf-8", "replace"))
-        except urllib.error.HTTPError as exc:
-            detail = exc.read().decode("utf-8", "replace")[:400]
-            raise ModelError(f"HTTP {exc.code} from {url}: {detail}") from exc
+        with urllib.request.urlopen(req, timeout=self.cfg.request_timeout) as resp:
+            return json.loads(resp.read().decode("utf-8", "replace"))
 
     def _openai(self, messages, model, tools, max_tokens, temperature) -> Completion:
         payload: dict = {
@@ -366,7 +400,8 @@ class _MockBackend:
     as mock in provenance.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, *, demo: bool = False) -> None:
+        self._demo = demo
         self._n = 0
         self._rng = random.Random(7)
 
@@ -379,7 +414,7 @@ class _MockBackend:
         # Stop calling tools once the worker has results, so the closing-JSON
         # path, the critic and the frontier all actually get exercised.
         rounds = sum(1 for m in messages if m.get("role") == "assistant")
-        if tools and rounds >= 2:
+        if tools and (rounds >= 2 or (rounds and tools[0]["name"].startswith("sample_"))):
             payload = self._worker_findings(messages)
             text = f"```json\n{json.dumps(payload, indent=2)}\n```"
             return Completion(
@@ -457,8 +492,6 @@ class _MockBackend:
         pool = caps or [w for w in words if w.lower() not in self._STOP]
         return self._rng.choice(pool) if pool else "kinase"
 
-    _URL = re.compile(r"https?://[^\s<>\"']+")
-
     def _worker_findings(self, messages: list[dict]) -> dict:
         """Build a closing findings block out of the real tool output."""
         results = [
@@ -469,24 +502,38 @@ class _MockBackend:
         tail = results[-1] if results else ""
         if not tail:
             tail = str(messages[-1].get("content", ""))
-        urls = self._URL.findall(tail)
-        body = " ".join(tail.split())[:600]
+        source = tail.partition("\nsource: ")[2].split("\n")[0]
+        index = re.match(r"result_index: (\d+)\n", tail)
+        if index:
+            tail = tail[index.end():]
+        body = " ".join(tail.partition("\nsource: ")[0].split())[:600]
+        title = f"Mock synthesis of retrieved data ({self._n})"
+        if self._demo:
+            role = source.rsplit("/", 1)[-1]
+            title = {"clinical": "Trial outcomes", "target": "Protein link",
+                     "literature": "Citations"}.get(role, f"Sample {role} record")
         if not body or body.startswith("ERROR"):
             return {"findings": [], "next_questions": [], "dead_end": True}
         return {
             "findings": [
                 {
-                    "title": f"mock synthesis of retrieved data ({self._n})",
+                    "title": title,
                     "summary": body,
-                    "source": urls[0] if urls else "",
+                    "source": source,
+                    "result_index": int(index.group(1)) if index else None,
                     "confidence": round(self._rng.uniform(0.5, 0.85), 2),
                 }
             ],
-            "next_questions": [f"follow up on {self._subject(tail)}"],
+            "next_questions": [] if self._demo else [f"follow up on {self._subject(tail)}"],
             "dead_end": False,
         }
 
     def _structured(self, context: str) -> dict:
+        if self._demo:
+            from .demo import demo_response
+            response = demo_response(context)
+            if response is not None:
+                return response
         subject = self._subject(context)
         # Route on distinctive phrases from each prompt rather than loose
         # keywords, which previously mis-routed the planner to the skill shape.
@@ -495,7 +542,7 @@ class _MockBackend:
             return {
                 "verdict": verdict,
                 "confidence": round(self._rng.uniform(0.45, 0.9), 2),
-                "reason": f"mock critic: provenance present, {subject} claim internally consistent",
+                "reason": f"Simulated {verdict} decision from the mock provider.",
             }
         if "You review a proposed skill" in context:
             return {
