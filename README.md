@@ -35,11 +35,12 @@ walkthrough, use the arrow keys, or select **Play story** for a guided demo.
 The website uses a fixed sample in memory. It never connects to the Python
 harness, reads run logs or starts external research.
 
-The site deploys on Vercel. `vercel.json` serves `web/` as static files with
-no build step. Import the GitHub repository once at vercel.com/new (Hobby plan,
-free `*.vercel.app` domain). After that, every push to `main` goes live and
-every other branch gets a preview URL. After the first deploy, change the
-`og:image` and `twitter:image` URLs in `web/index.html` to absolute URLs.
+The site is live at https://mycelia-livid.vercel.app. `vercel.json` serves
+`web/` as static files with no build step, and `.vercelignore` keeps everything
+else off Vercel. It is deployed by hand with the Vercel CLI, so pushes do not
+redeploy it. After changing `web/`, run `vercel deploy --prod` from the
+repository root. If the site moves to its own domain, update `og:url`,
+`og:image`, `twitter:image` and the canonical link in `web/index.html`.
 The **Private access** button opens a waitlist form. Set
 `data-waitlist-endpoint` on the `#waitlist` dialog in `web/index.html` to a
 Formspree- or Tally-style form URL. While it is empty, the form is disabled and
