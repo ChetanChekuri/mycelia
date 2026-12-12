@@ -35,9 +35,10 @@ walkthrough, use the arrow keys, or select **Play story** for a guided demo.
 The website uses a fixed sample in memory. It never connects to the Python
 harness, reads run logs or starts external research.
 
-Pushes to `main` publish `web/` to GitHub Pages through
-`.github/workflows/pages.yml`. Enable it once in the repository under
-Settings > Pages > Source: GitHub Actions. After the first deploy, change the
+The site deploys on Vercel. `vercel.json` serves `web/` as static files with
+no build step. Import the GitHub repository once at vercel.com/new (Hobby plan,
+free `*.vercel.app` domain). After that, every push to `main` goes live and
+every other branch gets a preview URL. After the first deploy, change the
 `og:image` and `twitter:image` URLs in `web/index.html` to absolute URLs.
 The **Private access** button opens a waitlist form. Set
 `data-waitlist-endpoint` on the `#waitlist` dialog in `web/index.html` to a
