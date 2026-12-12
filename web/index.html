@@ -28,6 +28,7 @@
   <script defer src="app.js"></script>
   <script defer src="console.js"></script>
   <script defer src="waitlist.js"></script>
+  <script defer src="video.js"></script>
   <script defer src="field.js"></script>
   <script defer src="film.js"></script>
 </head>
@@ -51,6 +52,7 @@
           <a class="brand" href="#top"><img src="mark.svg" alt="">Mycelia</a>
           <nav aria-label="Main">
             <a href="#console">Try console</a>
+            <a href="#video">Video</a>
             <a href="#faq">FAQ</a>
             <button class="access" id="access-button" aria-haspopup="dialog">Private access <svg aria-hidden="true"><use href="#out"/></svg></button>
           </nav>
@@ -191,6 +193,18 @@
         <p id="waitlist-status" role="status" aria-live="polite"></p>
       </form>
     </dialog>
+    <section class="wrap" id="video" aria-labelledby="video-heading">
+      <div class="kicker reveal">Overview</div>
+      <h2 class="reveal" id="video-heading">Mycelia in 25 seconds.</h2>
+      <div class="video-style" role="group" aria-label="Animation style">
+        <button type="button" data-style="3d" aria-pressed="true">3D</button>
+        <button type="button" data-style="2d" aria-pressed="false">2D</button>
+      </div>
+      <video id="overview" controls playsinline preload="none" width="1280" height="720"
+             poster="media/overview-3d.jpg" src="media/overview-3d.mp4">
+        Your browser cannot play this video. <a href="media/overview-3d.mp4">Download it</a> instead.
+      </video>
+    </section>
     <section class="wrap" id="faq">
       <div class="kicker reveal">Frequently asked questions</div>
       <h2 class="reveal">About Mycelia.</h2>

@@ -421,3 +421,12 @@ footer small,footer .wrap>a:last-child{color:var(--sub);font-size:14px}
 .lost p{margin:0;color:var(--sub)}
 .lost .home{display:inline-block;margin-top:22px;padding:11px 20px;border:1px solid var(--line);border-radius:999px;color:var(--white);text-decoration:none}
 .lost .home:hover,.lost .home:focus-visible{border-color:var(--blue)}
+
+/* Overview video */
+#video h2{margin-bottom:28px}
+.video-style{display:inline-flex;gap:4px;margin-bottom:18px;padding:4px;border:1px solid var(--line);border-radius:999px}
+.video-style button{padding:7px 16px;border:0;border-radius:999px;background:none;color:var(--sub);font:inherit;font-size:14px}
+.video-style button[aria-pressed="true"]{background:var(--white);color:var(--void)}
+.video-style button:hover{color:var(--white)}
+.video-style button[aria-pressed="true"]:hover{color:var(--void)}
+#overview{display:block;width:100%;height:auto;aspect-ratio:16/9;border:1px solid var(--line);border-radius:14px;background:#111}
