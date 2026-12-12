@@ -83,6 +83,14 @@ class Budget:
             self.tokens_out += tout
             self.calls += 1
 
+    def restore(self, snap: dict) -> None:
+        """Carry spend over from an earlier session of the same run (see resume.py)."""
+        with self._lock:
+            self.tokens_in = int(snap.get("tokens_in", 0))
+            self.tokens_out = int(snap.get("tokens_out", 0))
+            self.calls = int(snap.get("calls", 0))
+            self.errors = int(snap.get("errors", 0))
+
     def record_error(self) -> None:
         with self._lock:
             self.errors += 1

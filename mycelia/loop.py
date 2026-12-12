@@ -20,7 +20,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
 
-from .agents import Critic, Inducer, Job, Orchestrator, Worker
+from . import resume as resume_mod
+from .agents import Critic, Inducer, Job, Orchestrator, Worker, advance_job_ids
 from .blackboard import Blackboard
 from .config import Config
 from .demo import demo_registry
@@ -51,25 +52,45 @@ class Harness:
         on_event=None,
         registry: ToolRegistry | None = None,
         allow_code_exec: bool = False,
+        resume: Path | str | None = None,
     ) -> None:
+        """`resume` is an existing run directory to continue (see resume.py)."""
         if cfg.demo:
             if cfg.provider != "mock" or allow_code_exec or registry is not None:
                 raise ValueError("Demo requires mock mode and the offline registry")
             registry = demo_registry()
         self.cfg = cfg
-        self.goal = goal
         self._emit_cb = on_event
 
-        stamp = time.strftime("%Y%m%d-%H%M%S")
-        Path(cfg.run_dir).mkdir(parents=True, exist_ok=True)
-        self.run_dir = Path(tempfile.mkdtemp(prefix=stamp + "-", dir=cfg.run_dir))
         self.failed = False
         self.report_path = None
-        self.bb = Blackboard(goal, self.run_dir)
+        self.replayed: resume_mod.ReplayState | None = None
+        if resume is not None:
+            self.run_dir = Path(resume)
+            try:
+                self.bb = Blackboard("", self.run_dir, resume=True)
+            except RuntimeError as exc:
+                raise resume_mod.ResumeError(str(exc)) from None
+            try:
+                self.replayed = resume_mod.load(self.run_dir)
+                resume_mod.check_compatible(self.replayed, cfg)
+            except Exception:
+                self.bb.close()
+                raise
+            goal = self.replayed.goal
+            resume_mod.keep_tail(self.bb, self.replayed)
+            resume_mod.restore_board(self.bb, self.replayed)
+            advance_job_ids(self.replayed.max_job_id)
+        else:
+            stamp = time.strftime("%Y%m%d-%H%M%S")
+            Path(cfg.run_dir).mkdir(parents=True, exist_ok=True)
+            self.run_dir = Path(tempfile.mkdtemp(prefix=stamp + "-", dir=cfg.run_dir))
+            self.bb = Blackboard(goal, self.run_dir)
+        self.goal = goal
         self.bb.write_event("configuration", {"provider": cfg.provider, "demo": cfg.demo,
                                               "model": cfg.model_work, "max_cycles": cfg.max_cycles,
                                               "stall_cycles": cfg.stall_cycles})
-        self.steering = SteeringQueue()
+        self.steering = SteeringQueue(listener=self.bb.write_event)
         self.budget = Budget(cfg)
         self._stop = threading.Event()
         self.client = ModelClient(cfg, self.budget, stop=self._stop)
@@ -83,6 +104,19 @@ class Harness:
         self.worker = Worker(self.client, cfg, self.registry)
         self.critic = Critic(self.client, cfg)
         self.inducer = Inducer(self.client, cfg)
+        if self.replayed:
+            st = self.replayed
+            self.budget.restore(st.budget)
+            requeued = resume_mod.restore_steering(self.steering, st)
+            self.inducer.admitted = len(st.skills)
+            self.inducer.rejected = st.skills_rejected
+            self.inducer.proposed = len(st.skills) + st.skills_rejected
+            self.bb.write_event("resumed", {
+                "from_cycle": st.cycle, "last_complete_cycle": st.last_cycle_end,
+                "interrupted_cycle": st.interrupted, "previous_stop": st.last_stop,
+                "dropped_unreviewed": st.pending_artifacts, "requeued_directives": requeued,
+                "stalled_cycles": st.stalled, "budget": self.budget.snapshot(),
+                "warnings": st.warnings, "demo": cfg.demo})
 
         self._lock = threading.RLock()
         self._gate = threading.Condition(self._lock)
@@ -209,11 +243,18 @@ class Harness:
         try:
             if self._stop.is_set():
                 return
-            self._phase = "seeding"
-            self._emit("boot", f"seeding frontier from goal")
-            seeds = self.orch.seed(self.goal)
-            self.bb.seed_questions(seeds, origin="seed")
-            self._emit("seeded", f"{len(seeds)} opening questions", data={"questions": seeds})
+            if self.replayed and self.bb.frontier:
+                st = self.replayed
+                self._emit("boot", f"resumed at cycle {st.cycle} · {self.bb.open_count()} open "
+                           f"questions · ${self.budget.spent:.4f} already spent")
+                for w in st.warnings:
+                    self._emit("error", w)
+            else:
+                self._phase = "seeding"
+                self._emit("boot", "seeding frontier from goal")
+                seeds = self.orch.seed(self.goal)
+                self.bb.seed_questions(seeds, origin="seed")
+                self._emit("seeded", f"{len(seeds)} opening questions", data={"questions": seeds})
 
             while self._await_cycle():
                 self.budget.check()
@@ -315,7 +356,7 @@ class Harness:
         self._serve_asks()
         if self._stop.is_set():
             return
-        pending = self.steering.drain_pending()
+        pending = self.steering.drain_pending()   # logged as directive_applied
         for d in pending:
             self._emit("steer_applied", d.render())
         focus = self.steering.focus()
@@ -417,7 +458,8 @@ class Harness:
                     del self.history[:-100]
                 self.bb.write_event("job_end", {"cycle": cyc, "id": job.id, "role": job.role,
                                                "question": job.question_id, "status": job.status,
-                                               "steps": job.steps, "artifacts": job.artifacts})
+                                               "steps": job.steps, "artifacts": job.artifacts,
+                                               "budget": self.budget.snapshot()})
                 if job.status == "cancelled":
                     self.bb.jobs_cancelled += 1
                     self._emit("job_cancelled", job.note, job=job)

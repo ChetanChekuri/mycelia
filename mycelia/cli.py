@@ -19,6 +19,7 @@ from pathlib import Path
 
 from .config import PRESETS, Config
 from .dashboard import Dashboard, VIEWS
+from . import resume as resume_mod
 from .loop import Event, Harness
 from .tools import build_registry
 from .ui import Console, Keyboard, Theme, banner, clean, clip, help_lines, identity, width, _unicode_ok
@@ -47,6 +48,8 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     p.add_argument("--cycles", type=int, metavar="N", help="limit total cycles (demo 2, otherwise no fixed limit)")
     p.add_argument("--budget", type=float, metavar="USD", help="estimated spend threshold (default $5)")
     p.add_argument("--plain", action="store_true", help="print a scrolling transcript")
+    p.add_argument("--resume", metavar="RUN_DIR", help="continue a stopped run from its events.jsonl "
+                   "(a run directory, or 'latest'). --cycles is then a total; spend carries over")
     p.add_argument("--help-all", action="help", help="show every option")
     group = p.add_argument_group("advanced options")
 
@@ -97,6 +100,25 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--stall-cycles must be nonnegative")
     theme = Theme(enabled=not args.no_color)
 
+    replayed = None
+    if args.resume:
+        if args.goal:
+            parser.error("--resume continues the goal stored in the run; do not pass a new goal")
+        try:
+            resume_dir = resume_mod.resolve(args.resume, Path(args.run_dir or "runs"))
+            replayed = resume_mod.load(resume_dir)
+        except resume_mod.ResumeError as exc:
+            print(theme.warning("cannot resume:"), exc, file=sys.stderr)
+            return 2
+        for w in replayed.warnings:
+            print(theme.warning("warning:"), w, file=sys.stderr)
+        if replayed.demo:
+            if args.provider not in (None, "mock") or args.allow_code_exec:
+                parser.error("this is a demo run; it resumes in demo mode only")
+            args.demo = True
+        elif args.provider is None:
+            args.provider = replayed.provider or None
+
     if args.list_tools:
         return _list_tools(theme, args.allow_code_exec)
     if args.step and not (sys.stdin.isatty() and sys.stdout.isatty()):
@@ -105,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     overrides = {"demo": args.demo, "max_cycles": args.cycles, "stall_cycles": args.stall_cycles}
     if args.demo:
         args.provider = "mock"
-        overrides["max_cycles"] = args.cycles or 2
+        overrides["max_cycles"] = args.cycles or (replayed.cycle + 2 if replayed else 2)
     if args.workers is not None:
         overrides["max_workers"] = args.workers
     if args.jobs is not None:
@@ -137,7 +159,13 @@ def main(argv: list[str] | None = None) -> int:
         cfg.model_plan = args.plan_model
 
     goal = " ".join(args.goal).strip()
-    if args.demo:
+    if replayed:
+        goal = replayed.goal
+        if cfg.stall_cycles and replayed.stalled >= cfg.stall_cycles:
+            print(theme.warning("note:"), f"the run stopped with {replayed.stalled} cycles without new "
+                  "data; it will stop again after one cycle unless new data appears. "
+                  "Raise --stall-cycles or pass 0 to disable.", file=sys.stderr)
+    elif args.demo:
         goal = goal or "Review the sample evidence library"
     if not goal:
         if sys.stdout.isatty() and _unicode_ok():
@@ -152,8 +180,12 @@ def main(argv: list[str] | None = None) -> int:
             print(theme.warning("no goal given."))
             return 1
 
-    app = App(goal, cfg, theme, allow_code_exec=args.allow_code_exec,
-              step=args.step, plain=args.plain)
+    try:
+        app = App(goal, cfg, theme, allow_code_exec=args.allow_code_exec,
+                  step=args.step, plain=args.plain, resume=resume_dir if replayed else None)
+    except resume_mod.ResumeError as exc:
+        print(theme.warning("cannot resume:"), exc, file=sys.stderr)
+        return 2
     if os.name != "posix" or threading.current_thread() is not threading.main_thread():
         return app.run()
 
@@ -197,7 +229,7 @@ def _list_tools(theme: Theme, allow_exec: bool) -> int:
 
 class App:
     def __init__(self, goal: str, cfg: Config, theme: Theme, *, allow_code_exec: bool,
-                 step: bool = False, plain: bool = False) -> None:
+                 step: bool = False, plain: bool = False, resume=None) -> None:
         self.t = theme
         self.cfg = cfg
         self.goal = goal
@@ -208,6 +240,7 @@ class App:
             cfg,
             on_event=self.q.put,
             allow_code_exec=allow_code_exec,
+            resume=resume,
         )
         self.dashboard = (Dashboard(theme, self.harness)
                           if not plain and theme.on and sys.stdin.isatty() and _unicode_ok()
