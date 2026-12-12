@@ -62,6 +62,7 @@ class ReplayState:
     goal: str = ""
     schema: object = None
     demo: bool = False
+    sample: bool = False
     provider: str = ""
     cycle: int = 0
     last_cycle_end: int = 0
@@ -179,6 +180,7 @@ def load(run_dir: Path) -> ReplayState:
         if kind == "resumed":
             state.resumes += 1
         elif kind == "configuration":
+            state.sample = bool(ev.get("sample"))
             state.demo = bool(ev.get("demo"))
             state.provider = str(ev.get("provider", ""))
         elif kind == "question_open":
@@ -248,6 +250,8 @@ def load(run_dir: Path) -> ReplayState:
 
 
 def check_compatible(state: ReplayState, cfg) -> None:
+    if state.sample != cfg.sample:
+        raise ResumeError("Study 17 samples must stay in sample mode when resumed")
     if state.demo and not cfg.demo:
         raise ResumeError("this is a demo run; resume it in demo mode (the offline registry)")
     if cfg.demo and not state.demo:

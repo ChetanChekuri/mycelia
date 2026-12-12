@@ -52,7 +52,7 @@ def claim_key(art: "Artifact") -> bytes | None:
     p = art.provenance
     if not p.grounded or not p.result_hash:
         return None
-    data = {k: v for k, v in art.data.items() if k != "claimed_confidence"}
+    data = {k: v for k, v in art.data.items() if k not in ("claimed_confidence", "assessment")}
     claim = (art.kind, art.title, data, p.result_hash)
     return hashlib.sha256(json.dumps(claim, sort_keys=True, default=str).encode()).digest()
 
@@ -422,6 +422,8 @@ class Blackboard:
         adm = self.admitted()
         cands = self.candidates()
         st = self.stats()
+        costs = ("ChatGPT plan" if provider == "codex" else
+                 f"Estimated spend ${budget['spent_usd']:.4f}" if budget else "")
         state_label = "Run status" if reason in ("snapshot", "in progress") else "Stop reason"
         lines = [
             "# Mycelia run report",
@@ -434,7 +436,9 @@ class Blackboard:
             "",
             *(["> **Simulation** · Mock reasoning and verdicts. Do not use as evidence.", ""]
               if provider == "mock" else []),
-            *([f"**Provider** {provider} · **Estimated spend** ${budget['spent_usd']:.4f} "
+            *(["> Synthetic records · AI-generated reviews for demonstration only.", ""]
+              if budget and budget.get("sample") else []),
+            *([f"**Provider** {provider} · {costs} "
                f"· **Model calls** {budget['calls']} · **{state_label}** {reason}", ""] if budget else []),
             *([f"> {budget['estimated']} model call(s) returned no token usage; their cost is "
                "estimated from text length.", ""] if budget and budget.get("estimated") else []),

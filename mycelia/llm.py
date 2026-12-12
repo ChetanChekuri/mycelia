@@ -117,9 +117,10 @@ class Budget:
 
     def check(self) -> None:
         if self.exhausted:
+            reason = ("local usage threshold reached" if self.cfg.provider == "codex"
+                      else f"budget of ${self.cfg.budget_usd:.2f} spent")
             raise BudgetExhausted(
-                f"budget of ${self.cfg.budget_usd:.2f} spent "
-                f"({self.calls} calls, {self.tokens_in + self.tokens_out:,} tokens)"
+                f"{reason} ({self.calls} calls, {self.tokens_in + self.tokens_out:,} tokens)"
             )
 
     def snapshot(self) -> dict:
@@ -130,6 +131,8 @@ class Budget:
                 "estimated": self.estimated,
                 "tokens_in": self.tokens_in,
                 "tokens_out": self.tokens_out,
+                "subscription": self.cfg.provider == "codex",
+                "sample": self.cfg.sample,
                 "spent_usd": round(self.cfg.price(self.tokens_in, self.tokens_out), 4),
                 "budget_usd": self.cfg.budget_usd,
             }
@@ -267,6 +270,15 @@ class ModelClient:
             if self._stop.is_set():
                 raise CallCancelled("run stopped")
             self.budget.check()
+            if self.cfg.provider == "codex":
+                from .codex import complete
+                try:
+                    comp = complete(messages, model, tools, self.cfg.request_timeout, self._stop)
+                except ProviderFailure:
+                    self.budget.record_error()
+                    raise
+                self.budget.record(comp.tokens_in, comp.tokens_out)
+                return comp
             if self._mock is not None:
                 comp = self._mock.complete(messages, tools)
                 self.budget.record(comp.tokens_in, comp.tokens_out)

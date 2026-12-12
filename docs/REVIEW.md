@@ -33,14 +33,14 @@ accuracy, clinical validity or external API availability was measured.
 
 ## Verification
 
-Run from the repository root.
+Run from the repository root after installing the launcher with `uv tool install --editable .`.
 
 ```sh
 python3 -m unittest discover -s tests
-python3 -m mycelia --demo
-python3 -m mycelia --demo --step
+mycelia --demo
+mycelia --demo --step
 node --test tests/console.test.cjs
-python3 -m mycelia --list-tools
+mycelia --list-tools
 python3 -m http.server 8020 --bind 127.0.0.1 -d web
 ```
 
@@ -54,5 +54,8 @@ the README render frames from those sessions.
 
 The original walkthrough was checked in a browser at desktop and narrow
 widths. The latest mock console was checked with Node and a simulated DOM.
-A browser was unavailable for the final visual pass. Live providers, external
-databases, GPU tools, native Windows terminals and deployment remain unverified.
+A browser was unavailable for the final visual pass. The terminal film used a live
+ChatGPT sign-in through Codex with GPT-6-Luna at high reasoning. The recorded
+sample made three worker calls and three review calls over synthetic documents.
+Other live providers, external databases, GPU tools, native Windows terminals
+and deployment remain unverified.

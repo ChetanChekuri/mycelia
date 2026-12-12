@@ -37,6 +37,7 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
         ),
     )
     p.add_argument("goal", nargs="*", help="what to investigate")
+    p.add_argument("--sample", action="store_true", help="use ChatGPT via Codex on three synthetic records")
     p.add_argument("--demo", action="store_true", help="offline walkthrough with one automatic follow-up")
     p.add_argument(
         "--provider",
@@ -45,7 +46,7 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
         choices=sorted(PRESETS),
         help="model backend" + (" · " + ", ".join(sorted(PRESETS)) if detailed else " (mock can use live tools)"),
     )
-    p.add_argument("--cycles", type=int, metavar="N", help="limit total cycles (demo 2, otherwise no fixed limit)")
+    p.add_argument("--cycles", type=int, metavar="N", help="limit total cycles (demo 2, Codex 1, sample with --step 2)")
     p.add_argument("--budget", type=float, metavar="USD", help="estimated spend threshold (default $5)")
     p.add_argument("--plain", action="store_true", help="print a scrolling transcript")
     p.add_argument("--resume", metavar="RUN_DIR", help="continue a stopped run from its events.jsonl "
@@ -82,12 +83,17 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = build_parser(detailed="--help-all" in (sys.argv[1:] if argv is None else argv))
+    argv = sys.argv[1:] if argv is None else argv
+    parser = build_parser(detailed="--help-all" in argv)
     args = parser.parse_args(argv)
     for name in ("cycles", "workers", "jobs", "steps", "induce_every"):
         value = getattr(args, name)
         if value is not None and value < 1:
             parser.error(f"--{name.replace('_', '-')} must be positive")
+    if args.sample:
+        if args.demo or args.allow_code_exec or args.provider not in (None, "codex") or args.goal:
+            parser.error("--sample is a fixed ChatGPT audit with no external tools or custom goal")
+        args.provider = "codex"
     if args.demo and (args.provider not in (None, "mock") or args.allow_code_exec):
         parser.error("--demo requires mock mode with code execution disabled")
     for name in ("budget", "cycle_pause", "temperature"):
@@ -112,7 +118,12 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         for w in replayed.warnings:
             print(theme.warning("warning:"), w, file=sys.stderr)
-        if replayed.demo:
+        if replayed.sample:
+            if args.demo or args.allow_code_exec or args.provider not in (None, "codex"):
+                parser.error("this sample resumes only with Codex and the built-in records")
+            args.sample = True
+            args.provider = "codex"
+        elif replayed.demo:
             if args.provider not in (None, "mock") or args.allow_code_exec:
                 parser.error("this is a demo run; it resumes in demo mode only")
             args.demo = True
@@ -124,10 +135,14 @@ def main(argv: list[str] | None = None) -> int:
     if args.step and not (sys.stdin.isatty() and sys.stdout.isatty()):
         parser.error("--step needs an interactive terminal to receive /next or /resume")
 
-    overrides = {"demo": args.demo, "max_cycles": args.cycles, "stall_cycles": args.stall_cycles}
+    overrides = {"sample": args.sample, "demo": args.demo, "max_cycles": args.cycles, "stall_cycles": args.stall_cycles}
     if args.demo:
         args.provider = "mock"
         overrides["max_cycles"] = args.cycles or (replayed.cycle + 2 if replayed else 2)
+    if args.sample:
+        overrides.update(max_workers=3, jobs_per_cycle=3, max_cycles=args.cycles or (2 if args.step else 1))
+    if replayed and args.provider == "codex" and args.cycles is None:
+        overrides["max_cycles"] = replayed.cycle + (2 if args.sample and args.step else 1)
     if args.workers is not None:
         overrides["max_workers"] = args.workers
     if args.jobs is not None:
@@ -165,17 +180,28 @@ def main(argv: list[str] | None = None) -> int:
             print(theme.warning("note:"), f"the run stopped with {replayed.stalled} cycles without new "
                   "data; it will stop again after one cycle unless new data appears. "
                   "Raise --stall-cycles or pass 0 to disable.", file=sys.stderr)
+    elif cfg.sample:
+        from .sample import GOAL
+        goal = GOAL
     elif args.demo:
         goal = goal or "Review the sample evidence library"
     if not goal:
+        quick_start = not argv and sys.stdin.isatty() and sys.stdout.isatty()
         if sys.stdout.isatty() and _unicode_ok():
-            print("\n" + "\n".join(identity(theme, cfg, width() - 1)) + "\n")
+            print("\n" + "\n".join(identity(theme, cfg, width() - 1, large=quick_start, welcome=quick_start)) + "\n")
         print(theme.white("What would you like to investigate?"))
-        print(theme.dim("  Enter a goal to start. Type / during a run for controls."))
+        if quick_start:
+            print(theme.dim("  Type a goal or press ") + theme.gold("Enter") +
+                  theme.dim(" for the Study 17 sample."))
+            print(theme.dim("  The sample uses your ChatGPT plan."))
+        else:
+            print(theme.dim("  Enter a goal to start. Type / during a run for controls."))
         try:
             goal = input(theme.gold("❯ ")).strip()
         except (EOFError, KeyboardInterrupt):
             return 1
+        if quick_start and not goal:
+            return main(["--sample", "--step"])
         if not goal:
             print(theme.warning("no goal given."))
             return 1
@@ -266,6 +292,8 @@ class App:
         ):
             print(line)
 
+        if self.cfg.sample:
+            print(self.t.gold("  Synthetic records · ChatGPT via Codex · High reasoning"))
         if self.cfg.demo:
             print(self.t.gold("  Offline demo · synthetic records and simulated costs"))
         elif self.cfg.provider == "mock":
@@ -360,7 +388,7 @@ class App:
         if snap["queued"]:
             bits.append(f"{len(snap['queued'])} queued")
         bits.append(f"{snap['board']['frontier_open']} open")
-        bits.append(f"${b['spent_usd']:.3f}/${b['budget_usd']:.2f}")
+        bits.append("ChatGPT plan" if b["subscription"] else f"${b['spent_usd']:.3f}/${b['budget_usd']:.2f}")
         return " · ".join(bits)
 
     # ------------------------------------------------------------------ render
@@ -594,7 +622,7 @@ class App:
             summary = str(item.data.get("summary") or item.data.get("why") or item.data.get("text") or "")
             evidence = str(item.data.get("evidence") or "")
             for label, body in [
-                ("Finding", summary), ("Review", item.verdict_reason or "Awaiting review"),
+                ("Finding", summary), ("Worker", item.data.get("assessment")), ("Review", item.verdict_reason or "Awaiting review"),
                 ("Score", f"{item.score:.2f}" if item.verdict != "pending" else ""),
                 ("Source", item.provenance.source or "Unspecified"),
                 ("Tool", item.provenance.tool), ("Job", item.job_id),
@@ -682,8 +710,8 @@ class App:
             + f" ({s['skills']['rejected']} rejected)"
         )
         c.print(
-            t.dim("    spend        ")
-            + f"${b['spent_usd']:.4f} of ${b['budget_usd']:.2f}  "
+            t.dim("    usage        ")
+            + ("ChatGPT plan  " if b["subscription"] else f"${b['spent_usd']:.4f} of ${b['budget_usd']:.2f}  ")
             + t.dim(f"{b['calls']} calls, {b['tokens_in']+b['tokens_out']:,} tokens, {b['errors']} errors")
         )
         if s["active"]:
@@ -734,8 +762,8 @@ class App:
             + f"{board['verdicts'].get('admit', 0)}"
         )
         print(
-            t.dim("    spend  ")
-            + f"${b['spent_usd']:.4f}"
+            t.dim("    usage  ")
+            + ("ChatGPT plan" if b["subscription"] else f"${b['spent_usd']:.4f}")
             + t.dim(f"  over {b['calls']} model calls")
         )
         if self.harness.stop_reason:

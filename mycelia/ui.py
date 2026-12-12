@@ -460,12 +460,16 @@ def _tiles(row: str) -> str:
     return re.sub(r"Y+|W+|K+", fill, row)
 
 
-def identity(t: Theme, cfg, cols: int, *, large: bool = False) -> list[str]:
+def identity(t: Theme, cfg, cols: int, *, large: bool = False, welcome: bool = False) -> list[str]:
     from . import __version__
 
     provider = ("Offline demo" if cfg.demo else "Mock · live tools" if cfg.provider == "mock"
                 else cfg.provider + " · " + cfg.model_work)
+    if cfg.provider == "codex":
+        provider = ("GPT-6-Luna" if cfg.model_work == "gpt-6-luna" else cfg.model_work) + " · High"
     title = t.bold(t.white("Mycelia")) + t.dim("  v" + __version__)
+    if welcome:
+        provider = "Custom goals · " + provider
     if cols < 44 or not t.on:
         return [title, t.gold(clip(clean(provider), cols))]
     mark = MARK if large else SMALL_MARK
@@ -473,7 +477,9 @@ def identity(t: Theme, cfg, cols: int, *, large: bool = False) -> list[str]:
     directory = os.path.normpath(str(cfg.run_dir))
     if not os.path.isabs(directory):
         directory = os.path.join(".", directory)
-    details = [title, metadata, t.dim(directory)]
+    details = [title, metadata, t.dim("Synthetic records" if cfg.sample else directory)]
+    if welcome:
+        details = [title, t.dim(clip(clean(provider), cols)), t.gold("Study 17 · GPT-6-Luna High")]
     details.insert(0, "")
     width = cols - len(mark[0]) - 3
     logo = [_tiles(row) for row in mark]
@@ -486,8 +492,9 @@ def banner(t: Theme, goal: str, cfg, n_tools: int, n_avail: int, run_dir: str) -
     cols = width() - 1
     header = identity(t, cfg, cols) if _unicode_ok() else [f"Mycelia   {cfg.provider}"]
     limit = f"up to {cfg.max_cycles} cycles" if cfg.max_cycles else "continuous"
+    allowance = "ChatGPT plan" if cfg.provider == "codex" else f"${cfg.budget_usd:.2f} budget"
     return ["", *header, "", t.white("  > " + goal),
-            t.grey(f"    {n_avail}/{n_tools} tools available · ${cfg.budget_usd:.2f} budget · {limit}"),
+            t.grey(f"    {n_avail}/{n_tools} tools available · {allowance} · {limit}"),
             t.dim("    " + run_dir), ""]
 
 

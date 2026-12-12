@@ -262,7 +262,11 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
         meta.append(f"resumed {bb.resumes}x")
     parts.append(f'<p class="mut">{_e(" · ".join(meta))}</p>')
     if budget:
-        parts.append(f'<p>Provider <b>{_e(provider)}</b> · estimated spend <b>${budget["spent_usd"]:.4f}</b> · '
+        if budget.get("sample"):
+            parts.append('<div class="banner" role="note">Synthetic records for demonstration only.</div>')
+        usage = ("ChatGPT plan" if provider == "codex" else
+                 f'estimated spend <b>${budget["spent_usd"]:.4f}</b>')
+        parts.append(f'<p>Provider <b>{_e(provider)}</b> · {usage} · '
                      f'model calls <b>{_e(budget["calls"])}</b> · {_e(state_label)}: <b>{_e(reason)}</b></p>')
         if budget.get("estimated"):
             parts.append(f'<p class="mut">{_e(budget["estimated"])} model call(s) returned no token usage; '

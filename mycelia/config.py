@@ -59,6 +59,7 @@ PRESETS: dict[str, dict[str, str]] = {
         "key_env": "ANTHROPIC_API_KEY",
         "model": "claude-haiku-5-5",
     },
+    "codex": {"base_url": "", "key_env": "", "model": "gpt-6-luna"},
     "mock": {"base_url": "", "key_env": "", "model": "mock"},
 }
 
@@ -88,6 +89,7 @@ class Config:
     max_cycles: int | None = None
     stall_cycles: int = 5        # consecutive cycles without fresh source data, 0 disables
     demo: bool = False
+    sample: bool = False
     cycle_pause: float = 0.0        # seconds between cycles, for rate limits
 
     # --- money ---------------------------------------------------------
@@ -121,7 +123,7 @@ class Config:
                 preset["key_env"], ""
             )
 
-        default_model = os.environ.get("MYCELIA_MODEL") or preset["model"]
+        default_model = preset["model"] if prov == "codex" else os.environ.get("MYCELIA_MODEL") or preset["model"]
         cfg.model_plan = default_model
         cfg.model_work = default_model
         cfg.model_crit = default_model
@@ -139,8 +141,9 @@ class Config:
                 val = Path(val)
             setattr(cfg, key, val)
 
-        # Mock needs no key; everything else does.
-        if prov not in ("mock", "ollama") and not cfg.api_key:
+        if prov == "codex" and cfg.max_cycles is None:
+            cfg.max_cycles = 1
+        if prov not in ("mock", "ollama", "codex") and not cfg.api_key:
             raise SystemExit(
                 f"no API key for provider {prov!r}.\n"
                 f"  set {preset['key_env']} in your environment or a .env file,\n"

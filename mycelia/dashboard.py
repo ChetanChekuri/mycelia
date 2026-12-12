@@ -273,6 +273,8 @@ class Dashboard(Console):
             header[1] = pair(header[1], t.grey(duration(snap["board"]["elapsed_s"])), w)
         if len(header) > 2 and w >= 62:
             usage = f"${b['spent_usd']:.4f} / ${b['budget_usd']:.2f}"
+            if b.get("subscription"):
+                usage = f"ChatGPT  ·  {b['calls']} calls"
             header[2] = pair(header[2], t.dim(usage), w)
         if rows >= 23:
             header.append("")

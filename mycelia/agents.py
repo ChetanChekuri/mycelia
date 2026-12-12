@@ -20,6 +20,7 @@ import json
 import time
 from dataclasses import dataclass, field
 
+from . import sample
 from .blackboard import Artifact, Blackboard, Provenance
 from .llm import RunStop, Completion, ModelClient, extract_json_object
 from .tools import ToolRegistry
@@ -118,6 +119,11 @@ class Orchestrator:
     def plan(
         self, bb: Blackboard, steering_block: str, n_jobs: int, budget_note: str
     ) -> tuple[list[Job], str, list[str], list[str]]:
+        if self.cfg.sample:
+            ids = {q.text: q.id for q in bb.open_questions()}
+            jobs = [Job(role, claim, question_id=ids.get(claim, ""))
+                    for role, (_, claim, _) in sample.RECORDS.items() if claim in ids]
+            return jobs[:n_jobs], "Check each claim against its source.", [], []
         roles = "\n".join(f"  - {r}: {d}" for r, d in ROLE_BRIEFS.items())
         system = ORCH_SYSTEM.format(
             roles=roles,
@@ -168,6 +174,8 @@ class Orchestrator:
 
     def seed(self, goal: str) -> list[str]:
         """Turn a one-line goal into an opening frontier."""
+        if self.cfg.sample:
+            return [claim for _, claim, _ in sample.RECORDS.values()]
         comp = self.client.complete(
             [
                 {
@@ -272,6 +280,8 @@ class Worker:
         self.registry = registry
 
     def run(self, job: Job, bb: Blackboard, on_event=None, stopped=None) -> list[Artifact]:
+        if self.cfg.sample:
+            return self._sample_job(job, bb, on_event)
         tools = self.registry.specs_for_role(job.role)
         allowed = {t["name"] for t in tools}
         tool_doc = "\n".join(
@@ -370,8 +380,30 @@ class Worker:
 
     # ------------------------------------------------------------------
 
+    def _sample_job(self, job, bb, on_event):
+        title, claim, _ = sample.RECORDS[job.role]
+        name = "read_" + job.role
+        job.steps = 1
+        if on_event:
+            on_event(job, "tool", name)
+        record = self.registry.call(name, {})
+        if not record.ok:
+            raise RuntimeError("Could not read sample document")
+        response = self.client.complete([
+            {"role": "system", "content": "Compare one fictional claim with its record. "
+             "Extract the decisive facts in one short sentence. Return JSON with a single field named facts."},
+            {"role": "user", "content": f"Claim: {claim}\nRecord: {record.summary}"}
+        ], model=self.cfg.model_work)
+        facts = (extract_json_object(response.text) or {}).get("facts")
+        if not isinstance(facts, str) or not facts.strip():
+            raise ValueError("Worker returned no facts")
+        entry = {"title": title, "summary": claim, "result_index": 1}
+        job.note = facts.strip()
+        return self._harvest(job, json.dumps({"findings": [entry]}), [record], bb,
+                             assessment=job.note)
+
     def _harvest(
-        self, job: Job, text: str, results: list[ToolResult], bb: Blackboard
+        self, job: Job, text: str, results: list[ToolResult], bb: Blackboard, *, assessment=""
     ) -> list[Artifact]:
         obj = extract_json_object(text) or {}
         grounded = [r for r in results if r.ok]
@@ -410,6 +442,7 @@ class Worker:
                         title=title,
                         data={
                             "summary": summary,
+                            **({"assessment": assessment} if assessment else {}),
                             "evidence": matched.summary[:1200] if matched else "",
                             "claimed_confidence": max(0.0, min(1.0, conf)),
                             # Carried so the gate can tell a retrieved fact from
@@ -553,6 +586,8 @@ class Critic:
 
         self.model_calls += 1
         body = art.data.get("summary") or json.dumps(art.data, default=str)[:600]
+        if self.cfg.sample:
+            body += "\nWorker notes (verify independently): " + art.data.get("assessment", "")
         user = (
             f"RUN GOAL: {bb.goal}\n\n"
             f"CLAIM: {art.title}\n{body}\n\n"
@@ -564,7 +599,7 @@ class Critic:
         try:
             comp = self.client.complete(
                 [
-                    {"role": "system", "content": CRITIC_SYSTEM},
+                    {"role": "system", "content": sample.REVIEW if self.cfg.sample else CRITIC_SYSTEM},
                     {"role": "user", "content": user},
                 ],
                 model=self.cfg.model_crit,

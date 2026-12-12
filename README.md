@@ -11,11 +11,29 @@ See [LICENSE](LICENSE) and the [engineering review](docs/REVIEW.md).
 
 ## Quickstart
 
-Use Python 3.10+ from the project directory. On Windows, substitute `py` for `python3`.
-Try the offline walkthrough with synthetic records and simulated reasoning.
+Install once with uv and Python 3.10 or newer.
 
 ```sh
-python3 -m mycelia --demo
+uv tool install git+https://github.com/ChetanChekuri/mycelia.git
+```
+
+Then start Mycelia from any directory with one command.
+
+```sh
+mycelia
+```
+
+If your shell cannot find the command, run `uv tool update-shell` and open
+a new terminal. For development, use `uv tool install --editable .` from
+the checkout in place of the GitHub install.
+
+Type a goal or press **Enter** at the empty prompt to launch the Study 17
+sample using your ChatGPT plan. Ctrl+C exits without starting a run.
+
+To try the offline walkthrough with synthetic records and simulated reasoning, use
+
+```sh
+mycelia --demo
 ```
 
 The demo checks three sample records, automatically revisits one unresolved
@@ -26,6 +44,41 @@ For a single pass, add `--cycles 1`. To pause between passes, add `--step`.
 ![Mycelia automatically following up on a sample record](docs/terminal-activity.png)
 
 [Command menu](docs/terminal-commands.png) · [Finding selection](docs/terminal-findings.png)
+
+### Run the terminal film's example
+
+With a recent [Codex CLI](https://developers.openai.com/codex/noninteractive/)
+signed in via ChatGPT, start `mycelia` and press Enter on the empty prompt.
+You can also launch the three-document review directly.
+
+```sh
+codex login status
+mycelia --sample --step
+```
+
+At the pause, open `/findings`, select a claim with the arrow keys and press
+Enter for the source excerpt. Press Esc and use `/quit` to save. Omit
+`--step` to run once and exit automatically.
+
+**This uses your ChatGPT plan.** The sample fixes the questions and the three
+synthetic documents. Three workers read one document each and GPT-6-Luna
+with high reasoning assesses each claim. A separate model call reviews each
+assessment against its source. Wording and verdicts can vary. The sample
+has no external data tools. Model requests go to OpenAI.
+
+Codex handles your saved login. Mycelia checks the login type, sends prompts
+on stdin to ephemeral Codex sessions and never copies credentials into the
+project. If needed, run `codex login` and choose ChatGPT. Access to the
+selected model and plan usage limits apply.
+
+For other runs, `--provider codex` selects the same login and defaults to
+one cycle. Those runs can use the normal registry and send goals and tool
+excerpts to the model. Use `--cycles N` to change the limit. The local
+`--budget` guard uses token weights and does not measure ChatGPT charges or
+remaining plan usage. Without a configured provider, Mycelia still uses mock
+reasoning. Use `--demo` for a completely offline walkthrough.
+
+### Website and other providers
 
 Open [the website](web/index.html) directly, or serve only the web directory
 with `python3 -m http.server 8020 --bind 127.0.0.1 -d web`. Scroll through the
@@ -51,10 +104,10 @@ host added to `connect-src` and `form-action`.
 To use real public database tools with mock reasoning, run
 
 ```sh
-python3 -m mycelia --provider mock --cycles 2 "review the evidence for Crohn disease"
+mycelia --provider mock --cycles 2 "review the evidence for Crohn disease"
 ```
 
-Without `--cycles`, a normal run has no fixed cycle count. By default it
+Outside demo, sample and Codex modes, runs have no fixed cycle count unless you set `--cycles`. By default it
 stops after **five consecutive cycles without new source data**. Set
 `--stall-cycles N` to change that threshold or `--stall-cycles 0` to disable
 it. Use `/quit` to stop after in-flight calls finish. Mock findings and
@@ -67,22 +120,22 @@ For a configured model provider on Windows, run
 
 ```powershell
 $env:DEEPSEEK_API_KEY = "sk-..."
-py -m mycelia --provider deepseek --workers 8 --budget 2 "find a tractable small-molecule target for Crohn disease"
+mycelia --provider deepseek --workers 8 --budget 2 "find a tractable small-molecule target for Crohn disease"
 ```
 
 See the registry and which tools are gated behind a GPU or a licence:
 
 ```powershell
-py -m mycelia --list-tools
+mycelia --list-tools
 ```
 
-Providers: `mock`, `deepseek`, `groq`, `together`, `openrouter`, `openai`,
+Providers: `mock`, `codex`, `deepseek`, `groq`, `together`, `openrouter`, `openai`,
 `ollama`, `anthropic`. Anything OpenAI-compatible works via
 `MYCELIA_BASE_URL` + `MYCELIA_API_KEY` + `MYCELIA_MODEL`.
 
 ### Installing it
 
-Running from the private checkout requires no installation. To put `mycelia` on your PATH:
+Alternatively, install in a Python virtual environment with pip. On Windows use
 
 ```powershell
 py -m pip install -e .

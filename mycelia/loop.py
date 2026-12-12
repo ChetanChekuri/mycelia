@@ -55,6 +55,11 @@ class Harness:
         resume: Path | str | None = None,
     ) -> None:
         """`resume` is an existing run directory to continue (see resume.py)."""
+        if cfg.sample:
+            from . import sample
+            if cfg.provider != "codex" or cfg.demo or allow_code_exec or registry is not None:
+                raise ValueError("Sample runs require Codex and only the built-in sample documents")
+            registry = sample.registry()
         if cfg.demo:
             if cfg.provider != "mock" or allow_code_exec or registry is not None:
                 raise ValueError("Demo requires mock mode and the offline registry")
@@ -89,6 +94,7 @@ class Harness:
         self.goal = goal
         self.bb.write_event("configuration", {"provider": cfg.provider, "demo": cfg.demo,
                                               "model": cfg.model_work, "max_cycles": cfg.max_cycles,
+                                              "sample": cfg.sample, "effort": "high" if cfg.provider == "codex" else None,
                                               "stall_cycles": cfg.stall_cycles})
         self.steering = SteeringQueue(listener=self.bb.write_event)
         self.budget = Budget(cfg)
@@ -243,10 +249,15 @@ class Harness:
         try:
             if self._stop.is_set():
                 return
+            if self.cfg.provider == "codex":
+                from .codex import check_login
+                self._phase = "connecting"
+                check_login()
             if self.replayed and self.bb.frontier:
                 st = self.replayed
-                self._emit("boot", f"resumed at cycle {st.cycle} · {self.bb.open_count()} open "
-                           f"questions · ${self.budget.spent:.4f} already spent")
+                usage = ("ChatGPT plan" if self.cfg.provider == "codex"
+                         else f"${self.budget.spent:.4f} already spent")
+                self._emit("boot", f"resumed at cycle {st.cycle} · {self.bb.open_count()} open questions · {usage}")
                 for w in st.warnings:
                     self._emit("error", w)
             else:
@@ -328,10 +339,12 @@ class Harness:
             self.bb.stalled_cycles = 0 if fresh else self.bb.stalled_cycles + 1
         self.bb.write_event("cycle_end", {"cycle": cyc, "admitted": admitted, "new_results": fresh,
                                           "board": self.bb.stats(), "budget": self.budget.snapshot()})
+        total = (f"{self.budget.calls} model calls" if self.cfg.provider == "codex"
+                 else f"${self.budget.spent:.4f} total")
         self._emit(
             "cycle_done",
             f"Cycle {cyc}  ·  {_count(produced, 'artifact')}  ·  {admitted} admitted  ·  "
-            f"{self.bb.open_count()} open  ·  ${self.budget.spent:.4f} total",
+            f"{self.bb.open_count()} open  ·  {total}",
         )
         if self._stop.is_set():
             return
@@ -370,6 +383,7 @@ class Harness:
 
         # 2. plan
         budget_note = (
+            "Using a ChatGPT plan. Keep jobs concise." if self.cfg.provider == "codex" else
             f"You have ${self.budget.remaining:.2f} of ${self.cfg.budget_usd:.2f} left. "
             f"Keep jobs tight."
         )
