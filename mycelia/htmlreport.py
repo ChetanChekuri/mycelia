@@ -219,7 +219,8 @@ def _finding(a) -> str:
             ("Parameters", f"<code>{_e(json.dumps(p.params, default=str, sort_keys=True))}</code>" if p.params else "none"),
             ("Source", _links(p.source, p.tool)),
             ("Recorded", _e(_when(p.at)))]
-    if p.note:
+    # Workers set note to "job <id>", which the Job row already shows.
+    if p.note and p.note != f"job {a.job_id}":
         rows.append(("Note", _e(p.note)))
     if p.result_hash:
         rows.append(("Result hash", f"<code>{_e(p.result_hash)}</code>"))
@@ -263,6 +264,9 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
     if budget:
         parts.append(f'<p>Provider <b>{_e(provider)}</b> · estimated spend <b>${budget["spent_usd"]:.4f}</b> · '
                      f'model calls <b>{_e(budget["calls"])}</b> · {_e(state_label)}: <b>{_e(reason)}</b></p>')
+        if budget.get("estimated"):
+            parts.append(f'<p class="mut">{_e(budget["estimated"])} model call(s) returned no token usage; '
+                         'their cost is estimated from text length.</p>')
     parts.append(
         '<div class="stats">'
         + "".join(f"<div><b>{_e(v)}</b>{_e(k)}</div>" for k, v in [

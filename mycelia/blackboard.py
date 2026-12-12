@@ -436,6 +436,8 @@ class Blackboard:
               if provider == "mock" else []),
             *([f"**Provider** {provider} · **Estimated spend** ${budget['spent_usd']:.4f} "
                f"· **Model calls** {budget['calls']} · **{state_label}** {reason}", ""] if budget else []),
+            *([f"> {budget['estimated']} model call(s) returned no token usage; their cost is "
+               "estimated from text length.", ""] if budget and budget.get("estimated") else []),
             f"**Jobs** {st['jobs_done']} completed · {st['jobs_failed']} failed · "
             f"{st['jobs_cancelled']} cancelled · "
             f"{st['frontier_open']} open questions",
