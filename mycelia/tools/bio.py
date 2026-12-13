@@ -21,6 +21,13 @@ CTGOV = "https://clinicaltrials.gov/api/v2/studies"
 BIORXIV = "https://api.biorxiv.org/details"
 
 
+def search_url(base: str, **params: str) -> str:
+    """A link that reruns this exact search on the public site."""
+    from urllib.parse import urlencode
+    q = {k: v for k, v in params.items() if v}
+    return f"{base}?{urlencode(q)}" if q else base
+
+
 def register(reg: ToolRegistry) -> None:
     # ===================================================== 1. evidence
 
@@ -55,7 +62,7 @@ def register(reg: ToolRegistry) -> None:
                 empty=True,
                 summary=f"no PubMed hits for {query!r} (total={total})",
                 data={"hits": [], "total": 0},
-                source="https://pubmed.ncbi.nlm.nih.gov/",
+                source=search_url("https://pubmed.ncbi.nlm.nih.gov/", term=query),
             )
         summ = http.get_json(
             f"{EUTILS}/esummary.fcgi",
@@ -80,7 +87,7 @@ def register(reg: ToolRegistry) -> None:
             summary=f"{total} total PubMed hits for {query!r}; top {len(hits)}:\n"
             + "\n".join(f"  {i+1}. {l}" for i, l in enumerate(lines)),
             data={"hits": hits, "total": int(total or 0), "query": query},
-            source="https://pubmed.ncbi.nlm.nih.gov/",
+            source=search_url("https://pubmed.ncbi.nlm.nih.gov/", term=query),
         )
 
     @reg.add(
@@ -129,6 +136,9 @@ def register(reg: ToolRegistry) -> None:
                     "journal": r.get("journalTitle", "") or r.get("bookOrReportDetails", ""),
                     "abstract": http.trunc(r.get("abstractText"), 700),
                     "open_access": r.get("isOpenAccess", "N"),
+                    "pmid": r.get("pmid", ""),
+                    "url": (f"https://europepmc.org/article/{r.get('source')}/{r.get('id')}"
+                            if r.get("source") and r.get("id") else ""),
                 }
             )
         body = "\n\n".join(
@@ -139,7 +149,7 @@ def register(reg: ToolRegistry) -> None:
             empty=not hits,
             summary=f"{len(hits)} Europe PMC records for {query!r}:\n\n{body}",
             data={"hits": hits},
-            source="https://europepmc.org/",
+            source=search_url("https://europepmc.org/search", query=query),
         )
 
     @reg.add(
@@ -554,6 +564,7 @@ def register(reg: ToolRegistry) -> None:
                     "sponsor": spon.get("name", ""),
                     "start": (stat.get("startDateStruct") or {}).get("date", ""),
                     "interventions": [a.get("name") for a in arms][:4],
+                    "url": f"https://clinicaltrials.gov/study/{idm.get('nctId')}" if idm.get("nctId") else "",
                 }
             )
         listing = "\n".join(
@@ -573,5 +584,5 @@ def register(reg: ToolRegistry) -> None:
                 f"showing {len(rows)}:\n{listing or '  (none)'}"
             ),
             data={"trials": rows, "total": total},
-            source="https://clinicaltrials.gov/",
+            source=search_url("https://clinicaltrials.gov/search", cond=condition, intr=intervention),
         )
