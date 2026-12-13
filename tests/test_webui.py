@@ -168,11 +168,11 @@ class CLITest(unittest.TestCase):
         root = Path(webui.__file__).parent
         for name in ("index.html", "app.js", "app.css", "replay.js", "shroom.svg"):
             self.assertTrue((root / "webui_static" / name).is_file(), name)
-        toml = (root.parent / "pyproject.toml").read_text()
+        toml = (root.parent / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn('mycelia = ["webui_static/*"]', toml)
 
     def test_page_has_no_inline_script_or_style(self):
-        page = (Path(webui.__file__).parent / "webui_static" / "index.html").read_text()
+        page = (Path(webui.__file__).parent / "webui_static" / "index.html").read_text(encoding="utf-8")
         self.assertIsNone(re.search(r"<script(?![^>]*\bsrc=)", page))
         self.assertNotIn("style=", page)
         self.assertNotIn("<style", page)
