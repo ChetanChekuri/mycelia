@@ -141,8 +141,13 @@ def main(argv: list[str]) -> int:
     data = build_replay(run, transcript)
     for theme in ("playful", "serious"):
         d = OUT / theme
+        # Keep the Vercel project link (.vercel) and its .gitignore.
         if d.exists():
-            shutil.rmtree(d)
+            for child in d.iterdir():
+                if child.name not in (".vercel", ".gitignore"):
+                    shutil.rmtree(child) if child.is_dir() else child.unlink()
+        d.mkdir(parents=True, exist_ok=True)
+        (d / ".gitignore").write_text(".vercel\n.env*.local\n", encoding="utf-8")
         (d / "static").mkdir(parents=True)
         (d / "runs" / data["run"]).mkdir(parents=True)
         for f in STATIC.iterdir():
