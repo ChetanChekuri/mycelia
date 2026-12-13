@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from mycelia.agents import Job, Worker, _same_site, cited_records
+from mycelia.agents import Job, Worker, _same_source, cited_records
 from mycelia.blackboard import Blackboard
 from mycelia.tools.bio import search_url
 from mycelia.tools.registry import ToolResult
@@ -43,6 +43,13 @@ class CitedRecords(unittest.TestCase):
         self.assertEqual(cited_records(TRIALS, "Study nct03104413 completed."),
                          ["https://clinicaltrials.gov/study/NCT03104413"])
 
+    def test_identifiers_have_boundaries_and_distinct_types(self):
+        self.assertEqual(cited_records(PUBMED, "Study NCT35644154"), [])
+        for text in ("NCT031051289", "XNCT03105128", "NCT03105128A"):
+            self.assertEqual(cited_records(TRIALS, text), [])
+        self.assertEqual(cited_records(PUBMED, "PMID:35644154, NCT35644166"),
+                         [PUBMED.data["hits"][0]["url"]])
+
     def test_several_named(self):
         self.assertEqual(len(cited_records(TRIALS, "NCT03105128 and NCT03104413 both completed.")), 2)
 
@@ -52,13 +59,15 @@ class CitedRecords(unittest.TestCase):
         self.assertEqual(cited_records(PUBMED, "See PMID 99999999."), [])
         self.assertEqual(cited_records(ToolResult(ok=True, data={"hits": "oops"}), "PMID 35644154"), [])
 
-    def test_search_url_and_site_match(self):
+    def test_search_url_and_source_match(self):
         self.assertEqual(search_url("https://pubmed.ncbi.nlm.nih.gov/", term="IL23R AND Crohn"),
                          "https://pubmed.ncbi.nlm.nih.gov/?term=IL23R+AND+Crohn")
         self.assertEqual(search_url("https://clinicaltrials.gov/search", cond="", intr=""), "https://clinicaltrials.gov/search")
-        self.assertTrue(_same_site("https://pubmed.ncbi.nlm.nih.gov/?term=x", PUBMED.source))
-        self.assertFalse(_same_site("https://evil.example/?term=x", PUBMED.source))
-        self.assertFalse(_same_site("not a url", "also not"))
+        self.assertFalse(_same_source("https://pubmed.ncbi.nlm.nih.gov/?term=x", PUBMED.source))
+        self.assertTrue(_same_source(PUBMED.source.replace("+", "%20"), PUBMED.source))
+        self.assertTrue(_same_source("https://example.org/?a=1&b=2", "https://EXAMPLE.org/?b=2&a=1"))
+        self.assertFalse(_same_source("https://evil.example/?term=x", PUBMED.source))
+        self.assertFalse(_same_source("not a url", "also not"))
 
 
 class Harvest(unittest.TestCase):
@@ -72,6 +81,38 @@ class Harvest(unittest.TestCase):
                 return [a for a in arts if a]
             finally:
                 bb.close()
+
+    def test_wrong_record_or_query_cannot_borrow_grounding(self):
+        for src in ("https://pubmed.ncbi.nlm.nih.gov/99999999/",
+                    "https://pubmed.ncbi.nlm.nih.gov/?term=other"):
+            for ref in ({}, {"result_index": 1}):
+                with self.subTest(src=src, ref=ref):
+                    [a] = self.harvest([dict(summary="PMID 99999999", source=src, **ref)], [PUBMED])
+                    self.assertFalse(a.provenance.grounded)
+                    self.assertFalse(a.provenance.result_hash)
+                    self.assertFalse(a.provenance.source)
+
+    def test_invalid_source_does_not_drop_next_finding(self):
+        bad, good = self.harvest([{"summary": "Bad", "source": "https://[oops"},
+                                  {"summary": "Good", "source": PUBMED.source.replace("+", "%20")}],
+                                 [PUBMED])
+        self.assertFalse(bad.provenance.grounded)
+        self.assertTrue(good.provenance.grounded)
+        self.assertEqual(good.provenance.source, PUBMED.source)
+
+    def test_record_url_must_belong_to_selected_result(self):
+        url = PUBMED.data["hits"][0]["url"]
+        [a] = self.harvest([{"summary": "One paper", "source": url}], [PUBMED])
+        self.assertTrue(a.provenance.grounded)
+        self.assertEqual(a.provenance.source, url)
+        [b] = self.harvest([{"summary": "One paper", "source": url, "result_index": 2}],
+                           [PUBMED, TRIALS])
+        self.assertFalse(b.provenance.grounded)
+
+    def test_conflicting_record_and_text_are_ungrounded(self):
+        [a] = self.harvest([{"summary": "PMID 35644166",
+                             "source": PUBMED.data["hits"][0]["url"]}], [PUBMED])
+        self.assertFalse(a.provenance.grounded)
 
     def test_finding_cites_the_named_record(self):
         [a] = self.harvest([{"title": "ADVANCE", "summary": "Induction results, PMID 35644154.", "result_index": 1,

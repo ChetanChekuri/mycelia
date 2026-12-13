@@ -20,6 +20,7 @@ import json
 import re
 import time
 from dataclasses import dataclass, field
+from urllib.parse import parse_qsl, urlsplit
 
 from . import sample
 from .blackboard import Artifact, Blackboard, Provenance
@@ -107,49 +108,67 @@ Reply with ONLY a JSON object in this exact shape:
 """
 
 
-
-_PMID = re.compile(r"(?<!\d)(\d{6,9})(?!\d)")
-_NCT = re.compile(r"NCT\d{8}", re.I)
+_PMID = re.compile(r"\b[0-9]{6,9}\b")
+_NCT = re.compile(r"\bNCT[0-9]{8}\b", re.I)
 
 
 def _norm(text: str) -> str:
     return " ".join(re.sub(r"[^a-z0-9]+", " ", str(text).lower()).split())
 
 
-def _same_site(a: str, b: str) -> bool:
-    """Search sources now carry the query, which models copy imperfectly."""
-    from urllib.parse import urlsplit
+def _same_source(a: str, b: str) -> bool:
+    """Allow equivalent encodings of a search, preserving its path and parameters."""
     if a == b:
-        return True
-    ha, hb = urlsplit(a.strip()).netloc.lower(), urlsplit(b.strip()).netloc.lower()
-    return bool(ha) and ha == hb
+        return bool(a)
+    try:
+        left, right = urlsplit(a), urlsplit(b)
+        if left.scheme not in ("http", "https") or not left.netloc:
+            return False
+
+        def key(url):
+            params = parse_qsl(url.query, keep_blank_values=True, errors="strict")
+            return (url.scheme, url.netloc.lower(), url.path, sorted(params), url.fragment)
+        return key(left) == key(right)
+    except ValueError:
+        return False
 
 
-def cited_records(result: ToolResult, text: str, limit: int = 5) -> list[str]:
-    """URLs of the records in `result` that `text` names.
-
-    Only records the tool actually returned can be cited, matched by PMID,
-    NCT number or a long enough stretch of the record's title. Returns [] when
-    the text names none of them, and the caller keeps the search link.
-    """
+def _records(result: ToolResult):
     rows = (result.data or {}).get("hits") or (result.data or {}).get("trials") or []
     if not isinstance(rows, list):
-        return []
-    ids = set(_PMID.findall(text)) | {m.upper() for m in _NCT.findall(text)}
-    body = _norm(text)
-    found: list[str] = []
+        return
     for row in rows:
         if not isinstance(row, dict):
             continue
-        url = row.get("url") or (f"https://pubmed.ncbi.nlm.nih.gov/{row['pmid']}/" if row.get("pmid") else "")
-        if not url:
-            continue
-        keys = {str(row.get(k) or "").upper() for k in ("pmid", "nct", "id")} - {""}
+        url = row.get("url")
+        if not url and row.get("pmid"):
+            url = f"https://pubmed.ncbi.nlm.nih.gov/{row['pmid']}/"
+        if isinstance(url, str) and url:
+            yield row, url
+
+
+def _verified_source(result: ToolResult, src: str) -> str | None:
+    """Return only a canonical URL supplied by this tool result."""
+    if _same_source(src, result.source):
+        return result.source
+    return next((url for _, url in _records(result) if _same_source(src, url)), None)
+
+
+def cited_records(result: ToolResult, text: str, limit: int = 5) -> list[str]:
+    """Find returned records named by a complete identifier or a title excerpt."""
+    pmids = set(_PMID.findall(text))
+    trials = {m.upper() for m in _NCT.findall(text)}
+    body = _norm(text)
+    found: list[str] = []
+    for row, url in _records(result):
         title = _norm(row.get("title") or "")[:70]
-        named = bool(keys & ids) or (len(title) >= 30 and title in body)
+        named = (str(row.get("pmid")) in pmids
+                 or str(row.get("nct")).upper() in trials
+                 or (len(title) >= 30 and title in body))
         if named and url not in found:
             found.append(url)
     return found[:limit]
+
 
 def _items(obj: dict, key: str) -> list:
     value = obj.get(key)
@@ -468,14 +487,15 @@ class Worker:
             matched = None
             if type(index) is int and 1 <= index <= len(results):
                 result = results[index - 1]
-                if result.ok and (not src or _same_site(src, result.source)):
-                    matched = result
-                    src = result.source
+                if result.ok:
+                    verified = _verified_source(result, src) if src else result.source
+                    if verified is not None:
+                        matched, src = result, verified
             elif index is None and src:
-                matches = [r for r in grounded if r.source == src] or \
-                          [r for r in grounded if _same_site(src, r.source)]
+                matches = [(r, url) for r in grounded
+                           if (url := _verified_source(r, src)) is not None]
                 if len(matches) == 1:
-                    matched = matches[0]
+                    matched, src = matches[0]
             try:
                 conf = float(f.get("confidence", 0.5))
             except (TypeError, ValueError):
@@ -484,8 +504,11 @@ class Worker:
             if matched is not None:
                 # A search returns many records. Cite the ones the finding names.
                 records = cited_records(matched, f"{title}\n{summary}")
-                if len(records) == 1:
-                    src = records[0]
+                if records and src != matched.source and src not in records:
+                    # The supplied record disagrees with the named evidence.
+                    matched, records = None, []
+                elif records:
+                    src = records[0] if len(records) == 1 else matched.source
 
             submitted.append(
                 bb.add_once(
@@ -506,7 +529,7 @@ class Worker:
                             agent=job.role,
                             tool=matched.tool if matched else "model_assertion",
                             params=matched.params if matched else {},
-                            source=src,
+                            source=src if matched else "",
                             result_hash=matched.fingerprint() if matched else "",
                             note=f"job {job.id}",
                         ),
