@@ -218,6 +218,8 @@ def _finding(a) -> str:
             ("Tool", f"<code>{_e(p.tool)}</code>" if p.tool else "none"),
             ("Parameters", f"<code>{_e(json.dumps(p.params, default=str, sort_keys=True))}</code>" if p.params else "none"),
             ("Source", _links(p.source, p.tool)),
+            *([("Records", " · ".join(_links(str(u), p.tool) for u in a.data["records"][:5]))]
+              if isinstance(a.data.get("records"), list) and a.data["records"] else []),
             ("Recorded", _e(_when(p.at)))]
     # Workers set note to "job <id>", which the Job row already shows.
     if p.note and p.note != f"job {a.job_id}":

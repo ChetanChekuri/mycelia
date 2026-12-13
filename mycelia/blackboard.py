@@ -465,6 +465,8 @@ class Blackboard:
                     f"- tool: `{a.provenance.tool or 'none'}`"
                     f"{'  **(ungrounded)**' if not a.provenance.grounded else ''}",
                     f"- source: {src}",
+                    *([f"- records: {', '.join(map(str, a.data['records'][:5]))}"]
+                      if isinstance(a.data.get("records"), list) and a.data["records"] else []),
                     "",
                 ]
         else:
