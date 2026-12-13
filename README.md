@@ -197,6 +197,37 @@ to a transcript. Manual stepping requires interactive input and output.
 
 ---
 
+## Browser interface
+
+```bash
+mycelia --ui
+```
+
+This opens Mycelia in your browser. Type a question and press Start, or try
+the offline demo. The page shows the agents at work, each verdict as it lands,
+critic scores, verdicts per cycle and spend, then links the report. Type in
+the box under the charts to steer the next cycle. Pause and Stop work as in
+the terminal.
+
+Two looks: **playful** (yellow, the default) and **serious** (dark, with a
+transcript and a prompt at the bottom that takes the same text and `/pause`,
+`/stop`, `/report`, `/demo`, `/model NAME` and `/help`). Switch with the button
+in the top corner of the playful page. `mycelia --ui --theme serious` starts
+the serious version, which has no switch.
+
+The page is served on 127.0.0.1 only. Every API call needs a token that is
+embedded in the page, and requests from other hosts or origins are refused,
+so other websites cannot start or steer a run. Code execution cannot be
+enabled from the browser. `--port N` picks the port and `--no-browser` only
+prints the address. Runs are saved in `./runs` as usual.
+
+`web-app/` holds a hosted preview of the same page that replays a recorded
+real run. Rebuild it with
+`python scripts/build_app_site.py RUN_DIR TRANSCRIPT`, where TRANSCRIPT is the
+`--plain` output of that run.
+
+---
+
 ## What it is made of
 
 ```

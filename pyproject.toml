@@ -38,3 +38,6 @@ mycelia = "mycelia.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["mycelia*"]
+
+[tool.setuptools.package-data]
+mycelia = ["webui_static/*"]

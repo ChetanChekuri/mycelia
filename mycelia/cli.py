@@ -51,6 +51,7 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     p.add_argument("--plain", action="store_true", help="print a scrolling transcript")
     p.add_argument("--resume", metavar="RUN_DIR", help="continue a stopped run from its events.jsonl "
                    "(a run directory, or 'latest'). --cycles is then a total; spend carries over")
+    p.add_argument("--ui", action="store_true", help="open the browser interface instead of the terminal")
     p.add_argument("--help-all", action="help", help="show every option")
     group = p.add_argument_group("advanced options")
 
@@ -79,6 +80,9 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     option("--no-cache", action="store_true", help="disable the HTTP response cache")
     option("--no-color", action="store_true", help="disable ANSI styling and the dashboard")
     option("--list-tools", action="store_true", help="print the registry and exit")
+    option("--port", type=int, default=0, help="port for --ui (default: any free port)")
+    option("--theme", choices=("playful", "serious"), default="playful", help="look of --ui (the page has a switch too)")
+    option("--no-browser", action="store_true", help="with --ui, print the address without opening a browser")
     return p
 
 
@@ -118,6 +122,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.stall_cycles is not None and args.stall_cycles < 0:
         parser.error("--stall-cycles must be nonnegative")
     theme = Theme(enabled=not args.no_color)
+    if args.ui:
+        if args.goal or args.resume or args.demo or args.sample or args.allow_code_exec:
+            parser.error("--ui starts the browser interface; choose the goal and mode there")
+        if not 0 <= args.port <= 65535:
+            parser.error("--port must be between 0 and 65535")
+        from .webui import serve
+        return serve(args.port, args.run_dir or "runs", open_browser=not args.no_browser, theme=args.theme)
 
     replayed = None
     if args.resume:
