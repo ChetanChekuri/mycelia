@@ -133,6 +133,12 @@ def _same_source(a: str, b: str) -> bool:
         return False
 
 
+# How much of a tool result a worker reads, and how much the critic sees when
+# a finding names no single record. Abstracts need the room.
+RESULT_CHARS = 5000
+EVIDENCE_CHARS = 2400
+
+
 def _records(result: ToolResult):
     rows = (result.data or {}).get("hits") or (result.data or {}).get("trials") or []
     if not isinstance(rows, list):
@@ -168,6 +174,18 @@ def cited_records(result: ToolResult, text: str, limit: int = 5) -> list[str]:
         if named and url not in found:
             found.append(url)
     return found[:limit]
+
+
+def record_excerpt(result: ToolResult, urls: list[str], limit: int = 2400) -> str:
+    """The cited records' own text, so the critic checks the claim against them."""
+    parts = []
+    for row, url in _records(result):
+        if url in urls:
+            ident = row.get("pmid") or row.get("nct") or url
+            body = row.get("abstract") or row.get("why_stopped") or ""
+            extra = f" [{row['phase']}] {row.get('status', '')}" if row.get("phase") else ""
+            parts.append(f"{row.get('title', '')} ({ident}){extra}\n{body}".strip())
+    return "\n\n".join(parts)[:limit]
 
 
 def _items(obj: dict, key: str) -> list:
@@ -434,7 +452,7 @@ class Worker:
             messages.append({"role": "assistant", "content": comp.text or f"calling {call.name}"})
             messages.append(
                 {"role": "user", "content": f"result_index: {len(results)}\n"
-                 + res.for_model()[:2500] + nudge}
+                 + res.for_model()[:RESULT_CHARS] + nudge}
             )
 
         if job.status == "failed":
@@ -518,7 +536,8 @@ class Worker:
                         data={
                             "summary": summary,
                             **({"assessment": assessment} if assessment else {}),
-                            "evidence": matched.summary[:1200] if matched else "",
+                            "evidence": ((record_excerpt(matched, records) if records else "")
+                                         or matched.summary[:EVIDENCE_CHARS]) if matched else "",
                             "claimed_confidence": max(0.0, min(1.0, conf)),
                             # Carried so the gate can tell a retrieved fact from
                             # a claim resting on a search that matched nothing.
