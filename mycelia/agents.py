@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import re
 import time
 from dataclasses import dataclass, field
 
@@ -105,6 +106,50 @@ Reply with ONLY a JSON object in this exact shape:
   "retire_questions": ["q-0003"]}}
 """
 
+
+
+_PMID = re.compile(r"(?<!\d)(\d{6,9})(?!\d)")
+_NCT = re.compile(r"NCT\d{8}", re.I)
+
+
+def _norm(text: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", str(text).lower()).split())
+
+
+def _same_site(a: str, b: str) -> bool:
+    """Search sources now carry the query, which models copy imperfectly."""
+    from urllib.parse import urlsplit
+    if a == b:
+        return True
+    ha, hb = urlsplit(a.strip()).netloc.lower(), urlsplit(b.strip()).netloc.lower()
+    return bool(ha) and ha == hb
+
+
+def cited_records(result: ToolResult, text: str, limit: int = 5) -> list[str]:
+    """URLs of the records in `result` that `text` names.
+
+    Only records the tool actually returned can be cited, matched by PMID,
+    NCT number or a long enough stretch of the record's title. Returns [] when
+    the text names none of them, and the caller keeps the search link.
+    """
+    rows = (result.data or {}).get("hits") or (result.data or {}).get("trials") or []
+    if not isinstance(rows, list):
+        return []
+    ids = set(_PMID.findall(text)) | {m.upper() for m in _NCT.findall(text)}
+    body = _norm(text)
+    found: list[str] = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        url = row.get("url") or (f"https://pubmed.ncbi.nlm.nih.gov/{row['pmid']}/" if row.get("pmid") else "")
+        if not url:
+            continue
+        keys = {str(row.get(k) or "").upper() for k in ("pmid", "nct", "id")} - {""}
+        title = _norm(row.get("title") or "")[:70]
+        named = bool(keys & ids) or (len(title) >= 30 and title in body)
+        if named and url not in found:
+            found.append(url)
+    return found[:limit]
 
 def _items(obj: dict, key: str) -> list:
     value = obj.get(key)
@@ -423,17 +468,24 @@ class Worker:
             matched = None
             if type(index) is int and 1 <= index <= len(results):
                 result = results[index - 1]
-                if result.ok and (not src or src == result.source):
+                if result.ok and (not src or _same_site(src, result.source)):
                     matched = result
                     src = result.source
             elif index is None and src:
-                matches = [r for r in grounded if r.source == src]
+                matches = [r for r in grounded if r.source == src] or \
+                          [r for r in grounded if _same_site(src, r.source)]
                 if len(matches) == 1:
                     matched = matches[0]
             try:
                 conf = float(f.get("confidence", 0.5))
             except (TypeError, ValueError):
                 conf = 0.5
+            records: list[str] = []
+            if matched is not None:
+                # A search returns many records. Cite the ones the finding names.
+                records = cited_records(matched, f"{title}\n{summary}")
+                if len(records) == 1:
+                    src = records[0]
 
             submitted.append(
                 bb.add_once(
@@ -448,6 +500,7 @@ class Worker:
                             # Carried so the gate can tell a retrieved fact from
                             # a claim resting on a search that matched nothing.
                             "from_empty_result": bool(matched is not None and matched.empty),
+                            **({"records": records} if len(records) > 1 else {}),
                         },
                         provenance=Provenance(
                             agent=job.role,
