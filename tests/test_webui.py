@@ -158,6 +158,32 @@ class UITest(unittest.TestCase):
         self.assertEqual(status, 400)
 
 
+class PollRace(unittest.TestCase):
+    def test_finished_run_never_hides_its_last_events(self):
+        # The run ends between the state check and the event copy. The page
+        # must still receive "stopped" before it is told the run is over.
+        session = webui.RunSession(Path("."))
+
+        class FakeHarness:
+            alive = True
+            run_dir = Path("r"); goal = "g"; failed = False; stop_reason = ""; report_path = None
+            cfg = type("C", (), {"provider": "mock", "max_cycles": 1})()
+            bb = type("B", (), {"artifacts": {}})()
+            steering = None
+
+            def snapshot(self):
+                if self.alive:      # finishes during this call
+                    session._on_event(webui.Event(kind="stopped", text="done"))
+                    self.alive = False
+                return {"cycle": 1, "phase": "finished", "running": self.alive, "paused": False,
+                        "active": [], "queued": [], "budget": {}, "steering": {}}
+
+        session.harness = FakeHarness()
+        d = session.poll(0)
+        kinds = [e["kind"] for e in d["events"]]
+        self.assertTrue("stopped" in kinds or d["state"]["running"])
+
+
 class CLITest(unittest.TestCase):
     def test_ui_refuses_goal_and_code_exec(self):
         for argv in (["--ui", "a goal"], ["--ui", "--allow-code-exec"], ["--ui", "--demo"]):

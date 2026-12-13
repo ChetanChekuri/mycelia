@@ -127,14 +127,19 @@ class RunSession:
 
     # -------------------------------------------------------------- read
     def poll(self, since: int) -> dict:
+        h = self.harness
+        if h is None:
+            return {"run": None, "events": [], "next": 0}
+        # State first, events second: if the run is seen as finished, its
+        # last events ("report", "stopped") are already in the list.
+        snap = h.snapshot()
         with self.lock:
-            h = self.harness
+            if self.harness is not h:
+                return {"run": None, "events": [], "next": 0}
             start = max(0, since - self.offset)
             events = self.events[start:start + 400]
             nxt = self.offset + start + len(events)
-        if h is None:
-            return {"run": None, "events": [], "next": 0}
-        snap = h.snapshot()
+            more = nxt < self.offset + len(self.events)
         verdicts = {"admit": 0, "defer": 0, "reject": 0}
         for art in list(h.bb.artifacts.values()):
             if art.verdict in verdicts:
@@ -144,7 +149,8 @@ class RunSession:
             "provider": h.cfg.provider, "events": events, "next": nxt,
             "state": {
                 "cycle": snap["cycle"], "max_cycles": h.cfg.max_cycles, "phase": snap["phase"],
-                "running": snap["running"], "paused": snap["paused"], "failed": h.failed,
+                # Keep the page polling until it has every event.
+                "running": snap["running"] or more, "paused": snap["paused"], "failed": h.failed,
                 "active": snap["active"], "queued": len(snap["queued"]),
                 "budget": snap["budget"], "verdicts": verdicts,
                 "steering": snap["steering"], "stop_reason": h.stop_reason,
