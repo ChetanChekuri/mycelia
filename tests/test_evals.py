@@ -21,7 +21,7 @@ def item(i, expected, sym="TNF", disease="Crohn disease", **kw):
     return d
 
 
-def write_run(runs, iid, goal, findings, spend=0.01, stop=True, provider="anthropic"):
+def write_run(runs, iid, goal, findings, spend=0.01, stop=True, provider="anthropic", failed=False):
     d = Path(runs) / iid / "20260101-000000-abc"
     d.mkdir(parents=True)
     ev = [{"kind": "run_start", "goal": goal},
@@ -34,7 +34,7 @@ def write_run(runs, iid, goal, findings, spend=0.01, stop=True, provider="anthro
         ev.append({"kind": "verdict", "id": aid, "verdict": verdict})
     ev.append({"kind": "cycle_end", "cycle": 1, "budget": {"spent_usd": spend / 2}})
     if stop:
-        ev.append({"kind": "run_stop", "budget": {"spent_usd": spend}})
+        ev.append({"kind": "run_stop", "budget": {"spent_usd": spend}, "failed": failed})
     (d / "events.jsonl").write_text("\n".join(json.dumps(e) for e in ev) + "\ntorn{", encoding="utf-8")
 
 
@@ -111,6 +111,9 @@ class RunnerTest(unittest.TestCase):
             write_run(td, "b", "g", [], stop=False)
             self.assertTrue(run_eval.is_done(Path(td) / "a"))
             self.assertFalse(run_eval.is_done(Path(td) / "b"))
+            write_run(td, "f", "g", [], failed=True)  # e.g. a usage limit: retry it
+            self.assertFalse(run_eval.is_done(Path(td) / "f"))
+            self.assertEqual(score.score([item("f", "supported") | {"goal": "g"}], Path(td))["n_scored"], 0)
         items = [{"id": "a"}, {"id": "b"}, {"id": "c"}]
         self.assertEqual([i["id"] for i in run_eval.select(items, ["c", "a"], None)], ["a", "c"])
         with self.assertRaises(SystemExit):

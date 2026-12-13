@@ -20,12 +20,19 @@ ROOT = HERE.parent
 
 
 def is_done(item_dir: Path) -> bool:
+    """A run that finished without failing. Failed runs (e.g. a usage limit) are retried."""
     for ev in sorted(item_dir.glob("*/events.jsonl")):
         try:
-            if '"kind": "run_stop"' in ev.read_text(encoding="utf-8"):
-                return True
+            lines = ev.read_text(encoding="utf-8").splitlines()
         except OSError:
-            pass
+            continue
+        for line in lines:
+            if '"kind": "run_stop"' in line:
+                try:
+                    if not json.loads(line).get("failed"):
+                        return True
+                except json.JSONDecodeError:
+                    pass
     return False
 
 

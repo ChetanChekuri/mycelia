@@ -158,6 +158,13 @@ class Dashboard(Console):
             self.append(t.echo(" ❯ " + clean(data["question"]) + " "))
             for part in textwrap.wrap(text, max(20, self.page_width - 4)):
                 self.append(t.white("  " + part))
+        elif k == "conclusion":
+            from .blackboard import ANSWER_LABELS
+            self.append("")
+            self.append(t.gold("● ") + t.bold(t.white("Conclusion: "
+                        + ANSWER_LABELS.get(data.get("answer"), "Unclear"))))
+            for part in textwrap.wrap(text, max(20, self.page_width - 4)):
+                self.append(t.white("  " + part))
         elif k == "cycle_done":
             self.append("")
             self.append(t.dim("✦  " + text))

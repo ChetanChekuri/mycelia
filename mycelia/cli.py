@@ -501,6 +501,20 @@ class App:
             c.print(t.gold("  ⎿ ") + t.grey(ev.text))
         elif k == "error":
             c.print(t.warning("  ! ") + t.grey(ev.text[: width() - 8]))
+        elif k == "concluding":
+            c.print(t.dim("  ⎿ ") + t.grey(ev.text))
+        elif k == "conclusion":
+            from .blackboard import ANSWER_LABELS
+            d = ev.data or {}
+            c.blank()
+            c.print(t.gold("● conclusion  ") + t.bold(t.white(ANSWER_LABELS.get(d.get("answer"), "Unclear"))))
+            for line in _wrap(d.get("statement") or d.get("reason") or "", width() - 8):
+                c.print(t.gold("    ") + t.white(line))
+            ids = ", ".join(d.get("for") or []) + (" · against " + ", ".join(d["against"]) if d.get("against") else "")
+            if ids:
+                c.print(t.dim("    cites " + ids))
+            if d.get("status") == "downgraded":
+                c.print(t.dim(f"    proposed {d.get('proposed')}, downgraded: {d.get('reason')}"))
         elif k == "report":
             c.print(t.dim("  ⎿ report  ") + t.grey(ev.text))
         elif k == "stopped":

@@ -31,6 +31,12 @@ def demo_response(context: str) -> dict | None:
         for role, (_, verdict, score, reason) in _CHECKS.items():
             if f"\nCITED SOURCE: demo://records/{role}\n" in context:
                 return {"verdict": verdict, "confidence": score, "reason": reason}
+    if context.startswith("You write the conclusion of a research run"):
+        ids = re.findall(r"^\[([\w-]+)\]", context, re.M)
+        return {"answer": "unclear", "for": ids[:1], "against": [],
+                "statement": "Only the citations check out. The trial record has no posted "
+                             "outcomes and the protein identifier does not match, so the sample "
+                             "records do not settle the question."}
     if context.startswith("You are the planner"):
         open_ids = {text: qid for qid, text in re.findall(r"^  - \[(q-\d+)\] (.+)$", context, re.M)}
         focus = re.search(r"^ACTIVE FOCUS .*?: (.+)$", context, re.M)
