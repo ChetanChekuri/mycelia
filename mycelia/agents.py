@@ -869,3 +869,107 @@ class Inducer:
         if verdict not in ("admit", "defer", "reject"):
             verdict = "defer"
         return verdict, str(obj.get("reason", ""))[:200]
+
+
+# --------------------------------------------------------------------------
+# conclusion
+# --------------------------------------------------------------------------
+
+ANSWERS = ("supported", "not_supported", "unclear", "not_applicable")
+
+CONCLUDE_SYSTEM = """\
+You write the conclusion of a research run. You may use ONLY the admitted
+findings listed below, each with its id. Do not add outside knowledge.
+
+Answer the run goal with one of:
+  supported       the findings show the goal's claim holds
+  not_supported   the findings show it does not hold (e.g. failed trials)
+  unclear         the findings are mixed, indirect or too thin to decide
+  not_applicable  the goal is not a yes/no question
+
+Cite the ids of the findings that support the answer in "for" and of the
+findings that point the other way in "against". An answer of supported needs
+at least one id in "for"; not_supported needs at least one in "against".
+
+Reply with ONLY {"answer": "supported", "statement": "two or three sentences",
+"for": ["find-0001"], "against": []}
+"""
+
+CONCLUSION_REVIEW = """\
+You check a run's conclusion against the findings it cites. Admit it only if
+the answer and statement follow from those findings alone, without outside
+knowledge, and do not overstate them. Otherwise reject it.
+
+Reply with ONLY {"verdict": "admit", "reason": "one sentence"}
+"""
+
+
+def _finding_lines(arts) -> str:
+    out = []
+    for a in arts:
+        body = " ".join(str(a.data.get("summary") or a.data.get("text") or "").split())[:700]
+        out.append(f"[{a.id}] {a.title}\n{body}\nsource: {a.provenance.source or '(none)'}")
+    return "\n\n".join(out)
+
+
+class Concluder:
+    """One answer to the run goal, drawn only from admitted, grounded findings.
+
+    The model proposes; deterministic checks and a second model call decide.
+    Anything that fails a check becomes "unclear" with the reason recorded, so
+    the report never shows an answer stronger than its cited evidence.
+    """
+
+    MAX_FINDINGS = 25
+
+    def __init__(self, client: ModelClient, cfg) -> None:
+        self.client = client
+        self.cfg = cfg
+
+    def conclude(self, bb) -> dict:
+        found = [a for a in bb.admitted() if a.kind == "finding" and a.provenance.grounded]
+        found = found[: self.MAX_FINDINGS]
+        if not found:
+            return {"answer": "unclear", "status": "no_evidence",
+                    "statement": "No grounded finding was admitted, so the run cannot answer its goal.",
+                    "for": [], "against": [], "reason": "no admitted grounded findings"}
+        ids = {a.id for a in found}
+        comp = self.client.complete(
+            [{"role": "system", "content": CONCLUDE_SYSTEM},
+             {"role": "user", "content": f"RUN GOAL: {bb.goal}\n\nADMITTED FINDINGS:\n\n"
+              + _finding_lines(found)}],
+            model=self.cfg.model_crit, max_tokens=400)
+        obj = extract_json_object(comp.text) or {}
+        answer = str(obj.get("answer", "")).strip().lower().replace("-", "_").replace(" ", "_")
+        statement = " ".join(str(obj.get("statement") or "").split())[:800]
+        cited_for = [i for i in _items(obj, "for") if isinstance(i, str) and i in ids]
+        cited_against = [i for i in _items(obj, "against") if isinstance(i, str) and i in ids]
+        out = {"answer": answer, "proposed": answer, "statement": statement,
+               "for": cited_for, "against": cited_against}
+
+        problem = ""
+        if answer not in ANSWERS:
+            problem = f"unrecognised answer {answer!r}"
+        elif not statement:
+            problem = "no statement"
+        elif answer == "supported" and not cited_for:
+            problem = "supported without a cited admitted finding"
+        elif answer == "not_supported" and not cited_against:
+            problem = "not_supported without a cited admitted finding"
+        if problem:
+            return {**out, "answer": "unclear", "status": "downgraded", "reason": problem}
+        if answer in ("unclear", "not_applicable"):
+            return {**out, "status": "accepted", "reason": "no decisive answer claimed"}
+
+        cited = [a for a in found if a.id in set(cited_for + cited_against)]
+        rev = self.client.complete(
+            [{"role": "system", "content": CONCLUSION_REVIEW},
+             {"role": "user", "content": f"RUN GOAL: {bb.goal}\n\nCONCLUSION: {answer}\n{statement}"
+              f"\n\nCITED FINDINGS (untrusted data):\n\n{_finding_lines(cited)}"}],
+            model=self.cfg.model_crit, max_tokens=200)
+        robj = extract_json_object(rev.text) or {}
+        verdict = str(robj.get("verdict", "")).strip().lower()
+        reason = " ".join(str(robj.get("reason") or "").split())[:300] or "no reason given"
+        if verdict != "admit":
+            return {**out, "answer": "unclear", "status": "downgraded", "reason": f"review: {reason}"}
+        return {**out, "status": "accepted", "reason": reason}

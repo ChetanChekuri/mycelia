@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import time
 
-from .llm import CallCancelled, Completion, ProviderFailure, parse_json_tool_calls
+from .llm import CallCancelled, Completion, ProviderFailure, ProviderTimeout, parse_json_tool_calls
 
 
 def _environment():
@@ -95,7 +95,7 @@ def complete(messages, model, tools, timeout, stop):
                 if stop.is_set():
                     raise CallCancelled("Codex call cancelled")
                 if time.monotonic() >= deadline:
-                    raise ProviderFailure("Codex request timed out.")
+                    raise ProviderTimeout("Codex request timed out.")
                 try:
                     output, _ = proc.communicate(data, timeout=.25)
                     break

@@ -8,6 +8,11 @@ Run layout: <runs>/<item id>/<run dir>/events.jsonl (what evals/run_eval.py
 writes; --run-dir <runs>/<id>). If several run dirs exist for an item, the
 newest by name is scored.
 
+VERDICT RULE (v2): if the run logged a "conclusion" event, its answer is the
+verdict ("not_applicable" counts as unclear). The run's own conclusion step
+already restricts that answer to admitted, grounded findings and downgrades
+anything its review rejects. Older runs without a conclusion fall back to v1.
+
 VERDICT RULE (v1, deterministic keyword heuristic, the weakest link):
 Mycelia findings carry no structured stance, so stance is read from text.
 1. Candidate findings: artifacts of kind "finding" whose LAST verdict event is
@@ -157,6 +162,12 @@ def analyse_run(events: list[dict], item: dict) -> dict:
         verdict = "not_supported"
     else:
         verdict = "unclear"
+    method = "keywords"
+    concl = next((e for e in reversed(events) if e.get("kind") == "conclusion"), None)
+    if concl is not None:
+        answer = concl.get("answer")
+        verdict = answer if answer in LABELS else "unclear"
+        method = "conclusion"
 
     spend = None
     if stop and isinstance(stop.get("budget"), dict):
@@ -167,8 +178,10 @@ def analyse_run(events: list[dict], item: dict) -> dict:
                 spend = e["budget"].get("spent_usd")
                 break
     return {
-        "goal": goal, "provider": provider, "completed": stop is not None,
-        "verdict": verdict, "supporting": supporting, "contradicting": contradicting,
+        "goal": goal, "provider": provider,
+        # A run that failed (e.g. a usage limit) did not answer; it is not scored.
+        "completed": stop is not None and not stop.get("failed"),
+        "verdict": verdict, "method": method, "supporting": supporting, "contradicting": contradicting,
         "admitted_findings": admitted_findings, "spend_usd": spend,
         "cycles": sum(1 for e in events if e.get("kind") == "cycle_end"),
     }
@@ -196,7 +209,7 @@ def score(items: list[dict], runs: Path) -> dict:
                 row["status"] = "scored"
                 row["verdict"] = r["verdict"]
                 row["correct"] = r["verdict"] == it["expected"]
-            row.update({k: r[k] for k in ("provider", "supporting", "contradicting",
+            row.update({k: r[k] for k in ("provider", "method", "supporting", "contradicting",
                                            "admitted_findings", "spend_usd", "cycles")})
         rows.append(row)
 
@@ -259,13 +272,13 @@ def to_markdown(res: dict) -> str:
     for e in LABELS:
         L.append(f"| {e} | " + " | ".join(str(res["confusion_matrix"][e][v]) for v in LABELS) + " |")
     L += ["", "## Per item", "",
-          "| id | target | disease | expected | got | ok | status | admitted | sup | con | $ |",
-          "|---|---|---|---|---|---|---|---|---|---|---|"]
+          "| id | target | disease | expected | got | by | ok | status | admitted | sup | con | $ |",
+          "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in res["rows"]:
         ok = {True: "yes", False: "NO", None: ""}[r["correct"]]
         sp = "" if r.get("spend_usd") is None else f"{r['spend_usd']:.4f}"
         L.append(f"| {r['id']} | {r['target']} | {r['disease']} | {r['expected']} | "
-                 f"{r['verdict'] or ''} | {ok} | {r['status']} | {r.get('admitted_findings', '')} | "
+                 f"{r['verdict'] or ''} | {r.get('method', '')} | {ok} | {r['status']} | {r.get('admitted_findings', '')} | "
                  f"{len(r.get('supporting', []))} | {len(r.get('contradicting', []))} | {sp} |")
     return "\n".join(L) + "\n"
 

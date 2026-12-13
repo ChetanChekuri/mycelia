@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import resume as resume_mod
-from .agents import Critic, Inducer, Job, Orchestrator, Worker, advance_job_ids
+from .agents import Concluder, Critic, Inducer, Job, Orchestrator, Worker, advance_job_ids
 from .blackboard import Blackboard
 from .config import Config
 from .demo import demo_registry
@@ -99,6 +99,7 @@ class Harness:
         self.steering = SteeringQueue(listener=self.bb.write_event)
         self.budget = Budget(cfg)
         self._stop = threading.Event()
+        self._closing = threading.Event()
         self.client = ModelClient(cfg, self.budget, stop=self._stop)
         self.registry = registry or build_registry(
             allow_code_exec=allow_code_exec,
@@ -150,6 +151,8 @@ class Harness:
 
     def stop(self, reason: str = "operator stopped the run") -> None:
         with self._gate:
+            if self._stop.is_set():
+                self._closing.set()  # a second stop also cancels the conclusion
             self.stop_reason = self.stop_reason or reason
             self._stop.set()
             self._gate.notify_all()
@@ -292,6 +295,7 @@ class Harness:
             self.stop(f"loop crashed: {type(exc).__name__}: {exc}")
             self._emit("error", f"{type(exc).__name__}: {exc}")
         finally:
+            self._conclude()
             self._phase = "saving"
             try:
                 self.report_path = self.bb.write_report(provider=self.cfg.provider,
@@ -311,6 +315,30 @@ class Harness:
                 self.bb.close()
             self._phase = "failed" if self.failed else "finished"
             self._emit("stopped", self.stop_reason or "stopped")
+
+    def _conclude(self) -> None:
+        """Answer the goal from the admitted record before the report is written.
+
+        Runs after a normal end or an operator stop, not after a failure or a
+        spent budget. It uses its own client: the run's client refuses calls
+        once the run is stopping. A second stop request cancels it.
+        """
+        if self.failed or self.cfg.sample or "budget" in (self.stop_reason or "").lower():
+            return
+        self._phase = "concluding"
+        self._emit("concluding", "writing the conclusion from admitted findings")
+        client = ModelClient(self.cfg, self.budget, stop=self._closing)
+        try:
+            result = Concluder(client, self.cfg).conclude(self.bb)
+        except Exception as exc:  # noqa: BLE001 (a conclusion must never lose the report)
+            result = {"answer": "unclear", "status": "skipped", "statement": "",
+                      "for": [], "against": [], "reason": f"{type(exc).__name__}: {exc}"[:300]}
+        self.bb.set_conclusion(result)
+        try:
+            self.bb.write_event("conclusion", result)
+        except Exception as exc:  # noqa: BLE001
+            self._emit("error", f"Could not log conclusion: {exc}")
+        self._emit("conclusion", result.get("statement") or result.get("reason", ""), data=result)
 
     def _save_progress(self) -> None:
         try:
