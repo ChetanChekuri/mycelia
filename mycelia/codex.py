@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import time
@@ -16,13 +17,20 @@ def _environment():
     allowed = ("PATH", "HOME", "CODEX_HOME", "USER", "LOGNAME", "LANG", "LC_ALL",
                "TMPDIR", "TMP", "TEMP", "SYSTEMROOT", "USERPROFILE", "APPDATA",
                "LOCALAPPDATA", "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS",
-               "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "SSL_CERT_FILE")
+               "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "SSL_CERT_FILE",
+               "PATHEXT", "COMSPEC", "SYSTEMDRIVE", "PROGRAMDATA")
     return {key: os.environ[key] for key in allowed if key in os.environ}
+
+
+def executable() -> str:
+    """Full path to the Codex CLI. On Windows npm installs it as codex.cmd,
+    which subprocess cannot start by its bare name."""
+    return shutil.which("codex", path=_environment().get("PATH")) or "codex"
 
 
 def check_login():
     try:
-        result = subprocess.run(["codex", "login", "status"], capture_output=True,
+        result = subprocess.run([executable(), "login", "status"], capture_output=True,
                                 timeout=12, env=_environment())
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ProviderFailure("Codex CLI unavailable. Check the local installation.") from exc
@@ -70,7 +78,7 @@ def complete(messages, model, tools, timeout, stop):
         prompt += ('To request one listed Mycelia tool return {"tool":"name","args":{}}. '
                    'Otherwise return the requested final JSON. ')
     prompt += json.dumps({"messages": messages, "available_tools": tools or []}, ensure_ascii=False)
-    args = ["codex", "exec", "--ignore-user-config", "--ephemeral", "--skip-git-repo-check",
+    args = [executable(), "exec", "--ignore-user-config", "--ephemeral", "--skip-git-repo-check",
             "--sandbox", "read-only", "--disable", "shell_tool", "--disable", "hooks",
             "--disable", "plugins", "--disable", "multi_agent", "-c", 'web_search="disabled"',
             "-c", 'model_reasoning_effort="high"', "--model", model, "--json", "-"]

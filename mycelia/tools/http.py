@@ -9,6 +9,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import ssl
+import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -44,6 +48,51 @@ _rate_lock = threading.Lock()
 
 class HttpError(RuntimeError):
     pass
+
+
+_ssl_context: ssl.SSLContext | None = None
+_ssl_lock = threading.Lock()
+
+
+def _macos_roots() -> str:
+    """PEM roots from the macOS keychains, which the OS trusts but some Python
+    builds (python.org, uv, pyenv) do not read. Empty if unavailable."""
+    pem = []
+    for keychain in ("/System/Library/Keychains/SystemRootCertificates.keychain",
+                     "/Library/Keychains/System.keychain"):
+        try:
+            out = subprocess.run(["/usr/bin/security", "find-certificate", "-a", "-p", keychain],
+                                 capture_output=True, timeout=15, check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        if out.returncode == 0:
+            pem.append(out.stdout.decode("ascii", "ignore"))
+    return "".join(pem)
+
+
+def ssl_context(refresh: bool = False) -> ssl.SSLContext:
+    """One verifying TLS context for every request.
+
+    Python's default store works on Windows (it reads the system store) and on
+    most Linux distributions. Some macOS builds ship an incomplete CA file, so
+    certificates the OS trusts fail to verify. After such a failure the context
+    is rebuilt with the macOS keychain roots added. Verification is never turned
+    off. SSL_CERT_FILE still overrides everything, as in OpenSSL."""
+    global _ssl_context
+    with _ssl_lock:
+        if _ssl_context is None or refresh:
+            ctx = ssl.create_default_context()
+            if refresh and sys.platform == "darwin" and not os.environ.get("SSL_CERT_FILE"):
+                roots = _macos_roots()
+                if roots:
+                    ctx.load_verify_locations(cadata=roots)
+            _ssl_context = ctx
+        return _ssl_context
+
+
+def _is_cert_failure(exc: BaseException) -> bool:
+    reason = getattr(exc, "reason", exc)
+    return isinstance(reason, ssl.SSLCertVerificationError)
 
 
 def configure(cache: bool = True) -> None:
@@ -137,7 +186,7 @@ def _fetch(
             req = urllib.request.Request(
                 url, data=body, headers=hdrs, method="POST" if body else "GET"
             )
-            with urllib.request.urlopen(req, timeout=timeout) as resp:
+            with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
                 raw = resp.read().decode("utf-8", "replace")
             data = json.loads(raw)
             if _cache_enabled:
@@ -162,6 +211,9 @@ def _fetch(
             raise HttpError(f"non-JSON response from {url}") from exc
         except Exception as exc:  # timeouts, DNS, resets
             last = exc
+            if _is_cert_failure(exc) and sys.platform == "darwin" and attempt == 0:
+                ssl_context(refresh=True)
+                continue
             if attempt + 1 < retries:
                 time.sleep(1.0 * (2**attempt))
 
