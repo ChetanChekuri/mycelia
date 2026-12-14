@@ -120,6 +120,9 @@ class Harness:
         self.orch = Orchestrator(self.client, cfg)
         self.worker = Worker(self.client, cfg, self.registry)
         self.critic = Critic(self.client, cfg)
+        self.registry.observer = self.budget.record_tool
+        self.budget.on_call = self._log_call
+        self.jobs_started = 0
         self.inducer = Inducer(self.client, cfg)
         if self.replayed:
             st = self.replayed
@@ -166,6 +169,12 @@ class Harness:
             self.stop_reason = self.stop_reason or reason
             self._stop.set()
             self._gate.notify_all()
+
+    def _log_call(self, rec: dict) -> None:
+        try:
+            self.bb.write_event("model_call", rec)
+        except Exception:  # noqa: BLE001 (a closed log must not fail a call)
+            pass
 
     def _handle_stop(self, exc: RunStop) -> None:
         if isinstance(exc, ProviderFailure):
@@ -335,14 +344,16 @@ class Harness:
                 self._emit("boot", "seeding frontier from goal")
                 seeds = []
                 if self.cfg.brief != "off" and not (self.cfg.demo or self.cfg.sample):
-                    brief = self.orch.read_brief(self.goal).to_dict()
+                    with self.budget.stage("brief", "read the question into a research brief"):
+                        brief = self.orch.read_brief(self.goal).to_dict()
                     with self.bb._lock:
                         self.bb.brief = brief
                     self.bb.write_event("brief", brief)
                     self._emit("brief", f"question read: {brief['path']}", data=brief)
                     seeds = list(brief.get("seeds") or [])
                 if not seeds:
-                    seeds = self.orch.seed(self.goal)
+                    with self.budget.stage("seed", "turn the goal into opening questions"):
+                        seeds = self.orch.seed(self.goal)
                 self.bb.seed_questions(seeds, origin="seed")
                 self._emit("seeded", f"{len(seeds)} opening questions", data={"questions": seeds})
 
@@ -399,7 +410,21 @@ class Harness:
         spent budget. It uses its own client: the run's client refuses calls
         once the run is stopping. A second stop request cancels it.
         """
-        if self.failed or self.cfg.sample or "budget" in (self.stop_reason or "").lower():
+        if self.failed or self.cfg.sample:
+            return
+        if "budget" in (self.stop_reason or "").lower() or "call cap" in (self.stop_reason or "").lower():
+            # No room for a model call: a partial answer from the record, made in code.
+            n = sum(1 for a in self.bb.admitted() if a.kind == "finding")
+            result = {"answer": "unclear", "status": "partial",
+                      "statement": (f"The run stopped before a checked answer: {self.stop_reason}. "
+                                    f"{n} admitted finding{'s are' if n != 1 else ' is'} listed below, unreviewed as a whole."),
+                      "for": [], "against": [], "reason": f"partial: {self.stop_reason}"}
+            from .blackboard import conclusion_view
+            view = conclusion_view(result)
+            result = {**result, "label": view["label"], "note": view["note"]}
+            self.bb.set_conclusion(result)
+            self.bb.write_event("conclusion", result)
+            self._emit("conclusion", result["statement"], data=result)
             return
         self._phase = "concluding"
         self._emit("concluding", "writing the conclusion from admitted findings")
@@ -407,7 +432,8 @@ class Harness:
         if self.cfg.provider != "mock" and not self.cfg.demo:
             try:
                 check = EvidenceCheck(self.registry)
-                added = check.run(self.bb)
+                with self.budget.stage("evidence_check", "direct lookups before the conclusion"):
+                    added = check.run(self.bb)
                 if added:
                     self._emit("evidence", f"direct lookups added {len(added)} findings: " + ", ".join(added))
                 for err in check.errors:
@@ -415,7 +441,8 @@ class Harness:
             except Exception as exc:  # noqa: BLE001 (lookups are a bonus; never block the conclusion)
                 self._emit("error", f"Direct lookups failed: {type(exc).__name__}: {exc}")
         try:
-            result = Concluder(client, self.cfg).conclude(self.bb)
+            with self.budget.stage("conclude", "one checked final answer"):
+                result = Concluder(client, self.cfg).conclude(self.bb)
         except Exception as exc:  # noqa: BLE001 (a conclusion must never lose the report)
             result = {"answer": "unclear", "status": "skipped", "statement": "",
                       "for": [], "against": [], "reason": f"{type(exc).__name__}: {exc}"[:300]}
@@ -505,9 +532,10 @@ class Harness:
             f"Keep jobs tight."
         )
         try:
-            jobs, rationale, new_qs, retire = self.orch.plan(
-                self.bb, steering_block, self.cfg.jobs_per_cycle, budget_note
-            )
+            with self.budget.stage("plan", f"plan cycle {cyc}"):
+                jobs, rationale, new_qs, retire = self.orch.plan(
+                    self.bb, steering_block, self.cfg.jobs_per_cycle, budget_note
+                )
         except RunStop:
             raise
         except Exception as exc:  # noqa: BLE001
@@ -559,7 +587,12 @@ class Harness:
             if job.question_id and not self.bb.claim_question(job.question_id):
                 job.question_id = ""
 
-        # 3. run in parallel
+        # 3. budget: never start work that would leave no room for a checked answer
+        jobs = self._fit_jobs(jobs)
+        if not jobs:
+            return
+
+        # 4. run in parallel
         with self._lock:
             self._phase = "working"
             self.queued.update((job.id, job) for job in jobs)
@@ -606,14 +639,15 @@ class Harness:
                     self._emit("job_done", f"{result}  ·  {_count(job.steps, 'tool call')}  ·  "
                                f"{job.elapsed:.1f}s", job=job)
 
-        # 4. critic gates everything
+        # 5. critic gates everything
         self._phase = "reviewing"
         admitted_ids = set()
         for art in produced:
             if self._stop.is_set():
                 break
             try:
-                verdict, score, reason = self.critic.judge(art, self.bb)
+                with self.budget.stage("review", f"check artifact {art.id}"):
+                    verdict, score, reason = self.critic.judge(art, self.bb)
             except RunStop as exc:
                 self._handle_stop(exc)
                 break
@@ -640,10 +674,46 @@ class Harness:
 
         return len(produced), len(admitted_ids)
 
+    def _fit_jobs(self, jobs: list) -> list:
+        """Trim a planned batch to the job cap and to what the budget can pay for,
+        keeping room for the running work and one checked final answer."""
+        def drop(rest):
+            for job in rest:
+                if job.question_id:
+                    self.bb.release_question(job.question_id)
+
+        if self.cfg.max_jobs:
+            room = self.cfg.max_jobs - self.jobs_started
+            if room <= 0:
+                drop(jobs)
+                self.stop(f"job cap of {self.cfg.max_jobs} reached")
+                return []
+            if len(jobs) > room:
+                self._emit("budget", f"job cap: running {room} of {len(jobs)} planned jobs")
+                drop(jobs[room:])
+                jobs = jobs[:room]
+        st = self.budget.snapshot()["stages"]
+        done = max(1, self.bb.jobs_done + self.bb.jobs_failed)
+        per_job = ((st.get("work", {}).get("calls", 0) + st.get("review", {}).get("calls", 0)) / done
+                   if self.bb.jobs_done + self.bb.jobs_failed else self.cfg.max_job_steps + 2)
+        conclude = st.get("conclude", {}).get("calls", 0)
+        fit = self.budget.afford(len(jobs), per_job_calls=per_job, final_calls=max(3, conclude))
+        if fit < len(jobs):
+            drop(jobs[fit:])
+            if fit == 0:
+                self.stop("stopped early to keep room for one checked final answer")
+                return []
+            self._emit("budget", f"budget: running {fit} of {len(jobs)} planned jobs, "
+                       f"keeping room for the final answer (about {per_job:.0f} calls a job)")
+            jobs = jobs[:fit]
+        self.jobs_started += len(jobs)
+        return jobs
+
     def _learn(self) -> None:
         self._phase = "learning"
         try:
-            skills = self.inducer.induce(self.history, self.bb)
+            with self.budget.stage("induce", "learn reusable skills from recent jobs"):
+                skills = self.inducer.induce(self.history, self.bb)
         except RunStop as exc:
             self._handle_stop(exc)
             return
@@ -718,7 +788,8 @@ class Harness:
             self.active[job.id] = job
         try:
             self._emit("job_start", job.objective, job=job)
-            return self._run_job(job)
+            with self.budget.stage("work", f"{job.role} job {job.id}: {' '.join(job.objective.split())[:80]}"):
+                return self._run_job(job)
         except RunStop as exc:
             self._handle_stop(exc)
             raise
@@ -736,7 +807,8 @@ class Harness:
     def _serve_asks(self) -> None:
         for d in self.steering.drain_asks():
             try:
-                ans = self.orch.answer(self.bb, d.text)
+                with self.budget.stage("ask", "answer an operator question"):
+                    ans = self.orch.answer(self.bb, d.text)
             except RunStop:
                 raise
             except Exception as exc:  # noqa: BLE001

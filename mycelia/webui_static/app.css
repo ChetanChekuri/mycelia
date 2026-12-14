@@ -258,3 +258,8 @@ html[data-theme=serious]{--mono-ui:ui-monospace,"SF Mono",Menlo,Consolas,monospa
 .picker-group .sub{font-weight:400;text-transform:none;letter-spacing:0;color:var(--mute)}
 [data-theme=serious] .picker-group{color:var(--sun)}
 .picker{max-height:62vh;overflow:auto}
+
+.ask .workers{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+.ask .workers input{width:90px;accent-color:var(--ink)}
+.ask .workers output{min-width:3ch;text-align:left}
+@media (max-width:640px){.ask .workers{width:100%}}

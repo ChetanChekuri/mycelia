@@ -92,6 +92,9 @@ class Config:
 
     # --- loop ----------------------------------------------------------
     max_workers: int = 6
+    workers: str = "auto"           # auto | solo | N (0 = solo); see workers.py
+    max_jobs: int = 0               # total jobs for the whole run, 0 = no cap
+    max_calls: int = 0              # total model calls for the whole run, 0 = no cap
     jobs_per_cycle: int = 6
     max_job_steps: int = 8          # tool calls allowed inside one job
     max_tool_strikes: int = 2       # malformed/failed calls before the job dies
@@ -142,6 +145,7 @@ class Config:
         if prov == "anthropic":
             cfg.native_tools = True
 
+        explicit_workers = overrides.get("max_workers") is not None
         for key, val in overrides.items():
             if val is None:
                 continue
@@ -152,6 +156,12 @@ class Config:
                 val = Path(val)
             setattr(cfg, key, val)
 
+        if not explicit_workers:
+            from .workers import resolve
+            try:
+                cfg.max_workers, cfg.jobs_per_cycle, _ = resolve(cfg.workers, prov, cfg.jobs_per_cycle)
+            except ValueError as exc:
+                raise SystemExit(str(exc)) from None
         if prov in PLANS and cfg.max_cycles is None:
             cfg.max_cycles = 1
         if prov == "codex":

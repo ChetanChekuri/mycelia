@@ -66,7 +66,11 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     option("--critic-model", help="use a different model for the critic only")
     option("--effort", choices=("auto", "low", "medium", "high", "xhigh", "max", "ultra"),
            help="reasoning effort: ChatGPT default high; API providers default auto (provider decides)")
-    option("--workers", type=int, help="parallel workers (default 6)")
+    option("--workers", metavar="auto|solo|N",
+           help="parallel workers: auto (default; what the provider and this machine allow), "
+                "solo or 0 (one at a time, still verified), or a number")
+    option("--max-jobs", type=int, metavar="N", help="cap on jobs for the whole run (default: none)")
+    option("--max-calls", type=int, metavar="N", help="cap on model calls for the whole run (default: none)")
     option("--jobs", type=int, help="jobs planned per cycle")
     option("--steps", type=int, help="max tool calls per job")
     option("--temperature", type=float, help="model sampling temperature")
@@ -109,7 +113,17 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     parser = build_parser(detailed="--help-all" in argv)
     args = parser.parse_args(argv)
-    for name in ("cycles", "workers", "jobs", "steps", "induce_every"):
+    if args.workers is not None:
+        from .workers import parse as parse_workers
+        try:
+            parse_workers(args.workers)
+        except ValueError as exc:
+            parser.error(str(exc))
+    for name in ("max_jobs", "max_calls"):
+        value = getattr(args, name)
+        if value is not None and value < 1:
+            parser.error(f"--{name.replace('_', '-')} must be positive")
+    for name in ("cycles", "jobs", "steps", "induce_every"):
         value = getattr(args, name)
         if value is not None and value < 1:
             parser.error(f"--{name.replace('_', '-')} must be positive")
@@ -174,7 +188,11 @@ def main(argv: list[str] | None = None) -> int:
     if replayed and args.provider == "codex" and args.cycles is None:
         overrides["max_cycles"] = replayed.cycle + (2 if args.sample and args.step else 1)
     if args.workers is not None:
-        overrides["max_workers"] = args.workers
+        overrides["workers"] = str(args.workers)
+    if args.max_jobs is not None:
+        overrides["max_jobs"] = args.max_jobs
+    if args.max_calls is not None:
+        overrides["max_calls"] = args.max_calls
     if args.jobs is not None:
         overrides["jobs_per_cycle"] = args.jobs
     if args.steps is not None:
@@ -897,6 +915,12 @@ class App:
             + ((b.get("plan") or "plan") if b["subscription"] else f"${b['spent_usd']:.4f}")
             + t.dim(f"  over {b['calls']} model calls")
         )
+        stages = b.get("stages") or {}
+        if stages:
+            parts = [f"{k} {v.get('calls', 0)}" for k, v in sorted(stages.items(), key=lambda kv: -kv[1].get("calls", 0))
+                     if v.get("calls")]
+            print(t.dim("    calls  ") + t.grey(" · ".join(parts) or "none")
+                  + t.dim(f"  ·  {b.get('tool_calls', 0)} source calls"))
         if self.harness.stop_reason:
             print(t.dim("    reason ") + t.grey(clean(self.harness.stop_reason)))
         if self.dashboard and self.harness.failed and self.last_error:

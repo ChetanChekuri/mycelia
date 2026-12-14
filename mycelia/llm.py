@@ -12,6 +12,7 @@ fallback parser is not optional.
 from __future__ import annotations
 
 import http.client
+import contextlib
 import json
 import random
 import re
@@ -70,8 +71,17 @@ class Completion:
 # --------------------------------------------------------------------------
 
 
+_STAGE = threading.local()
+
+
 class Budget:
-    """Spend accounting. Shared across threads; the loop checks it every cycle."""
+    """One ledger for a run: model calls, tokens, source calls, time and cost.
+
+    Shared across threads. Each call is booked to the stage that made it
+    (seed, plan, work, conclude ...), set with ``with budget.stage(...)`` on
+    the calling thread, and each booking carries that stage's reason, so
+    every model call in the log says why it was made.
+    """
 
     def __init__(self, cfg: Config) -> None:
         self.cfg = cfg
@@ -81,12 +91,78 @@ class Budget:
         self.calls = 0
         self.errors = 0
         self.estimated = 0     # calls priced from an estimate (provider sent no usage)
+        self.tool_calls = 0
+        self.stages: dict[str, dict] = {}
+        self.started = time.time()
+        self.prior_seconds = 0.0
+        self.on_call = None    # callback(dict) for each booked model call
+
+    @contextlib.contextmanager
+    def stage(self, name: str, reason: str = ""):
+        prev = getattr(_STAGE, "v", None)
+        _STAGE.v = (name, reason)
+        try:
+            yield
+        finally:
+            _STAGE.v = prev
+
+    @staticmethod
+    def current_stage() -> tuple[str, str]:
+        return getattr(_STAGE, "v", None) or ("other", "")
+
+    def _bucket(self, name: str) -> dict:
+        return self.stages.setdefault(name, {"calls": 0, "tokens_in": 0, "tokens_out": 0, "tool_calls": 0})
 
     def record(self, tin: int, tout: int) -> None:
+        name, reason = self.current_stage()
         with self._lock:
             self.tokens_in += tin
             self.tokens_out += tout
             self.calls += 1
+            b = self._bucket(name)
+            b["calls"] += 1
+            b["tokens_in"] += tin
+            b["tokens_out"] += tout
+            cb = self.on_call
+        if cb:
+            try:
+                cb({"stage": name, "reason": reason, "tokens_in": tin, "tokens_out": tout})
+            except Exception:  # noqa: BLE001 (logging must never fail a call)
+                pass
+
+    def record_tool(self, tool: str = "") -> None:
+        name, _ = self.current_stage()
+        with self._lock:
+            self.tool_calls += 1
+            self._bucket(name)["tool_calls"] += 1
+
+    @property
+    def seconds(self) -> float:
+        return self.prior_seconds + (time.time() - self.started)
+
+    def afford(self, n_jobs: int, *, per_job_calls: float, final_calls: float) -> int:
+        """How many of n new jobs fit, keeping room for one checked final answer.
+
+        Counts in model calls. With a dollar budget, the calls left are the
+        dollars left over the average cost of a call so far. With a call cap
+        (``max_calls``) the cap counts too. A subscription run with no call
+        cap is not limited here.
+        """
+        with self._lock:
+            calls, tin, tout = self.calls, self.tokens_in, self.tokens_out
+        left = None
+        if self.cfg.provider not in PLANS:
+            spent = self.cfg.price(tin, tout)
+            per_call = spent / calls if calls and spent > 0 else self.cfg.price(3000, 500)
+            if per_call > 0:
+                left = max(0.0, self.cfg.budget_usd - spent) / per_call
+        cap = getattr(self.cfg, "max_calls", 0) or 0
+        if cap:
+            left = min(left, cap - calls) if left is not None else cap - calls
+        if left is None:
+            return n_jobs
+        fit = int((left - final_calls) // max(1.0, per_job_calls))
+        return max(0, min(n_jobs, fit))
 
     def restore(self, snap: dict) -> None:
         """Carry spend over from an earlier session of the same run (see resume.py)."""
@@ -96,6 +172,9 @@ class Budget:
             self.calls = int(snap.get("calls", 0))
             self.errors = int(snap.get("errors", 0))
             self.estimated = int(snap.get("estimated", 0))
+            self.tool_calls = int(snap.get("tool_calls", 0))
+            self.stages = {k: dict(v) for k, v in (snap.get("stages") or {}).items() if isinstance(v, dict)}
+            self.prior_seconds = float(snap.get("seconds", 0.0) or 0.0)
 
     def record_error(self) -> None:
         with self._lock:
@@ -120,6 +199,9 @@ class Budget:
         return self.spent >= self.cfg.budget_usd
 
     def check(self) -> None:
+        cap = getattr(self.cfg, "max_calls", 0) or 0
+        if cap and self.calls >= cap:
+            raise BudgetExhausted(f"model call cap of {cap} reached ({self.calls} calls)")
         if self.exhausted:
             reason = ("local usage threshold reached" if self.cfg.provider in PLANS
                       else f"budget of ${self.cfg.budget_usd:.2f} spent")
@@ -140,6 +222,10 @@ class Budget:
                 "sample": self.cfg.sample,
                 "spent_usd": round(self.cfg.price(self.tokens_in, self.tokens_out), 4),
                 "budget_usd": self.cfg.budget_usd,
+                "tool_calls": self.tool_calls,
+                "seconds": round(self.prior_seconds + (time.time() - self.started), 1),
+                "max_calls": getattr(self.cfg, "max_calls", 0) or 0,
+                "stages": {k: dict(v) for k, v in self.stages.items()},
             }
 
 

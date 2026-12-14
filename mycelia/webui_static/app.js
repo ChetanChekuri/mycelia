@@ -371,6 +371,7 @@
     }
     sel.value = pick || "mock";
     PROVIDERS = s.providers;
+    syncWorkers();
     const cx = prov("codex");
     if (cx.models) {
       MODELS.codex = { models: cx.models, problem: cx.models.length ? "" : "no model list yet", loading: false };
@@ -398,10 +399,31 @@
     $("past").hidden = !s.runs.length;
   }
 
+  // Worker slider: -1 Auto, 0 Solo, then 1..the provider's maximum.
+  const workerLabel = (v) => (v < 0 ? "Auto" : v === 0 ? "Solo" : String(v));
+  function syncWorkers() {
+    const el = $("workers");
+    if (!el) return;
+    const max = (prov($("provider").value).workers_max) || 6;
+    el.max = String(max);
+    if (Number(el.value) > max) el.value = String(max);
+    const text = workerLabel(Number(el.value));
+    $("workers-out").textContent = text;
+    el.setAttribute("aria-valuetext", text === "Auto" ? "Auto" : text === "Solo" ? "Solo, one at a time" : `${text} workers`);
+  }
+  if ($("workers")) {
+    $("workers").addEventListener("input", syncWorkers);
+    $("provider").addEventListener("change", syncWorkers);
+  }
+
   async function start(body) {
     if (body.mode === "live" && body.provider !== "mock") {
       const c = choiceFor(body.provider);
       Object.assign(body, { model: c.model, effort: c.effort || "auto" });
+    }
+    if (body.mode === "live" && $("workers")) {
+      const v = Number($("workers").value);
+      body.workers = v < 0 ? "auto" : v === 0 ? "solo" : String(v);
     }
     closePicker();
     $("start-err").textContent = "";

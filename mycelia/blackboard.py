@@ -76,7 +76,7 @@ def conclusion_view(c: dict | None) -> dict | None:
     if status == "downgraded":
         proposed = ANSWER_LABELS.get(c.get("proposed"), str(c.get("proposed") or "?"))
         note = f"Proposed {proposed}, downgraded to Unclear: {reason}"
-    elif status in ("skipped", "no_evidence"):
+    elif status in ("skipped", "no_evidence", "partial"):
         note = reason
     else:
         note = f"Review: {reason}" if reason else ""
@@ -85,6 +85,24 @@ def conclusion_view(c: dict | None) -> dict | None:
             "for": [str(i) for i in c.get("for") or []],
             "against": [str(i) for i in c.get("against") or []],
             "blocking": str(c.get("blocking") or ""), "status": status, "note": note}
+
+
+def usage_markdown(budget: dict | None) -> list[str]:
+    """Per-stage usage: where the model calls, tokens and source calls went."""
+    stages = (budget or {}).get("stages") or {}
+    if not stages:
+        return []
+    out = ["**Usage by stage**", "", "| Stage | Model calls | Tokens in | Tokens out | Source calls |",
+           "|---|---:|---:|---:|---:|"]
+    for name, s in sorted(stages.items(), key=lambda kv: -kv[1].get("calls", 0)):
+        out.append(f"| {name} | {s.get('calls', 0)} | {s.get('tokens_in', 0):,} | {s.get('tokens_out', 0):,} | "
+                   f"{s.get('tool_calls', 0)} |")
+    out.append(f"| total | {budget.get('calls', 0)} | {budget.get('tokens_in', 0):,} | "
+               f"{budget.get('tokens_out', 0):,} | {budget.get('tool_calls', 0)} |")
+    if budget.get("seconds") is not None:
+        out += ["", f"Run time {budget['seconds']:.0f}s"
+                + (f" · call cap {budget['max_calls']}" if budget.get("max_calls") else "")]
+    return out + [""]
 
 
 def evidence_markdown(records: dict, conclusion: dict | None = None) -> list[str]:
@@ -531,6 +549,7 @@ class Blackboard:
                f"· **Model calls** {budget['calls']} · **{state_label}** {reason}", ""] if budget else []),
             *([f"> {budget['estimated']} model call(s) returned no token usage; their cost is "
                "estimated from text length.", ""] if budget and budget.get("estimated") else []),
+            *usage_markdown(budget),
             f"**Jobs** {st['jobs_done']} completed · {st['jobs_failed']} failed · "
             f"{st['jobs_cancelled']} cancelled · "
             f"{st['frontier_open']} open questions",
