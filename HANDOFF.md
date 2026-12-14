@@ -9,7 +9,14 @@ Updated 2026-12-14. Each session reads this first and updates it before ending.
   - 89ff789 Add a held-out 20-item target eval (v2)
   - Conflicts resolved in `mycelia/htmlreport.py` (kept main's dark report theme, added `.conclusion` styles) and `mycelia/llm.py` (kept main's Codex effort/timeout call, added the ProviderTimeout retry).
   - Full suite: 236 tests OK (macOS, Python 3.12).
-- Not pushed yet. Session 1 pushes it and opens a PR.
+  - 25a762b Make the eval rubric match the conclusion rule (evals/README.md; no label changes).
+- Session 1 (2026-12-14): branch pushed, PR into main opened (see PR list).
+
+## Branch inventory (git cherry against origin/main, 2026-12-14)
+Checked by a Haiku 5.5 agent, then confirmed by the lead.
+- `feature/conclusion` / `feature/direct-evidence`: 3 commits not on main. Now carried by `integrate/baseline`.
+- `site/video` 19eee8e "Add the overview video to the site, with a 3D/2D toggle": not on main, never had a PR. Touches web/ only. Founder decision: open a PR or drop it.
+- Every other branch: nothing missing from main.
 
 ## Lost when the temporary folder was cleared
 - Direct-evidence lookups (uncommitted): ChEMBL protein-complex mechanisms, `EvidenceCheck`, tests. Rebuild in session 4.
@@ -20,4 +27,4 @@ Updated 2026-12-14. Each session reads this first and updates it before ending.
 - `site/fun-theme` checkout: uncommitted Results section (`web/index.html`, `web/fun.css`) and `scripts/fill_results.py`.
 
 ## Next
-Session 1 in the prompt pack.
+Session 2 in the prompt pack (cross-platform and install checks).
