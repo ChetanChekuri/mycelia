@@ -61,7 +61,7 @@ def providers() -> list[dict]:
         row = {"name": name, "ready": ready, "needs": "" if ready else need}
         if name == "codex":
             from .codex_models import DEFAULT_EFFORT, DEFAULT_MODEL, available
-            row.update(models=[m for m in available() if m["listed"]],
+            row.update(models=available(),
                        default_model=DEFAULT_MODEL, default_effort=DEFAULT_EFFORT)
         out.append(row)
     order = ["codex", "deepseek", "openai", "anthropic", "groq", "together", "openrouter", "ollama", "mock"]

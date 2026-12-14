@@ -12,12 +12,12 @@ from pathlib import Path
 
 DEFAULT_MODEL = "gpt-6-luna"
 DEFAULT_EFFORT = "high"
-# "ultra" hands work to other agents, which Mycelia turns off; "minimal" and
-# similar are not offered by current models.
-EFFORTS = ("low", "medium", "high", "xhigh", "max")
+# Every level current models offer, lowest first. Mycelia turns off Codex's
+# helper agents, so "ultra" is deeper reasoning by the one model only.
+EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra")
 # Seconds one request may take. Deeper reasoning is slower; a fixed 120 s
 # timed out at "high".
-EFFORT_TIMEOUT = {"low": 120, "medium": 150, "high": 240, "xhigh": 420, "max": 600}
+EFFORT_TIMEOUT = {"low": 120, "medium": 150, "high": 240, "xhigh": 420, "max": 600, "ultra": 900}
 
 
 def _cache_file() -> Path:
@@ -38,8 +38,16 @@ def available() -> list[dict]:
             continue
         levels = [lv.get("effort") for lv in m.get("supported_reasoning_levels") or []
                   if isinstance(lv, dict)]
+        note = ""
+        upgrade = m.get("upgrade") if isinstance(m.get("upgrade"), dict) else None
+        if upgrade and upgrade.get("retirement_at"):
+            note = f"retires {str(upgrade['retirement_at'])[:10]}"
+        elif m.get("visibility", "list") != "list":
+            note = "not in Codex's menu"
         out.append({
             "id": m["slug"],
+            "note": note,
+            "about": str(m.get("description") or ""),
             "name": str(m.get("display_name") or m["slug"]),
             "efforts": [e for e in EFFORTS if e in levels] or list(EFFORTS),
             "default_effort": m.get("default_reasoning_level") or DEFAULT_EFFORT,
@@ -56,7 +64,7 @@ def check(model: str, effort: str) -> str:
     if not models:
         return ""
     if model not in models:
-        listed = ", ".join(m["id"] for m in models.values() if m["listed"])
+        listed = ", ".join(models)
         return f"ChatGPT model {model!r} is not offered to this sign-in. Available: {listed}"
     if effort not in models[model]["efforts"]:
         return f"{model} supports effort {', '.join(models[model]['efforts'])}, not {effort!r}"

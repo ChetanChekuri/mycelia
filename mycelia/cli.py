@@ -64,7 +64,7 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     option("--model", help="override the model id for all three roles")
     option("--plan-model", help="use a stronger model for planning only")
     option("--critic-model", help="use a different model for the critic only")
-    option("--effort", choices=("low", "medium", "high", "xhigh", "max"),
+    option("--effort", choices=("low", "medium", "high", "xhigh", "max", "ultra"),
            help="ChatGPT reasoning effort (default high)")
     option("--workers", type=int, help="parallel workers (default 6)")
     option("--jobs", type=int, help="jobs planned per cycle")
@@ -727,7 +727,7 @@ class App:
         from .loop import describe_models
         t, c, h, cfg = self.t, self.console, self.harness, self.cfg
         codex = cfg.provider == "codex"
-        models = [m for m in available() if m["listed"]] if codex else []
+        models = available() if codex else []
         args = rest.split()
         try:
             if cmd == "effort":
@@ -754,7 +754,7 @@ class App:
                     return
                 for n, m in enumerate(models, 1):
                     mark = "❯" if m["id"] == cfg.model_work else " "
-                    line = f"  {mark} {n:>2}. {m['name']:<16} {m['id']}"
+                    line = f"  {mark} {n:>2}. {m['name']:<18} {m['id']:<18} {m['note']}".rstrip()
                     c.print(t.bold(t.white(line)) if mark == "❯" else t.grey(line))
                 c.print(t.dim("  /model <number or id> to switch · /model plan|work|critic <id> for one role"
                               " · /effort <level>"))

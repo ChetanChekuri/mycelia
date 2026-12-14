@@ -83,7 +83,7 @@
   try { Object.assign(choice, JSON.parse(localStorage.getItem("mycelia-model") || "{}")); } catch (_) {}
   const saveChoice = () => { try { localStorage.setItem("mycelia-model", JSON.stringify(choice)); } catch (_) {} };
   const modelName = (id) => ((CODEX && CODEX.models.find((m) => m.id === id)) || { name: id }).name;
-  const effortsFor = (id) => ((CODEX && CODEX.models.find((m) => m.id === id)) || { efforts: ["low", "medium", "high", "xhigh", "max"] }).efforts;
+  const effortsFor = (id) => ((CODEX && CODEX.models.find((m) => m.id === id)) || { efforts: ["low", "medium", "high", "xhigh", "max", "ultra"] }).efforts;
   function modelLabel(p) {
     if (p !== "codex") return nice(p);
     return `ChatGPT · ${modelName(choice.model)} · ${choice.effort} effort`;
@@ -103,7 +103,7 @@
   function pickerRows() {
     const rows = [];
     if (CODEX && $("provider").querySelector('option[value="codex"]:not([disabled])'))
-      for (const m of CODEX.models) rows.push({ provider: "codex", model: m.id, title: m.name, sub: m.id });
+      for (const m of CODEX.models) rows.push({ provider: "codex", model: m.id, title: m.name, sub: m.note ? `${m.id} · ${m.note}` : m.id, about: m.about });
     for (const o of $("provider").options)
       if (o.value !== "codex" && !o.disabled) rows.push({ provider: o.value, model: "", title: nice(o.value), sub: o.value === "mock" ? "simulated, no account" : "" });
     return rows;
@@ -138,6 +138,7 @@
       const n = document.createElement("span"); n.className = "n"; n.textContent = `${i === at ? "❯" : " "} ${i + 1}.`;
       const t = document.createElement("span"); t.className = "t"; t.textContent = r.title;
       const sub = document.createElement("span"); sub.className = "sub"; sub.textContent = r.sub;
+      if (r.about) row.title = r.about;
       const tick = document.createElement("span"); tick.className = "tick"; tick.textContent = current ? "✓" : "";
       row.append(n, t, sub, tick);
       row.addEventListener("click", () => { picker.at = i; choosePicker(); });
@@ -202,7 +203,7 @@
     "/sample        three records checked with ChatGPT",
     "/model         pick the model and effort (↑ ↓ ← →)",
     "/model NAME    switch directly: " , "",
-    "/effort LEVEL  ChatGPT effort: low, medium, high, xhigh, max",
+    "/effort LEVEL  ChatGPT effort: low, medium, high, xhigh, max, ultra",
     "/pause /resume /stop   control a run",
     "/report        open the latest report",
     "/new           clear and ask a new question",

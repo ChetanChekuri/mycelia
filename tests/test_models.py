@@ -34,9 +34,10 @@ class CodexHome(unittest.TestCase):
 
 
 class Catalog(CodexHome):
-    def test_reads_models_and_drops_ultra(self):
+    def test_reads_every_model_and_effort(self):
         models = {m["id"]: m for m in codex_models.available()}
-        self.assertEqual(models["gpt-6-sol"]["efforts"], ["low", "medium", "high"])
+        self.assertEqual(models["gpt-6-sol"]["efforts"], ["low", "medium", "high", "ultra"])
+        self.assertEqual(models["hidden-one"]["note"], "not in Codex's menu")
         self.assertEqual(models["gpt-6-luna"]["name"], "GPT-6-Luna")
         self.assertFalse(models["hidden-one"]["listed"])
 
@@ -44,7 +45,10 @@ class Catalog(CodexHome):
         self.assertEqual(codex_models.check("gpt-6-luna", "max"), "")
         self.assertIn("not offered", codex_models.check("gpt-9", "high"))
         self.assertIn("supports effort", codex_models.check("gpt-6-sol", "max"))
-        self.assertIn("unknown effort", codex_models.check("gpt-6-luna", "ultra"))
+        self.assertIn("supports effort", codex_models.check("gpt-6-luna", "ultra"))
+        self.assertEqual(codex_models.check("gpt-6-sol", "ultra"), "")
+        self.assertEqual(codex_models.check("hidden-one", "low"), "")
+        self.assertIn("unknown effort", codex_models.check("gpt-6-luna", "minimal"))
 
     def test_missing_cache_accepts_any_model(self):
         with patch.dict(os.environ, {"CODEX_HOME": self.tmp.name + "/nope"}):
@@ -94,7 +98,7 @@ class SetModel(CodexHome):
         h = self.harness()
         try:
             for kw in ({"model": "gpt-6-sol", "effort": "max"}, {"model": "gpt-9"},
-                       {"model": "bad id;rm"}, {"effort": "ultra"}, {"model": "gpt-6-sol", "role": "boss"}):
+                       {"model": "bad id;rm"}, {"effort": "ultra"}, {"effort": "minimal"}, {"model": "gpt-6-sol", "role": "boss"}):
                 with self.assertRaises(ValueError):
                     h.set_model(**kw)
             self.assertEqual((h.cfg.model_work, h.cfg.effort), ("gpt-6-luna", "high"))
@@ -115,7 +119,7 @@ class WebStart(CodexHome):
     def test_codex_provider_lists_models(self):
         from mycelia import webui
         codex = next(p for p in webui.providers() if p["name"] == "codex")
-        self.assertEqual([m["id"] for m in codex["models"]], ["gpt-6-luna", "gpt-6-sol"])
+        self.assertEqual([m["id"] for m in codex["models"]], ["gpt-6-luna", "gpt-6-sol", "hidden-one"])
         self.assertEqual(codex["default_effort"], "high")
 
     def test_bad_model_or_effort_is_refused_before_starting(self):
