@@ -176,3 +176,23 @@ class ProjectTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RegressionTest(unittest.TestCase):
+    def test_saved_note_not_repeated(self):
+        from mycelia.blackboard import conclusion_view
+        c = {"answer": "unclear", "status": "accepted", "reason": "no decisive answer claimed",
+             "note": "Supported without opposing record.",
+             "followup": {"gap": "g", "ran": False, "reason": "not enough budget left"}}
+        first = conclusion_view(c)["note"]
+        again = conclusion_view({**c, "note": first})["note"]
+        self.assertEqual(first, again)
+        self.assertEqual(again.count("Review: no decisive answer claimed"), 1)
+        self.assertEqual(again.count("Follow-up"), 1)
+
+    def test_mock_model_is_not_live(self):
+        s = state()
+        s.provider = "mock"
+        b = eb.build(s)
+        self.assertEqual(b["mode"], "mock")
+        self.assertIn("Not evidence", b["mode_text"])

@@ -84,7 +84,9 @@ def conclusion_view(c: dict | None) -> dict | None:
     else:
         note = f"Review: {reason}" if reason else ""
     extra = " ".join(str(c.get("note") or "").split())
-    if extra:
+    if extra and note and extra.startswith(note):
+        note = ""             # a saved conclusion already carries the full note
+    if extra and extra not in note:
         note = f"{note} {extra}".strip()
     fu = c.get("followup") or {}
     if fu.get("gap"):
@@ -93,7 +95,8 @@ def conclusion_view(c: dict | None) -> dict | None:
             fu_text = f"Follow-up on \"{fu['gap']}\" ran ({fu.get('admitted', 0)} admitted); first answer was {first}."
         else:
             fu_text = f"Follow-up on \"{fu['gap']}\" not run: {fu.get('reason') or 'skipped'}."
-        note = f"{note} {fu_text}".strip()
+        if fu_text not in note:
+            note = f"{note} {fu_text}".strip()
     es = str(c.get("evidence_status") or "")
     bal = c.get("balance") or {}
     return {"answer": answer, "label": ANSWER_LABELS[answer],

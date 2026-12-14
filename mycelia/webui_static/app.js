@@ -960,7 +960,7 @@
   // ------------------------------------------------- views, brief and projects
   // Everything below builds DOM with textContent only. Server text is never
   // parsed as markup, and links are only made for http and https URLs.
-  const MODE_LABEL = { demo: "Mock demo", sample: "Recorded sample", live: "Live research" };
+  const MODE_LABEL = { demo: "Mock demo", sample: "Recorded sample", mock: "Mock model", live: "Live research" };
   const ANSWER_LABEL = { supported: "Supported", not_supported: "Not supported", unclear: "Unclear", not_applicable: "Not a yes/no question", none: "No conclusion" };
   const REVIEW_STATES = ["not reviewed", "in review", "reviewed", "needs changes"];
   const runProject = {};         // run name -> project id, for runs started from the guided entry or a refresh

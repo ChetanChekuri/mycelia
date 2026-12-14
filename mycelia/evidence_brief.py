@@ -33,6 +33,7 @@ MODES = {
     "demo": "Mock demo: simulated reasoning and verdicts. Not evidence.",
     "sample": "Recorded sample run, replayed. Not a new search.",
     "live": "Live research run.",
+    "mock": "Live tools with the mock model: simulated reasoning and verdicts. Not evidence.",
 }
 
 CSV_FIELDS = ["id", "kind", "cited", "source_type", "title", "citation", "url", "date", "stance",
@@ -75,7 +76,8 @@ def _finding_item(art) -> dict:
 
 def build(state, *, made_at: float | None = None) -> dict:
     """The brief for a loaded run (``resume.load(run_dir)``)."""
-    mode = "demo" if state.demo else "sample" if state.sample else "live"
+    mode = ("demo" if state.demo else "sample" if state.sample
+            else "mock" if state.provider == "mock" else "live")
     view = conclusion_view(state.conclusion) if state.conclusion else None
     appendix: dict[str, dict] = {}
     for rec in (state.evidence or {}).values():
@@ -218,7 +220,7 @@ CSS = """
 main{max-width:860px;margin:0 auto;padding:32px 20px 64px}h1{font-size:26px;line-height:1.25;margin:0 0 8px}
 h2{font-size:18px;margin:32px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
 .mode{border:1px solid var(--line);padding:8px 12px;border-radius:6px;font-size:14px;color:var(--muted)}
-.mode.demo,.mode.sample{border-color:var(--against);color:var(--against)}
+.mode.demo,.mode.sample,.mode.mock{border-color:var(--against);color:var(--against)}
 .answer{font-size:20px;font-weight:700}.muted{color:var(--muted);font-size:14px}
 ul{padding-left:20px}a{color:inherit}a:focus-visible,input:focus-visible{outline:3px solid #f2c200;outline-offset:2px}
 .tag{font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
