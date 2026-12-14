@@ -273,7 +273,10 @@ class ModelClient:
             if self.cfg.provider == "codex":
                 from .codex import complete
                 try:
-                    comp = complete(messages, model, tools, self.cfg.request_timeout, self._stop)
+                    from .codex_models import EFFORT_TIMEOUT
+                    effort = self.cfg.effort or "high"
+                    timeout = max(self.cfg.request_timeout, EFFORT_TIMEOUT.get(effort, 0))
+                    comp = complete(messages, model, tools, timeout, self._stop, effort)
                 except ProviderFailure:
                     self.budget.record_error()
                     raise

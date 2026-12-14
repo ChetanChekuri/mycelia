@@ -63,6 +63,9 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     option("--step", action="store_true", help="hold after each cycle until /next or /resume")
     option("--model", help="override the model id for all three roles")
     option("--plan-model", help="use a stronger model for planning only")
+    option("--critic-model", help="use a different model for the critic only")
+    option("--effort", choices=("low", "medium", "high", "xhigh", "max"),
+           help="ChatGPT reasoning effort (default high)")
     option("--workers", type=int, help="parallel workers (default 6)")
     option("--jobs", type=int, help="jobs planned per cycle")
     option("--steps", type=int, help="max tool calls per job")
@@ -185,6 +188,14 @@ def main(argv: list[str] | None = None) -> int:
         overrides["run_dir"] = Path(args.run_dir)
     if args.no_cache:
         overrides["http_cache"] = False
+    if args.model:
+        overrides.update(model_plan=args.model, model_work=args.model, model_crit=args.model)
+    if args.plan_model:
+        overrides["model_plan"] = args.plan_model
+    if args.critic_model:
+        overrides["model_crit"] = args.critic_model
+    if args.effort:
+        overrides["effort"] = args.effort
 
     try:
         cfg = Config.load(provider=args.provider, **overrides)
@@ -192,10 +203,6 @@ def main(argv: list[str] | None = None) -> int:
         print(theme.warning("configuration error:"), exc, file=sys.stderr)
         return 2
 
-    if args.model:
-        cfg.model_plan = cfg.model_work = cfg.model_crit = args.model
-    if args.plan_model:
-        cfg.model_plan = args.plan_model
 
     goal = " ".join(args.goal).strip()
     if replayed:
@@ -544,6 +551,10 @@ class App:
                 c.print(t.grey(ln) if ln.startswith("    ") else t.gold(ln))
             return
 
+        if cmd in ("model", "effort"):
+            self._model_command(cmd, rest)
+            return
+
         if cmd == "focus":
             if not rest:
                 c.print(t.warning("  usage: /focus <subject>"))
@@ -708,6 +719,57 @@ class App:
             return
 
         c.print(t.warning(f"  unknown command /{cmd}") + t.dim("  — /help"))
+
+    def _model_command(self, cmd: str, rest: str) -> None:
+        """/model lists choices with the current one marked; /model N|id picks one.
+        /model plan|work|critic <id> changes one role. /effort [level] likewise."""
+        from .codex_models import EFFORTS, available
+        from .loop import describe_models
+        t, c, h, cfg = self.t, self.console, self.harness, self.cfg
+        codex = cfg.provider == "codex"
+        models = [m for m in available() if m["listed"]] if codex else []
+        args = rest.split()
+        try:
+            if cmd == "effort":
+                if not codex:
+                    c.print(t.dim("  Effort applies to ChatGPT (Codex) only."))
+                    return
+                if not args:
+                    cur = next((m for m in models if m["id"] == cfg.model_work), None)
+                    levels = cur["efforts"] if cur else list(EFFORTS)
+                    c.print(t.gold("  Effort  ") + "  ".join(
+                        t.bold(t.white(f"[{e}]")) if e == cfg.effort else t.grey(e) for e in levels))
+                    c.print(t.dim("  /effort <level> to change. Higher is slower and uses more of your plan."))
+                    return
+                c.print(t.gold("  ✓ ") + t.white(h.set_model(effort=args[0])))
+                return
+            role = "all"
+            if args and args[0] in ("plan", "work", "critic"):
+                role, args = args[0], args[1:]
+            if not args:
+                c.blank()
+                c.print(t.gold("  Select model") + t.dim("  ·  now: " + describe_models(cfg)))
+                if not models:
+                    c.print(t.dim("  Type /model <model id> to change it."))
+                    return
+                for n, m in enumerate(models, 1):
+                    mark = "❯" if m["id"] == cfg.model_work else " "
+                    line = f"  {mark} {n:>2}. {m['name']:<16} {m['id']}"
+                    c.print(t.bold(t.white(line)) if mark == "❯" else t.grey(line))
+                c.print(t.dim("  /model <number or id> to switch · /model plan|work|critic <id> for one role"
+                              " · /effort <level>"))
+                return
+            pick = args[0]
+            if pick.isdigit() and models:
+                n = int(pick)
+                if not 1 <= n <= len(models):
+                    c.print(t.warning(f"  choose 1 to {len(models)}"))
+                    return
+                pick = models[n - 1]["id"]
+            effort = args[1] if len(args) > 1 else None
+            c.print(t.gold("  ✓ ") + t.white(h.set_model(model=pick, effort=effort, role=role)))
+        except ValueError as exc:
+            c.print(t.warning(f"  {exc}"))
 
     def _print_status(self) -> None:
         t, c = self.t, self.console

@@ -521,6 +521,8 @@ COMMAND_HELP = {
     "/board": "Read admitted findings",
     "/cands": "List candidate molecules",
     "/skills": "List admitted skills",
+    "/model [name]": "Show or change the model, like Claude Code",
+    "/effort [level]": "Show or change ChatGPT reasoning effort",
     "/tools": "List available tools by role",
     "/report": "Save report.md now",
     "/help": "Show commands and shortcuts",

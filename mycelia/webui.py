@@ -58,7 +58,12 @@ def providers() -> list[dict]:
             key = preset["key_env"]
             ready = bool(os.environ.get("MYCELIA_API_KEY") or os.environ.get(key))
             need = f"set {key}"
-        out.append({"name": name, "ready": ready, "needs": "" if ready else need})
+        row = {"name": name, "ready": ready, "needs": "" if ready else need}
+        if name == "codex":
+            from .codex_models import DEFAULT_EFFORT, DEFAULT_MODEL, available
+            row.update(models=[m for m in available() if m["listed"]],
+                       default_model=DEFAULT_MODEL, default_effort=DEFAULT_EFFORT)
+        out.append(row)
     order = ["codex", "deepseek", "openai", "anthropic", "groq", "together", "openrouter", "ollama", "mock"]
     return sorted(out, key=lambda p: order.index(p["name"]) if p["name"] in order else 99)
 
@@ -85,6 +90,14 @@ class RunSession:
         budget = _positive(body.get("budget"), "budget", float)
 
         overrides: dict = {"run_dir": self.run_root, "max_cycles": cycles}
+        model = str(body.get("model") or "").strip()[:80]
+        effort = str(body.get("effort") or "").strip().lower()[:12]
+        if model and mode == "live":
+            if not all(ch.isalnum() or ch in "._-:/" for ch in model):
+                raise ValueError("not a model id")
+            overrides.update(model_plan=model, model_work=model, model_crit=model)
+        if effort and mode == "live" and provider == "codex":
+            overrides["effort"] = effort
         if budget is not None:
             overrides["budget_usd"] = budget
         if mode == "demo":
@@ -147,6 +160,8 @@ class RunSession:
         return {
             "run": h.run_dir.name, "goal": h.goal, "mode": self.mode,
             "provider": h.cfg.provider, "events": events, "next": nxt,
+            "model": {"plan": h.cfg.model_plan, "work": h.cfg.model_work, "critic": h.cfg.model_crit,
+                      "effort": h.cfg.effort if h.cfg.provider == "codex" else ""},
             "state": {
                 "cycle": snap["cycle"], "max_cycles": h.cfg.max_cycles, "phase": snap["phase"],
                 # Keep the page polling until it has every event.
@@ -186,6 +201,10 @@ class RunSession:
             h.resume(); return "Resumed."
         if action == "stop":
             h.stop("operator quit"); return "Stopping and saving the report."
+        if action in ("model", "effort"):
+            role = str(body.get("role") or "all")
+            return h.set_model(model=text if action == "model" else None,
+                               effort=text if action == "effort" else None, role=role)
         if action in ("steer", "focus", "ask", "constrain"):
             if not text:
                 raise ValueError("type a direction first")

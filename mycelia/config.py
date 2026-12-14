@@ -78,6 +78,8 @@ class Config:
     temperature: float = 0.3
     max_tokens: int = 2048
     request_timeout: int = 120
+    # ChatGPT (Codex) only: reasoning effort for every role. See codex_models.
+    effort: str = "high"
     native_tools: bool = True
 
     # --- loop ----------------------------------------------------------
@@ -143,6 +145,13 @@ class Config:
 
         if prov == "codex" and cfg.max_cycles is None:
             cfg.max_cycles = 1
+        if prov == "codex":
+            from .codex_models import check
+            cfg.effort = str(cfg.effort or "high").lower()
+            for model in dict.fromkeys((cfg.model_plan, cfg.model_work, cfg.model_crit)):
+                problem = check(model, cfg.effort)
+                if problem:
+                    raise SystemExit(problem)
         if prov not in ("mock", "ollama", "codex") and not cfg.api_key:
             raise SystemExit(
                 f"no API key for provider {prov!r}.\n"

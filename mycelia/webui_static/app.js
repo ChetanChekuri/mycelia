@@ -77,16 +77,132 @@
 
   const NICE = { codex: "ChatGPT (Codex)", mock: "Mock model", ollama: "Ollama (local)" };
   const nice = (p) => NICE[p] || p[0].toUpperCase() + p.slice(1);
+  // ChatGPT model and effort chosen in the picker. Remembered on this device.
+  let CODEX = null;
+  const choice = { model: "", effort: "" };
+  try { Object.assign(choice, JSON.parse(localStorage.getItem("mycelia-model") || "{}")); } catch (_) {}
+  const saveChoice = () => { try { localStorage.setItem("mycelia-model", JSON.stringify(choice)); } catch (_) {} };
+  const modelName = (id) => ((CODEX && CODEX.models.find((m) => m.id === id)) || { name: id }).name;
+  const effortsFor = (id) => ((CODEX && CODEX.models.find((m) => m.id === id)) || { efforts: ["low", "medium", "high", "xhigh", "max"] }).efforts;
+  function modelLabel(p) {
+    if (p !== "codex") return nice(p);
+    return `ChatGPT · ${modelName(choice.model)} · ${choice.effort} effort`;
+  }
   function showModel() {
     const p = $("provider").value || "mock";
-    $("welcome-model").textContent = REPLAY ? "Recorded run · ChatGPT" : `Model: ${nice(p)} · /model to change`;
-    if (!live) $("prompt-tag").textContent = REPLAY ? "replay" : nice(p);
+    $("welcome-model").textContent = REPLAY ? "Recorded run · ChatGPT" : `Model: ${modelLabel(p)} · /model to change`;
+    if (!live) $("prompt-tag").textContent = REPLAY ? "replay" : (p === "codex" ? modelName(choice.model) : nice(p));
+    $("model-btn").textContent = p === "codex" ? `${modelName(choice.model)} · ${choice.effort}` : "Model";
+    $("model-btn").hidden = REPLAY;
   }
+
+  // ------------------------------------------------------------ /model picker
+  // Like Claude Code: a list with the current choice ticked. ↑ ↓ move,
+  // ← → change effort, Enter chooses, Esc closes. Rows are also clickable.
+  let picker = null;
+  function pickerRows() {
+    const rows = [];
+    if (CODEX && $("provider").querySelector('option[value="codex"]:not([disabled])'))
+      for (const m of CODEX.models) rows.push({ provider: "codex", model: m.id, title: m.name, sub: m.id });
+    for (const o of $("provider").options)
+      if (o.value !== "codex" && !o.disabled) rows.push({ provider: o.value, model: "", title: nice(o.value), sub: o.value === "mock" ? "simulated, no account" : "" });
+    return rows;
+  }
+  function closePicker() { if (picker) { picker.el.remove(); picker = null; } }
+  function openPicker() {
+    if (REPLAY) return note("The preview replays a recorded run. Install Mycelia to choose a model.");
+    closePicker();
+    const rows = pickerRows();
+    if (!rows.length) return note("No model is ready. Set one up first.");
+    const cur = $("provider").value;
+    let at = Math.max(0, rows.findIndex((r) => r.provider === cur && (cur !== "codex" || r.model === choice.model)));
+    const el = document.createElement("div");
+    el.className = "picker"; el.setAttribute("role", "listbox"); el.setAttribute("aria-label", "Select model");
+    picker = { el, rows, at, effort: choice.effort };
+    renderPicker();
+    if (THEME === "serious") { $("log").append(el); $("prompt-text").focus(); }
+    else { $("ask").after(el); el.tabIndex = -1; el.focus(); }
+    el.scrollIntoView({ block: "nearest" });
+  }
+  function renderPicker() {
+    const { el, rows, at } = picker;
+    el.textContent = "";
+    const h = document.createElement("div"); h.className = "picker-head";
+    h.textContent = live ? "Select model · applies from the next model call" : "Select model";
+    el.append(h);
+    rows.forEach((r, i) => {
+      const row = document.createElement("div");
+      const current = r.provider === $("provider").value && (r.provider !== "codex" || r.model === choice.model);
+      row.className = "picker-row" + (i === at ? " on" : "");
+      row.setAttribute("role", "option"); row.setAttribute("aria-selected", String(i === at));
+      const n = document.createElement("span"); n.className = "n"; n.textContent = `${i === at ? "❯" : " "} ${i + 1}.`;
+      const t = document.createElement("span"); t.className = "t"; t.textContent = r.title;
+      const sub = document.createElement("span"); sub.className = "sub"; sub.textContent = r.sub;
+      const tick = document.createElement("span"); tick.className = "tick"; tick.textContent = current ? "✓" : "";
+      row.append(n, t, sub, tick);
+      row.addEventListener("click", () => { picker.at = i; choosePicker(); });
+      el.append(row);
+    });
+    const r = rows[at];
+    const foot = document.createElement("div"); foot.className = "picker-foot";
+    if (r.provider === "codex") {
+      const levels = effortsFor(r.model);
+      if (!levels.includes(picker.effort)) picker.effort = levels.includes("high") ? "high" : levels[0];
+      const lab = document.createElement("span"); lab.textContent = "Effort ";
+      foot.append(lab);
+      levels.forEach((lv) => {
+        const b = document.createElement("button"); b.type = "button";
+        b.className = "effort" + (lv === picker.effort ? " on" : ""); b.textContent = lv;
+        b.addEventListener("click", () => { picker.effort = lv; renderPicker(); });
+        foot.append(b);
+      });
+      const k = document.createElement("span"); k.className = "keys"; k.textContent = "← → effort · ↑ ↓ model · Enter choose · Esc close";
+      foot.append(k);
+    } else {
+      foot.textContent = "↑ ↓ choose · Enter confirm · Esc close";
+    }
+    el.append(foot);
+  }
+  async function choosePicker() {
+    const r = picker.rows[picker.at], effort = picker.effort;
+    closePicker();
+    await applyModel(r.provider, r.model, r.provider === "codex" ? effort : "");
+  }
+  async function applyModel(provider, model, effort) {
+    if (live) {
+      if (provider !== $("provider").value) return note("Stop the run to switch provider. You can change ChatGPT model and effort while it runs.");
+      try {
+        if (model && model !== choice.model) note((await api("/api/control", { action: "model", text: model })).message);
+        if (effort && effort !== choice.effort) note((await api("/api/control", { action: "effort", text: effort })).message);
+      } catch (e) { return note(e.message); }
+    }
+    $("provider").value = provider;
+    if (provider === "codex") { if (model) choice.model = model; if (effort) choice.effort = effort; saveChoice(); }
+    showModel();
+    if (!live) note(`Model set to ${modelLabel(provider)}.`);
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!picker) return;
+    const n = picker.rows.length, r = picker.rows[picker.at];
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { picker.at = (picker.at + (e.key === "ArrowDown" ? 1 : n - 1)) % n; renderPicker(); }
+    else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && r.provider === "codex") {
+      const lv = effortsFor(r.model), i = lv.indexOf(picker.effort);
+      picker.effort = lv[Math.max(0, Math.min(lv.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)))]; renderPicker();
+    }
+    else if (e.key === "Enter" && !(e.target.value || "").trim()) { choosePicker(); }
+    else if (e.key === "Escape") { closePicker(); }
+    else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+  $("welcome-model").addEventListener("click", () => openPicker());
+  $("model-btn").addEventListener("click", () => (picker ? closePicker() : openPicker()));
 
   const HELP = [
     "/demo          offline demo, no account needed",
     "/sample        three records checked with ChatGPT",
-    "/model NAME    choose the model: " , "",
+    "/model         pick the model and effort (↑ ↓ ← →)",
+    "/model NAME    switch directly: " , "",
+    "/effort LEVEL  ChatGPT effort: low, medium, high, xhigh, max",
     "/pause /resume /stop   control a run",
     "/report        open the latest report",
     "/new           clear and ask a new question",
@@ -104,12 +220,25 @@
       case "demo": if (REPLAY) return note("The preview replays a recorded run. Press Enter to play it."); return start({ mode: "demo" });
       case "sample": if (REPLAY) return note("The preview replays a recorded run. Press Enter to play it."); return start({ mode: "sample" });
       case "model": {
-        const opt = [...$("provider").options].find((o) => o.value === arg.toLowerCase());
-        if (!arg) return note(`Current model: ${nice($("provider").value)}. Ready: ${[...$("provider").options].filter((o) => !o.disabled).map((o) => o.value).join(", ")}`);
-        if (!opt) return note(`Unknown model ${arg}.`);
-        if (opt.disabled) return note(`${nice(opt.value)} needs setup first: ${opt.textContent.split(" · ")[1]}.`);
-        $("provider").value = opt.value; showModel();
-        return note(`Model set to ${nice(opt.value)}.`);
+        if (!arg) return openPicker();
+        const rows = pickerRows();
+        const want = arg.toLowerCase();
+        const row = /^\d+$/.test(want) ? rows[+want - 1]
+          : rows.find((r) => r.model.toLowerCase() === want || r.title.toLowerCase() === want || (!r.model && r.provider === want))
+            || (want === "codex" || want === "chatgpt" ? rows.find((r) => r.provider === "codex") : null);
+        if (!row) {
+          const opt = [...$("provider").options].find((o) => o.value === want);
+          if (opt && opt.disabled) return note(`${nice(opt.value)} needs setup first: ${opt.textContent.split(" · ")[1]}.`);
+          return note(`Unknown model ${arg}. Type /model to see the list.`);
+        }
+        return applyModel(row.provider, row.model || (row.provider === "codex" ? choice.model : ""), row.provider === "codex" ? choice.effort : "");
+      }
+      case "effort": {
+        if ($("provider").value !== "codex") return note("Effort applies to ChatGPT only. Choose it with /model.");
+        const levels = effortsFor(choice.model);
+        if (!arg) return note(`Effort: ${choice.effort}. Options: ${levels.join(", ")}. Higher is slower and uses more of your plan.`);
+        if (!levels.includes(arg.toLowerCase())) return note(`${modelName(choice.model)} supports ${levels.join(", ")}.`);
+        return applyModel("codex", choice.model, arg.toLowerCase());
       }
       case "pause": case "resume": case "stop":
         if (!live) return note("No run in progress.");
@@ -160,6 +289,12 @@
       if (p.ready && !pick && p.name !== "mock" && p.name !== "ollama") pick = p.name;
     }
     sel.value = pick || "mock";
+    CODEX = s.providers.find((p) => p.name === "codex") || null;
+    if (CODEX) {
+      CODEX.models = CODEX.models || [];
+      if (!CODEX.models.some((m) => m.id === choice.model)) choice.model = CODEX.default_model;
+      if (!effortsFor(choice.model).includes(choice.effort)) choice.effort = CODEX.default_effort;
+    }
     sel.onchange = showModel;
     showModel();
     const ul = $("runs");
@@ -181,6 +316,8 @@
   }
 
   async function start(body) {
+    if (body.mode === "live" && body.provider === "codex") Object.assign(body, { model: choice.model, effort: choice.effort });
+    closePicker();
     $("start-err").textContent = "";
     $("go").disabled = true;
     try {
@@ -203,7 +340,7 @@
   function openRun(r, body) {
     if (REPLAY) replay.reset();
     said(r.goal);
-    line("m", { demo: "Offline demo with sample records.", sample: "ChatGPT sample: three records.", live: REPLAY ? "Replaying a recorded run." : `Working on it with ${nice(body.provider || "mock")}.` }[body.mode] || "Started.");
+    line("m", { demo: "Offline demo with sample records.", sample: "ChatGPT sample: three records.", live: REPLAY ? "Replaying a recorded run." : `Working on it with ${modelLabel(body.provider || "mock")}.` }[body.mode] || "Started.");
     lastToolJob = null;
     $("prompt-tag").textContent = "running";
     $("prompt-hint").textContent = "Type to steer the agents · /pause · /stop · /help";
@@ -301,6 +438,15 @@
       case "ask_answer": line("m", ev.text, { bold: "Answer" }); break;
       case "error": line("m err", ev.text, { bold: "Problem" }); break;
       case "cycle_done": line("m ok", ev.text); break;
+      case "conclusion": {
+        const d = ev.data || {};
+        const label = { supported: "Supported", not_supported: "Not supported", not_applicable: "Not a yes/no question" }[d.answer] || "Unclear";
+        const cls = d.answer === "supported" ? "m ok" : d.answer === "not_supported" ? "m err" : "m";
+        line(cls, d.statement || d.reason || "", { bold: `Conclusion: ${label}` });
+        if (d.status === "downgraded") note(`Proposed ${d.proposed}, downgraded: ${d.reason}`);
+        break;
+      }
+      case "model_change": line("m", ev.text, { bold: "Model" }); break;
       case "stopped": line("m", ev.text, { bold: "Stopped" }); break;
     }
   }

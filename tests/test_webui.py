@@ -167,7 +167,8 @@ class PollRace(unittest.TestCase):
         class FakeHarness:
             alive = True
             run_dir = Path("r"); goal = "g"; failed = False; stop_reason = ""; report_path = None
-            cfg = type("C", (), {"provider": "mock", "max_cycles": 1})()
+            cfg = type("C", (), {"provider": "mock", "max_cycles": 1, "model_plan": "m",
+                                 "model_work": "m", "model_crit": "m", "effort": ""})()
             bb = type("B", (), {"artifacts": {}})()
             steering = None
 

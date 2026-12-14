@@ -43,6 +43,16 @@ class Event:
     at: float = 0.0
 
 
+
+def describe_models(cfg) -> str:
+    """One line naming the models in use, e.g. "gpt-6-luna · high effort"."""
+    roles = {cfg.model_plan, cfg.model_work, cfg.model_crit}
+    if len(roles) == 1:
+        names = cfg.model_work
+    else:
+        names = f"plan {cfg.model_plan} · work {cfg.model_work} · critic {cfg.model_crit}"
+    return names + (f" · {cfg.effort} effort" if cfg.provider == "codex" else "")
+
 class Harness:
     def __init__(
         self,
@@ -159,6 +169,49 @@ class Harness:
             self.failed = True
             self._emit("error", str(exc))
         self.stop(str(exc))
+
+    def set_model(self, model: str | None = None, effort: str | None = None,
+                  role: str = "all") -> str:
+        """Change the model and/or ChatGPT effort. Takes effect on the next model call.
+
+        role is all, plan, work or critic. Raises ValueError with a readable reason.
+        """
+        cfg = self.cfg
+        model = (model or "").strip() or None
+        effort = (effort or "").strip().lower() or None
+        if role not in ("all", "plan", "work", "critic"):
+            raise ValueError("role must be all, plan, work or critic")
+        if model and (len(model) > 80 or not all(ch.isalnum() or ch in "._-:/" for ch in model)):
+            raise ValueError(f"not a model id: {model!r}")
+        if effort and cfg.provider != "codex":
+            raise ValueError("effort applies to ChatGPT (Codex) only")
+        fields = {"all": ("model_plan", "model_work", "model_crit"), "plan": ("model_plan",),
+                  "work": ("model_work",), "critic": ("model_crit",)}[role]
+        new_effort = effort or cfg.effort
+        if cfg.provider == "codex":
+            from .codex_models import check
+            models = {getattr(cfg, f) for f in ("model_plan", "model_work", "model_crit")}
+            if model:
+                models = {model} | {getattr(cfg, f) for f in
+                                    {"model_plan", "model_work", "model_crit"} - set(fields)}
+            for m in models:
+                problem = check(m, new_effort)
+                if problem:
+                    raise ValueError(problem)
+        if model:
+            for f in fields:
+                setattr(cfg, f, model)
+        if effort:
+            cfg.effort = effort
+        state = {"model_plan": cfg.model_plan, "model_work": cfg.model_work,
+                 "model_crit": cfg.model_crit, "effort": cfg.effort if cfg.provider == "codex" else ""}
+        try:
+            self.bb.write_event("model_change", state)
+        except Exception:  # noqa: BLE001
+            pass
+        text = describe_models(cfg)
+        self._emit("model_change", text, data=state)
+        return text
 
     def pause(self) -> None:
         with self._gate:
