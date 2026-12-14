@@ -278,6 +278,9 @@
   const HELP = [
     "/demo          offline demo, no account needed",
     "/sample        three records checked with ChatGPT",
+    "/guided T | D  ask by target and disease, e.g. /guided IL23R | Crohn's disease",
+    "/projects      local project history and saved briefs",
+    "/brief         evidence brief of the latest run",
     "/model         pick the model and effort (↑ ↓ ← →)",
     "/model NAME    switch directly: " , "",
     "/effort LEVEL  ChatGPT effort: low, medium, high, xhigh, max, ultra",
@@ -297,6 +300,18 @@
       }
       case "demo": if (REPLAY) return note("The preview replays a recorded run. Press Enter to play it."); return start({ mode: "demo" });
       case "sample": if (REPLAY) return note("The preview replays a recorded run. Press Enter to play it."); return start({ mode: "sample" });
+      case "guided": {
+        if (REPLAY) return note("The preview replays a recorded run. Press Enter to play it.");
+        if (live) return note("A run is in progress. Stop it first: /stop");
+        const m = arg.split("|").length === 2 ? arg.split("|") : (arg.match(/^(.+?)\s+(?:in|for)\s+(.+)$/i) || []).slice(1);
+        if (m.length !== 2 || !m[0].trim() || !m[1].trim()) return note("Use /guided TARGET | DISEASE, for example /guided IL23R | Crohn's disease.");
+        return startGuided(m[0], m[1]);
+      }
+      case "projects": if (REPLAY) return note("Projects are available in the installed app."); return showProjects();
+      case "brief":
+        if (REPLAY) return note("Briefs are available in the installed app.");
+        if (!lastRun) return note("No finished run yet. /projects lists saved briefs.");
+        return openBrief({ run: lastRun });
       case "model": {
         if (!arg) return openPicker();
         const want = arg.toLowerCase().replace(/^chatgpt$/, "codex");
@@ -381,22 +396,9 @@
     }
     sel.onchange = showModel;
     showModel();
-    const ul = $("runs");
-    ul.textContent = "";
-    for (const r of s.runs.slice(0, 8)) {
-      const li = document.createElement("li");
-      const span = document.createElement("span");
-      span.textContent = r.goal || r.name;
-      li.append(span);
-      if (r.report) {
-        const a = document.createElement("a");
-        a.href = `/runs/${encodeURIComponent(r.name)}/report.html`; a.target = "_blank"; a.rel = "noopener";
-        a.textContent = "Report";
-        li.append(a);
-      }
-      ul.append(li);
-    }
-    $("past").hidden = !s.runs.length;
+    pastRuns = s.runs || [];
+    runList($("runs"), pastRuns.slice(0, 8));
+    $("past").hidden = !(curView === "start" && pastRuns.length);
   }
 
   // Worker slider: -1 Auto, 0 Solo, then 1..the provider's maximum.
@@ -417,6 +419,8 @@
   }
 
   async function start(body) {
+    const project = body._project;
+    delete body._project;
     if (body.mode === "live" && body.provider !== "mock") {
       const c = choiceFor(body.provider);
       Object.assign(body, { model: c.model, effort: c.effort || "auto" });
@@ -430,14 +434,18 @@
     $("go").disabled = true;
     try {
       const r = await api("/api/run", body);
+      if (project) runProject[r.run] = project;
       openRun(r, body);
+      return true;
     } catch (e) {
-      $("start-err").textContent = e.message;
+      fail(e.message);
+      return false;
     } finally { $("go").disabled = false; }
   }
 
   $("ask").addEventListener("submit", (e) => {
     e.preventDefault();
+    if (entry === "guided") return startGuided($("g-target").value, $("g-disease").value);
     const goal = $("goal").value.trim();
     if (!goal) { $("start-err").textContent = "Type a question, or try the demo."; $("goal").focus(); return; }
     start({ mode: "live", goal, provider: $("provider").value });
@@ -462,8 +470,8 @@
     $("total").textContent = "0 reviewed";
     $("ticker").textContent = "";
     $("steer-msg").textContent = "";
-    $("start").hidden = true; $("past").hidden = true; $("run").hidden = false;
-    $("report").hidden = true; $("new").hidden = true;
+    showView("run");
+    $("report").hidden = true; $("new").hidden = true; $("brief-btn").hidden = true;
     $("pause").hidden = false; $("stop").hidden = false; $("pause").textContent = "Pause";
     $("steer").hidden = false;
     setStatus("running", "Running");
@@ -474,7 +482,7 @@
   }
 
   $("new").addEventListener("click", () => {
-    $("run").hidden = true; $("start").hidden = false;
+    showView("start");
     setStatus("idle", "Ready");
     $("prompt-hint").textContent = "Enter to ask · / for commands";
     loadState().catch(() => {});
@@ -640,6 +648,7 @@
       $("prompt-text").placeholder = REPLAY ? "Press Enter to replay again" : "Ask another question";
       net.idle();
       loadFindings();
+      onRunFinished(d.run, s);
     }
   }
 
@@ -948,8 +957,403 @@
     return { reset, drop };
   })();
 
+  // ------------------------------------------------- views, brief and projects
+  // Everything below builds DOM with textContent only. Server text is never
+  // parsed as markup, and links are only made for http and https URLs.
+  const MODE_LABEL = { demo: "Mock demo", sample: "Recorded sample", live: "Live research" };
+  const ANSWER_LABEL = { supported: "Supported", not_supported: "Not supported", unclear: "Unclear", not_applicable: "Not a yes/no question", none: "No conclusion" };
+  const REVIEW_STATES = ["not reviewed", "in review", "reviewed", "needs changes"];
+  const runProject = {};         // run name -> project id, for runs started from the guided entry or a refresh
+  let pastRuns = [];
+  let curView = "start", briefCtx = null, briefPrev = "start", lastRun = null, projectOpen = null;
+
+  function h(tag, props, ...kids) {
+    const n = document.createElement(tag);
+    for (const k in props || {}) {
+      const v = props[k];
+      if (v == null || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : String(v));
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid);
+    return n;
+  }
+  const httpUrl = (u) => { try { const x = new URL(String(u || "")); return x.protocol === "http:" || x.protocol === "https:" ? x.href : ""; } catch (_) { return ""; } };
+  const fmtDate = (s) => { const d = new Date(s); return s && !isNaN(d) ? d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : String(s || ""); };
+  const enc = encodeURIComponent;
+  const modeLabel = (m) => MODE_LABEL[m] || m || "";
+
+  async function apiText(path) {
+    const r = await fetch(path, { headers: { "X-Mycelia-Token": TOKEN } });
+    const t = await r.text();
+    if (!r.ok) { let m = r.statusText; try { m = JSON.parse(t).error || m; } catch (_) { /* not JSON */ } throw new Error(m); }
+    return t;
+  }
+  function download(name, text, mime) {
+    const url = URL.createObjectURL(new Blob([text], { type: mime }));
+    const a = h("a", { href: url, download: name });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function showView(name, focusHeading) {
+    curView = name;
+    $("start").hidden = name !== "start";
+    $("run").hidden = name !== "run";
+    $("projects").hidden = name !== "projects";
+    $("brief").hidden = name !== "brief";
+    $("past").hidden = !(name === "start" && pastRuns.length);
+    document.querySelector("main").classList.toggle("viewing", name === "projects" || name === "brief");
+    $("nav").hidden = REPLAY;
+    $("nav-ask").setAttribute("aria-pressed", String(name === "start" || name === "run"));
+    $("nav-projects").setAttribute("aria-pressed", String(name === "projects"));
+    $("nav-brief").setAttribute("aria-pressed", String(name === "brief"));
+    $("nav-brief").hidden = REPLAY || !(lastRun || briefCtx);
+    if (focusHeading) {
+      const t = { projects: $("projects-title"), brief: $("brief-title") }[name];
+      if (t) { t.tabIndex = -1; t.focus(); }
+    }
+  }
+  $("nav-ask").addEventListener("click", () => { showView(live ? "run" : "start", true); if (!live && THEME !== "serious") $("goal").focus(); });
+  $("nav-projects").addEventListener("click", () => showProjects());
+  $("nav-brief").addEventListener("click", () => { if (briefCtx && curView !== "brief") openBrief(briefCtx); else if (lastRun) openBrief({ run: lastRun }); });
+  $("brief-btn").addEventListener("click", () => { if (lastRun) openBrief({ run: lastRun }); });
+  $("brief-back").addEventListener("click", () => {
+    if (briefCtx && briefCtx.project && briefPrev !== "run") return openProject(briefCtx.project);
+    if (briefPrev === "projects") return showProjects();
+    showView(briefPrev === "run" ? "run" : "start", true);
+  });
+  $("projects-back").addEventListener("click", () => showProjects());
+
+  // ---- guided entry
+  let entry = "free";
+  function setEntry(mode) {
+    entry = mode;
+    $("goal").hidden = mode !== "free";
+    $("guided-fields").hidden = mode !== "guided";
+    $("guided-hint").hidden = mode !== "guided";
+    $("entry-free").setAttribute("aria-pressed", String(mode === "free"));
+    $("entry-guided").setAttribute("aria-pressed", String(mode === "guided"));
+    $("start-err").textContent = "";
+  }
+  $("entry-free").addEventListener("click", () => { setEntry("free"); $("goal").focus(); });
+  $("entry-guided").addEventListener("click", () => { setEntry("guided"); $("g-target").focus(); });
+  if (REPLAY) $("entry-switch").hidden = true;
+
+  async function startGuided(target, disease, provider) {
+    target = target.trim(); disease = disease.trim();
+    if (!target || !disease) { fail("Type both a target and a disease."); return; }
+    let p;
+    try { p = await api("/api/project", { target, disease }); } catch (e) { fail(e.message); return; }
+    return start({ mode: "live", target, disease, provider: provider || $("provider").value, _project: p.id });
+  }
+  function fail(msg) {
+    $("start-err").textContent = msg;
+    if (curView === "projects") $("projects-err").textContent = msg;
+    if (curView === "brief") $("brief-status").textContent = msg;
+    if (THEME === "serious") note(msg);
+  }
+
+  // ---- brief view
+  async function openBrief(ctx, keepScroll) {
+    if (curView !== "brief") briefPrev = curView;
+    const y = keepScroll ? window.scrollY : 0;
+    briefCtx = ctx;
+    showView("brief", !keepScroll);
+    $("brief-status").textContent = "Loading the evidence brief…";
+    if (!keepScroll) $("brief-body").textContent = "";
+    const q = ctx.project ? `project=${enc(ctx.project)}&v=${enc(ctx.version || "")}` : `run=${enc(ctx.run)}`;
+    let b;
+    try { b = await api(`/api/brief?${q}`); } catch (e) { $("brief-status").textContent = `Cannot open the brief: ${e.message}`; return; }
+    ctx.brief = b;
+    if (ctx.project && !ctx.version) ctx.version = b.version;
+    $("brief-status").textContent = "";
+    renderBrief(b, ctx);
+    if (keepScroll) window.scrollTo(0, y);
+  }
+
+  function idLinks(ids, jump) {
+    const out = [];
+    ids.forEach((id, i) => { if (i) out.push(", "); out.push(jump(id)); });
+    return out;
+  }
+  function renderBrief(b, ctx) {
+    const body = $("brief-body");
+    body.textContent = "";
+    const rows = new Map();
+    let filter, count;
+    const appendixIds = new Set(b.appendix.map((e) => e.id));
+    const reducedNow = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function jumpTo(id) {
+      const row = rows.get(id);
+      if (!row) return;
+      if (row.hidden) { filter.value = ""; filter.dispatchEvent(new Event("input")); }
+      body.querySelectorAll("tr.hit").forEach((r) => r.classList.remove("hit"));
+      row.classList.add("hit");
+      row.scrollIntoView({ block: "center", behavior: reducedNow() ? "auto" : "smooth" });
+      row.focus({ preventScroll: true });
+    }
+    const link = (id) => (appendixIds.has(id)
+      ? h("a", { href: `#ev-${enc(id)}`, class: "ev-link", text: id, onclick: (e) => { e.preventDefault(); jumpTo(id); } })
+      : h("span", { class: "ev-id", text: id }));
+
+    const printUrl = ctx.project ? `/projects/${enc(ctx.project)}/v${enc(ctx.version)}.html` : `/runs/${enc(b.run)}/brief.html`;
+    const stem = ctx.project ? `${ctx.project}-v${ctx.version}` : b.run;
+    const exportBtn = (fmt, label, mime) => h("button", { type: "button", class: "btn", text: label, onclick: async (e) => {
+      const btn = e.currentTarget; btn.disabled = true;
+      try {
+        const q = ctx.project ? `project=${enc(ctx.project)}&v=${enc(ctx.version)}` : `run=${enc(b.run)}`;
+        download(`brief-${stem.replace(/[^\w.-]+/g, "_")}.${fmt}`, await apiText(`/api/brief/export?${q}&format=${fmt}`), mime);
+        $("brief-status").textContent = `${label} downloaded.`;
+      } catch (err) { $("brief-status").textContent = `Export failed: ${err.message}`; }
+      btn.disabled = false;
+    } });
+
+    // Mode banner first: a mock demo or a replay must never be mistaken for research.
+    body.append(h("p", { class: `mode-banner mode-${b.mode}`, role: "note" }, h("strong", { text: `${modeLabel(b.mode)}. ` }), b.mode_text));
+    body.append(h("h3", { class: "b-goal", text: b.goal }));
+    body.append(h("p", { class: "b-meta" },
+      `Run `, h("code", { text: b.run }), ` · ${fmtDate(b.made_at)}`, b.provider ? ` · ${nice(b.provider)}` : "",
+      ctx.project ? ` · project version ${ctx.version}` : ""));
+
+    const bar = h("div", { class: "b-actions no-print", role: "group", "aria-label": "Export and save" },
+      h("a", { class: "btn primary", href: printUrl, target: "_blank", rel: "noopener", text: "Print / PDF" }),
+      exportBtn("md", "Markdown", "text/markdown"), exportBtn("csv", "CSV", "text/csv"), exportBtn("json", "JSON", "application/json"));
+    if (ctx.project) bar.append(h("button", { type: "button", class: "btn", text: "Open project", onclick: () => openProject(ctx.project) }));
+    else bar.append(h("button", { type: "button", class: "btn", text: "Save to project", onclick: (e) => saveRunToProject(b, e.currentTarget) }));
+    body.append(bar);
+
+    const d = b.decision;
+    body.append(sec("Decision",
+      h("p", { class: `b-answer ans-${d.answer}`, text: d.label }),
+      h("p", { text: d.statement }),
+      d.evidence_status_text && h("p", { class: "b-muted", text: `Evidence status: ${d.evidence_status_text}` }),
+      d.blocking && d.blocking.toLowerCase() !== "none" && h("p", { class: "b-muted", text: `Blocking problem: ${d.blocking}` }),
+      d.note && h("p", { class: "b-muted", text: d.note })));
+
+    const side = (title, list) => sec(title, list.length ? h("ul", { class: "b-list" }, list.map((e) => h("li", null,
+      link(e.id), " ", e.title && e.title !== e.id ? e.title : "",
+      e.strongest && h("span", { class: "b-tag", text: "strongest" }),
+      !e.found && h("span", { class: "b-tag warn", text: "not in the record" })))) : h("p", { class: "b-muted", text: "None cited." }));
+    body.append(side("Main evidence", b.evidence_for), side("Counterevidence", b.evidence_against));
+
+    const notes = (b.review && b.review.notes) || [];
+    body.append(sec("Review status", h("p", null, h("span", { class: "b-tag", text: (b.review && b.review.status) || "not reviewed" })),
+      notes.length ? h("ul", { class: "b-list", "aria-label": "Reviewer notes" }, notes.map((n) => h("li", null,
+        h("span", { class: "b-muted", text: `${fmtDate(n.at)} · ${n.author || "reviewer"}` }),
+        n.evidence_id ? [" on ", link(n.evidence_id)] : "", ": ", n.text || "",
+        n.status && h("span", { class: "b-tag", text: n.status })))) : h("p", { class: "b-muted", text: ctx.project ? "No reviewer notes on this version yet." : "Save this brief to a project to add reviewer notes." })));
+
+    const plain = (title, xs, empty) => sec(title, xs.length ? h("ul", { class: "b-list" }, xs.map((x) => h("li", { text: x }))) : h("p", { class: "b-muted", text: empty }));
+    body.append(plain("Gaps", b.gaps, "None recorded."), plain("What would change the conclusion", b.would_change, "Nothing named."));
+
+    if (b.changes) {
+      const c = b.changes, items = [];
+      if (c.answer) items.push(h("li", { text: `Answer changed from ${ANSWER_LABEL[c.answer.from] || c.answer.from} to ${ANSWER_LABEL[c.answer.to] || c.answer.to}.` }));
+      if (c.added.length) items.push(h("li", null, "New evidence: ", idLinks(c.added, link)));
+      if (c.removed.length) items.push(h("li", { text: `No longer found: ${c.removed.join(", ")}` }));
+      for (const x of c.changed) items.push(h("li", null, link(x.id), ` changed: ${x.fields.join(", ")}`));
+      body.append(sec("Changes since the last version", h("ul", { class: "b-list" }, items.length ? items : h("li", { text: "No evidence changed." }))));
+    }
+
+    // Appendix: every id above lands on one of these rows, and each row opens its source.
+    filter = h("input", { id: "b-q", type: "search", class: "b-search", autocomplete: "off", "aria-describedby": "b-count" });
+    count = h("p", { id: "b-count", class: "b-muted no-print", "aria-live": "polite", text: `${b.appendix.length} items` });
+    const noteField = () => body.querySelector("#n-ev");
+    const tbody = h("tbody");
+    b.appendix.forEach((e, i) => {
+      const url = httpUrl(e.url), label = e.citation || e.title || e.source_type || e.id;
+      const tr = h("tr", { id: `ev-row-${i}`, tabindex: "-1" },
+        h("td", { class: "id", text: e.id }),
+        h("td", null, e.kind, e.cited ? h("span", { class: `b-tag cite-${e.cited}`, text: e.cited === "for" ? "cited for" : "cited against" }) : ""),
+        h("td", null, url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer", text: label }) : h("span", { text: label }),
+          h("div", { class: "b-muted", text: url ? e.source_type : `${e.source_type || ""} (no link)`.trim() })),
+        h("td", { text: e.date || "" }),
+        h("td", null, e.excerpt || "", (e.scope_flags || []).map((f) => h("span", { class: "b-tag warn", text: f }))),
+        h("td", { text: e.review || "" }),
+        ctx.project ? h("td", { class: "no-print" }, h("button", { type: "button", class: "link", text: "Note", "aria-label": `Add a note on ${e.id}`, onclick: () => {
+          const sel = noteField(); if (!sel) return;
+          sel.value = e.id; $("n-text").focus(); $("n-text").scrollIntoView({ block: "center", behavior: reducedNow() ? "auto" : "smooth" });
+        } })) : null);
+      tr.dataset.search = [e.id, e.kind, e.cited, e.citation, e.title, e.source_type, e.date, e.excerpt, (e.scope_flags || []).join(" "), e.review, e.url].join(" ").toLowerCase();
+      rows.set(e.id, tr); tbody.append(tr);
+    });
+    filter.addEventListener("input", () => {
+      const t = filter.value.trim().toLowerCase();
+      let n = 0;
+      for (const tr of rows.values()) { const hit = !t || tr.dataset.search.includes(t); tr.hidden = !hit; if (hit) n++; }
+      count.textContent = `${n} of ${b.appendix.length} shown`;
+    });
+    const th = (t, cls) => h("th", { scope: "col", text: t, class: cls });
+    body.append(sec("Evidence appendix",
+      h("label", { class: "b-searchlabel no-print", for: "b-q" }, h("span", { text: "Search the evidence" }), filter), count,
+      h("div", { class: "tablewrap", role: "region", "aria-label": "Evidence appendix table", tabindex: "0" },
+        h("table", { class: "b-table" }, h("thead", null, h("tr", null, th("Id"), th("Kind"), th("Source"), th("Date"), th("Excerpt and scope flags"), th("Review"), ctx.project ? th("Note", "no-print") : null)), tbody))));
+
+    if (ctx.project) body.append(noteForm(b, ctx));
+  }
+  function sec(title, ...kids) {
+    const id = `b-h-${title.toLowerCase().replace(/\W+/g, "-")}`;
+    return h("section", { class: "b-sec", "aria-labelledby": id }, h("h3", { id, text: title }), ...kids);
+  }
+
+  function noteForm(b, ctx) {
+    let author = ""; try { author = localStorage.getItem("mycelia-author") || ""; } catch (_) { /* storage off */ }
+    const msg = h("p", { class: "b-muted", role: "status", "aria-live": "polite" });
+    const sel = (id, opts) => h("select", { id }, opts.map(([v, t]) => h("option", { value: v, text: t })));
+    const ev = sel("n-ev", [["", "No specific evidence"], ...b.appendix.map((e) => [e.id, e.id])]);
+    const st = sel("n-status", [["", "Leave unchanged"], ...REVIEW_STATES.map((s) => [s, s])]);
+    const form = h("form", { class: "note-form no-print", autocomplete: "off" },
+      h("label", { for: "n-text" }, h("span", { text: "Reviewer note" }), h("textarea", { id: "n-text", rows: "3", maxlength: "4000" })),
+      h("div", { class: "note-row" },
+        h("label", { for: "n-ev" }, h("span", { text: "About evidence (optional)" }), ev),
+        h("label", { for: "n-status" }, h("span", { text: "Review status (optional)" }), st),
+        h("label", { for: "n-author" }, h("span", { text: "Your name (optional)" }), h("input", { id: "n-author", maxlength: "80", value: author }))),
+      h("div", { class: "note-row" }, h("button", { type: "submit", class: "btn primary", text: "Add note" }), msg));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = $("n-text").value.trim(), status = st.value;
+      if (!text && !status) { msg.textContent = "Type a note or choose a review status."; return; }
+      const a = $("n-author").value.trim();
+      try { localStorage.setItem("mycelia-author", a); } catch (_) { /* storage off */ }
+      try {
+        await api("/api/project/note", { id: ctx.project, text, version: ctx.version, evidence_id: ev.value, author: a, status });
+        await openBrief(ctx, true);
+        $("brief-status").textContent = "Note saved.";
+      } catch (err) { msg.textContent = err.message; }
+    });
+    return h("section", { class: "b-sec no-print", "aria-labelledby": "b-h-notes" }, h("h3", { id: "b-h-notes", text: "Add a reviewer note" }), form);
+  }
+
+  async function saveRunToProject(b, btn) {
+    if (btn) btn.disabled = true;
+    try {
+      let id = runProject[b.run];
+      if (!id) id = (await api("/api/project", { goal: b.goal })).id;
+      const v = await api("/api/project/save", { id, run: b.run });
+      $("brief-status").textContent = `Saved as version ${v.v}.`;
+      runProject[b.run] = id;
+      await openBrief({ project: id, version: v.v });
+      $("brief-status").textContent = `Saved as version ${v.v} of this project.`;
+    } catch (e) { $("brief-status").textContent = `Not saved: ${e.message}`; if (btn) btn.disabled = false; }
+  }
+
+  // ---- when a run finishes
+  async function onRunFinished(run, s) {
+    if (REPLAY) return;
+    lastRun = run;
+    $("brief-btn").hidden = false;
+    $("nav-brief").hidden = false;
+    lineAction("m ok", "Evidence brief.", "Decision, evidence for and against, gaps and a searchable appendix.", "Open the brief", () => openBrief({ run }));
+    const pid = runProject[run];
+    if (!pid) return;
+    if (s.failed) return note("The run stopped with a problem, so it was not saved to the project.");
+    try {
+      const v = await api("/api/project/save", { id: pid, run });
+      note(`Saved as version ${v.v} of the project.`);
+      setStatus("done", `Saved as version ${v.v}`);
+      if (curView === "run") openBrief({ project: pid, version: v.v });
+      else lineAction("m ok", "Saved.", `Version ${v.v} of the project.`, "Open it", () => openBrief({ project: pid, version: v.v }));
+    } catch (e) { note(`Could not save to the project: ${e.message}`); }
+  }
+  function lineAction(cls, bold, text, label, fn) {
+    const d = line(cls, text, { bold });
+    d.append(" ", h("button", { type: "button", class: "link", text: label, onclick: fn }));
+    return d;
+  }
+
+  // ---- projects
+  const answerText = (a) => ANSWER_LABEL[a] || a || "";
+  const changeSummary = (c) => {
+    if (!c) return "First version";
+    const bits = [];
+    if (c.answer) bits.push(`answer ${answerText(c.answer.from)} to ${answerText(c.answer.to)}`);
+    if (c.added.length) bits.push(`${c.added.length} new`);
+    if (c.removed.length) bits.push(`${c.removed.length} gone`);
+    if (c.changed.length) bits.push(`${c.changed.length} changed`);
+    return bits.join(", ") || "No change";
+  };
+  async function refreshRuns() {
+    try { pastRuns = (await api("/api/state")).runs || []; } catch (_) { /* keep the old list */ }
+  }
+  function runList(ul, list) {
+    ul.textContent = "";
+    for (const r of list) {
+      const li = h("li", null, h("span", { text: r.goal || r.name }));
+      const acts = h("div", { class: "run-acts" });
+      acts.append(h("button", { type: "button", class: "link", text: "Brief", "aria-label": `Evidence brief for ${r.goal || r.name}`, onclick: () => openBrief({ run: r.name }) }));
+      if (r.report) acts.append(" ", h("a", { href: `/runs/${enc(r.name)}/report.html`, target: "_blank", rel: "noopener", text: "Report" }));
+      li.append(acts); ul.append(li);
+    }
+  }
+  async function showProjects() {
+    projectOpen = null;
+    showView("projects", true);
+    $("projects-back").hidden = true;
+    $("projects-title").textContent = "Projects";
+    $("projects-err").textContent = "";
+    $("projects-note").textContent = "Local history on this computer. Each project keeps versions of an evidence brief and your review notes.";
+    const box = $("projects-body");
+    box.textContent = "Loading…";
+    let data;
+    try { data = await api("/api/projects"); await refreshRuns(); } catch (e) { box.textContent = ""; $("projects-err").textContent = e.message; return; }
+    box.textContent = "";
+    if (!data.projects.length) box.append(h("p", { class: "empty", text: "No projects yet. Ask by target and disease, or open a past run's brief and save it to a project." }));
+    else box.append(h("div", { class: "tablewrap", role: "region", "aria-label": "Projects", tabindex: "0" }, h("table", { class: "b-table" },
+      h("thead", null, h("tr", null, ["Project", "Versions", "Answer", "Review", "Updated"].map((t) => h("th", { scope: "col", text: t })))),
+      h("tbody", null, data.projects.map((p) => h("tr", null,
+        h("td", null, h("button", { type: "button", class: "link", text: p.title || p.id, onclick: () => openProject(p.id) }), p.goal && p.goal !== p.title ? h("div", { class: "b-muted", text: p.goal }) : null),
+        h("td", { text: String(p.versions) }), h("td", { text: answerText(p.answer) }), h("td", { text: p.reviewed }), h("td", { text: fmtDate(p.updated) })))))));
+    box.append(h("h3", { class: "past-title", id: "pr-title", text: "Past runs" }));
+    const ul = h("ul", { class: "runlist", "aria-labelledby": "pr-title" });
+    runList(ul, pastRuns.slice(0, 15));
+    box.append(pastRuns.length ? ul : h("p", { class: "empty", text: "No past runs yet." }));
+    box.append(h("p", { class: "b-muted", text: `Saved in ${data.root}` }));
+  }
+  async function openProject(id) {
+    projectOpen = id;
+    showView("projects", true);
+    $("projects-err").textContent = "";
+    const box = $("projects-body");
+    box.textContent = "Loading…";
+    let p;
+    try { p = await api(`/api/project?id=${enc(id)}`); } catch (e) { box.textContent = ""; $("projects-err").textContent = e.message; return; }
+    $("projects-title").textContent = p.title || p.id;
+    $("projects-back").hidden = false;
+    $("projects-note").textContent = p.goal;
+    box.textContent = "";
+    const msg = h("p", { class: "b-muted", role: "status", "aria-live": "polite" });
+    const provName = () => $("provider").value || "mock";
+    box.append(h("div", { class: "b-actions" },
+      h("button", { type: "button", class: "btn primary", text: "Refresh (new live run)", onclick: async (e) => {
+        if (live) { msg.textContent = "A run is already in progress."; return; }
+        e.currentTarget.disabled = true;
+        msg.textContent = `Starting a new live run with ${nice(provName())}. When it stops, it is saved here as the next version.`;
+        const r = await start({ mode: "live", goal: p.goal, provider: provName(), _project: p.id });
+        if (!r) { e.currentTarget.disabled = false; msg.textContent = $("projects-err").textContent; }
+      } }), msg));
+    box.append(h("p", { class: "b-muted", text: `Refresh uses the model and workers chosen on the Ask page (now ${nice(provName())}${provName() === "mock" ? ": a mock model gives simulated results" : ""}).` }));
+    if (p.target || p.disease) box.append(h("p", { class: "b-muted", text: `Target: ${p.target || "n/a"} · Disease: ${p.disease || "n/a"}` }));
+    const vs = [...p.versions].reverse();
+    box.append(h("h3", { class: "past-title", id: "v-title", text: "Versions" }));
+    box.append(vs.length ? h("div", { class: "tablewrap", role: "region", "aria-label": "Versions", tabindex: "0" }, h("table", { class: "b-table" },
+      h("thead", null, h("tr", null, ["Version", "Made", "Kind", "Answer", "Review", "Changes", ""].map((t) => h("th", { scope: "col", text: t })))),
+      h("tbody", null, vs.map((v) => h("tr", null,
+        h("td", { text: `v${v.v}` }), h("td", { text: fmtDate(v.made_at) }), h("td", null, h("span", { class: `b-tag mode-tag-${v.mode}`, text: modeLabel(v.mode) })),
+        h("td", { text: answerText(v.answer) }), h("td", { text: v.review_status }), h("td", { text: changeSummary(v.changes) }),
+        h("td", null, h("button", { type: "button", class: "btn", text: "View brief", "aria-label": `View brief for version ${v.v}`, onclick: () => openBrief({ project: p.id, version: v.v }) }))))))
+    ) : h("p", { class: "empty", text: "No saved version yet. Run the question, then save the run." }));
+    if (p.notes.length) {
+      box.append(h("h3", { class: "past-title", text: "Reviewer notes" }), h("ul", { class: "b-list" }, [...p.notes].reverse().map((n) => h("li", null,
+        h("span", { class: "b-muted", text: `${fmtDate(n.at)} · ${n.author || "reviewer"} · v${n.version}${n.evidence_id ? ` · ${n.evidence_id}` : ""}` }), ": ", n.text, n.status && h("span", { class: "b-tag", text: n.status })))));
+    }
+  }
+
   async function boot() {
     await loadState();
+    showView("start");
     if (THEME === "serious") $("prompt-text").focus();
     if (REPLAY) return replay.intro();
     // A reload while a run is in progress re-attaches to it.
