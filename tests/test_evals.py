@@ -38,6 +38,28 @@ def write_run(runs, iid, goal, findings, spend=0.01, stop=True, provider="anthro
     (d / "events.jsonl").write_text("\n".join(json.dumps(e) for e in ev) + "\ntorn{", encoding="utf-8")
 
 
+class ItemFileTest(unittest.TestCase):
+    def load(self, name):
+        return [json.loads(l) for l in (ROOT / "evals" / name).read_text().splitlines() if l.strip()]
+
+    def test_item_files_are_well_formed(self):
+        for name in ("target_id_v1.jsonl", "target_id_v2.jsonl"):
+            items = self.load(name)
+            self.assertEqual(len({i["id"] for i in items}), len(items), name)
+            for i in items:
+                self.assertIn(i["expected"], ("supported", "not_supported", "unclear"), i["id"])
+                self.assertTrue(i["goal"] and i["disease"] and i["target"]["symbol"] and i["evidence"], i["id"])
+
+    def test_v2_is_new_and_balanced(self):
+        v1, v2 = self.load("target_id_v1.jsonl"), self.load("target_id_v2.jsonl")
+        pairs = {(i["target"]["symbol"], i["disease"].lower()) for i in v1}
+        self.assertFalse([i["id"] for i in v2 if (i["target"]["symbol"], i["disease"].lower()) in pairs])
+        self.assertFalse({i["id"] for i in v1} & {i["id"] for i in v2})
+        self.assertTrue(all(i["source_checked"] for i in v2))
+        counts = {k: sum(i["expected"] == k for i in v2) for k in ("supported", "not_supported", "unclear")}
+        self.assertEqual(counts, {"supported": 7, "not_supported": 7, "unclear": 6})
+
+
 class ClassifyTest(unittest.TestCase):
     def test_stances(self):
         it = item("a", "supported")

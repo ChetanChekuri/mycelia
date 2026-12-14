@@ -20,6 +20,15 @@ approved drugs, so the approval rests on public label knowledge; for two items
 the trial registration was verified but not its outcome). UniProt accessions were
 checked against UniProt for all targets.
 
+`target_id_v2.jsonl` is a held-out set of 20 items written after the
+conclusion step was tuned on v1: 7 supported, 7 not_supported, 6 unclear. No
+item repeats a v1 target and disease pair; TNF reappears on purpose, for heart
+failure, where it failed. Every item is source-checked: ChEMBL for each approved
+indication, and PubMed (PMID and DOI) for each failed or mixed trial. Labels were
+fixed and committed before any run. Score v2 once and do not tune the harness on
+it. Three of its unclear items (LPA, MYH7, IL1B) are judgment calls that a reader
+could label differently; their notes say why.
+
 Metrics (`score.py`): accuracy, confusion matrix, **false-admit rate** (items
 expected `not_supported` where Mycelia says `supported`; the metric that matters
 most), coverage (share of runs with a decisive verdict), precision when decisive,
