@@ -35,7 +35,9 @@ Checked by a Haiku 5.5 agent, then confirmed by the lead.
 2. #11 feature/evidence-lookups -> integrate/baseline (session 4)
 3. #14 feature/conclusion-everywhere -> feature/evidence-lookups (session 3)
 4. #13 feature/eval-identity -> feature/evidence-lookups (session 5)
-5. feature/eval-baselines (session 6, in progress) -> feature/eval-identity
+5. #16 feature/eval-baselines -> feature/eval-identity (session 6)
+6. #17 feature/dev-set -> feature/eval-baselines (session 7)
+7. #15 feature/research-brief -> feature/conclusion-everywhere (session 9)
 - #12 site/how-we-test -> main: Testing section, already live at https://mycelia-livid.vercel.app/#testing (user asked to update the site on 2026-12-14).
 After each merge, retarget the next PR's base to main.
 
@@ -46,6 +48,20 @@ After each merge, retarget the next PR's base to main.
 ## Session 5 (2026-12-14): run identity (Sonnet 5.5 subagent, lead-verified)
 - `<out>/<config key>/<item>/r<k>/attempt-<n>/` with manifest.json written first; statuses success/failed/quota/timeout/partial/crashed; resume never deletes; lock per config; score.py reads new and legacy layouts.
 - Known limits: Windows pid check untested live; small stale-lock race.
+
+## Session 6 (2026-12-14): baselines and scoring (Sonnet 5.5 subagent, lead-verified)
+- `--mode no_tools|plain_agent` run via `python -m evals.baselines`; score.py adds serious errors, correct uncertainty, decisive coverage, completion, time, tokens per usable answer, usage kind, a paired table, and `--check-citations` (network, off by default).
+- Not run live yet: baselines, plain_agent on the real registry, citation lookups.
+
+## Session 7 (2026-12-14): development set
+- evals/dev_v1.jsonl, 25 items (12/6/7), sources checked by Haiku agents, labels by the lead, all pending scientist review. Disputed-likely: dev-004/005, 009, 012, 014, 018.
+- evals/HOLDOUT_PLAN.md: rules only; holdout not built.
+
+## Session 9 (2026-12-14): research brief
+- mycelia/brief.py (brief-v1): templates for target-validity and drug-efficacy questions skip the planner and seed calls; other questions use one planner call. Shown in CLI, dashboard, browser, both reports; restored on resume. `--brief off` keeps the old path.
+
+## Next
+Session 10 (compact trial evidence records), branched from feature/research-brief. Then 11, 12, 16, 18. Sessions 8, 13, 14, 15, 17 wait on founders.
 
 ## Blocked on founders
 - Session 8, 13, 14, 15: need a usage/spending limit for benchmark runs (tracker row F5).
