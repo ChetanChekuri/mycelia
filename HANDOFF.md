@@ -38,6 +38,9 @@ Checked by a Haiku 5.5 agent, then confirmed by the lead.
 5. #16 feature/eval-baselines -> feature/eval-identity (session 6)
 6. #17 feature/dev-set -> feature/eval-baselines (session 7)
 7. #15 feature/research-brief -> feature/conclusion-everywhere (session 9)
+8. #18 feature/trial-records -> feature/research-brief (session 10)
+9. #19 feature/worker-budget -> feature/trial-records (session 12)
+10. feature/approvals-verify (session 11, Sonnet agent in progress) -> feature/trial-records
 - #12 site/how-we-test -> main: Testing section, already live at https://mycelia-livid.vercel.app/#testing (user asked to update the site on 2026-12-14).
 After each merge, retarget the next PR's base to main.
 
@@ -60,8 +63,18 @@ After each merge, retarget the next PR's base to main.
 ## Session 9 (2026-12-14): research brief
 - mycelia/brief.py (brief-v1): templates for target-validity and drug-efficacy questions skip the planner and seed calls; other questions use one planner call. Shown in CLI, dashboard, browser, both reports; restored on resume. `--brief off` keeps the old path.
 
+## Session 10 (2026-12-14): compact trial records
+- mycelia/evidence.py EvidenceRecord (ev-NCT...), clinicaltrials_study tool, EvidenceCheck passes record ids, concluder cites records, scope flags downgrade in code. Live: NCT00783718 parsed with posted p-values.
+
+## Session 12 (2026-12-14): workers and one budget ledger
+- --workers auto|solo|N with provider/machine range, UI slider, --max-jobs, --max-calls; Budget books calls per stage with reasons (model_call events), reserves room for the final answer, partial answer in code when spent.
+- Not done: targeted follow-up (needs session 11's concluder); browser slider not clicked through.
+
+## Session 18 (2026-12-14): founder packet (drafts, kept out of the public repo)
+- Google Doc "Mycelia founder packet (drafts, 2026-12-14)" and Sheet "Mycelia funding model inputs" in the user's Drive. Interview guide, pilot offer and scorecard, dated competitor sheet, pitch outline, two cold emails, funding model. All numbers ASSUMPTION; no results claimed; nothing sent.
+
 ## Next
-Session 10 (compact trial evidence records), branched from feature/research-brief. Then 11, 12, 16, 18. Sessions 8, 13, 14, 15, 17 wait on founders.
+Verify session 11 (Sonnet agent), then the follow-up from session 12, then session 16. Sessions 8, 13, 14, 15, 17 wait on founders.
 
 ## Blocked on founders
 - Session 8, 13, 14, 15: need a usage/spending limit for benchmark runs (tracker row F5).
