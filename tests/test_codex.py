@@ -124,7 +124,7 @@ class CodexTest(unittest.TestCase):
             login.assert_called_once()
             self.assertEqual(send.call_count, 6)
             self.assertEqual(harness.budget.tokens_in, 18)
-            report = harness.report_path.read_text()
+            report = harness.report_path.read_text(encoding="utf-8")
             self.assertIn("Synthetic records", report)
             self.assertIn("ChatGPT plan", report)
             self.assertEqual(report.count("no conclusion"), 3)

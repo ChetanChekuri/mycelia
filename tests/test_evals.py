@@ -40,7 +40,7 @@ def write_run(runs, iid, goal, findings, spend=0.01, stop=True, provider="anthro
 
 class ItemFileTest(unittest.TestCase):
     def load(self, name):
-        return [json.loads(l) for l in (ROOT / "evals" / name).read_text().splitlines() if l.strip()]
+        return [json.loads(l) for l in (ROOT / "evals" / name).read_text(encoding="utf-8").splitlines() if l.strip()]
 
     def test_item_files_are_well_formed(self):
         for name in ("target_id_v1.jsonl", "target_id_v2.jsonl"):

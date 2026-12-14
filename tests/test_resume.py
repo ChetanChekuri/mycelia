@@ -34,7 +34,7 @@ def key_state(h):
 
 
 def events_of(run_dir):
-    return [json.loads(x) for x in (Path(run_dir) / "events.jsonl").read_text().splitlines()]
+    return [json.loads(x) for x in (Path(run_dir) / "events.jsonl").read_text(encoding="utf-8").splitlines()]
 
 
 @patch("mycelia.llm.time.sleep")
@@ -49,8 +49,8 @@ class ResumeTests(unittest.TestCase):
         kw.setdefault("max_cycles", 1)
         return Config(run_dir=self.root, **kw)
 
-    def first_run(self, **kw):
-        h = Harness("Review sample records", self.cfg(**kw))
+    def first_run(self, goal="Review sample records", **kw):
+        h = Harness(goal, self.cfg(**kw))
         h.start()
         h.join(10)
         self.assertFalse(h.running)
@@ -83,11 +83,25 @@ class ResumeTests(unittest.TestCase):
         qids = [e["id"] for e in ev if e["kind"] == "question_open"]
         self.assertEqual(len(qids), len(set(qids)))
         self.assertGreater(h2.budget.tokens_in, before["tokens"][0])
-        self.assertIn("Cycles: 3", (h1.run_dir / "report.md").read_text())
-        self.assertIn("resumed 1x", (h1.run_dir / "report.md").read_text())
-        self.assertIn("Cycles 3", (h1.run_dir / "report.html").read_text())
+        self.assertIn("Cycles: 3", (h1.run_dir / "report.md").read_text(encoding="utf-8"))
+        self.assertIn("resumed 1x", (h1.run_dir / "report.md").read_text(encoding="utf-8"))
+        self.assertIn("Cycles 3", (h1.run_dir / "report.html").read_text(encoding="utf-8"))
         # A second replay of the extended log still works.
         self.assertEqual(R.load(h1.run_dir).cycle, 3)
+
+    def test_non_ascii_goal_survives_resume_and_reports(self, _):
+        goal = "Is TNF-\u03b1 a valid target for Sj\u00f6gren syndrome \u2014 \u65e5\u672c?"
+        h1 = self.first_run(goal=goal)
+        h2 = Harness("ignored", self.cfg(max_cycles=2), resume=h1.run_dir)
+        self.addCleanup(h2.bb.close)
+        self.assertEqual(h2.bb.goal, goal)
+        h2.start()
+        h2.join(10)
+        self.assertFalse(h2.failed)
+        for name in ("report.md", "report.html"):
+            text = (h1.run_dir / name).read_bytes().decode("utf-8")
+            self.assertIn("Sj\u00f6gren", text, name)
+        self.assertEqual(events_of(h1.run_dir)[0]["goal"], goal)
 
     def test_truncated_final_line(self, _):
         h1 = self.first_run()
@@ -101,9 +115,9 @@ class ResumeTests(unittest.TestCase):
         self.addCleanup(h2.bb.close)
         h2.start()
         h2.join(10)
-        lines = log.read_text().splitlines()
+        lines = log.read_text(encoding="utf-8").splitlines()
         self.assertTrue(all(json.loads(x) for x in lines))  # every line valid again
-        self.assertEqual((h1.run_dir / "events.jsonl.truncated").read_text().strip(),
+        self.assertEqual((h1.run_dir / "events.jsonl.truncated").read_text(encoding="utf-8").strip(),
                          '{"kind": "artifact", "id": "find-99')
         warned = [e for e in events_of(h1.run_dir) if e["kind"] == "resumed"][0]["warnings"]
         self.assertEqual(len(warned), 1)
@@ -116,14 +130,14 @@ class ResumeTests(unittest.TestCase):
         self.addCleanup(h2.bb.close)
         h2.start()
         h2.join(10)
-        self.assertEqual(len(events_of(h1.run_dir)), len(log.read_text().splitlines()))
+        self.assertEqual(len(events_of(h1.run_dir)), len(log.read_text(encoding="utf-8").splitlines()))
 
     def test_malformed_middle_line_refused(self, _):
         h1 = self.first_run()
         log = h1.run_dir / "events.jsonl"
-        lines = log.read_text().splitlines()
+        lines = log.read_text(encoding="utf-8").splitlines()
         lines[3] = lines[3][:10]
-        log.write_text("\n".join(lines) + "\n")
+        log.write_text("\n".join(lines) + "\n", encoding="utf-8")
         with self.assertRaisesRegex(R.ResumeError, "corrupt at line 4"):
             R.load(h1.run_dir)
 
@@ -155,7 +169,7 @@ class ResumeTests(unittest.TestCase):
         art = next(e for e in ev if e["kind"] == "artifact")
         art = dict(art, id="find-0900", verdict="pending", verdict_reason="")
         cut.append(art)
-        log.write_text("".join(json.dumps(e) + "\n" for e in cut))
+        log.write_text("".join(json.dumps(e) + "\n" for e in cut), encoding="utf-8")
         state = R.load(h1.run_dir)
         self.assertTrue(state.interrupted)
         self.assertEqual(state.cycle, 2)
@@ -196,19 +210,19 @@ class ResumeTests(unittest.TestCase):
     def test_refusals(self, _):
         h1 = self.first_run()
         log = h1.run_dir / "events.jsonl"
-        orig = log.read_text()
+        orig = log.read_text(encoding="utf-8")
         with self.assertRaisesRegex(R.ResumeError, "demo mode"):
             Harness("x", Config(run_dir=self.root, provider="mock", max_cycles=2), resume=h1.run_dir)
         lines = orig.splitlines()
         first = json.loads(lines[0])
-        log.write_text(json.dumps(dict(first, schema=99)) + "\n" + "\n".join(lines[1:]) + "\n")
+        log.write_text(json.dumps(dict(first, schema=99)) + "\n" + "\n".join(lines[1:]) + "\n", encoding="utf-8")
         with self.assertRaisesRegex(R.ResumeError, "schema 99"):
             R.load(h1.run_dir)
         legacy = {k: v for k, v in first.items() if k != "schema"}
-        log.write_text(json.dumps(legacy) + "\n" + "\n".join(lines[1:]) + "\n")
+        log.write_text(json.dumps(legacy) + "\n" + "\n".join(lines[1:]) + "\n", encoding="utf-8")
         with self.assertRaisesRegex(R.ResumeError, "older Mycelia"):
             R.load(h1.run_dir)
-        log.write_text(orig)
+        log.write_text(orig, encoding="utf-8")
         with self.assertRaisesRegex(R.ResumeError, "already at cycle 1"):
             Harness("x", self.cfg(max_cycles=1), resume=h1.run_dir)
 

@@ -36,7 +36,7 @@ class RunTests(unittest.TestCase):
         network.assert_not_called()
         self.assertIn("Simulation", self.h.report_path.read_text(encoding="utf-8"))
         events = [json.loads(line) for line in
-                  (self.h.run_dir / "events.jsonl").read_text().splitlines()]
+                  (self.h.run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual(events[-1]["reason"], "cycle limit reached")
         self.assertEqual([e["cycle"] for e in events if e["kind"] == "cycle_end"], [1, 2])
         arts = [e for e in events if e["kind"] == "artifact"]
@@ -137,7 +137,7 @@ class RunTests(unittest.TestCase):
         path = self.h.run_dir / "cache" / "entry.json"
         for value in ["old", "new"]:
             _save_cache(path, json.dumps(value))
-            self.assertEqual(json.loads(path.read_text()), value)
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), value)
         self.assertEqual(list(path.parent.iterdir()), [path])
 
     def test_compute_off_by_default_and_no_inherited_key(self):
