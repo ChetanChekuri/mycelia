@@ -42,6 +42,7 @@ Checked by a Haiku 5.5 agent, then confirmed by the lead.
 9. #19 feature/worker-budget -> feature/trial-records (session 12)
 10. #20 feature/approvals-verify -> feature/trial-records (session 11; merges cleanly with #19, 319 tests OK combined)
 11. #21 feature/targeted-followup -> feature/worker-budget (session 12 follow-up; contains #20 merged in, 328 tests OK)
+12. #22 feature/evidence-brief -> feature/targeted-followup (session 16, 351 tests OK)
 - #12 site/how-we-test -> main: Testing section, already live at https://mycelia-livid.vercel.app/#testing (user asked to update the site on 2026-12-14).
 After each merge, retarget the next PR's base to main.
 
@@ -77,8 +78,12 @@ After each merge, retarget the next PR's base to main.
 ## Session 11 (2026-12-14): approvals, dedupe, both sides (Sonnet 5.5 subagent, lead-verified)
 - Approval, label, mechanism and paper records (openFDA, ChEMBL, PubMed) with licence and source version; resolve_drug; paper-trial same_study links; balance(), evidence_status and missing list in the conclusion and reports.
 
+## Session 16 (2026-12-14): evidence brief in the local app
+- mycelia/evidence_brief.py (brief from the event log; html/md/csv/json exports; diff by evidence id), mycelia/projects.py (projects/ folder: versions, reviewer notes, review status), web API routes, CLI `--export RUN --format`, guided target/disease entry, docs/DATA.md. UI by a Sonnet 5.5 subagent, lead-verified.
+- Not checked: real print to PDF, mobile widths, keyboard-only walkthrough. Refresh auto-save needs the page open.
+
 ## Next
-Session 16 (local app brief). Sessions 8, 13, 14, 15, 17 wait on founders.
+All remaining sessions wait on founders: 8, 13, 14 (spending limit), 7 labels (scientist), 14 (Gemini), 15 (user's browser), 17 (Formspree ID, production approval). Sessions 8, 13, 14, 15, 17 wait on founders.
 
 ## Blocked on founders
 - Session 8, 13, 14, 15: need a usage/spending limit for benchmark runs (tracker row F5).
