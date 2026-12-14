@@ -39,6 +39,7 @@
       <a href="#film">Film</a>
       <a href="#start">Get started</a>
       <a href="#models">Models</a>
+      <a href="#testing">Testing</a>
       <a href="#faq">FAQ</a>
       <button class="btn ink" id="access-button" type="button" aria-haspopup="dialog">Get access</button>
     </nav>
@@ -315,6 +316,65 @@
     </section>
 
     <!-- 6. FAQ -->
+    <!-- Testing: plan only. No result numbers until a complete, comparable set is scored. -->
+    <section class="testing cream-bg band" id="testing" aria-labelledby="testing-heading">
+      <header class="band-head">
+        <h2 id="testing-heading">Is it better than a normal agent?</h2>
+        <p>We are testing that now. Here is exactly how, so you can judge the answer when it comes. Every result will be published, including a tie or a loss.</p>
+      </header>
+
+      <h3 class="sub">Four setups, one question at a time</h3>
+      <div class="setups">
+        <div class="setup"><b>1</b><h4>No tools</h4><p>The model answers from memory. This shows what it already knows.</p></div>
+        <div class="setup"><b>2</b><h4>Plain agent</h4><p>The same model with the same search tools in a simple loop. No planner, no critic, no checks.</p></div>
+        <div class="setup"><b>3</b><h4>Mycelia</h4><p>The full harness: workers, a critic that admits only grounded findings, and a checked conclusion.</p></div>
+        <div class="setup"><b>4</b><h4>Mycelia + lookups</h4><p>Mycelia plus direct approval and phase 3 trial lookups before it answers.</p></div>
+      </div>
+      <p class="same">Within each comparison the model, reasoning effort, question wording, search tools and usage cap are the same. Only the setup changes. We run it on one OpenAI model and one Claude model.</p>
+
+      <div class="cols">
+        <div>
+          <h3 class="sub">The questions</h3>
+          <ul>
+            <li>Each asks whether a protein is a valid drug target for a disease.</li>
+            <li>A mix of approved drugs, failed trials, mixed evidence, recent results the models cannot know from memory, and obscure targets.</li>
+            <li>The right answer and its source are fixed and checked by a scientist before any run.</li>
+            <li>25 questions for building the harness. A separate 100 for the final test, which we never tune on.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="sub">What we measure</h3>
+          <ul>
+            <li><b>Serious errors:</b> saying “supported” when it is not. This is the number that matters most.</li>
+            <li><b>Correct answers,</b> and how often it commits to a firm answer rather than “unclear”.</li>
+            <li><b>Sources:</b> does every cited paper or trial exist and say what the answer claims?</li>
+            <li><b>Cost:</b> model calls, tokens and time per usable answer.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="rule"><b>Decided in advance:</b> we call Mycelia better only if, on the same questions, it makes fewer serious errors without getting fewer answers right. Results come with their sample sizes and uncertainty, and graders do not see which setup wrote each answer.</p>
+
+      <table class="status">
+        <caption>Where the testing stands</caption>
+        <thead><tr><th scope="col">Step</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Tooling that keeps every run and setup separate</th><td>In progress</td></tr>
+          <tr><th scope="row">25 development questions with checked answers</th><td>Not started</td></tr>
+          <tr><th scope="row">First comparison on the development questions</th><td>Not run yet</td></tr>
+          <tr><th scope="row">Final 100-question test, both models</th><td>Not run yet</td></tr>
+          <tr><th scope="row">Side-by-side with Codex, Claude Code, ChatGPT and Claude as normally used</th><td>Not run yet</td></tr>
+        </tbody>
+      </table>
+
+      <article class="example">
+        <h3>One fix the tests already drove</h3>
+        <p>Is NGF a valid target for osteoarthritis pain? Anti-NGF antibodies reduced pain in trials, but the same trials reported joint damage, and no drug was approved. An earlier version read the pain relief and answered “supported”. The final step now has to name any problem that stopped a drug, and code turns a “supported” answer that names one into “unclear”. NGF now comes back “unclear”.</p>
+      </article>
+
+      <p class="fine">No scores are shown until a complete set of comparable runs is finished. The questions, expected answers, sources and scoring code will be published with the results.</p>
+    </section>
+
     <section class="cream-bg band" id="faq">
       <header class="band-head"><h2>Questions.</h2></header>
       <details id="access"><summary>How do I get access?</summary><p>Mycelia is in private preview. Leave your email and we will be in touch. You can try the mock console above without an account.</p><p><button type="button" class="btn ink small" data-request-access>Request access</button></p></details>
