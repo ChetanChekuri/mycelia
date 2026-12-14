@@ -7,6 +7,8 @@ queries were validated against the live schema rather than guessed.
 
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
+
 from . import http
 from .registry import ToolRegistry, ToolResult
 
@@ -28,6 +30,36 @@ def search_url(base: str, **params: str) -> str:
     return f"{base}?{urlencode(q)}" if q else base
 
 
+# Sections that say what a study found, kept first when an abstract is cut.
+_FINDINGS = ("RESULT", "CONCLUSION", "FINDING", "INTERPRETATION", "OUTCOME")
+
+
+def parse_abstracts(xml: str, limit: int = 600) -> dict[str, str]:
+    """PMID -> abstract text from an efetch PubmedArticleSet. Never raises."""
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return {}
+    out: dict[str, str] = {}
+    for art in root.iter("PubmedArticle"):
+        pmid = (art.findtext("MedlineCitation/PMID") or "").strip()
+        parts = []
+        for node in art.iter("AbstractText"):
+            text = " ".join("".join(node.itertext()).split())
+            if not text:
+                continue
+            label = (node.get("Label") or node.get("NlmCategory") or "").strip()
+            parts.append((label, text))
+        if not pmid or not parts:
+            continue
+        if sum(len(t) for _, t in parts) > limit and any(
+                any(k in lab.upper() for k in _FINDINGS) for lab, _ in parts):
+            # Long structured abstract: results and conclusions matter most.
+            parts.sort(key=lambda p: not any(k in p[0].upper() for k in _FINDINGS))
+        out[pmid] = http.trunc(" ".join(f"{lab}: {t}" if lab else t for lab, t in parts), limit)
+    return out
+
+
 def register(reg: ToolRegistry) -> None:
     # ===================================================== 1. evidence
 
@@ -36,8 +68,8 @@ def register(reg: ToolRegistry) -> None:
         category="evidence_retrieval",
         roles=("literature", "target", "clinical"),
         description=(
-            "Search PubMed for peer-reviewed papers. Returns titles, journals, years "
-            "and PMIDs. Use for established biology; use biorxiv_lookup for preprints. "
+            "Search PubMed for peer-reviewed papers. Returns titles, journals, years, "
+            "PMIDs and, for the top 5, the abstract (results first). Use for established biology; use biorxiv_lookup for preprints. "
             "Supports PubMed query syntax, e.g. 'LRRK2 AND inhibitor AND 2024:2026[dp]'."
         ),
         parameters={
@@ -81,7 +113,21 @@ def register(reg: ToolRegistry) -> None:
                     "url": f"https://pubmed.ncbi.nlm.nih.gov/{uid}/",
                 }
             )
-        lines = [f"{h['date']} · {h['journal']} · {h['title']} (PMID {h['pmid']})" for h in hits]
+        # Titles alone say a study exists, not what it found. Fetch abstracts
+        # for the top hits; a failure here must not lose the search.
+        top = uids[:5]
+        try:
+            abstracts = parse_abstracts(http.get_text(
+                f"{EUTILS}/efetch.fcgi",
+                {"db": "pubmed", "id": ",".join(top), "rettype": "abstract", "retmode": "xml"},
+            ))
+        except Exception:
+            abstracts = {}
+        for h in hits:
+            if h["pmid"] in abstracts:
+                h["abstract"] = abstracts[h["pmid"]]
+        lines = [f"{h['date']} · {h['journal']} · {h['title']} (PMID {h['pmid']})"
+                 + (f"\n     {h['abstract']}" if h.get("abstract") else "") for h in hits]
         return ToolResult(
             ok=True,
             summary=f"{total} total PubMed hits for {query!r}; top {len(hits)}:\n"
