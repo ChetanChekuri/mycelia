@@ -5,6 +5,9 @@ window.MyceliaReplay = (() => {
   const SPEED = Math.max(1, Math.min(20, +new URLSearchParams(location.search).get("speed") || 4));
   let data = null, clock = 0, last = 0, running = false, paused = false, started = false;
   const $ = (id) => document.getElementById(id);
+  // The main site's access dialog. Mycelia is in private preview, so the
+  // install command alone would not work for a visitor.
+  const ACCESS_URL = "https://mycelia-livid.vercel.app/#access";
 
   async function load() {
     if (!data) data = await (await fetch("/static/replay.json")).json();
@@ -73,20 +76,25 @@ window.MyceliaReplay = (() => {
     const tryLine = document.querySelector(".try");
     tryLine.textContent = "";
     const p1 = document.createElement("span");
-    p1.textContent = `A real run, recorded${when ? " on " + when : ""} with ChatGPT and live PubMed, ClinicalTrials.gov and Open Targets, replayed ${SPEED}× faster. To ask your own question: `;
-    const code = document.createElement("code");
-    code.textContent = "uv tool install git+https://github.com/ChetanChekuri/mycelia.git && mycelia --ui";
-    tryLine.append(p1, code);
+    p1.textContent = `A real run, recorded${when ? " on " + when : ""} with ChatGPT and live PubMed, ClinicalTrials.gov and Open Targets, replayed ${SPEED}× faster. Mycelia is in private preview: `;
+    tryLine.append(p1, accessLink("request access to run your own questions"));
     tryLine.classList.add("replay-note");
     const r = document.querySelector(".welcome-r");
     if (r) {
       r.textContent = "";
-      for (const [cls, t] of [["acc", "A recorded real run"], ["", `Recorded${when ? " " + when : ""} with ChatGPT and live`], ["", "PubMed, ClinicalTrials.gov and Open Targets."], ["", `Press Enter to replay it ${SPEED}× faster.`], ["acc", "Run your own"], ["", "uv tool install git+https://github.com/"], ["", "ChetanChekuri/mycelia.git && mycelia --ui"]]) {
+      for (const [cls, t] of [["acc", "A recorded real run"], ["", `Recorded${when ? " " + when : ""} with ChatGPT and live`], ["", "PubMed, ClinicalTrials.gov and Open Targets."], ["", `Press Enter to replay it ${SPEED}× faster.`], ["acc", "Run your own"], ["", "Mycelia is in private preview."]]) {
         const sp = document.createElement("span"); if (cls) sp.className = cls; sp.textContent = t; r.append(sp);
       }
+      const sp = document.createElement("span"); sp.append(accessLink("Request access ↗")); r.append(sp);
     }
-    document.querySelector("footer").textContent = "Preview: a recorded run. Install Mycelia to run your own questions on your computer.";
+    document.querySelector("footer").textContent = "Preview: a recorded run. Mycelia is in private preview.";
     $("ask").addEventListener("submit", () => { $("steer-text").placeholder = "Steering works in the installed app"; }, { once: true });
+  }
+
+  function accessLink(text) {
+    const a = document.createElement("a");
+    a.href = ACCESS_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = text;
+    return a;
   }
 
   return { api, reset, intro };
