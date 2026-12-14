@@ -88,6 +88,36 @@ class ConcluderTest(unittest.TestCase):
         self.assertEqual((out["answer"], out["status"]), ("unclear", "downgraded"))
         self.assertIn("citation alone", out["reason"])
 
+    def test_benefit_with_blocking_problem_is_unclear(self):
+        eff = self.add("Tanezumab phase 3 pain improvement")
+        hold = self.add("FDA clinical hold for joint safety")
+        out, client = self.conclude(
+            {"answer": "supported", "statement": "Trials improved pain.", "for": [eff], "against": [hold],
+             "blocking": f"clinical hold for rapidly progressive osteoarthritis ({hold})"})
+        self.assertEqual((out["answer"], out["status"], out["proposed"]), ("unclear", "downgraded", "supported"))
+        self.assertIn("blocking problem", out["reason"])
+        self.assertIn(hold, out["blocking"])
+        self.assertEqual(len(client.sent), 1)  # decided without a review call
+        self.assertIn("Benefit alone is not enough", client.sent[0][0]["content"])
+
+    def test_no_blocking_problem_keeps_supported(self):
+        a = self.add("Adalimumab approved for Crohn disease")
+        for none in ("none", "None.", "", None):
+            reply = {"answer": "supported", "statement": "Approved anti-TNF.", "for": [a], "against": []}
+            if none is not None:
+                reply["blocking"] = none
+            out, _ = self.conclude(reply, {"verdict": "admit", "reason": "Approval cited."})
+            self.assertEqual((out["answer"], out["status"]), ("supported", "accepted"))
+            self.assertNotIn("blocking", out)
+
+    def test_blocking_problem_does_not_touch_not_supported(self):
+        a = self.add("Darapladib phase 3 failed")
+        out, _ = self.conclude(
+            {"answer": "not_supported", "statement": "Phase 3 failed.", "for": [], "against": [a],
+             "blocking": "development discontinued"},
+            {"verdict": "admit", "reason": "Failed trial cited."})
+        self.assertEqual((out["answer"], out["status"]), ("not_supported", "accepted"))
+
     def test_bad_reply_and_no_evidence(self):
         out, _ = self.conclude()
         self.assertEqual((out["answer"], out["status"]), ("unclear", "no_evidence"))
