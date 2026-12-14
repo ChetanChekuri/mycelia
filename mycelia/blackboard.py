@@ -87,6 +87,25 @@ def conclusion_view(c: dict | None) -> dict | None:
             "blocking": str(c.get("blocking") or ""), "status": status, "note": note}
 
 
+def evidence_markdown(records: dict, conclusion: dict | None = None) -> list[str]:
+    if not records:
+        return []
+    cited = set((conclusion or {}).get("for") or []) | set((conclusion or {}).get("against") or [])
+    out = ["## Evidence records", ""]
+    for rec in sorted(records.values(), key=lambda r: (r.id not in cited, r.id)):
+        out.append(f"- **`{rec.id}`**{' (cited)' if rec.id in cited else ''} [{rec.citation}]({rec.url})"
+                   f" · {rec.status or '?'} · completed {'yes' if rec.completed else 'no'}"
+                   f" · results posted {'yes' if rec.results_posted else 'no'}"
+                   f" · stance {rec.stance}" + (f" ({rec.stance_basis})" if rec.stance_basis else ""))
+        for e in rec.endpoints[:2]:
+            out.append(f"  - primary endpoint: {e.get('measure', '')}" + (f" (p={e['p']})" if e.get("p") else ""))
+        if rec.excerpt:
+            out.append(f"  - {rec.excerpt_field}: \"{rec.excerpt}\"")
+        if rec.scope_flags:
+            out.append(f"  - scope: {'; '.join(rec.scope_flags)}")
+    return out + [""]
+
+
 def conclusion_markdown(c: dict | None) -> list[str]:
     v = conclusion_view(c)
     if not v:
@@ -188,6 +207,7 @@ class Blackboard:
         self._summary = ""
         self.conclusion: dict | None = None
         self.brief: dict | None = None
+        self.evidence: dict = {}               # record id -> EvidenceRecord
         self.resumes = 0
         # newline="\n": JSONL stays LF-only on Windows too; resume counts bytes by b"\n".
         self._log = (self.run_dir / "events.jsonl").open("a", encoding="utf-8", newline="\n")
@@ -439,6 +459,16 @@ class Blackboard:
         ]
         return "\n".join(out)
 
+    def add_evidence(self, rec) -> str:
+        """Keep one record per source id; a second lookup of the same study merges."""
+        from .evidence import merge
+        with self._lock:
+            old = self.evidence.get(rec.id)
+            rec = merge(old, rec) if old else rec
+            self.evidence[rec.id] = rec
+            self.write_event("evidence_record", {**rec.to_dict(), "merged": old is not None})
+            return rec.id
+
     def set_conclusion(self, result: dict) -> None:
         with self._lock:
             self.conclusion = dict(result)
@@ -510,6 +540,7 @@ class Blackboard:
             "",
             *__import__("mycelia.brief", fromlist=["brief_markdown"]).brief_markdown(self.brief),
             *conclusion_markdown(self.conclusion),
+            *evidence_markdown(self.evidence, self.conclusion),
             "## Admitted findings",
             "",
         ]

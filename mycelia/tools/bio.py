@@ -7,6 +7,8 @@ queries were validated against the live schema rather than guessed.
 
 from __future__ import annotations
 
+import re
+
 import xml.etree.ElementTree as ET
 
 from . import http
@@ -544,6 +546,33 @@ def register(reg: ToolRegistry) -> None:
         )
 
     # =================================================== 4. clinical
+
+    @reg.add(
+        "clinicaltrials_study",
+        category="evidence_retrieval",
+        roles=("clinical", "target", "literature"),
+        description=(
+            "Look up one ClinicalTrials.gov study by NCT id and return a compact evidence "
+            "record: status, whether it completed, whether results were posted, arms, "
+            "primary endpoints (with p-values if posted), serious adverse events, and why "
+            "it stopped. Cite the record by its id (ev-NCT...)."
+        ),
+        parameters={
+            "type": "object",
+            "properties": {"nct": {"type": "string", "description": "NCT id, e.g. NCT01234567"}},
+            "required": ["nct"],
+        },
+    )
+    def clinicaltrials_study(nct: str) -> ToolResult:
+        from ..evidence import trial_record
+        nct = str(nct or "").strip().upper()
+        if not re.fullmatch(r"NCT\d{8}", nct):
+            return ToolResult(ok=False, error=f"not an NCT id: {nct!r}")
+        data = http.get_json(f"{CTGOV}/{nct}", {"format": "json"})
+        rec = trial_record(data or {})
+        if rec is None:
+            return ToolResult(ok=False, error=f"no study found for {nct}")
+        return ToolResult(ok=True, summary=rec.line(1200), data={"record": rec.to_dict()}, source=rec.url)
 
     @reg.add(
         "clinicaltrials_search",
