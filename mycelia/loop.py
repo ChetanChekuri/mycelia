@@ -410,6 +410,9 @@ class Harness:
         except Exception as exc:  # noqa: BLE001 (a conclusion must never lose the report)
             result = {"answer": "unclear", "status": "skipped", "statement": "",
                       "for": [], "against": [], "reason": f"{type(exc).__name__}: {exc}"[:300]}
+        from .blackboard import conclusion_view
+        view = conclusion_view(result)
+        result = {**result, "label": view["label"], "note": view["note"]}
         self.bb.set_conclusion(result)
         try:
             self.bb.write_event("conclusion", result)

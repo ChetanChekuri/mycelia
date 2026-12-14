@@ -525,11 +525,16 @@
       case "error": line("m err", ev.text, { bold: "Problem" }); break;
       case "cycle_done": line("m ok", ev.text); break;
       case "conclusion": {
+        // label and note come from the harness (conclusion_view), so every view says the same thing
         const d = ev.data || {};
-        const label = { supported: "Supported", not_supported: "Not supported", not_applicable: "Not a yes/no question" }[d.answer] || "Unclear";
+        const label = d.label || { supported: "Supported", not_supported: "Not supported", not_applicable: "Not a yes/no question" }[d.answer] || "Unclear";
         const cls = d.answer === "supported" ? "m ok" : d.answer === "not_supported" ? "m err" : "m";
-        line(cls, d.statement || d.reason || "", { bold: `Conclusion: ${label}` });
-        if (d.status === "downgraded") note(`Proposed ${d.proposed}, downgraded: ${d.reason}`);
+        line(cls, d.statement || d.note || d.reason || "", { bold: `Conclusion: ${label}` });
+        if ((d.for || []).length) note("Evidence for: " + d.for.join(", "));
+        if ((d.against || []).length) note("Evidence against: " + d.against.join(", "));
+        if (d.blocking) note("Blocking problem: " + d.blocking);
+        const n = d.note || (d.status === "downgraded" ? `Proposed ${d.proposed}, downgraded to Unclear: ${d.reason}` : "");
+        if (n && d.statement) note(n);
         break;
       }
       case "model_change": line("m", ev.text, { bold: "Model" }); break;

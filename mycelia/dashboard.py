@@ -159,12 +159,20 @@ class Dashboard(Console):
             for part in textwrap.wrap(text, max(20, self.page_width - 4)):
                 self.append(t.white("  " + part))
         elif k == "conclusion":
-            from .blackboard import ANSWER_LABELS
+            from .blackboard import conclusion_view
+            v = conclusion_view(data)
+            w = max(20, self.page_width - 4)
             self.append("")
-            self.append(t.gold("● ") + t.bold(t.white("Conclusion: "
-                        + ANSWER_LABELS.get(data.get("answer"), "Unclear"))))
-            for part in textwrap.wrap(text, max(20, self.page_width - 4)):
+            self.append(t.gold("● ") + t.bold(t.white("Conclusion: " + v["label"])))
+            for part in textwrap.wrap(v["statement"] or v["note"], w):
                 self.append(t.white("  " + part))
+            extra = ([("evidence for: " + ", ".join(v["for"]))] if v["for"] else []) \
+                + ([("evidence against: " + ", ".join(v["against"]))] if v["against"] else []) \
+                + ([("blocking problem: " + v["blocking"])] if v["blocking"] else []) \
+                + ([v["note"]] if v["note"] and v["statement"] else [])
+            for line in extra:
+                for part in textwrap.wrap(line, w):
+                    self.append(t.dim("  " + part))
         elif k == "cycle_done":
             self.append("")
             self.append(t.dim("✦  " + text))

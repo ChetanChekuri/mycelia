@@ -61,22 +61,45 @@ ANSWER_LABELS = {"supported": "Supported", "not_supported": "Not supported",
                  "unclear": "Unclear", "not_applicable": "Not a yes/no question"}
 
 
-def conclusion_markdown(c: dict | None) -> list[str]:
+def conclusion_view(c: dict | None) -> dict | None:
+    """The one reading of a conclusion that every view shows.
+
+    The CLI, the dashboard, the browser UI (through the event's label and note),
+    and the Markdown and HTML reports all render these fields, so they cannot
+    disagree. Older runs whose conclusion has no blocking field still render.
+    """
     if not c:
-        return []
-    label = ANSWER_LABELS.get(c.get("answer"), "Unclear")
-    out = ["## Conclusion", "", f"**{label}.** {c.get('statement') or ''}".rstrip(), ""]
-    if c.get("for"):
-        out.append(f"- evidence for: {', '.join(f'`{i}`' for i in c['for'])}")
-    if c.get("against"):
-        out.append(f"- evidence against: {', '.join(f'`{i}`' for i in c['against'])}")
-    if c.get("status") == "downgraded":
-        out.append(f"- proposed {ANSWER_LABELS.get(c.get('proposed'), c.get('proposed'))}, "
-                   f"downgraded to Unclear: {c.get('reason')}")
-    elif c.get("status") in ("skipped", "no_evidence"):
-        out.append(f"- {c.get('reason')}")
+        return None
+    answer = c.get("answer") if c.get("answer") in ANSWER_LABELS else "unclear"
+    status = c.get("status") or ""
+    reason = str(c.get("reason") or "")
+    if status == "downgraded":
+        proposed = ANSWER_LABELS.get(c.get("proposed"), str(c.get("proposed") or "?"))
+        note = f"Proposed {proposed}, downgraded to Unclear: {reason}"
+    elif status in ("skipped", "no_evidence"):
+        note = reason
     else:
-        out.append(f"- review: {c.get('reason')}")
+        note = f"Review: {reason}" if reason else ""
+    return {"answer": answer, "label": ANSWER_LABELS[answer],
+            "statement": str(c.get("statement") or ""),
+            "for": [str(i) for i in c.get("for") or []],
+            "against": [str(i) for i in c.get("against") or []],
+            "blocking": str(c.get("blocking") or ""), "status": status, "note": note}
+
+
+def conclusion_markdown(c: dict | None) -> list[str]:
+    v = conclusion_view(c)
+    if not v:
+        return []
+    out = ["## Conclusion", "", f"**{v['label']}.** {v['statement']}".rstrip(), ""]
+    if v["for"]:
+        out.append(f"- evidence for: {', '.join(f'`{i}`' for i in v['for'])}")
+    if v["against"]:
+        out.append(f"- evidence against: {', '.join(f'`{i}`' for i in v['against'])}")
+    if v["blocking"]:
+        out.append(f"- blocking problem: {v['blocking']}")
+    if v["note"]:
+        out.append(f"- {v['note']}")
     return out + [""]
 
 

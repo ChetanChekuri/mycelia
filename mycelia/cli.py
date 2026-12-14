@@ -504,17 +504,21 @@ class App:
         elif k in ("concluding", "evidence"):
             c.print(t.dim("  ⎿ ") + t.grey(ev.text))
         elif k == "conclusion":
-            from .blackboard import ANSWER_LABELS
-            d = ev.data or {}
+            from .blackboard import conclusion_view
+            v = conclusion_view(ev.data or {})
             c.blank()
-            c.print(t.gold("● conclusion  ") + t.bold(t.white(ANSWER_LABELS.get(d.get("answer"), "Unclear"))))
-            for line in _wrap(d.get("statement") or d.get("reason") or "", width() - 8):
+            c.print(t.gold("● conclusion  ") + t.bold(t.white(v["label"])))
+            for line in _wrap(v["statement"] or v["note"], width() - 8):
                 c.print(t.gold("    ") + t.white(line))
-            ids = ", ".join(d.get("for") or []) + (" · against " + ", ".join(d["against"]) if d.get("against") else "")
-            if ids:
-                c.print(t.dim("    cites " + ids))
-            if d.get("status") == "downgraded":
-                c.print(t.dim(f"    proposed {d.get('proposed')}, downgraded: {d.get('reason')}"))
+            if v["for"]:
+                c.print(t.dim("    evidence for: " + ", ".join(v["for"])))
+            if v["against"]:
+                c.print(t.dim("    evidence against: " + ", ".join(v["against"])))
+            if v["blocking"]:
+                c.print(t.dim("    blocking problem: " + v["blocking"]))
+            if v["note"] and v["statement"]:
+                for line in _wrap(v["note"], width() - 8):
+                    c.print(t.dim("    " + line))
         elif k == "report":
             c.print(t.dim("  ⎿ report  ") + t.grey(ev.text))
         elif k == "stopped":
