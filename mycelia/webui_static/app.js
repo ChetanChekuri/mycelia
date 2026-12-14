@@ -503,6 +503,21 @@
   function transcript(ev) {
     const role = ev.job && ev.job.role;
     switch (ev.kind) {
+      case "brief": {
+        const d = ev.data || {};
+        const names = { decision: "Decision", target: "Target", drug: "Drug", disease: "Disease", population: "Population",
+          mechanism: "Mechanism", comparison: "Comparison", region: "Region", evidence_cutoff: "Evidence up to" };
+        const how = (d.path || "").startsWith("template:") ? `read by the ${d.path.slice(9).replace(/_/g, " ")} template (no planner call)`
+          : d.path === "planner" ? "read by the model planner" : "planner reply unreadable";
+        line("m", d.question || "", { bold: "How the question was read" });
+        note(how + (d.version ? ` · ${d.version}` : ""));
+        for (const [k, label] of Object.entries(names)) {
+          const v = (d.values || {})[k];
+          if (v) note(`${label}: ${v}` + (((d.sources || {})[k] || "assumption") === "question" ? "" : ` (${(d.sources || {})[k] || "assumption"})`));
+        }
+        for (const c of d.required_checks || []) note("Check: " + c);
+        break;
+      }
       case "seeded": line("m", ev.text, { bold: "Questions" }); break;
       case "cycle": line("m work", "", { bold: `Cycle ${ev.text.replace(/\D+/g, "")}` }); break;
       case "plan": line("m", "", { bold: "Plan" }); note(ev.text); break;

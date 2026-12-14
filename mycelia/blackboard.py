@@ -187,6 +187,7 @@ class Blackboard:
         self.started = time.time()
         self._summary = ""
         self.conclusion: dict | None = None
+        self.brief: dict | None = None
         self.resumes = 0
         # newline="\n": JSONL stays LF-only on Windows too; resume counts bytes by b"\n".
         self._log = (self.run_dir / "events.jsonl").open("a", encoding="utf-8", newline="\n")
@@ -419,6 +420,12 @@ class Blackboard:
             rejected = sum(1 for a in self.artifacts.values() if a.verdict == "reject")
 
         out = [f"GOAL: {self.goal}", ""]
+        if self.brief:
+            from .brief import brief_lines
+            out.append("HOW THE QUESTION WAS READ (fields marked assumption were not in the question):")
+            out += [f"  - {label}: {value} [{src}]" for label, value, src in brief_lines(self.brief)]
+            out += [f"  - required check: {c}" for c in self.brief.get("required_checks") or []]
+            out.append("")
         if self._summary:
             out += ["SUMMARY SO FAR:", self._summary, ""]
         out.append(f"ADMITTED FINDINGS ({len(adm)} shown):")
@@ -501,6 +508,7 @@ class Blackboard:
             f"**Distinct results supporting admitted or deferred claims** {st['distinct_results']}"
             f" · **Repeats skipped** {st['repeats']} · **Cycles since new data** {st['stalled_cycles']}",
             "",
+            *__import__("mycelia.brief", fromlist=["brief_markdown"]).brief_markdown(self.brief),
             *conclusion_markdown(self.conclusion),
             "## Admitted findings",
             "",
