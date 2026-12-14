@@ -9,9 +9,20 @@ Given a goal like "Is there clinical evidence that TNF is a valid drug target fo
 Crohn disease?", does Mycelia's critic-admitted record reach the right verdict
 (`supported`, `not_supported`, `unclear`)?
 
+How labels are decided (same rule as the conclusion step):
+
+- `supported`: an approved drug acts on the target for this indication, or
+  positive late-phase trials with no blocking problem.
+- `not_supported`: trials of drugs on the target failed to show benefit, even
+  if a safety problem was also reported, or the pair is implausible.
+- `unclear`: benefit shown but blocked (clinical hold, stopped for safety,
+  regulatory rejection or withdrawal, development discontinued), mixed
+  results, or not enough evidence. Known side effects of an approved drug are
+  not a blocking problem.
+
 `target_id_v1.jsonl` has 40 items: 24 supported (approved drug acting on the
-target for that indication), 11 not_supported (failed or withdrawn programmes,
-and 2 implausible pairs), 5 unclear. Each item lists its evidence (drug and
+target for that indication), 11 not_supported (programmes whose trials failed
+to show benefit, and 2 implausible pairs), 5 unclear. Each item lists its evidence (drug and
 ChEMBL id, PMID, NCT id) and `source_checked`. 28 items are source-checked: a
 lookup confirmed the ChEMBL mechanism and approved indication, or that the cited
 PMID exists and says what we state. The 12 others are not checked. Their notes
