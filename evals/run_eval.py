@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Run Mycelia on each eval item, one identified attempt at a time. Stdlib only.
+"""Run Mycelia (or a baseline) on each eval item, one identified attempt at a time. Stdlib only.
 
 Layout: <out>/<config key>/<item id>/r<k>/attempt-<n>/ (manifest.json, runner.log,
-and the mycelia run dir). <out>/<config key>/config.json holds the full config.
+and the mycelia run dir; for --mode no_tools or plain_agent, events.jsonl directly). <out>/<config key>/config.json holds the full config.
 The config key is a short hash of dataset, provider, model, effort, cycles,
 budget, harness version (git commit + dirty flag) and mode, so several
 configurations share one --out without colliding.
@@ -30,8 +30,8 @@ sys.path.insert(0, str(HERE))
 
 import score  # noqa: E402
 
-RUNNABLE_MODES = ("mycelia",)
-RESERVED_MODES = ("plain_agent", "no_tools")
+BASELINE_MODES = ("no_tools", "plain_agent")
+RUNNABLE_MODES = ("mycelia",) + BASELINE_MODES
 
 
 class LockError(RuntimeError):
@@ -56,7 +56,18 @@ def is_done(item_dir: Path) -> bool:
 
 
 def build_cmd(goal: str, provider: str, cycles: int, budget: float, run_dir: Path,
-              model: str | None = None, effort: str | None = None) -> list[str]:
+              model: str | None = None, effort: str | None = None,
+              mode: str = "mycelia", steps: int | None = None) -> list[str]:
+    if mode in BASELINE_MODES:
+        cmd = [sys.executable, "-m", "evals.baselines", "--mode", mode, "--provider", provider,
+               "--budget", str(budget), "--out", str(run_dir)]
+        if model:
+            cmd += ["--model", model]
+        if effort:
+            cmd += ["--effort", effort]
+        if mode == "plain_agent" and steps:
+            cmd += ["--steps", str(steps)]
+        return cmd + [goal]
     cmd = [sys.executable, "-m", "mycelia", "--provider", provider, "--cycles", str(cycles),
            "--budget", str(budget), "--run-dir", str(run_dir), "--no-color", "--plain"]
     if model:
@@ -94,13 +105,17 @@ def git_info() -> dict:
 
 
 def make_config(items_path: Path, a) -> dict:
-    return {
+    cfg = {
         "dataset": {"name": items_path.stem,
                     "sha256": hashlib.sha256(items_path.read_bytes()).hexdigest()},
         "provider": a.provider, "model": a.model, "effort": a.effort,
-        "cycles": a.cycles, "budget": a.budget,
+        # cycles do not apply to the baselines; keep them out of their identity
+        "cycles": None if a.mode in BASELINE_MODES else a.cycles, "budget": a.budget,
         "harness": git_info(), "mode": a.mode,
     }
+    if a.mode == "plain_agent":
+        cfg["steps"] = a.steps
+    return cfg
 
 
 def config_key(config: dict) -> str:
@@ -207,7 +222,8 @@ def run_attempt(it: dict, key: str, repeat: int, attempt: int, adir: Path, a) ->
                 "status": "running"}
     adir.mkdir(parents=True, exist_ok=False)
     write_json_atomic(adir / "manifest.json", manifest)
-    cmd = build_cmd(it["goal"], a.provider, a.cycles, a.budget, adir, a.model, a.effort)
+    cmd = build_cmd(it["goal"], a.provider, a.cycles, a.budget, adir, a.model, a.effort,
+                    a.mode, a.steps)
     t0 = time.time()
     try:
         rc = run_command(cmd, adir / "runner.log", a.timeout)
@@ -232,8 +248,9 @@ def main(argv=None) -> int:
     ap.add_argument("--model", help="passed to mycelia as --model when given")
     ap.add_argument("--effort", help="passed to mycelia as --effort when given")
     ap.add_argument("--mode", default="mycelia",
-                    help="mycelia only for now (plain_agent, no_tools reserved)")
-    ap.add_argument("--cycles", type=int, default=3)
+                    help="mycelia | plain_agent (same tools, simple loop) | no_tools (from memory)")
+    ap.add_argument("--cycles", type=int, default=3, help="mycelia mode only")
+    ap.add_argument("--steps", type=int, default=8, help="plain_agent mode only: max model calls")
     ap.add_argument("--budget", type=float, default=0.5, help="USD per item")
     ap.add_argument("--repeats", type=int, default=1, help="independent repeats per item (r0..rN-1)")
     ap.add_argument("--limit", type=int, help="start at most N attempts")
@@ -244,11 +261,11 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="print key, layout, commands; run nothing")
     a = ap.parse_args(argv)
 
-    if a.mode in RESERVED_MODES:
-        print(f"mode '{a.mode}' is not implemented yet (planned for session 6)", file=sys.stderr)
-        return 2
     if a.mode not in RUNNABLE_MODES:
         print(f"unknown mode '{a.mode}'; runnable: {', '.join(RUNNABLE_MODES)}", file=sys.stderr)
+        return 2
+    if a.steps < 1:
+        print("--steps must be at least 1", file=sys.stderr)
         return 2
     if a.repeats < 1:
         print("--repeats must be at least 1", file=sys.stderr)
@@ -287,7 +304,7 @@ def main(argv=None) -> int:
                 print(f"run  {it['id']}/r{r}/attempt-{n}: {it['goal']}")
                 if a.dry_run:
                     print("     " + " ".join(build_cmd(it["goal"], a.provider, a.cycles, a.budget,
-                                                         adir, a.model, a.effort)))
+                                                         adir, a.model, a.effort, a.mode, a.steps)))
                     started += 1
                     continue
                 status = run_attempt(it, key, r, n, adir, a)

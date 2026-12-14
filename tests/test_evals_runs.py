@@ -158,9 +158,9 @@ class RunnerTest(unittest.TestCase):
         run(self.args("--only", "a"), fake)
         self.assertEqual(seen["status"], "running")
 
-    def test_reserved_and_unknown_modes_rejected(self):
+    def test_unknown_mode_rejected(self):
         fake = FakeMycelia({})
-        for m in ("plain_agent", "no_tools", "bogus"):
+        for m in ("bogus",):
             self.assertEqual(run(self.args("--mode", m), fake), 2)
         self.assertEqual(fake.calls, [])
 
