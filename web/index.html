@@ -38,6 +38,7 @@
       <a href="#console">Console</a>
       <a href="#film">Film</a>
       <a href="#start">Get started</a>
+      <a href="#models">Models</a>
       <a href="#faq">FAQ</a>
       <button class="btn ink" id="access-button" type="button" aria-haspopup="dialog">Get access</button>
     </nav>
@@ -228,6 +229,7 @@
           <p><b>Or with an API key</b> (DeepSeek, OpenAI, Anthropic, OpenRouter and others):</p>
           <div class="cmd" data-for="unix"><code>export DEEPSEEK_API_KEY=your-key</code><button type="button" class="copy-btn">Copy</button></div>
           <div class="cmd" data-for="win" hidden><code>setx DEEPSEEK_API_KEY your-key</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">Claude plans, local models and choosing a model: <a href="#models">Models ↓</a></p>
         </li>
         <li>
           <h3><span>05</span> Ask a question</h3>
@@ -247,6 +249,68 @@
           Your browser cannot play this video. <a href="media/howto.mp4">Download it</a> instead.
         </video>
         <figcaption>Install, launch and use Mycelia in about a minute. Sound on.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 5b. Models -->
+    <section class="start models ink-bg band" id="models" aria-labelledby="models-heading">
+      <header class="start-head">
+        <p class="start-kicker">Models</p>
+        <h2 id="models-heading">Bring your own model.</h2>
+        <p>Use the ChatGPT or Claude plan you already pay for, an API key, or a model on your own computer. Then pick a model and effort with <code>/model</code>, like Claude Code. Your sign-ins and keys stay on your machine.</p>
+      </header>
+      <ol class="steps">
+        <li>
+          <h3><span>01</span> ChatGPT plan</h3>
+          <p>Plus, Pro or Team. Install the Codex CLI and sign in with ChatGPT.</p>
+          <div class="cmd"><code>npm install -g @openai/codex</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>codex login</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>mycelia --provider codex</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">Runs count against your plan's usage limits. Codex keeps the sign-in; Mycelia never sees it.</p>
+        </li>
+        <li>
+          <h3><span>02</span> Claude plan</h3>
+          <p>Pro or Max. Install Claude Code and sign in with your Claude account.</p>
+          <div class="cmd"><code>npm install -g @anthropic-ai/claude-code</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>claude auth login</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>mycelia --provider claude</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">Mycelia runs Claude with no tools, files or saved sessions, and never passes an API key to it, so runs stay on your plan.</p>
+        </li>
+        <li>
+          <h3><span>03</span> An API key</h3>
+          <p>Set the key in your own terminal, then name the provider: <code>openai</code>, <code>anthropic</code>, <code>deepseek</code>, <code>groq</code>, <code>together</code> or <code>openrouter</code>.</p>
+          <div class="cmd" data-for="unix"><code>export ANTHROPIC_API_KEY=your-key</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd" data-for="win" hidden><code>setx ANTHROPIC_API_KEY your-key</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>mycelia --provider anthropic</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">The matching variables are <code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>DEEPSEEK_API_KEY</code>, <code>GROQ_API_KEY</code>, <code>TOGETHER_API_KEY</code> and <code>OPENROUTER_API_KEY</code>. One OpenRouter key reaches hundreds of models.</p>
+        </li>
+        <li>
+          <h3><span>04</span> Local or any server</h3>
+          <p>Run a model on your computer with Ollama, or point Mycelia at any OpenAI-compatible server.</p>
+          <div class="cmd"><code>ollama pull qwen2.5:14b</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>mycelia --provider ollama --model qwen2.5:14b</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd" data-for="unix"><code>MYCELIA_BASE_URL=https://your-server/v1 MYCELIA_API_KEY=your-key mycelia --provider openai --model your-model</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd" data-for="win" hidden><code>setx MYCELIA_BASE_URL https://your-server/v1</code><button type="button" class="copy-btn">Copy</button></div>
+        </li>
+        <li>
+          <h3><span>05</span> Pick a model and effort</h3>
+          <p>Type <code>/model</code> during a run to list every model your account offers, with the current one marked. Pick by number or name. Changes apply from the next model call.</p>
+          <div class="cmd"><code>/model</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>/model critic claude-haiku-5-5</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>/effort high</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">Or set them at the start: <code>--model</code>, <code>--plan-model</code>, <code>--critic-model</code> and <code>--effort</code> (<code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code>; <code>ultra</code> on some ChatGPT models). In the browser view (<code>mycelia --ui</code>) the same picker opens from <code>/model</code>: type to filter, ← → for effort.</p>
+        </li>
+        <li>
+          <h3><span>06</span> Private by design</h3>
+          <p>Mycelia runs on your computer and uses only the accounts signed in there. Nobody else's harness can reach your plan or your keys.</p>
+          <p class="fine">Keys are read from your own terminal or a <code>.env</code> file that git ignores. They are sent only to the provider they belong to, and never appear in reports or logs. ChatGPT and Claude sign-ins stay inside Codex and Claude Code. The browser view answers only on <code>127.0.0.1</code>, with a per-session token.</p>
+        </li>
+      </ol>
+      <figure class="howto">
+        <video id="models-video" controls playsinline preload="none" width="1280" height="720" poster="media/models.jpg" src="media/models.mp4">
+          Your browser cannot play this video. <a href="media/models.mp4">Download it</a> instead.
+        </video>
+        <figcaption>Connect ChatGPT, Claude, an API key or a local model, then pick one with /model. Under a minute. Sound on.</figcaption>
       </figure>
     </section>
 
