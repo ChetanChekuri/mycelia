@@ -10,7 +10,8 @@ Updated 2026-12-14. Each session reads this first and updates it before ending.
   - Conflicts resolved in `mycelia/htmlreport.py` (kept main's dark report theme, added `.conclusion` styles) and `mycelia/llm.py` (kept main's Codex effort/timeout call, added the ProviderTimeout retry).
   - Full suite: 236 tests OK (macOS, Python 3.12).
   - 25a762b Make the eval rubric match the conclusion rule (evals/README.md; no label changes).
-- Session 1 (2026-12-14): branch pushed, PR into main opened (see PR list).
+- Session 1 (2026-12-14): branch pushed, PR #10 into main opened. CI on PR #10: Ubuntu 3.10 and 3.13 pass; Windows jobs fail; macOS was still running. Main's own CI also fails (71a63ca), so the Windows failure predates this PR. Session 2 fixes it.
+- Tracker sheet: "Mycelia build tracker" in Google Drive. Mark each session Complete there.
 
 ## Branch inventory (git cherry against origin/main, 2026-12-14)
 Checked by a Haiku 5.5 agent, then confirmed by the lead.
