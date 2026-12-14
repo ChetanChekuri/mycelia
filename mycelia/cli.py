@@ -51,6 +51,7 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     p.add_argument("--plain", action="store_true", help="print a scrolling transcript")
     p.add_argument("--resume", metavar="RUN_DIR", help="continue a stopped run from its events.jsonl "
                    "(a run directory, or 'latest'). --cycles is then a total; spend carries over")
+    p.add_argument("--ui", action="store_true", help="open the browser interface instead of the terminal")
     p.add_argument("--help-all", action="help", help="show every option")
     group = p.add_argument_group("advanced options")
 
@@ -62,6 +63,9 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     option("--step", action="store_true", help="hold after each cycle until /next or /resume")
     option("--model", help="override the model id for all three roles")
     option("--plan-model", help="use a stronger model for planning only")
+    option("--critic-model", help="use a different model for the critic only")
+    option("--effort", choices=("auto", "low", "medium", "high", "xhigh", "max", "ultra"),
+           help="reasoning effort: ChatGPT default high; API providers default auto (provider decides)")
     option("--workers", type=int, help="parallel workers (default 6)")
     option("--jobs", type=int, help="jobs planned per cycle")
     option("--steps", type=int, help="max tool calls per job")
@@ -79,6 +83,9 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     option("--no-cache", action="store_true", help="disable the HTTP response cache")
     option("--no-color", action="store_true", help="disable ANSI styling and the dashboard")
     option("--list-tools", action="store_true", help="print the registry and exit")
+    option("--port", type=int, default=0, help="port for --ui (default: any free port)")
+    option("--theme", choices=("playful", "serious"), default="playful", help="look of --ui (the page has a switch too)")
+    option("--no-browser", action="store_true", help="with --ui, print the address without opening a browser")
     return p
 
 
@@ -118,6 +125,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.stall_cycles is not None and args.stall_cycles < 0:
         parser.error("--stall-cycles must be nonnegative")
     theme = Theme(enabled=not args.no_color)
+    if args.ui:
+        if args.goal or args.resume or args.demo or args.sample or args.allow_code_exec:
+            parser.error("--ui starts the browser interface; choose the goal and mode there")
+        if not 0 <= args.port <= 65535:
+            parser.error("--port must be between 0 and 65535")
+        from .webui import serve
+        return serve(args.port, args.run_dir or "runs", open_browser=not args.no_browser, theme=args.theme)
 
     replayed = None
     if args.resume:
@@ -174,6 +188,14 @@ def main(argv: list[str] | None = None) -> int:
         overrides["run_dir"] = Path(args.run_dir)
     if args.no_cache:
         overrides["http_cache"] = False
+    if args.model:
+        overrides.update(model_plan=args.model, model_work=args.model, model_crit=args.model)
+    if args.plan_model:
+        overrides["model_plan"] = args.plan_model
+    if args.critic_model:
+        overrides["model_crit"] = args.critic_model
+    if args.effort:
+        overrides["effort"] = "" if args.effort == "auto" else args.effort
 
     try:
         cfg = Config.load(provider=args.provider, **overrides)
@@ -181,10 +203,6 @@ def main(argv: list[str] | None = None) -> int:
         print(theme.warning("configuration error:"), exc, file=sys.stderr)
         return 2
 
-    if args.model:
-        cfg.model_plan = cfg.model_work = cfg.model_crit = args.model
-    if args.plan_model:
-        cfg.model_plan = args.plan_model
 
     goal = " ".join(args.goal).strip()
     if replayed:
@@ -401,7 +419,7 @@ class App:
         if snap["queued"]:
             bits.append(f"{len(snap['queued'])} queued")
         bits.append(f"{snap['board']['frontier_open']} open")
-        bits.append("ChatGPT plan" if b["subscription"] else f"${b['spent_usd']:.3f}/${b['budget_usd']:.2f}")
+        bits.append(b.get("plan") or "plan" if b["subscription"] else f"${b['spent_usd']:.3f}/${b['budget_usd']:.2f}")
         return " · ".join(bits)
 
     # ------------------------------------------------------------------ render
@@ -531,6 +549,10 @@ class App:
         if cmd in ("help", "h", "?"):
             for ln in help_lines(paused=h.paused, dashboard=bool(self.dashboard), expanded=rest == "all"):
                 c.print(t.grey(ln) if ln.startswith("    ") else t.gold(ln))
+            return
+
+        if cmd in ("model", "effort"):
+            self._model_command(cmd, rest)
             return
 
         if cmd == "focus":
@@ -698,6 +720,67 @@ class App:
 
         c.print(t.warning(f"  unknown command /{cmd}") + t.dim("  — /help"))
 
+    def _model_command(self, cmd: str, rest: str) -> None:
+        """/model lists choices with the current one marked; /model N|id picks one.
+        /model plan|work|critic <id> changes one role. /effort [level] likewise."""
+        from .loop import describe_models
+        from .model_catalog import efforts_for, list_models
+        t, c, h, cfg = self.t, self.console, self.harness, self.cfg
+        args = rest.split()
+        need_list = cmd == "effort" and not args or cmd == "model" and (
+            not args or args[0].isdigit() or args[0] in ("plan", "work", "critic") and len(args) > 1 and args[1].isdigit())
+        models, problem = list_models(cfg.provider, cfg.base_url, cfg.api_key) if need_list else ([], "")
+        try:
+            if cmd == "effort":
+                if not efforts_for(cfg.provider):
+                    c.print(t.dim(f"  {cfg.provider} has no effort setting."))
+                    return
+                if not args:
+                    cur = next((m for m in models if m["id"] == cfg.model_work), None)
+                    levels = (cur or {}).get("efforts") or list(efforts_for(cfg.provider))
+                    if cfg.provider != "codex":
+                        levels = ["auto"] + levels
+                    now = cfg.effort or "auto"
+                    c.print(t.gold("  Effort  ") + "  ".join(
+                        t.bold(t.white(f"[{e}]")) if e == now else t.grey(e) for e in levels))
+                    c.print(t.dim("  /effort <level> to change. Higher is slower and uses more of your plan."))
+                    return
+                c.print(t.gold("  ✓ ") + t.white(h.set_model(effort=args[0])))
+                return
+            role = "all"
+            if args and args[0] in ("plan", "work", "critic"):
+                role, args = args[0], args[1:]
+            if not args:
+                c.blank()
+                c.print(t.gold("  Select model") + t.dim("  ·  now: " + describe_models(cfg)))
+                if not models:
+                    c.print(t.dim(f"  {problem or 'No model list.'} Type /model <model id> to change it."))
+                    return
+                shown = models if len(models) <= 60 else [
+                    m for m in models if m["id"] == cfg.model_work] + models[:59]
+                for n, m in enumerate(shown, 1):
+                    mark = "❯" if m["id"] == cfg.model_work else " "
+                    name = m["name"] if m["name"] != m["id"] else ""
+                    line = f"  {mark} {n:>2}. {name:<18} {m['id']:<24} {m.get('note', '')}".rstrip()
+                    c.print(t.bold(t.white(line)) if mark == "❯" else t.grey(line))
+                if len(models) > len(shown):
+                    c.print(t.dim(f"  … {len(models) - len(shown)} more. Type /model <id> for any of them."))
+                models = shown
+                c.print(t.dim("  /model <number or id> to switch · /model plan|work|critic <id> for one role"
+                              " · /effort <level>"))
+                return
+            pick = args[0]
+            if pick.isdigit() and models:
+                n = int(pick)
+                if not 1 <= n <= len(models):
+                    c.print(t.warning(f"  choose 1 to {len(models)}"))
+                    return
+                pick = models[n - 1]["id"]
+            effort = args[1] if len(args) > 1 else None
+            c.print(t.gold("  ✓ ") + t.white(h.set_model(model=pick, effort=effort, role=role)))
+        except ValueError as exc:
+            c.print(t.warning(f"  {exc}"))
+
     def _print_status(self) -> None:
         t, c = self.t, self.console
         s = self.harness.snapshot()
@@ -724,7 +807,7 @@ class App:
         )
         c.print(
             t.dim("    usage        ")
-            + ("ChatGPT plan  " if b["subscription"] else f"${b['spent_usd']:.4f} of ${b['budget_usd']:.2f}  ")
+            + (f"{b.get('plan') or 'plan'}  " if b["subscription"] else f"${b['spent_usd']:.4f} of ${b['budget_usd']:.2f}  ")
             + t.dim(f"{b['calls']} calls, {b['tokens_in']+b['tokens_out']:,} tokens, {b['errors']} errors")
         )
         if s["active"]:
@@ -776,7 +859,7 @@ class App:
         )
         print(
             t.dim("    usage  ")
-            + ("ChatGPT plan" if b["subscription"] else f"${b['spent_usd']:.4f}")
+            + ((b.get("plan") or "plan") if b["subscription"] else f"${b['spent_usd']:.4f}")
             + t.dim(f"  over {b['calls']} model calls")
         )
         if self.harness.stop_reason:

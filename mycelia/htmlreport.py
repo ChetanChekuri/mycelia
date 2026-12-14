@@ -145,40 +145,50 @@ def source_links(source: str, tool: str = "") -> list[tuple[str, str]]:
 # ---------------------------------------------------------------- rendering
 
 _CSS = """
-:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
---link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
---pend:#555;--pendbg:#ececec;--code:#f1efe9}
-@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
---link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
---pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+:root{color-scheme:dark;--bg:#0b0c09;--fg:#e7e4d8;--mut:#8d8c82;--card:#12130f;--line:#2b2c24;--sun:#d9b44a;
+--link:#e3c36a;--ok:#7fbf96;--okbg:#16261b;--warn:#d9b44a;--warnbg:#2a2412;--bad:#cf6a60;--badbg:#2e1815;
+--pend:#a9a79c;--pendbg:#22231d;--code:#1b1c16;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
-h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
-h3{font-size:1.05rem;margin:0}
-a{color:var(--link);overflow-wrap:anywhere}
-.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
-.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
-.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
-.stats b{display:block;font-size:1.25rem}
-.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans)}
+main{max-width:58rem;margin:0 auto;padding:2.2rem 1.25rem 4rem}
+h1{font:600 1.05rem/1.3 var(--mono);color:var(--sun);margin:0 0 1rem;letter-spacing:.02em}
+h1::before{content:"● ";color:var(--sun)}
+h2{font:600 .95rem/1.3 var(--mono);color:var(--sun);margin:2.4rem 0 .9rem;padding-bottom:.4rem;border-bottom:1px solid var(--line);text-transform:lowercase;letter-spacing:.03em}
+h3{font-size:1.02rem;margin:0;color:#fff}
+a{color:var(--link);overflow-wrap:anywhere;text-decoration-color:#6b5a2a}
+a:hover{color:#fff}
+.goal{position:relative;border:1px solid var(--sun);border-radius:6px;padding:1.1rem 1rem .9rem;margin:1.4rem 0 1rem;font-size:1.08rem;color:#fff}
+.goal b{position:absolute;top:-.75rem;left:.8rem;background:var(--bg);padding:0 .45rem;font:600 .8rem var(--mono);color:var(--sun)}
+.mut{color:var(--mut)}
+p.mut,p{font-size:.92rem}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:6px;margin:1rem 0;font:600 .88rem var(--mono)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.5rem;margin:1.2rem 0;font:.8rem var(--mono);color:var(--mut)}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.55rem .7rem}
+.stats b{display:block;font-size:1.35rem;color:var(--fg);font-weight:600}
+.finding{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:6px;padding:.9rem 1rem;margin:.8rem 0;break-inside:avoid}
 .finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
 .head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
-.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:.12rem .5rem;border-radius:4px;white-space:nowrap}
 .badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
 .badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
 .badge.ungrounded{background:var(--badbg);color:var(--bad)}
-.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
-.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
-dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
-code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
-code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
-table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
-.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
-@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
-a{text-decoration:underline}}
+.id{font-family:var(--mono);font-size:.78rem;color:var(--mut)}
+.body{margin:.55rem 0;overflow-wrap:anywhere;white-space:pre-wrap;color:#d8d5c8}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.2rem .9rem;margin:.7rem 0 0;font-size:.84rem;padding-top:.6rem;border-top:1px dashed var(--line)}
+dt{color:var(--mut);font-family:var(--mono);font-size:.78rem;padding-top:.1rem}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:var(--mono);font-size:.8rem;background:var(--code);border-radius:4px;color:#d8d5c8}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line)}
+details{margin-top:.5rem;font-size:.85rem}summary{cursor:pointer;color:var(--mut);font-family:var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{border:1px solid var(--line);padding:.35rem .55rem;text-align:left;overflow-wrap:anywhere}
+th{color:var(--sun);font:600 .78rem var(--mono);background:var(--card)}
+ul{padding-left:1.2rem}
+.caveats{border-top:1px solid var(--line);margin-top:2.6rem;padding-top:1rem;color:var(--mut);font-size:.88rem}
+.caveats h2{border:0;margin-top:0}
+@media print{:root{color-scheme:light;--bg:#fff;--fg:#000;--card:#fff;--line:#ccc;--link:#000;--mut:#444;--sun:#7a5c00;
+--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;--code:#f3f1ea}
+body{font-size:10.5pt}main{max-width:none;padding:0}h3,.body,.goal,code,pre{color:#000}a{text-decoration:underline}
+.goal b{background:#fff}}
 """
 
 _CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
@@ -249,7 +259,7 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
     parts = [
         "<!DOCTYPE html>", '<html lang="en"><head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width,initial-scale=1">',
-        '<meta name="color-scheme" content="light dark">',
+        '<meta name="color-scheme" content="dark">',
         f'<meta http-equiv="Content-Security-Policy" content="{_e(_CSP)}">',
         '<meta name="referrer" content="no-referrer">',
         "<title>Mycelia run report</title>", f"<style>{_CSS}</style></head><body><main>",
@@ -266,7 +276,8 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
     if budget:
         if budget.get("sample"):
             parts.append('<div class="banner" role="note">Synthetic records for demonstration only.</div>')
-        usage = ("ChatGPT plan" if provider == "codex" else
+        from .config import PLANS
+        usage = (PLANS[provider] if provider in PLANS else
                  f'estimated spend <b>${budget["spent_usd"]:.4f}</b>')
         parts.append(f'<p>Provider <b>{_e(provider)}</b> · {usage} · '
                      f'model calls <b>{_e(budget["calls"])}</b> · {_e(state_label)}: <b>{_e(reason)}</b></p>')

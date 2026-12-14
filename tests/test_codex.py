@@ -91,7 +91,8 @@ class CodexTest(unittest.TestCase):
 
     @patch("mycelia.codex.check_login")
     def test_audit_sends_each_record_for_assessment_and_review(self, login):
-        def respond(messages, model, tools, timeout, stop):
+        def respond(messages, model, tools, timeout, stop, effort="high"):
+            self.assertEqual(effort, "high")
             self.assertEqual(model, "gpt-6-luna")
             self.assertFalse(tools)
             if messages[0]["content"] == sample.REVIEW:

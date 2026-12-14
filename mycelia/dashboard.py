@@ -274,7 +274,7 @@ class Dashboard(Console):
         if len(header) > 2 and w >= 62:
             usage = f"${b['spent_usd']:.4f} / ${b['budget_usd']:.2f}"
             if b.get("subscription"):
-                usage = f"ChatGPT  ·  {b['calls']} calls"
+                usage = f"{b.get('plan') or 'plan'}  ·  {b['calls']} calls"
             header[2] = pair(header[2], t.dim(usage), w)
         if rows >= 23:
             header.append("")

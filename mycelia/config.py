@@ -60,8 +60,15 @@ PRESETS: dict[str, dict[str, str]] = {
         "model": "claude-haiku-5-5",
     },
     "codex": {"base_url": "", "key_env": "", "model": "gpt-6-luna"},
+    # Claude plan (Pro or Max) through the local Claude Code sign-in.
+    "claude": {"base_url": "", "key_env": "", "model": "claude-opus-5-5"},
     "mock": {"base_url": "", "key_env": "", "model": "mock"},
 }
+
+
+# Providers that use a signed-in plan on this computer instead of an API key.
+# Calls count against the plan's usage limits; there is no dollar spend.
+PLANS = {"codex": "ChatGPT plan", "claude": "Claude plan"}
 
 
 @dataclass
@@ -78,6 +85,9 @@ class Config:
     temperature: float = 0.3
     max_tokens: int = 2048
     request_timeout: int = 120
+    # Reasoning effort for every role. ChatGPT (Codex) defaults to "high";
+    # for API providers "" sends nothing and leaves it to the provider.
+    effort: str = ""
     native_tools: bool = True
 
     # --- loop ----------------------------------------------------------
@@ -123,7 +133,7 @@ class Config:
                 preset["key_env"], ""
             )
 
-        default_model = preset["model"] if prov == "codex" else os.environ.get("MYCELIA_MODEL") or preset["model"]
+        default_model = preset["model"] if prov in PLANS else os.environ.get("MYCELIA_MODEL") or preset["model"]
         cfg.model_plan = default_model
         cfg.model_work = default_model
         cfg.model_crit = default_model
@@ -141,9 +151,23 @@ class Config:
                 val = Path(val)
             setattr(cfg, key, val)
 
-        if prov == "codex" and cfg.max_cycles is None:
+        if prov in PLANS and cfg.max_cycles is None:
             cfg.max_cycles = 1
-        if prov not in ("mock", "ollama", "codex") and not cfg.api_key:
+        if prov == "codex":
+            from .codex_models import check
+            cfg.effort = str(cfg.effort or "high").lower()
+        else:
+            from .model_catalog import check_effort
+            cfg.effort = str(cfg.effort or "").lower()
+            problem = check_effort(prov, cfg.effort)
+            if problem:
+                raise SystemExit(problem)
+        if prov == "codex":
+            for model in dict.fromkeys((cfg.model_plan, cfg.model_work, cfg.model_crit)):
+                problem = check(model, cfg.effort)
+                if problem:
+                    raise SystemExit(problem)
+        if prov not in ("mock", "ollama", *PLANS) and not cfg.api_key:
             raise SystemExit(
                 f"no API key for provider {prov!r}.\n"
                 f"  set {preset['key_env']} in your environment or a .env file,\n"

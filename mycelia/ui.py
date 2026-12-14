@@ -465,8 +465,9 @@ def identity(t: Theme, cfg, cols: int, *, large: bool = False, welcome: bool = F
 
     provider = ("Offline demo" if cfg.demo else "Mock · live tools" if cfg.provider == "mock"
                 else cfg.provider + " · " + cfg.model_work)
-    if cfg.provider == "codex":
-        provider = ("GPT-6-Luna" if cfg.model_work == "gpt-6-luna" else cfg.model_work) + " · High"
+    from .config import PLANS
+    if cfg.provider in PLANS:
+        provider = cfg.model_work + (f" · {cfg.effort}" if cfg.effort else "")
     title = t.bold(t.white("Mycelia")) + t.dim("  v" + __version__)
     if welcome:
         provider = "Custom goals · " + provider
@@ -492,7 +493,8 @@ def banner(t: Theme, goal: str, cfg, n_tools: int, n_avail: int, run_dir: str) -
     cols = width() - 1
     header = identity(t, cfg, cols) if _unicode_ok() else [f"Mycelia   {cfg.provider}"]
     limit = f"up to {cfg.max_cycles} cycles" if cfg.max_cycles else "continuous"
-    allowance = "ChatGPT plan" if cfg.provider == "codex" else f"${cfg.budget_usd:.2f} budget"
+    from .config import PLANS
+    allowance = PLANS.get(cfg.provider) or f"${cfg.budget_usd:.2f} budget"
     return ["", *header, "", t.white("  > " + goal),
             t.grey(f"    {n_avail}/{n_tools} tools available · {allowance} · {limit}"),
             t.dim("    " + run_dir), ""]
@@ -521,6 +523,8 @@ COMMAND_HELP = {
     "/board": "Read admitted findings",
     "/cands": "List candidate molecules",
     "/skills": "List admitted skills",
+    "/model [name]": "Show or change the model, like Claude Code",
+    "/effort [level]": "Show or change ChatGPT reasoning effort",
     "/tools": "List available tools by role",
     "/report": "Save report.md now",
     "/help": "Show commands and shortcuts",

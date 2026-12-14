@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mycelia-token" content="__TOKEN__">
+<meta name="mycelia-theme" content="__THEME__">
+<title>Mycelia</title>
+<link rel="icon" href="/static/shroom.svg">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/static/shroom.svg" alt="" class="shroom"><span>Mycelia</span></div>
+  <div class="top-right">
+    <button class="theme" id="theme" type="button" aria-label="Switch theme">Serious</button>
+    <div class="status" id="status" data-state="idle"><i></i><span id="status-text">Ready</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="chat" class="chat" aria-label="Transcript">
+    <div class="log" id="log" aria-live="polite">
+      <div class="welcome">
+        <span class="welcome-title">Mycelia <span class="dim">v0.1.0</span></span>
+        <div class="welcome-l">
+          <b>Evidence review for drug discovery</b>
+          <img src="/static/shroom.svg" alt="" class="welcome-shroom">
+          <span class="dim" id="welcome-model"></span>
+        </div>
+        <div class="welcome-r">
+          <span class="acc">Getting started</span>
+          <span>Type a question and press Enter.</span>
+          <span>/demo runs offline · /help lists commands</span>
+          <span class="acc">During a run</span>
+          <span>Type to steer the agents · /pause · /stop</span>
+        </div>
+      </div>
+    </div>
+    <form class="prompt" id="prompt" autocomplete="off">
+      <div class="rule"><span class="tag" id="prompt-tag">ready</span></div>
+      <div class="line"><span class="caret">❯</span><input id="prompt-text" maxlength="2000" aria-label="Ask or steer" spellcheck="false"></div>
+      <div class="rule"></div>
+      <p class="hint" id="prompt-hint">Enter to ask · / for commands</p>
+    </form>
+  </section>
+
+  <section id="start" class="start">
+    <h1>Ask a drug-discovery question.</h1>
+    <form id="ask" class="ask">
+      <input id="goal" maxlength="2000" autocomplete="off" aria-label="Question"
+             placeholder="Is there clinical evidence for IL23R as a Crohn's disease target?">
+      <select id="provider" aria-label="Model"></select>
+      <button type="button" class="btn ghost" id="model-btn" aria-haspopup="listbox">Model</button>
+      <button class="btn primary" type="submit" id="go">Start</button>
+    </form>
+    <p class="err" id="start-err" role="alert"></p>
+    <p class="try">or try <button class="link" id="demo">the offline demo</button> · <button class="link" id="sample">the ChatGPT sample</button></p>
+  </section>
+
+  <section id="run" class="run" hidden>
+    <div class="run-head">
+      <div class="goal-wrap"><p class="eyebrow" id="run-meta"></p><h2 id="run-goal"></h2></div>
+      <div class="controls">
+        <button class="btn" id="pause">Pause</button>
+        <button class="btn" id="stop">Stop</button>
+        <a class="btn primary" id="report" target="_blank" rel="noopener" hidden>Open report</a>
+        <button class="btn" id="new" hidden>New question</button>
+      </div>
+    </div>
+
+    <div class="viz">
+      <div class="panel net-panel">
+        <div class="panel-head"><h3>Agents</h3><span id="phase" class="phase">starting</span></div>
+        <canvas id="net" aria-label="Agents at work"></canvas>
+        <p class="ticker" id="ticker" aria-live="polite"></p>
+      </div>
+
+      <div class="panel flow-panel">
+        <div class="panel-head"><h3>Verdicts</h3><span class="phase" id="total">0 reviewed</span></div>
+        <canvas id="flow" aria-label="Evidence sorted into admitted, deferred and rejected"></canvas>
+        <div class="bins">
+          <div class="bin admit"><b id="n-admit">0</b><span>Admitted</span></div>
+          <div class="bin defer"><b id="n-defer">0</b><span>Deferred</span></div>
+          <div class="bin reject"><b id="n-reject">0</b><span>Rejected</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Confidence</h3><span class="phase">critic score</span></div>
+        <svg id="scores" viewBox="0 0 400 120" role="img" aria-label="Critic scores"></svg>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Cycles</h3><span class="phase" id="cycle-label">cycle 0</span></div>
+        <svg id="cycles" viewBox="0 0 400 120" role="img" aria-label="Verdicts per cycle"></svg>
+      </div>
+
+      <div class="panel gauge-panel">
+        <div class="panel-head"><h3 id="gauge-title">Spend</h3></div>
+        <svg id="gauge" viewBox="0 0 120 120" role="img" aria-label="Spend"></svg>
+        <p class="gauge-sub" id="gauge-sub"></p>
+      </div>
+    </div>
+
+    <form class="steer" id="steer">
+      <input id="steer-text" maxlength="1000" autocomplete="off" aria-label="Direction"
+             placeholder="Steer the agents: e.g. focus on phase 3 trials">
+      <button class="btn primary" type="submit">Send</button>
+      <span class="steer-msg" id="steer-msg" role="status"></span>
+    </form>
+
+    <div class="panel find-panel">
+      <div class="panel-head"><h3>Findings</h3></div>
+      <div id="findings" class="findings"><p class="empty">Evidence cards appear as the critic reviews them.</p></div>
+    </div>
+  </section>
+
+  <section class="past" id="past" hidden>
+    <h3>Past runs</h3>
+    <ul id="runs"></ul>
+  </section>
+</main>
+<footer>Runs on this computer. Press Ctrl+C in the terminal to quit.</footer>
+</body>
+</html>
