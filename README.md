@@ -81,12 +81,17 @@ reasoning. Use `--demo` for a completely offline walkthrough.
 ### Website and other providers
 
 Open [the website](web/index.html) directly, or serve only the web directory
-with `python3 -m http.server 8020 --bind 127.0.0.1 -d web`. Scroll through the
-walkthrough, use the arrow keys, or select **Play story** for a guided demo.
-**Try console** jumps to the mock terminal. Watch both passes, select
-**/findings** and click a record ID, or type `trial results` to recheck it.
-The website uses a fixed sample in memory. It never connects to the Python
-harness, reads run logs or starts external research.
+with `python3 -m http.server 8020 --bind 127.0.0.1 -d web`. It is a single
+yellow page in the style of the overview film: the three agents, the Study 17
+review (Record link, Citations, Trial outcomes), a mock console and both cuts
+of the film. In the console, type `/` for the command menu, try `/findings`
+and click a record ID, or type `trial results` to recheck it. The console uses
+a fixed sample in memory. It never connects to the Python harness, reads run
+logs or starts external research.
+
+[`web-noir/`](web-noir/index.html) keeps the earlier dark design, with its
+scroll-driven particle film, recoloured to the yellow theme. It is a separate
+design and is not deployed by `vercel deploy` from the repository root.
 
 The site is live at https://mycelia-livid.vercel.app. `vercel.json` serves
 `web/` as static files with no build step, and `.vercelignore` keeps everything
@@ -250,7 +255,8 @@ mycelia/
     compute.py    optional Python execution without a security sandbox (off by default)
     http.py       caching, retry, per-host rate limiting
 docs/ARCHITECTURE.md   the research: what a harness needs, and why this shape
-web/index.html         interactive walkthrough and mock research console
+web/index.html         website: agents, review, mock research console, film
+web-noir/              earlier dark particle design (alternative, not deployed)
 ```
 
 Every run writes to `runs/<timestamp>-<unique suffix>/`:

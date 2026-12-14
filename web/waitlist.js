@@ -54,3 +54,9 @@ wlForm.addEventListener('submit',async e=>{
     wlMessage('Could not send your request. Check your connection and try again.','error');
   }
 });
+// Links from the demo sites arrive at #access: open that answer.
+function showAccess() {
+  if (location.hash==='#access') { const d=get('access'); if (d) { d.open=true; d.scrollIntoView({block:'center'}); } }
+}
+showAccess();
+window.addEventListener('hashchange',showAccess);

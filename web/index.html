@@ -1,204 +1,352 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#03050a">
-  <meta name="description" content="Mycelia is a private research platform for computational drug discovery. Follow three agents through a simulated search and try the research console.">
-  <title>Mycelia — AI agents for drug discovery</title>
-  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <meta name="theme-color" content="#ffd020">
+  <meta name="description" content="Mycelia is an AI research team for drug discovery. Three agents check every claim against its source before it counts.">
+  <link rel="canonical" href="https://mycelia-livid.vercel.app/">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mycelia">
-  <meta property="og:title" content="Mycelia — AI agents for drug discovery">
-  <meta property="og:description" content="Your AI research team for drug discovery. Follow three agents through a simulated search and try the research console.">
+  <meta property="og:title" content="Mycelia — AI research team for drug discovery">
+  <meta property="og:description" content="Three agents search papers, protein records and trial registries, and every claim is checked against its source.">
   <!-- Absolute URLs: link previews need them. Update if the site moves to its own domain. -->
   <meta property="og:url" content="https://mycelia-livid.vercel.app/">
-  <link rel="canonical" href="https://mycelia-livid.vercel.app/">
   <meta property="og:image" content="https://mycelia-livid.vercel.app/og.jpg">
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Mycelia: your AI research team for drug discovery.">
+  <meta property="og:image:alt" content="The Mycelia pixel mushroom next to the word Mycelia.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Mycelia — AI agents for drug discovery">
-  <meta name="twitter:description" content="Your AI research team for drug discovery. Follow three agents through a simulated search and try the research console.">
   <meta name="twitter:image" content="https://mycelia-livid.vercel.app/og.jpg">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="app.js"></script>
-  <script defer src="console.js"></script>
+  <title>Mycelia — AI research team for drug discovery</title>
+  <link rel="icon" type="image/svg+xml" href="shroom.svg">
+  <link rel="stylesheet" href="fun.css">
+  <script defer src="fun.js"></script>
   <script defer src="waitlist.js"></script>
-  <script defer src="field.js"></script>
-  <script defer src="film.js"></script>
+  <script defer src="start.js"></script>
 </head>
-<body id="top">
-  <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="symbols">
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
-    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></symbol>
-    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.6"/></symbol>
-    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
-    <symbol id="collapse" viewBox="0 0 24 24"><path d="M9 3v6H3m18 0h-6V3M3 15h6v6m6 0v-6h6"/></symbol>
-    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
-  </svg>
-  <a class="skip" href="#console">Skip to the mock console</a>
-  <main>
-    <div class="story" id="story">
-      <div id="console" tabindex="-1"></div>
-      <div class="stage" id="stage" role="region" aria-label="Interactive walkthrough of Mycelia">
-        <canvas id="space" aria-hidden="true"></canvas>
-        <header>
-          <a class="brand" href="#top"><img src="mark.svg" alt="">Mycelia</a>
-          <nav aria-label="Main">
-            <a href="#console">Try console</a>
-            <a href="#faq">FAQ</a>
-            <button class="access" id="access-button" aria-haspopup="dialog">Private access <svg aria-hidden="true"><use href="#out"/></svg></button>
-          </nav>
-        </header>
-        <div class="frames">
-          <section class="frame centered intro" data-title="Introduction">
-            <div class="orb" id="origin" aria-hidden="true"></div>
-            <h1>Meet Mycelia<span>.</span></h1>
-            <p>Your AI research team for drug discovery.</p>
-          </section>
-          <section class="frame duo interview" data-title="The question" inert>
-            <div class="copy">
-              <div class="eyebrow"><span class="wave"></span>Researcher · Simulation</div>
-              <h2 id="question">“Is there clinical evidence for this Crohn’s disease target?”</h2>
-              <div class="reply">
-                <div class="eyebrow"><img src="mark.svg" alt="">Mycelia</div>
-                <p>I’ll compare the papers, protein records and trial registry.</p>
-              </div>
-            </div>
-            <div id="listener" class="orb"></div>
-          </section>
-          <section class="frame dispatch" data-title="The team" inert>
-            <div class="dispatch-heading">
-              <div id="team-title">
-                <h2>One question. Three agents.</h2>
-                <p>Each agent searches a different source at the same time.</p>
-              </div>
-              <div id="checks-title">
-                <h2>What did they find?</h2>
-                <p>Choose an agent to see its question and the record it found.</p>
-              </div>
-            </div>
-            <div class="agents">
-              <button class="agent" aria-haspopup="dialog">
-                <span class="seed" id="seed-0"></span>
-                <span class="role"><strong>Literature</strong><span>PubMed</span><span class="task">Checking citations</span><span class="bar"><i></i></span></span>
-              </button>
-              <button class="agent" aria-haspopup="dialog">
-                <span class="seed" id="seed-1"></span>
-                <span class="role"><strong>Targets</strong><span>UniProt</span><span class="task">Matching identifiers</span><span class="bar"><i></i></span></span>
-              </button>
-              <button class="agent" aria-haspopup="dialog">
-                <span class="seed" id="seed-2"></span>
-                <span class="role"><strong>Clinical trials</strong><span>ClinicalTrials.gov</span><span class="task">Checking outcomes</span><span class="bar"><i></i></span></span>
-              </button>
-            </div>
-          </section>
-          <section class="frame centered audit" data-title="Review" inert>
-            <div id="reviewer" class="orb"></div>
-            <h2>What holds up?</h2>
-            <p>The agents report back. Mycelia checks each claim against its source before it can guide the next search.</p>
-          </section>
-          <section class="frame duo report" data-title="The findings" inert>
-            <div class="holder"><div class="orb" id="archive"></div></div>
-            <div class="copy">
-              <div class="eyebrow">Simulated report &nbsp; / &nbsp; Cycle 01</div>
-              <h2>Only the citations <br>check out.</h2>
-              <div class="outcomes">
-                <button data-result="0"><span>Citations</span><small class="admit">Admitted</small><svg><use href="#out"/></svg></button>
-                <button data-result="2"><span>Trial outcomes</span><small class="defer">Deferred</small><svg><use href="#out"/></svg></button>
-                <button data-result="1"><span>Protein link</span><small class="reject">Rejected</small><svg><use href="#out"/></svg></button>
-              </div>
-              <p>The trial lists planned outcomes. We still need results.</p>
-            </div>
-          </section>
-          <section class="frame console-scene" data-title="The console" inert>
-            <h2>Watch Mycelia work.</h2>
-            <div class="terminal" role="region" aria-label="Mock Mycelia research console">
-              <div class="term-title">
-                <div class="orb" id="guide" aria-hidden="true"><img src="terminal-mark.svg" alt=""></div>
-                <strong>Mycelia</strong><span class="term-mode">Mock console</span>
-                <span id="run-state" role="status">Ready</span>
-              </div>
-              <div class="term-workspace">
-                <div class="transcript" id="output" role="log" aria-label="Console output" tabindex="0" aria-relevant="additions"></div>
-                <div class="term-summary" role="group" aria-label="Simulated run summary">
-                  <div class="term-metrics">
-                    <span>Cycle <b id="term-cycle">01</b></span>
-                    <span>Workers <b id="term-workers">0/3</b></span>
-                    <span title="Simulated spend">Spend <b>$0.000</b></span>
-                  </div>
-                  <div class="term-decisions" role="group" aria-label="Inspect decisions">
-                    <button class="admit" data-verdict="admit">Admitted <b>0</b></button>
-                    <button class="defer" data-verdict="defer">Deferred <b>0</b></button>
-                    <button class="reject" data-verdict="reject">Rejected <b>0</b></button>
-                  </div>
-                </div>
-              </div>
-              <form id="prompt" autocomplete="off">
-                <label for="command">❯</label>
-                <input id="command" aria-label="Enter a console command" placeholder="Try “trial results”" spellcheck="false" autocapitalize="off" maxlength="180" enterkeyhint="send">
-                <span id="term-hint">↑ ↓ history</span>
-                <button aria-label="Send command"><svg aria-hidden="true"><use href="#arrow"/></svg></button>
-              </form>
-            </div>
-            <div class="shortcuts" id="shortcuts" role="group" aria-label="Try a console command">
-              <button>/findings</button>
-              <button>/status</button>
-              <button id="term-pause">/pause</button>
-            </div>
-          </section>
-        </div>
+<body>
+  <svg hidden aria-hidden="true"><symbol id="shroom" viewBox="0 0 14 12"><rect x="4" y="0" width="1.02" height="1.02" fill="#ffd020"/><rect x="5" y="0" width="1.02" height="1.02" fill="#ffd020"/><rect x="6" y="0" width="1.02" height="1.02" fill="#ffd020"/><rect x="7" y="0" width="1.02" height="1.02" fill="#ffd020"/><rect x="8" y="0" width="1.02" height="1.02" fill="#ffd020"/><rect x="9" y="0" width="1.02" height="1.02" fill="#ffd020"/><rect x="4" y="1" width="1.02" height="1.02" fill="#ffd020"/><rect x="5" y="1" width="1.02" height="1.02" fill="#ffd020"/><rect x="6" y="1" width="1.02" height="1.02" fill="#ffd020"/><rect x="7" y="1" width="1.02" height="1.02" fill="#ffd020"/><rect x="8" y="1" width="1.02" height="1.02" fill="#ffd020"/><rect x="9" y="1" width="1.02" height="1.02" fill="#ffd020"/><rect x="2" y="2" width="1.02" height="1.02" fill="#ffd020"/><rect x="3" y="2" width="1.02" height="1.02" fill="#ffd020"/><rect x="4" y="2" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="5" y="2" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="6" y="2" width="1.02" height="1.02" fill="#ffd020"/><rect x="7" y="2" width="1.02" height="1.02" fill="#ffd020"/><rect x="8" y="2" width="1.02" height="1.02" fill="#ffd020"/><rect x="9" y="2" width="1.02" height="1.02" fill="#ffd020"/><rect x="10" y="2" width="1.02" height="1.02" fill="#ffd020"/><rect x="11" y="2" width="1.02" height="1.02" fill="#ffd020"/><rect x="2" y="3" width="1.02" height="1.02" fill="#ffd020"/><rect x="3" y="3" width="1.02" height="1.02" fill="#ffd020"/><rect x="4" y="3" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="5" y="3" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="6" y="3" width="1.02" height="1.02" fill="#ffd020"/><rect x="7" y="3" width="1.02" height="1.02" fill="#ffd020"/><rect x="8" y="3" width="1.02" height="1.02" fill="#ffd020"/><rect x="9" y="3" width="1.02" height="1.02" fill="#ffd020"/><rect x="10" y="3" width="1.02" height="1.02" fill="#ffd020"/><rect x="11" y="3" width="1.02" height="1.02" fill="#ffd020"/><rect x="1" y="4" width="1.02" height="1.02" fill="#ffd020"/><rect x="2" y="4" width="1.02" height="1.02" fill="#ffd020"/><rect x="3" y="4" width="1.02" height="1.02" fill="#ffd020"/><rect x="4" y="4" width="1.02" height="1.02" fill="#ffd020"/><rect x="5" y="4" width="1.02" height="1.02" fill="#ffd020"/><rect x="6" y="4" width="1.02" height="1.02" fill="#ffd020"/><rect x="7" y="4" width="1.02" height="1.02" fill="#ffd020"/><rect x="8" y="4" width="1.02" height="1.02" fill="#ffd020"/><rect x="9" y="4" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="10" y="4" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="11" y="4" width="1.02" height="1.02" fill="#ffd020"/><rect x="12" y="4" width="1.02" height="1.02" fill="#ffd020"/><rect x="1" y="5" width="1.02" height="1.02" fill="#ffd020"/><rect x="2" y="5" width="1.02" height="1.02" fill="#ffd020"/><rect x="3" y="5" width="1.02" height="1.02" fill="#ffd020"/><rect x="4" y="5" width="1.02" height="1.02" fill="#ffd020"/><rect x="5" y="5" width="1.02" height="1.02" fill="#ffd020"/><rect x="6" y="5" width="1.02" height="1.02" fill="#ffd020"/><rect x="7" y="5" width="1.02" height="1.02" fill="#ffd020"/><rect x="8" y="5" width="1.02" height="1.02" fill="#ffd020"/><rect x="9" y="5" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="10" y="5" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="11" y="5" width="1.02" height="1.02" fill="#ffd020"/><rect x="12" y="5" width="1.02" height="1.02" fill="#ffd020"/><rect x="0" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="1" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="2" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="3" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="4" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="5" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="6" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="7" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="8" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="9" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="10" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="11" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="12" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="13" y="6" width="1.02" height="1.02" fill="#ffd020"/><rect x="0" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="1" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="2" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="3" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="4" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="5" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="6" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="7" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="8" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="9" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="10" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="11" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="12" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="13" y="7" width="1.02" height="1.02" fill="#ffd020"/><rect x="3" y="8" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="4" y="8" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="6" y="8" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="7" y="8" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="9" y="8" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="10" y="8" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="3" y="9" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="4" y="9" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="6" y="9" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="7" y="9" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="9" y="9" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="10" y="9" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="4" y="10" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="5" y="10" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="6" y="10" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="7" y="10" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="8" y="10" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="9" y="10" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="4" y="11" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="5" y="11" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="6" y="11" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="7" y="11" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="8" y="11" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="9" y="11" width="1.02" height="1.02" fill="#f6f3e8"/><rect x="5" y="8" width="1" height="2" fill="#f6f3e8"/><rect class="eye" x="5" y="8" width="1" height="2" fill="#11120f"/><rect x="8" y="8" width="1" height="2" fill="#f6f3e8"/><rect class="eye" x="8" y="8" width="1" height="2" fill="#11120f"/></symbol></svg>
+  <a class="skip" href="#console">Skip to the console</a>
 
-        <nav id="rail" aria-label="Story chapters"></nav>
-        <div class="transport">
-          <button id="sound" aria-pressed="false"><span class="wave"></span><span>Sound off</span></button>
-          <button id="advance"><span>Scroll to explore</span><svg><use href="#arrow"/></svg></button>
-          <div class="player">
-            <button id="auto"><svg><use href="#play"/></svg><span>Play story</span></button>
-            <button id="fullscreen" aria-label="Enter fullscreen" title="Enter fullscreen"><svg><use href="#expand"/></svg></button>
+  <header class="top">
+    <a class="logo" href="#top" aria-label="Mycelia, back to top"><svg aria-hidden="true"><use href="#shroom"/></svg><span>mycelia</span></a>
+    <nav aria-label="Main">
+      <a href="https://mycelia-app-playful.vercel.app/" target="_blank" rel="noopener">See it run ↗</a>
+      <a href="#console">Console</a>
+      <a href="#film">Film</a>
+      <a href="#start">Get started</a>
+      <a href="#models">Models</a>
+      <a href="#faq">FAQ</a>
+      <button class="btn ink" id="access-button" type="button" aria-haspopup="dialog">Get access</button>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- 1. Hero -->
+    <section class="hero yellow">
+      <div class="hero-copy">
+        <p class="chip">Private preview · v0.1</p>
+        <h1>Meet<br>Mycelia<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="lede">Your AI research team for drug discovery. Three agents search the literature, protein records and trial registries at once, and every claim is checked against its source before it counts.</p>
+        <div class="actions">
+          <a class="btn ink" href="https://mycelia-app-playful.vercel.app/" target="_blank" rel="noopener">See a real run ↗</a>
+          <a class="btn line" href="#console">Try the console</a>
+          <a class="btn line" href="#film">Watch the film</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="buddy">
+          <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i>
+          <svg class="big-shroom"><use href="#shroom"/></svg>
+        </div>
+        <div class="window hero-term">
+          <div class="bar"><i></i><i></i><i></i><span>mycelia</span></div>
+          <div class="body">
+            <div class="who"><svg><use href="#shroom"/></svg><p><b>Mycelia</b> v0.1.0<br><span>Custom goals · Mock · live tools</span><br><em>Study 17 · 3 workers</em></p></div>
+            <p>What would you like to investigate?</p>
+            <p class="dim">Type a goal or press Enter for the Study 17 sample.</p>
+            <p class="typed"><span class="caret">›</span> <span id="hero-typed"></span><span class="block"></span></p>
+            <span class="key">Enter ↵</span>
           </div>
         </div>
-        <div class="timeline"><div id="progress"></div></div>
       </div>
-    </div>
-    <dialog id="detail" aria-labelledby="detail-heading">
-      <button id="close-detail" aria-label="Close"><svg><use href="#plus"/></svg></button>
-      <div class="eyebrow" id="detail-type"></div>
-      <h2 id="detail-heading"></h2>
-      <p id="detail-text"></p>
-      <div id="detail-extra"></div>
-      <a href="#console" id="detail-link"><span>Try the console</span> <svg><use href="#arrow"/></svg></a>
-    </dialog>
-    <!-- Waitlist: set data-waitlist-endpoint to a Formspree/Tally-style form URL. Empty = form shows "Waitlist opens soon" and cannot submit. -->
-    <dialog id="waitlist" aria-labelledby="waitlist-heading" data-waitlist-endpoint="">
-      <button id="close-waitlist" type="button" aria-label="Close"><svg><use href="#plus"/></svg></button>
-      <div class="eyebrow">Private preview</div>
-      <h2 id="waitlist-heading">Request access</h2>
-      <p id="waitlist-intro">The full research environment is available by invitation. Leave your email and we will be in touch.</p>
-      <p id="waitlist-note" class="note" hidden>Waitlist opens soon. Requests cannot be sent yet.</p>
-      <form id="waitlist-form" method="post" novalidate>
-        <label for="wl-email">Email</label>
-        <input id="wl-email" name="email" type="email" autocomplete="email" required aria-describedby="waitlist-status">
-        <label for="wl-org">Organisation or role <span>(optional)</span></label>
-        <input id="wl-org" name="organisation" type="text" autocomplete="organization" maxlength="120">
-        <input name="_gotcha" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="trap">
-        <button type="submit" id="waitlist-submit">Request access</button>
-        <p id="waitlist-status" role="status" aria-live="polite"></p>
-      </form>
-    </dialog>
-    <section class="wrap" id="faq">
-      <div class="kicker reveal">Frequently asked questions</div>
-      <h2 class="reveal">About Mycelia.</h2>
-      <details id="access"><summary>How can I access Mycelia?</summary><p>Mycelia is in private preview. The full research environment is available by invitation. If you already have access, use your team’s setup instructions. You can <a href="#console">try the mock console</a> here without an account.</p><p><button type="button" class="request-link" data-request-access>Request access</button></p></details>
-      <details><summary>Which sources can agents search?</summary><p>Agents can search PubMed and Europe PMC for papers, ClinicalTrials.gov for trials, and resources including Open Targets, UniProt, ChEMBL, PubChem and the Protein Data Bank.</p></details>
-      <details><summary>Can I change direction during a run?</summary><p>Yes. Pin a topic, add a constraint or ask a question about existing evidence. The planner takes your input into account at the next cycle.</p></details>
-      <details><summary>Is the console running live research?</summary><p>This browser demo uses simulated records. Commands only affect this page, and reloading clears the session. The full harness produces computational hypotheses that require independent review.</p></details>
+    </section>
+
+    <!-- 2. Team -->
+    <section class="ink-bg band" id="team">
+      <header class="band-head">
+        <h2>One question. Three agents.</h2>
+        <p>Each agent takes one source and works in parallel. The planner never touches the data, so it stays small and cheap.</p>
+      </header>
+      <ol class="agents">
+        <li class="agent cream">
+          <span class="num">01</span>
+          <svg class="mini"><use href="#shroom"/></svg>
+          <h3>Literature</h3>
+          <code>read_literature</code>
+          <span class="meter" data-to="1"><i></i></span>
+          <p>PubMed and Europe PMC. Checks that every cited paper exists and says what the brief claims.</p>
+        </li>
+        <li class="agent dark">
+          <span class="num">02</span>
+          <svg class="mini"><use href="#shroom"/></svg>
+          <h3>Clinical</h3>
+          <code>read_clinical</code>
+          <span class="meter" data-to=".8"><i></i></span>
+          <p>ClinicalTrials.gov. Reads status, endpoints and whether results were ever posted.</p>
+        </li>
+        <li class="agent cream">
+          <span class="num">03</span>
+          <svg class="mini"><use href="#shroom"/></svg>
+          <h3>Target</h3>
+          <code>read_target</code>
+          <span class="meter" data-to=".65"><i></i></span>
+          <p>UniProt, ChEMBL and Open Targets. Matches identifiers so a protein is the protein you meant.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 3. Review -->
+    <section class="review" id="review">
+      <header class="band-head on-dark">
+        <h2>What holds up?</h2>
+        <p>Cheap, exact checks run first. Only claims that survive cost a model call.</p>
+      </header>
+
+      <article class="verdict panel-dark" data-reveal>
+        <div class="vhead"><h3>Record link</h3><span>Study 17 / 01</span></div>
+        <div class="ids">
+          <div><small>Brief</small><b class="odo" data-value="T-412"></b></div>
+          <span class="x" aria-hidden="true">×</span>
+          <div><small>Source</small><b class="odo" data-value="T-421"></b></div>
+        </div>
+        <p class="why">The brief cites T-412. The source record is T-421.</p>
+        <span class="stamp red">✕ Rejected</span>
+      </article>
+
+      <article class="verdict panel-mint" data-reveal>
+        <div class="vhead"><h3>Citations</h3><span>Study 17 / 02</span></div>
+        <div class="cards">
+          <div class="index-card"><small>Index entry</small><b>L-21</b><i class="tick" aria-hidden="true"></i></div>
+          <div class="index-card tilt"><small>Index entry</small><b>L-34</b><i class="tick" aria-hidden="true"></i></div>
+        </div>
+        <p class="why">Both cited papers appear in the index.</p>
+        <span class="stamp white">✓ Admitted</span>
+      </article>
+
+      <article class="verdict panel-dark" data-reveal>
+        <div class="vhead"><h3>Trial outcomes</h3><span>Study 17 / 03</span></div>
+        <div class="receipt">
+          <div class="rhead"><small>Registry / S-17</small><span class="barcode" aria-hidden="true"></span></div>
+          <dl>
+            <dt>Status</dt><dd><mark class="mint">Complete</mark></dd>
+            <dt>Results</dt><dd><mark class="sun">Not posted</mark></dd>
+          </dl>
+        </div>
+        <p class="why">Complete, but no results posted. Success is unestablished.</p>
+        <span class="stamp sun">— Deferred</span>
+      </article>
+    </section>
+
+    <!-- 4. Console -->
+    <section class="yellow band" id="console">
+      <header class="band-head">
+        <h2>Watch Mycelia work.</h2>
+        <p>A mock console with the Study 17 sample. Type <code>/</code> for commands, or try <code>trial results</code>.</p>
+      </header>
+      <div class="window console">
+        <div class="bar"><i></i><i></i><i></i><span>mycelia — evidence review</span><b id="state" role="status">Ready</b></div>
+        <div class="log" id="log" role="log" aria-label="Console output" tabindex="0" aria-live="polite"></div>
+        <div class="palette" id="palette" hidden role="listbox" aria-label="Commands"></div>
+        <form class="prompt" id="prompt" autocomplete="off">
+          <label for="cmd" class="caret">›</label>
+          <input id="cmd" aria-label="Enter a console command" placeholder="/findings" spellcheck="false" autocapitalize="off" maxlength="120" enterkeyhint="send" aria-controls="palette">
+          <button class="key" type="submit">Enter ↵</button>
+        </form>
+      </div>
+      <div class="quick" role="group" aria-label="Try a command">
+        <button type="button" data-cmd="/findings">/findings</button>
+        <button type="button" data-cmd="/status">/status</button>
+        <button type="button" data-cmd="trial results">trial results</button>
+        <button type="button" data-cmd="/replay">/replay</button>
+      </div>
+      <p class="fine">Synthetic records. Nothing here leaves your browser.</p>
+    </section>
+
+    <!-- 5. Film -->
+    <section class="ink-bg band" id="film" aria-labelledby="film-heading">
+      <header class="band-head">
+        <h2 id="film-heading">Mycelia in 25 seconds.</h2>
+        <div class="video-style" role="group" aria-label="Animation style">
+          <button type="button" data-style="2d" aria-pressed="true">2D</button>
+          <button type="button" data-style="3d" aria-pressed="false">3D</button>
+        </div>
+      </header>
+      <video id="overview" controls playsinline preload="none" width="1280" height="720"
+             poster="media/overview-2d.jpg" src="media/overview-2d.mp4">
+        Your browser cannot play this video. <a href="media/overview-2d.mp4">Download it</a> instead.
+      </video>
+    </section>
+
+    <!-- Get started: install and run the Mycelia harness -->
+    <section class="start ink-bg band" id="start" aria-labelledby="start-heading">
+      <header class="start-head">
+        <p class="start-kicker">Get started</p>
+        <h2 id="start-heading">Run Mycelia on your machine.</h2>
+        <p>Mycelia runs in your terminal on macOS, Windows and Linux. It needs Python 3.10 or newer, which the installer below handles for you.</p>
+        <div class="os-tabs" role="tablist" aria-label="Operating system">
+          <button type="button" role="tab" id="tab-unix" aria-controls="os-unix" aria-selected="true" data-os="unix">macOS / Linux</button>
+          <button type="button" role="tab" id="tab-win" aria-controls="os-win" aria-selected="false" data-os="win" tabindex="-1">Windows</button>
+        </div>
+      </header>
+      <ol class="steps">
+        <li>
+          <h3><span>01</span> Install uv</h3>
+          <p>uv installs Python tools in one step.</p>
+          <div class="cmd" data-for="unix"><code>curl -LsSf https://astral.sh/uv/install.sh | sh</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd" data-for="win" hidden><code>powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">Then open a new terminal window.</p>
+        </li>
+        <li>
+          <h3><span>02</span> Install Mycelia</h3>
+          <p>One command, from any folder.</p>
+          <div class="cmd"><code>uv tool install git+https://github.com/ChetanChekuri/mycelia.git</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">Private preview: this needs access to the repository. If <code>mycelia</code> is not found, run <code>uv tool update-shell</code> and open a new terminal.</p>
+        </li>
+        <li>
+          <h3><span>03</span> Try the demo</h3>
+          <p>An offline walkthrough with three sample records. No account or network needed.</p>
+          <div class="cmd"><code>mycelia --demo</code><button type="button" class="copy-btn">Copy</button></div>
+        </li>
+        <li>
+          <h3><span>04</span> Connect a model</h3>
+          <p><b>With a ChatGPT plan:</b> install the Codex CLI and sign in with ChatGPT.</p>
+          <div class="cmd"><code>npm install -g @openai/codex</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>codex login</code><button type="button" class="copy-btn">Copy</button></div>
+          <p><b>Or with an API key</b> (DeepSeek, OpenAI, Anthropic, OpenRouter and others):</p>
+          <div class="cmd" data-for="unix"><code>export DEEPSEEK_API_KEY=your-key</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd" data-for="win" hidden><code>setx DEEPSEEK_API_KEY your-key</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">Claude plans, local models and choosing a model: <a href="#models">Models ↓</a></p>
+        </li>
+        <li>
+          <h3><span>05</span> Ask a question</h3>
+          <p>Start Mycelia and type a goal, or press Enter for the Study 17 sample.</p>
+          <div class="cmd"><code>mycelia</code><button type="button" class="copy-btn">Copy</button></div>
+          <p>With an API key, name the provider and the goal:</p>
+          <div class="cmd"><code>mycelia --provider deepseek "Is there clinical evidence for IL23R in Crohn's disease?"</code><button type="button" class="copy-btn">Copy</button></div>
+        </li>
+        <li>
+          <h3><span>06</span> Steer and read the report</h3>
+          <p>Type <code>/</code> during a run for controls: <code>/findings</code> to browse verdicts with their sources, <code>/pause</code>, <code>/quit</code> to stop and save.</p>
+          <p>Every run saves <code>report.md</code> and <code>report.html</code> in <code>runs/&lt;time&gt;/</code>. Continue a stopped run with <code>mycelia --resume latest</code>.</p>
+        </li>
+      </ol>
+      <figure class="howto">
+        <video id="howto" controls playsinline preload="none" width="1280" height="720" poster="media/howto.jpg" src="media/howto.mp4">
+          Your browser cannot play this video. <a href="media/howto.mp4">Download it</a> instead.
+        </video>
+        <figcaption>Install, launch and use Mycelia in about a minute. Sound on.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 5b. Models -->
+    <section class="start models ink-bg band" id="models" aria-labelledby="models-heading">
+      <header class="start-head">
+        <p class="start-kicker">Models</p>
+        <h2 id="models-heading">Bring your own model.</h2>
+        <p>Use the ChatGPT or Claude plan you already pay for, an API key, or a model on your own computer. Then pick a model and effort with <code>/model</code>, like Claude Code. Your sign-ins and keys stay on your machine.</p>
+      </header>
+      <ol class="steps">
+        <li>
+          <h3><span>01</span> ChatGPT plan</h3>
+          <p>Plus, Pro or Team. Install the Codex CLI and sign in with ChatGPT.</p>
+          <div class="cmd"><code>npm install -g @openai/codex</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>codex login</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>mycelia --provider codex</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">Runs count against your plan's usage limits. Codex keeps the sign-in; Mycelia never sees it.</p>
+        </li>
+        <li>
+          <h3><span>02</span> Claude plan</h3>
+          <p>Pro or Max. Install Claude Code and sign in with your Claude account.</p>
+          <div class="cmd"><code>npm install -g @anthropic-ai/claude-code</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>claude auth login</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>mycelia --provider claude</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">Mycelia runs Claude with no tools, files or saved sessions, and never passes an API key to it, so runs stay on your plan.</p>
+        </li>
+        <li>
+          <h3><span>03</span> An API key</h3>
+          <p>Set the key in your own terminal, then name the provider: <code>openai</code>, <code>anthropic</code>, <code>deepseek</code>, <code>groq</code>, <code>together</code> or <code>openrouter</code>.</p>
+          <div class="cmd" data-for="unix"><code>export ANTHROPIC_API_KEY=your-key</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd" data-for="win" hidden><code>setx ANTHROPIC_API_KEY your-key</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>mycelia --provider anthropic</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">The matching variables are <code>OPENAI_API_KEY</code>, <code>ANTHROPIC_API_KEY</code>, <code>DEEPSEEK_API_KEY</code>, <code>GROQ_API_KEY</code>, <code>TOGETHER_API_KEY</code> and <code>OPENROUTER_API_KEY</code>. One OpenRouter key reaches hundreds of models.</p>
+        </li>
+        <li>
+          <h3><span>04</span> Local or any server</h3>
+          <p>Run a model on your computer with Ollama, or point Mycelia at any OpenAI-compatible server.</p>
+          <div class="cmd"><code>ollama pull qwen2.5:14b</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>mycelia --provider ollama --model qwen2.5:14b</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd" data-for="unix"><code>MYCELIA_BASE_URL=https://your-server/v1 MYCELIA_API_KEY=your-key mycelia --provider openai --model your-model</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd" data-for="win" hidden><code>setx MYCELIA_BASE_URL https://your-server/v1</code><button type="button" class="copy-btn">Copy</button></div>
+        </li>
+        <li>
+          <h3><span>05</span> Pick a model and effort</h3>
+          <p>Type <code>/model</code> during a run to list every model your account offers, with the current one marked. Pick by number or name. Changes apply from the next model call.</p>
+          <div class="cmd"><code>/model</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>/model critic claude-haiku-5-5</code><button type="button" class="copy-btn">Copy</button></div>
+          <div class="cmd"><code>/effort high</code><button type="button" class="copy-btn">Copy</button></div>
+          <p class="fine">Or set them at the start: <code>--model</code>, <code>--plan-model</code>, <code>--critic-model</code> and <code>--effort</code> (<code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code>, <code>max</code>; <code>ultra</code> on some ChatGPT models). In the browser view (<code>mycelia --ui</code>) the same picker opens from <code>/model</code>: type to filter, ← → for effort.</p>
+        </li>
+        <li>
+          <h3><span>06</span> Private by design</h3>
+          <p>Mycelia runs on your computer and uses only the accounts signed in there. Nobody else's harness can reach your plan or your keys.</p>
+          <p class="fine">Keys are read from your own terminal or a <code>.env</code> file that git ignores. They are sent only to the provider they belong to, and never appear in reports or logs. ChatGPT and Claude sign-ins stay inside Codex and Claude Code. The browser view answers only on <code>127.0.0.1</code>, with a per-session token.</p>
+        </li>
+      </ol>
+      <figure class="howto">
+        <video id="models-video" controls playsinline preload="none" width="1280" height="720" poster="media/models.jpg" src="media/models.mp4">
+          Your browser cannot play this video. <a href="media/models.mp4">Download it</a> instead.
+        </video>
+        <figcaption>Connect ChatGPT, Claude, an API key or a local model, then pick one with /model. Under a minute. Sound on.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 6. FAQ -->
+    <section class="cream-bg band" id="faq">
+      <header class="band-head"><h2>Questions.</h2></header>
+      <details id="access"><summary>How do I get access?</summary><p>Mycelia is in private preview. Leave your email and we will be in touch. You can try the mock console above without an account.</p><p><button type="button" class="btn ink small" data-request-access>Request access</button></p></details>
+      <details><summary>Which sources can agents search?</summary><p>PubMed and Europe PMC for papers, ClinicalTrials.gov for trials, and Open Targets, UniProt, ChEMBL, PubChem, AlphaFold and the Protein Data Bank.</p></details>
+      <details><summary>Can I steer a run?</summary><p>Yes. Pin a topic, add a constraint or ask about existing evidence. The planner picks it up at the next cycle.</p></details>
+      <details><summary>Does it discover drugs?</summary><p>No. It produces computational hypotheses with their sources attached. A wet lab still has to test them.</p></details>
+      <details><summary>Is this console live research?</summary><p>No. It runs on three synthetic records in your browser, and reloading clears it.</p></details>
     </section>
   </main>
-  <footer><div class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="30" alt="">Mycelia</a><small>© 2026 Mycelia. All rights reserved.</small><a href="#top">Back to top ↑</a></div></footer>
-</body></html>
+
+  <footer class="foot ink-bg">
+    <div class="sign"><svg aria-hidden="true"><use href="#shroom"/></svg><span>Mycelia</span></div>
+    <p>© 2026 Mycelia. All rights reserved.</p>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <!-- Waitlist: same contract as the main site. Set data-waitlist-endpoint to a Formspree form URL. -->
+  <dialog id="waitlist" aria-labelledby="waitlist-heading" data-waitlist-endpoint="">
+    <button id="close-waitlist" type="button" aria-label="Close">✕</button>
+    <p class="chip">Private preview</p>
+    <h2 id="waitlist-heading">Request access</h2>
+    <p id="waitlist-intro">Leave your email and we will be in touch.</p>
+    <p id="waitlist-note" class="note" hidden>Waitlist opens soon. Requests cannot be sent yet.</p>
+    <form id="waitlist-form" method="post" novalidate>
+      <label for="wl-email">Email</label>
+      <input id="wl-email" name="email" type="email" autocomplete="email" required>
+      <label for="wl-org">Organisation or role <span>(optional)</span></label>
+      <input id="wl-org" name="organisation" autocomplete="organization">
+      <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <button id="waitlist-submit" class="btn ink" type="submit">Request access</button>
+      <p id="waitlist-status" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+</body>
+</html>

@@ -10,8 +10,8 @@
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const narrow=matchMedia('(max-width:760px) and (orientation:portrait), (max-width:690px) and (min-height:510px)');
   const rand=randomStream(1000);
-  const dust=Array.from({length:1600},()=>[rand(),rand(),rand(),rand()]);
-  const colors=['54,123,255','28,209,218','135,89,255','252,147,57'];
+  const dust=Array.from({length:2200},()=>[rand(),rand(),rand(),rand()]);
+  const colors=['255,196,32','108,222,156','255,142,40','255,104,92'];
   const bloom=document.createElement('canvas');
   bloom.width=bloom.height=128;
   const low=bloom.getContext('2d');
@@ -58,15 +58,16 @@
     ctx.clearRect(0,0,width,height);
     const x=width*(.5+.17*Math.sin(p*1.32));
     const y=height*(.42+.05*Math.cos(p*2));
-    glow(x,y,Math.max(width,height)*.65,'12,44,103',.28);
+    glow(x,y,Math.max(width,height)*.65,'58,40,4',.3);
     ctx.globalCompositeOperation='lighter';
     // A sparse volume of motes, with a longer parallax arc near the lens.
-    ctx.fillStyle='#97c0fa';
+    const spore=['#ffd020','#ffd020','#ffe9a0','#87e5a9'];
     for (const [u,v,z,j] of dust) {
-      const size=(.55+1.2*z*z)*Math.min(1,width/850+.32);
-      const px=(u*width+width+(rotation*35+Math.sin(p*2+j*5)*63)*z)%width;
-      const py=(v*height+height*4-(clock*2.8+180*p)*z)%height;
-      ctx.globalAlpha=(.035+.31*j**4)*(.68+.32*Math.sin(clock*.8+j*51));
+      ctx.fillStyle=spore[(j*97|0)%4];
+      const size=(.7+1.5*z*z)*Math.min(1,width/850+.32);
+      const px=(u*width+width+(rotation*35+Math.sin(p*2+j*5)*63+Math.sin(clock*.45+j*40)*18)*z)%width;
+      const py=(v*height+height*4+(clock*(9+16*j)+180*p)*z)%height;
+      ctx.globalAlpha=(.07+.5*j**3)*(.68+.32*Math.sin(clock*.8+j*51));
       ctx.fillRect(px,py,size,size);
     }
     ctx.globalAlpha=1;
@@ -83,7 +84,7 @@
     glow(x,y,r*2.4,rgb,.2);
     if (r<6) {
       glow(x,y,24,rgb,.8);
-      ctx.fillStyle='#edfcff';
+      ctx.fillStyle='#edfff4';
       ctx.beginPath(); ctx.arc(x,y,r,0,TAU); ctx.fill();
       return;
     }
@@ -148,8 +149,8 @@
     ctx.save();
     ctx.translate(x,y);
     ctx.rotate(-.32+Math.sin(clock*.25)*.18);
-    ctx.strokeStyle='#62acff';
-    ctx.fillStyle='#b4deff';
+    ctx.strokeStyle='#ffd862';
+    ctx.fillStyle='#ffecb4';
     for (let i=0;i<11;i++) {
       ctx.beginPath();
       const t=clock*.25+i*2.41;
@@ -163,7 +164,7 @@
       const py=a*Math.cos(t)*Math.sin(angle)+b*Math.sin(t)*Math.cos(angle);
       ctx.globalAlpha=strength*.8;
       glow(px,py,6,colors[0],.76);
-      ctx.fillStyle='#c6eeff';
+      ctx.fillStyle='#fff1c6';
       ctx.beginPath();ctx.arc(px,py,i%3===0?1.5:.85,0,TAU);ctx.fill();
     }
     ctx.restore();
@@ -172,7 +173,7 @@
     if (strength<.01) return;
     ctx.save();
     ctx.lineWidth=.9;
-    ctx.strokeStyle='#8acaff';
+    ctx.strokeStyle='#ffe28a';
     ctx.translate(center.x,center.y);
     for (let i=0;i<10;i++) {
       ctx.globalAlpha=strength*(1-i/10)*.45;
