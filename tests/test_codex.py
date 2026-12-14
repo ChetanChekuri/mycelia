@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from mycelia import cli, codex, sample
 from mycelia.config import Config
-from mycelia.llm import CallCancelled, Completion, ProviderFailure
+from mycelia.llm import Budget, CallCancelled, Completion, ModelClient, ProviderFailure, ProviderTimeout, RunStop
 from mycelia.loop import Harness
 
 
@@ -72,7 +72,7 @@ class CodexTest(unittest.TestCase):
             self.assertNotIn("secret", str(caught.exception))
 
     def test_timeout_and_cancellation_reap_subprocess(self):
-        for error in (CallCancelled, ProviderFailure):
+        for error in (CallCancelled, ProviderTimeout):
             stop = threading.Event()
             with patch("mycelia.codex.subprocess.Popen") as popen:
                 proc = popen.return_value
@@ -83,6 +83,18 @@ class CodexTest(unittest.TestCase):
                     codex.complete([], "model", [], 0, stop)
                 proc.kill.assert_called_once()
                 proc.communicate.assert_called_once_with()
+
+    def test_one_slow_request_is_retried_and_never_stops_the_run(self):
+        cfg = Config.load(provider="codex")
+        client = ModelClient(cfg, Budget(cfg))
+        ok = Completion(text="{}", tokens_in=1, tokens_out=1, model="m")
+        with patch("mycelia.codex.complete", side_effect=[ProviderTimeout("slow"), ok]):
+            self.assertIs(client.complete([{"role": "user", "content": "x"}]), ok)
+        with patch("mycelia.codex.complete", side_effect=ProviderTimeout("slow")) as call:
+            with self.assertRaises(ProviderTimeout) as err:
+                client.complete([{"role": "user", "content": "x"}], retries=1)
+        self.assertEqual(call.call_count, 2)
+        self.assertNotIsInstance(err.exception, RunStop)  # fails the job, not the run
 
     def test_sample_only_accepts_fixed_documents(self):
         for args in (["--demo"], ["--provider", "mock"], ["--allow-code-exec"], ["custom"]):

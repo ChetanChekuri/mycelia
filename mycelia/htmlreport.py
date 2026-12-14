@@ -145,6 +145,8 @@ def source_links(source: str, tool: str = "") -> list[tuple[str, str]]:
 # ---------------------------------------------------------------- rendering
 
 _CSS = """
+.conclusion{border:1px solid var(--line);border-left:4px solid var(--pend);border-radius:8px;padding:2px 16px;margin:18px 0;background:var(--card)}
+.conclusion.supported{border-left-color:var(--ok)}.conclusion.not_supported{border-left-color:var(--bad)}
 :root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
 --link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
 --pend:#555;--pendbg:#ececec;--code:#f1efe9}
@@ -280,6 +282,20 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
             ("jobs cancelled", st["jobs_cancelled"]), ("open questions", st["frontier_open"]),
             ("distinct results", st["distinct_results"]), ("repeats skipped", st["repeats"]),
             ("cycles since new data", st["stalled_cycles"])]) + "</div>")
+    c = getattr(bb, "conclusion", None)
+    if c:
+        from .blackboard import ANSWER_LABELS
+        ans = c.get("answer") if c.get("answer") in ANSWER_LABELS else "unclear"
+        links = lambda ids: ", ".join(f'<a href="#{_e(i)}">{_e(i)}</a>' for i in ids)
+        note = (f'Proposed {_e(ANSWER_LABELS.get(c.get("proposed"), c.get("proposed")))}, '
+                f'downgraded to Unclear: {_e(c.get("reason"))}' if c.get("status") == "downgraded"
+                else _e(c.get("reason") or ""))
+        parts.append(
+            f'<section class="conclusion {_e(ans)}"><h2>Conclusion</h2>'
+            f'<p><b>{_e(ANSWER_LABELS[ans])}.</b> {_e(c.get("statement") or "")}</p>'
+            + (f'<p class="mut">Evidence for: {links(c["for"])}</p>' if c.get("for") else "")
+            + (f'<p class="mut">Evidence against: {links(c["against"])}</p>' if c.get("against") else "")
+            + f'<p class="mut">{note}</p></section>')
     for title, key, arts in groups:
         if not arts and key != "admit":
             continue
