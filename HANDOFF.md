@@ -41,6 +41,7 @@ Checked by a Haiku 5.5 agent, then confirmed by the lead.
 8. #18 feature/trial-records -> feature/research-brief (session 10)
 9. #19 feature/worker-budget -> feature/trial-records (session 12)
 10. #20 feature/approvals-verify -> feature/trial-records (session 11; merges cleanly with #19, 319 tests OK combined)
+11. #21 feature/targeted-followup -> feature/worker-budget (session 12 follow-up; contains #20 merged in, 328 tests OK)
 - #12 site/how-we-test -> main: Testing section, already live at https://mycelia-livid.vercel.app/#testing (user asked to update the site on 2026-12-14).
 After each merge, retarget the next PR's base to main.
 
@@ -77,7 +78,7 @@ After each merge, retarget the next PR's base to main.
 - Approval, label, mechanism and paper records (openFDA, ChEMBL, PubMed) with licence and source version; resolve_drug; paper-trial same_study links; balance(), evidence_status and missing list in the conclusion and reports.
 
 ## Next
-Targeted follow-up (session 12 remainder) on a branch merging #19 and #20, then session 16. Sessions 8, 13, 14, 15, 17 wait on founders.
+Session 16 (local app brief). Sessions 8, 13, 14, 15, 17 wait on founders.
 
 ## Blocked on founders
 - Session 8, 13, 14, 15: need a usage/spending limit for benchmark runs (tracker row F5).
