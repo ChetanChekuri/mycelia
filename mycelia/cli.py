@@ -64,8 +64,8 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     option("--model", help="override the model id for all three roles")
     option("--plan-model", help="use a stronger model for planning only")
     option("--critic-model", help="use a different model for the critic only")
-    option("--effort", choices=("low", "medium", "high", "xhigh", "max", "ultra"),
-           help="ChatGPT reasoning effort (default high)")
+    option("--effort", choices=("auto", "low", "medium", "high", "xhigh", "max", "ultra"),
+           help="reasoning effort: ChatGPT default high; API providers default auto (provider decides)")
     option("--workers", type=int, help="parallel workers (default 6)")
     option("--jobs", type=int, help="jobs planned per cycle")
     option("--steps", type=int, help="max tool calls per job")
@@ -195,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.critic_model:
         overrides["model_crit"] = args.critic_model
     if args.effort:
-        overrides["effort"] = args.effort
+        overrides["effort"] = "" if args.effort == "auto" else args.effort
 
     try:
         cfg = Config.load(provider=args.provider, **overrides)
@@ -419,7 +419,7 @@ class App:
         if snap["queued"]:
             bits.append(f"{len(snap['queued'])} queued")
         bits.append(f"{snap['board']['frontier_open']} open")
-        bits.append("ChatGPT plan" if b["subscription"] else f"${b['spent_usd']:.3f}/${b['budget_usd']:.2f}")
+        bits.append(b.get("plan") or "plan" if b["subscription"] else f"${b['spent_usd']:.3f}/${b['budget_usd']:.2f}")
         return " · ".join(bits)
 
     # ------------------------------------------------------------------ render
@@ -723,22 +723,26 @@ class App:
     def _model_command(self, cmd: str, rest: str) -> None:
         """/model lists choices with the current one marked; /model N|id picks one.
         /model plan|work|critic <id> changes one role. /effort [level] likewise."""
-        from .codex_models import EFFORTS, available
         from .loop import describe_models
+        from .model_catalog import efforts_for, list_models
         t, c, h, cfg = self.t, self.console, self.harness, self.cfg
-        codex = cfg.provider == "codex"
-        models = available() if codex else []
         args = rest.split()
+        need_list = cmd == "effort" and not args or cmd == "model" and (
+            not args or args[0].isdigit() or args[0] in ("plan", "work", "critic") and len(args) > 1 and args[1].isdigit())
+        models, problem = list_models(cfg.provider, cfg.base_url, cfg.api_key) if need_list else ([], "")
         try:
             if cmd == "effort":
-                if not codex:
-                    c.print(t.dim("  Effort applies to ChatGPT (Codex) only."))
+                if not efforts_for(cfg.provider):
+                    c.print(t.dim(f"  {cfg.provider} has no effort setting."))
                     return
                 if not args:
                     cur = next((m for m in models if m["id"] == cfg.model_work), None)
-                    levels = cur["efforts"] if cur else list(EFFORTS)
+                    levels = (cur or {}).get("efforts") or list(efforts_for(cfg.provider))
+                    if cfg.provider != "codex":
+                        levels = ["auto"] + levels
+                    now = cfg.effort or "auto"
                     c.print(t.gold("  Effort  ") + "  ".join(
-                        t.bold(t.white(f"[{e}]")) if e == cfg.effort else t.grey(e) for e in levels))
+                        t.bold(t.white(f"[{e}]")) if e == now else t.grey(e) for e in levels))
                     c.print(t.dim("  /effort <level> to change. Higher is slower and uses more of your plan."))
                     return
                 c.print(t.gold("  ✓ ") + t.white(h.set_model(effort=args[0])))
@@ -750,12 +754,18 @@ class App:
                 c.blank()
                 c.print(t.gold("  Select model") + t.dim("  ·  now: " + describe_models(cfg)))
                 if not models:
-                    c.print(t.dim("  Type /model <model id> to change it."))
+                    c.print(t.dim(f"  {problem or 'No model list.'} Type /model <model id> to change it."))
                     return
-                for n, m in enumerate(models, 1):
+                shown = models if len(models) <= 60 else [
+                    m for m in models if m["id"] == cfg.model_work] + models[:59]
+                for n, m in enumerate(shown, 1):
                     mark = "❯" if m["id"] == cfg.model_work else " "
-                    line = f"  {mark} {n:>2}. {m['name']:<18} {m['id']:<18} {m['note']}".rstrip()
+                    name = m["name"] if m["name"] != m["id"] else ""
+                    line = f"  {mark} {n:>2}. {name:<18} {m['id']:<24} {m.get('note', '')}".rstrip()
                     c.print(t.bold(t.white(line)) if mark == "❯" else t.grey(line))
+                if len(models) > len(shown):
+                    c.print(t.dim(f"  … {len(models) - len(shown)} more. Type /model <id> for any of them."))
+                models = shown
                 c.print(t.dim("  /model <number or id> to switch · /model plan|work|critic <id> for one role"
                               " · /effort <level>"))
                 return
@@ -797,7 +807,7 @@ class App:
         )
         c.print(
             t.dim("    usage        ")
-            + ("ChatGPT plan  " if b["subscription"] else f"${b['spent_usd']:.4f} of ${b['budget_usd']:.2f}  ")
+            + (f"{b.get('plan') or 'plan'}  " if b["subscription"] else f"${b['spent_usd']:.4f} of ${b['budget_usd']:.2f}  ")
             + t.dim(f"{b['calls']} calls, {b['tokens_in']+b['tokens_out']:,} tokens, {b['errors']} errors")
         )
         if s["active"]:
@@ -849,7 +859,7 @@ class App:
         )
         print(
             t.dim("    usage  ")
-            + ("ChatGPT plan" if b["subscription"] else f"${b['spent_usd']:.4f}")
+            + ((b.get("plan") or "plan") if b["subscription"] else f"${b['spent_usd']:.4f}")
             + t.dim(f"  over {b['calls']} model calls")
         )
         if self.harness.stop_reason:

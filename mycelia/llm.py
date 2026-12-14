@@ -21,7 +21,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 
-from .config import Config
+from .config import PLANS, Config
 
 
 class ModelError(RuntimeError):
@@ -117,7 +117,7 @@ class Budget:
 
     def check(self) -> None:
         if self.exhausted:
-            reason = ("local usage threshold reached" if self.cfg.provider == "codex"
+            reason = ("local usage threshold reached" if self.cfg.provider in PLANS
                       else f"budget of ${self.cfg.budget_usd:.2f} spent")
             raise BudgetExhausted(
                 f"{reason} ({self.calls} calls, {self.tokens_in + self.tokens_out:,} tokens)"
@@ -131,7 +131,8 @@ class Budget:
                 "estimated": self.estimated,
                 "tokens_in": self.tokens_in,
                 "tokens_out": self.tokens_out,
-                "subscription": self.cfg.provider == "codex",
+                "subscription": self.cfg.provider in PLANS,
+                "plan": PLANS.get(self.cfg.provider, ""),
                 "sample": self.cfg.sample,
                 "spent_usd": round(self.cfg.price(self.tokens_in, self.tokens_out), 4),
                 "budget_usd": self.cfg.budget_usd,
@@ -247,6 +248,8 @@ class ModelClient:
         self.budget = budget
         self._stop = stop if stop is not None else threading.Event()
         self._mock = _MockBackend(demo=cfg.demo) if cfg.provider == "mock" else None
+        # Models that refused an effort setting; later calls leave it out.
+        self._no_effort: set[str] = set()
 
     # ------------------------------------------------------------------
 
@@ -270,6 +273,18 @@ class ModelClient:
             if self._stop.is_set():
                 raise CallCancelled("run stopped")
             self.budget.check()
+            if self.cfg.provider == "claude":
+                from .claude_code import complete as claude_complete
+                from .codex_models import EFFORT_TIMEOUT
+                effort = self.cfg.effort or ""
+                timeout = max(self.cfg.request_timeout, EFFORT_TIMEOUT.get(effort or "high", 0))
+                try:
+                    comp = claude_complete(messages, model, tools, timeout, self._stop, effort)
+                except ProviderFailure:
+                    self.budget.record_error()
+                    raise
+                self.budget.record(comp.tokens_in, comp.tokens_out)
+                return comp
             if self.cfg.provider == "codex":
                 from .codex import complete
                 try:
@@ -287,11 +302,12 @@ class ModelClient:
                 self.budget.record(comp.tokens_in, comp.tokens_out)
                 return comp
             retry_after = 0
+            effort = "" if model in self._no_effort else (self.cfg.effort or "")
             try:
                 if self.cfg.provider == "anthropic":
-                    comp = self._anthropic(messages, model, tools, max_tokens, temperature)
+                    comp = self._anthropic(messages, model, tools, max_tokens, temperature, effort)
                 else:
-                    comp = self._openai(messages, model, tools, max_tokens, temperature)
+                    comp = self._openai(messages, model, tools, max_tokens, temperature, effort)
                 if not comp.tokens_in and not comp.tokens_out:
                     # Some endpoints omit usage. Counting the call as free would let
                     # --budget be overrun silently, so estimate ~4 characters a token.
@@ -309,6 +325,10 @@ class ModelClient:
                 exc.close()
                 self.budget.record_error()
                 last = f"provider returned HTTP {exc.code}"
+                if exc.code == 400 and effort:
+                    # This model has no effort setting. Retry at once without it.
+                    self._no_effort.add(model)
+                    continue
                 if exc.code in (401, 403):
                     raise ProviderFailure(f"{last}. Check the configured key and model access.") from None
                 if 400 <= exc.code < 500 and exc.code not in (408, 409, 425, 429):
@@ -337,13 +357,18 @@ class ModelClient:
         with urllib.request.urlopen(req, timeout=self.cfg.request_timeout) as resp:
             return json.loads(resp.read().decode("utf-8", "replace"))
 
-    def _openai(self, messages, model, tools, max_tokens, temperature) -> Completion:
+    def _openai(self, messages, model, tools, max_tokens, temperature, effort="") -> Completion:
         payload: dict = {
             "model": model,
             "messages": messages,
             "max_tokens": max_tokens,
             "temperature": temperature,
         }
+        if effort:
+            if self.cfg.provider == "openrouter":
+                payload["reasoning"] = {"effort": effort}
+            else:
+                payload["reasoning_effort"] = effort
         if tools and self.cfg.native_tools:
             payload["tools"] = [
                 {"type": "function", "function": t} for t in tools
@@ -378,15 +403,17 @@ class ModelClient:
             raw=data,
         )
 
-    def _anthropic(self, messages, model, tools, max_tokens, temperature) -> Completion:
+    def _anthropic(self, messages, model, tools, max_tokens, temperature, effort="") -> Completion:
         system_parts = [m["content"] for m in messages if m.get("role") == "system"]
         convo = [m for m in messages if m.get("role") != "system"]
+        # Current Claude models reject temperature, so it is not sent.
         payload: dict = {
             "model": model,
             "messages": convo or [{"role": "user", "content": "continue"}],
             "max_tokens": max_tokens,
-            "temperature": temperature,
         }
+        if effort:
+            payload["output_config"] = {"effort": effort}
         if system_parts:
             payload["system"] = "\n\n".join(system_parts)
         if tools and self.cfg.native_tools:

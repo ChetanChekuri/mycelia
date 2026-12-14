@@ -23,7 +23,7 @@ from pathlib import Path
 from . import resume as resume_mod
 from .agents import Critic, Inducer, Job, Orchestrator, Worker, advance_job_ids
 from .blackboard import Blackboard
-from .config import Config
+from .config import PLANS, Config
 from .demo import demo_registry
 from .llm import Budget, CallCancelled, ModelClient, ProviderFailure, RunStop
 from .steering import SteeringQueue
@@ -51,7 +51,7 @@ def describe_models(cfg) -> str:
         names = cfg.model_work
     else:
         names = f"plan {cfg.model_plan} · work {cfg.model_work} · critic {cfg.model_crit}"
-    return names + (f" · {cfg.effort} effort" if cfg.provider == "codex" else "")
+    return names + (f" · {cfg.effort} effort" if cfg.effort else "")
 
 class Harness:
     def __init__(
@@ -183,8 +183,16 @@ class Harness:
             raise ValueError("role must be all, plan, work or critic")
         if model and (len(model) > 80 or not all(ch.isalnum() or ch in "._-:/" for ch in model)):
             raise ValueError(f"not a model id: {model!r}")
+        if effort in ("auto", "default"):
+            effort = None
+            clear_effort = cfg.provider != "codex"
+        else:
+            clear_effort = False
         if effort and cfg.provider != "codex":
-            raise ValueError("effort applies to ChatGPT (Codex) only")
+            from .model_catalog import check_effort
+            problem = check_effort(cfg.provider, effort)
+            if problem:
+                raise ValueError(problem)
         fields = {"all": ("model_plan", "model_work", "model_crit"), "plan": ("model_plan",),
                   "work": ("model_work",), "critic": ("model_crit",)}[role]
         new_effort = effort or cfg.effort
@@ -203,8 +211,10 @@ class Harness:
                 setattr(cfg, f, model)
         if effort:
             cfg.effort = effort
+        elif clear_effort:
+            cfg.effort = ""
         state = {"model_plan": cfg.model_plan, "model_work": cfg.model_work,
-                 "model_crit": cfg.model_crit, "effort": cfg.effort if cfg.provider == "codex" else ""}
+                 "model_crit": cfg.model_crit, "effort": cfg.effort}
         try:
             self.bb.write_event("model_change", state)
         except Exception:  # noqa: BLE001
@@ -306,9 +316,13 @@ class Harness:
                 from .codex import check_login
                 self._phase = "connecting"
                 check_login()
+            if self.cfg.provider == "claude":
+                from .claude_code import check_login as claude_login
+                self._phase = "connecting"
+                claude_login()
             if self.replayed and self.bb.frontier:
                 st = self.replayed
-                usage = ("ChatGPT plan" if self.cfg.provider == "codex"
+                usage = (PLANS[self.cfg.provider] if self.cfg.provider in PLANS
                          else f"${self.budget.spent:.4f} already spent")
                 self._emit("boot", f"resumed at cycle {st.cycle} · {self.bb.open_count()} open questions · {usage}")
                 for w in st.warnings:
@@ -392,7 +406,7 @@ class Harness:
             self.bb.stalled_cycles = 0 if fresh else self.bb.stalled_cycles + 1
         self.bb.write_event("cycle_end", {"cycle": cyc, "admitted": admitted, "new_results": fresh,
                                           "board": self.bb.stats(), "budget": self.budget.snapshot()})
-        total = (f"{self.budget.calls} model calls" if self.cfg.provider == "codex"
+        total = (f"{self.budget.calls} model calls" if self.cfg.provider in PLANS
                  else f"${self.budget.spent:.4f} total")
         self._emit(
             "cycle_done",
@@ -436,7 +450,7 @@ class Harness:
 
         # 2. plan
         budget_note = (
-            "Using a ChatGPT plan. Keep jobs concise." if self.cfg.provider == "codex" else
+            f"Using a {PLANS[self.cfg.provider]}. Keep jobs concise." if self.cfg.provider in PLANS else
             f"You have ${self.budget.remaining:.2f} of ${self.cfg.budget_usd:.2f} left. "
             f"Keep jobs tight."
         )

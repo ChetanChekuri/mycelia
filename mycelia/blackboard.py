@@ -422,7 +422,8 @@ class Blackboard:
         adm = self.admitted()
         cands = self.candidates()
         st = self.stats()
-        costs = ("ChatGPT plan" if provider == "codex" else
+        from .config import PLANS
+        costs = (PLANS[provider] if provider in PLANS else
                  f"Estimated spend ${budget['spent_usd']:.4f}" if budget else "")
         state_label = "Run status" if reason in ("snapshot", "in progress") else "Stop reason"
         lines = [

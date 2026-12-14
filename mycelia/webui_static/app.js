@@ -75,126 +75,203 @@
   const note = (t) => line("s", t);
   let lastToolJob = null;
 
-  const NICE = { codex: "ChatGPT (Codex)", mock: "Mock model", ollama: "Ollama (local)" };
+  const NICE = { codex: "ChatGPT (Codex)", claude: "Claude (your plan)", anthropic: "Anthropic API", openai: "OpenAI API", openrouter: "OpenRouter", deepseek: "DeepSeek", mock: "Mock model", ollama: "Ollama (local)" };
   const nice = (p) => NICE[p] || p[0].toUpperCase() + p.slice(1);
-  // ChatGPT model and effort chosen in the picker. Remembered on this device.
-  let CODEX = null;
-  const choice = { model: "", effort: "" };
-  try { Object.assign(choice, JSON.parse(localStorage.getItem("mycelia-model") || "{}")); } catch (_) {}
-  const saveChoice = () => { try { localStorage.setItem("mycelia-model", JSON.stringify(choice)); } catch (_) {} };
-  const modelName = (id) => ((CODEX && CODEX.models.find((m) => m.id === id)) || { name: id }).name;
-  const effortsFor = (id) => ((CODEX && CODEX.models.find((m) => m.id === id)) || { efforts: ["low", "medium", "high", "xhigh", "max", "ultra"] }).efforts;
+  // Model and effort chosen in the picker, per provider. Remembered on this device.
+  let PROVIDERS = [];
+  const MODELS = {};             // provider -> { models, problem, loading }
+  let choices = {};
+  try { choices = JSON.parse(localStorage.getItem("mycelia-models") || "{}") || {}; } catch (_) { choices = {}; }
+  try {                          // carry over the earlier ChatGPT-only choice
+    const old = JSON.parse(localStorage.getItem("mycelia-model") || "null");
+    if (old && old.model && !choices.codex) choices.codex = old;
+  } catch (_) {}
+  const saveChoice = () => { try { localStorage.setItem("mycelia-models", JSON.stringify(choices)); } catch (_) {} };
+  const prov = (p) => PROVIDERS.find((x) => x.name === p) || { name: p, efforts: [], default_model: "" };
+  const choiceFor = (p) => (choices[p] = choices[p] || { model: prov(p).default_model || "", effort: p === "codex" ? (prov(p).default_effort || "high") : "" });
+  const modelInfo = (p, id) => ((MODELS[p] && MODELS[p].models) || []).find((m) => m.id === id);
+  const modelName = (p, id) => (modelInfo(p, id) || { name: id }).name || id;
+  // Effort levels a model takes. "" (auto) lets an API provider decide; ChatGPT always has one.
+  const effortsFor = (p, id) => {
+    const m = modelInfo(p, id);
+    const levels = (m && m.efforts && m.efforts.length ? m.efforts : prov(p).efforts) || [];
+    return p === "codex" || !levels.length ? levels : ["", ...levels];
+  };
+  const effortName = (e) => e || "auto";
   function modelLabel(p) {
-    if (p !== "codex") return nice(p);
-    return `ChatGPT · ${modelName(choice.model)} · ${choice.effort} effort`;
+    if (p === "mock") return nice(p);
+    const c = choiceFor(p);
+    return `${nice(p)} · ${modelName(p, c.model)}` + (c.effort ? ` · ${c.effort} effort` : "");
   }
   function showModel() {
     const p = $("provider").value || "mock";
     $("welcome-model").textContent = REPLAY ? "Recorded run · ChatGPT" : `Model: ${modelLabel(p)} · /model to change`;
-    if (!live) $("prompt-tag").textContent = REPLAY ? "replay" : (p === "codex" ? modelName(choice.model) : nice(p));
-    $("model-btn").textContent = p === "codex" ? `${modelName(choice.model)} · ${choice.effort}` : "Model";
+    if (!live) $("prompt-tag").textContent = REPLAY ? "replay" : (p === "mock" ? nice(p) : modelName(p, choiceFor(p).model));
+    const c = choiceFor(p);
+    $("model-btn").textContent = p === "mock" ? "Model" : `${modelName(p, c.model)}` + (c.effort ? ` · ${c.effort}` : "");
     $("model-btn").hidden = REPLAY;
+  }
+  async function loadModels(p) {
+    if (MODELS[p] && (MODELS[p].models.length || MODELS[p].loading)) return;
+    MODELS[p] = { models: [], problem: "", loading: true };
+    try {
+      const r = await api(`/api/models?provider=${encodeURIComponent(p)}`);
+      MODELS[p] = { models: r.models || [], problem: r.problem || "", loading: false };
+    } catch (e) { MODELS[p] = { models: [], problem: e.message, loading: false }; }
+    if (picker) renderPicker();
+    showModel();
   }
 
   // ------------------------------------------------------------ /model picker
-  // Like Claude Code: a list with the current choice ticked. ↑ ↓ move,
-  // ← → change effort, Enter chooses, Esc closes. Rows are also clickable.
+  // Like Claude Code: a list with the current choice ticked. Type to filter,
+  // ↑ ↓ move, ← → change effort, Enter chooses, Esc closes. Rows are clickable.
   let picker = null;
+  const PER_PROVIDER = 12;
+  function readyProviders() {
+    return [...$("provider").options].filter((o) => !o.disabled).map((o) => o.value);
+  }
   function pickerRows() {
-    const rows = [];
-    if (CODEX && $("provider").querySelector('option[value="codex"]:not([disabled])'))
-      for (const m of CODEX.models) rows.push({ provider: "codex", model: m.id, title: m.name, sub: m.note ? `${m.id} · ${m.note}` : m.id, about: m.about });
-    for (const o of $("provider").options)
-      if (o.value !== "codex" && !o.disabled) rows.push({ provider: o.value, model: "", title: nice(o.value), sub: o.value === "mock" ? "simulated, no account" : "" });
+    const rows = [], filter = picker ? picker.filter.toLowerCase() : "";
+    for (const p of readyProviders()) {
+      const info = MODELS[p] || { models: [], problem: "", loading: true };
+      let list = info.models.map((m) => ({ provider: p, model: m.id, title: m.name || m.id,
+        sub: [m.name && m.name !== m.id ? m.id : "", m.note || ""].filter(Boolean).join(" · "), about: m.about || "" }));
+      const cur = choiceFor(p).model;
+      if (cur && !list.some((r) => r.model === cur)) list.unshift({ provider: p, model: cur, title: cur, sub: "typed id" });
+      if (filter) list = list.filter((r) => `${p} ${nice(p)} ${r.model} ${r.title}`.toLowerCase().includes(filter));
+      let more = 0;
+      if (!filter && list.length > PER_PROVIDER) {
+        const keep = list.slice(0, PER_PROVIDER);
+        const mine = list.find((r) => r.model === cur);
+        if (mine && !keep.includes(mine)) keep[PER_PROVIDER - 1] = mine;
+        more = list.length - keep.length; list = keep;
+      }
+      if (!list.length && filter) continue;
+      rows.push({ header: true, title: nice(p),
+        sub: info.loading ? "loading models…" : info.problem ? `${info.problem} · type /model <id>` : more ? `${more} more · type to filter` : "" });
+      rows.push(...list);
+    }
     return rows;
   }
+  const selectable = () => picker.rows.map((r, i) => (r.header ? -1 : i)).filter((i) => i >= 0);
   function closePicker() { if (picker) { picker.el.remove(); picker = null; } }
   function openPicker() {
     if (REPLAY) return note("The preview replays a recorded run. Install Mycelia to choose a model.");
     closePicker();
-    const rows = pickerRows();
-    if (!rows.length) return note("No model is ready. Set one up first.");
-    const cur = $("provider").value;
-    let at = Math.max(0, rows.findIndex((r) => r.provider === cur && (cur !== "codex" || r.model === choice.model)));
+    for (const p of readyProviders()) loadModels(p);
     const el = document.createElement("div");
     el.className = "picker"; el.setAttribute("role", "listbox"); el.setAttribute("aria-label", "Select model");
-    picker = { el, rows, at, effort: choice.effort };
-    renderPicker();
+    picker = { el, rows: [], at: -1, effort: null, filter: "" };
+    renderPicker(true);
     if (THEME === "serious") { $("log").append(el); $("prompt-text").focus(); }
     else { $("ask").after(el); el.tabIndex = -1; el.focus(); }
     el.scrollIntoView({ block: "nearest" });
   }
-  function renderPicker() {
-    const { el, rows, at } = picker;
+  function renderPicker(first) {
+    const { el } = picker;
+    const prevRow = picker.rows[picker.at];
+    picker.rows = pickerRows();
+    const sel = selectable();
+    if (first || !prevRow) {
+      const p = $("provider").value, cur = choiceFor(p).model;
+      picker.at = picker.rows.findIndex((r) => !r.header && r.provider === p && r.model === cur);
+    } else {
+      picker.at = picker.rows.findIndex((r) => !r.header && r.provider === prevRow.provider && r.model === prevRow.model);
+    }
+    if (picker.at < 0) picker.at = sel.length ? sel[0] : -1;
     el.textContent = "";
     const h = document.createElement("div"); h.className = "picker-head";
-    h.textContent = live ? "Select model · applies from the next model call" : "Select model";
+    h.textContent = (live ? "Select model · applies from the next model call" : "Select model") + (picker.filter ? `  ·  filter: ${picker.filter}` : "");
     el.append(h);
-    rows.forEach((r, i) => {
+    let n = 0;
+    picker.rows.forEach((r, i) => {
       const row = document.createElement("div");
-      const current = r.provider === $("provider").value && (r.provider !== "codex" || r.model === choice.model);
-      row.className = "picker-row" + (i === at ? " on" : "");
-      row.setAttribute("role", "option"); row.setAttribute("aria-selected", String(i === at));
-      const n = document.createElement("span"); n.className = "n"; n.textContent = `${i === at ? "❯" : " "} ${i + 1}.`;
+      if (r.header) {
+        row.className = "picker-group";
+        row.textContent = r.title;
+        if (r.sub) { const s = document.createElement("span"); s.className = "sub"; s.textContent = `  ${r.sub}`; row.append(s); }
+        el.append(row); return;
+      }
+      n++;
+      const current = r.provider === $("provider").value && r.model === choiceFor(r.provider).model;
+      row.className = "picker-row" + (i === picker.at ? " on" : "");
+      row.setAttribute("role", "option"); row.setAttribute("aria-selected", String(i === picker.at));
+      if (r.about) row.title = r.about;
+      const num = document.createElement("span"); num.className = "n"; num.textContent = `${i === picker.at ? "❯" : " "} ${n}.`;
       const t = document.createElement("span"); t.className = "t"; t.textContent = r.title;
       const sub = document.createElement("span"); sub.className = "sub"; sub.textContent = r.sub;
-      if (r.about) row.title = r.about;
       const tick = document.createElement("span"); tick.className = "tick"; tick.textContent = current ? "✓" : "";
-      row.append(n, t, sub, tick);
+      row.append(num, t, sub, tick);
       row.addEventListener("click", () => { picker.at = i; choosePicker(); });
       el.append(row);
     });
-    const r = rows[at];
     const foot = document.createElement("div"); foot.className = "picker-foot";
-    if (r.provider === "codex") {
-      const levels = effortsFor(r.model);
-      if (!levels.includes(picker.effort)) picker.effort = levels.includes("high") ? "high" : levels[0];
+    const r = picker.rows[picker.at];
+    const levels = r ? effortsFor(r.provider, r.model) : [];
+    if (r && levels.length) {
+      if (picker.effort === null || picker.effortFor !== r.provider + r.model) {
+        const mine = choiceFor(r.provider).effort;
+        picker.effort = levels.includes(mine) ? mine : levels.includes("high") && r.provider === "codex" ? "high" : levels[0];
+        picker.effortFor = r.provider + r.model;
+      }
       const lab = document.createElement("span"); lab.textContent = "Effort ";
       foot.append(lab);
       levels.forEach((lv) => {
         const b = document.createElement("button"); b.type = "button";
-        b.className = "effort" + (lv === picker.effort ? " on" : ""); b.textContent = lv;
+        b.className = "effort" + (lv === picker.effort ? " on" : ""); b.textContent = effortName(lv);
         b.addEventListener("click", () => { picker.effort = lv; renderPicker(); });
         foot.append(b);
       });
-      const k = document.createElement("span"); k.className = "keys"; k.textContent = "← → effort · ↑ ↓ model · Enter choose · Esc close";
-      foot.append(k);
-    } else {
-      foot.textContent = "↑ ↓ choose · Enter confirm · Esc close";
     }
+    const k = document.createElement("span"); k.className = "keys";
+    k.textContent = (levels.length ? "← → effort · " : "") + "↑ ↓ model · type to filter · Enter choose · Esc close";
+    foot.append(k);
     el.append(foot);
   }
   async function choosePicker() {
-    const r = picker.rows[picker.at], effort = picker.effort;
+    const r = picker.rows[picker.at];
+    if (!r || r.header) return;
+    const effort = effortsFor(r.provider, r.model).length ? picker.effort : "";
     closePicker();
-    await applyModel(r.provider, r.model, r.provider === "codex" ? effort : "");
+    $("prompt-text").value = "";
+    await applyModel(r.provider, r.model, effort);
   }
   async function applyModel(provider, model, effort) {
+    const c = choiceFor(provider);
     if (live) {
-      if (provider !== $("provider").value) return note("Stop the run to switch provider. You can change ChatGPT model and effort while it runs.");
+      if (provider !== $("provider").value) return note("Stop the run to switch provider. Model and effort can change while it runs.");
       try {
-        if (model && model !== choice.model) note((await api("/api/control", { action: "model", text: model })).message);
-        if (effort && effort !== choice.effort) note((await api("/api/control", { action: "effort", text: effort })).message);
+        if (model && model !== c.model) note((await api("/api/control", { action: "model", text: model })).message);
+        if (effort !== undefined && effort !== c.effort) note((await api("/api/control", { action: "effort", text: effort || "auto" })).message);
       } catch (e) { return note(e.message); }
     }
     $("provider").value = provider;
-    if (provider === "codex") { if (model) choice.model = model; if (effort) choice.effort = effort; saveChoice(); }
+    if (model) c.model = model;
+    if (effort !== undefined) c.effort = effort || "";
+    saveChoice();
     showModel();
     if (!live) note(`Model set to ${modelLabel(provider)}.`);
   }
   document.addEventListener("keydown", (e) => {
     if (!picker) return;
-    const n = picker.rows.length, r = picker.rows[picker.at];
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { picker.at = (picker.at + (e.key === "ArrowDown" ? 1 : n - 1)) % n; renderPicker(); }
-    else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && r.provider === "codex") {
-      const lv = effortsFor(r.model), i = lv.indexOf(picker.effort);
+    const sel = selectable(), r = picker.rows[picker.at];
+    const pos = sel.indexOf(picker.at);
+    if ((e.key === "ArrowDown" || e.key === "ArrowUp") && sel.length) {
+      picker.at = sel[(pos + (e.key === "ArrowDown" ? 1 : sel.length - 1)) % sel.length]; picker.effort = null; renderPicker();
+    } else if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && r && effortsFor(r.provider, r.model).length) {
+      const lv = effortsFor(r.provider, r.model), i = lv.indexOf(picker.effort);
       picker.effort = lv[Math.max(0, Math.min(lv.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)))]; renderPicker();
-    }
-    else if (e.key === "Enter" && !(e.target.value || "").trim()) { choosePicker(); }
+    } else if (e.key === "Enter" && !(e.target.value || "").trim().startsWith("/")) { choosePicker(); }
     else if (e.key === "Escape") { closePicker(); }
     else return;
     e.preventDefault(); e.stopPropagation();
   }, true);
+  $("prompt-text").addEventListener("input", (e) => {
+    if (!picker) return;
+    const v = e.target.value;
+    if (v.startsWith("/")) return;
+    picker.filter = v.trim(); picker.effort = null; renderPicker();
+  });
   $("welcome-model").addEventListener("click", () => openPicker());
   $("model-btn").addEventListener("click", () => (picker ? closePicker() : openPicker()));
 
@@ -222,24 +299,27 @@
       case "sample": if (REPLAY) return note("The preview replays a recorded run. Press Enter to play it."); return start({ mode: "sample" });
       case "model": {
         if (!arg) return openPicker();
-        const rows = pickerRows();
-        const want = arg.toLowerCase();
-        const row = /^\d+$/.test(want) ? rows[+want - 1]
-          : rows.find((r) => r.model.toLowerCase() === want || r.title.toLowerCase() === want || (!r.model && r.provider === want))
-            || (want === "codex" || want === "chatgpt" ? rows.find((r) => r.provider === "codex") : null);
-        if (!row) {
-          const opt = [...$("provider").options].find((o) => o.value === want);
-          if (opt && opt.disabled) return note(`${nice(opt.value)} needs setup first: ${opt.textContent.split(" · ")[1]}.`);
-          return note(`Unknown model ${arg}. Type /model to see the list.`);
+        const want = arg.toLowerCase().replace(/^chatgpt$/, "codex");
+        const opt = [...$("provider").options].find((o) => o.value === want);
+        if (opt) {                                   // /model anthropic: switch provider
+          if (opt.disabled) return note(`${nice(opt.value)} needs setup first: ${opt.textContent.split(" · ")[1]}.`);
+          return applyModel(want, choiceFor(want).model, undefined);
         }
-        return applyModel(row.provider, row.model || (row.provider === "codex" ? choice.model : ""), row.provider === "codex" ? choice.effort : "");
+        const p = $("provider").value;
+        const rows = (MODELS[p] && MODELS[p].models) || [];
+        const hit = /^\d+$/.test(want) ? rows[+want - 1] : rows.find((m) => m.id.toLowerCase() === want || (m.name || "").toLowerCase() === want);
+        if (/^\d+$/.test(want) && !hit) return note("Type /model to see the numbered list.");
+        if (!hit && !/^[\w.:\/-]{1,80}$/.test(arg)) return note(`Not a model id: ${arg}`);
+        return applyModel(p, hit ? hit.id : arg, undefined);
       }
       case "effort": {
-        if ($("provider").value !== "codex") return note("Effort applies to ChatGPT only. Choose it with /model.");
-        const levels = effortsFor(choice.model);
-        if (!arg) return note(`Effort: ${choice.effort}. Options: ${levels.join(", ")}. Higher is slower and uses more of your plan.`);
-        if (!levels.includes(arg.toLowerCase())) return note(`${modelName(choice.model)} supports ${levels.join(", ")}.`);
-        return applyModel("codex", choice.model, arg.toLowerCase());
+        const p = $("provider").value, c = choiceFor(p);
+        const levels = effortsFor(p, c.model);
+        if (!levels.length) return note(`${nice(p)} has no effort setting.`);
+        if (!arg) return note(`Effort: ${effortName(c.effort)}. Options: ${levels.map(effortName).join(", ")}. Higher is slower and costs more.`);
+        const lv = arg.toLowerCase() === "auto" ? "" : arg.toLowerCase();
+        if (!levels.includes(lv)) return note(`${modelName(p, c.model)} supports ${levels.map(effortName).join(", ")}.`);
+        return applyModel(p, c.model, lv);
       }
       case "pause": case "resume": case "stop":
         if (!live) return note("No run in progress.");
@@ -283,18 +363,20 @@
     for (const p of s.providers) {
       const o = document.createElement("option");
       o.value = p.name;
-      const nice = { codex: "ChatGPT (Codex)", mock: "Mock model", ollama: "Ollama (local)" }[p.name] || p.name[0].toUpperCase() + p.name.slice(1);
+      const nice = { codex: "ChatGPT (Codex)", claude: "Claude (your plan)", anthropic: "Anthropic API", openai: "OpenAI API", openrouter: "OpenRouter", deepseek: "DeepSeek", mock: "Mock model", ollama: "Ollama (local)" }[p.name] || p.name[0].toUpperCase() + p.name.slice(1);
       o.textContent = p.ready ? nice : `${nice} · ${p.needs}`;
       o.disabled = !p.ready;
       sel.append(o);
       if (p.ready && !pick && p.name !== "mock" && p.name !== "ollama") pick = p.name;
     }
     sel.value = pick || "mock";
-    CODEX = s.providers.find((p) => p.name === "codex") || null;
-    if (CODEX) {
-      CODEX.models = CODEX.models || [];
-      if (!CODEX.models.some((m) => m.id === choice.model)) choice.model = CODEX.default_model;
-      if (!effortsFor(choice.model).includes(choice.effort)) choice.effort = CODEX.default_effort;
+    PROVIDERS = s.providers;
+    const cx = prov("codex");
+    if (cx.models) {
+      MODELS.codex = { models: cx.models, problem: cx.models.length ? "" : "no model list yet", loading: false };
+      const c = choiceFor("codex");
+      if (cx.models.length && !cx.models.some((m) => m.id === c.model)) c.model = cx.default_model;
+      if (!effortsFor("codex", c.model).includes(c.effort)) c.effort = cx.default_effort || "high";
     }
     sel.onchange = showModel;
     showModel();
@@ -317,7 +399,10 @@
   }
 
   async function start(body) {
-    if (body.mode === "live" && body.provider === "codex") Object.assign(body, { model: choice.model, effort: choice.effort });
+    if (body.mode === "live" && body.provider !== "mock") {
+      const c = choiceFor(body.provider);
+      Object.assign(body, { model: c.model, effort: c.effort || "auto" });
+    }
     closePicker();
     $("start-err").textContent = "";
     $("go").disabled = true;
@@ -610,7 +695,7 @@
       const max = s && s.max_cycles;
       frac = max ? Math.min(1, ((s.cycle || 0) - (s.running ? 0.5 : 0)) / max) : 0;
       big = String(b ? b.calls : 0); title = "Model calls";
-      note = "on your ChatGPT plan";
+      note = `on your ${(b && b.plan) || "ChatGPT plan"}`;
     } else {
       frac = b.budget_usd ? Math.min(1, b.spent_usd / b.budget_usd) : 0;
       big = "$" + (b.spent_usd || 0).toFixed(b.spent_usd < 1 ? 3 : 2); title = "Spend";

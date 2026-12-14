@@ -254,3 +254,7 @@ html[data-theme=serious]{--mono-ui:ui-monospace,"SF Mono",Menlo,Consolas,monospa
 [data-theme=serious] .picker-foot{border-top-color:#3a3424}
 [data-theme=serious] .picker-foot .effort{border-color:#4a4636}
 [data-theme=serious] .picker-foot .effort.on{background:var(--sun);color:#0b0c09;border-color:var(--sun)}
+.picker-group{font-weight:700;margin:8px 0 2px;padding:0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.picker-group .sub{font-weight:400;text-transform:none;letter-spacing:0;color:var(--mute)}
+[data-theme=serious] .picker-group{color:var(--sun)}
+.picker{max-height:62vh;overflow:auto}

@@ -276,7 +276,8 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
     if budget:
         if budget.get("sample"):
             parts.append('<div class="banner" role="note">Synthetic records for demonstration only.</div>')
-        usage = ("ChatGPT plan" if provider == "codex" else
+        from .config import PLANS
+        usage = (PLANS[provider] if provider in PLANS else
                  f'estimated spend <b>${budget["spent_usd"]:.4f}</b>')
         parts.append(f'<p>Provider <b>{_e(provider)}</b> · {usage} · '
                      f'model calls <b>{_e(budget["calls"])}</b> · {_e(state_label)}: <b>{_e(reason)}</b></p>')

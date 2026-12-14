@@ -24,7 +24,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from .config import PRESETS, Config, _load_dotenv
+from .config import PLANS, PRESETS, Config, _load_dotenv
 from .loop import Event, Harness
 
 STATIC = Path(__file__).with_name("webui_static")
@@ -46,25 +46,81 @@ def _job(job) -> dict | None:
     return {"id": job.id, "role": job.role, "objective": job.objective}
 
 
+_CODEX_LOGIN: list = [0.0, False]
+
+
+def _codex_signed_in() -> bool:
+    """True when Codex is installed and signed in with ChatGPT. Checked once a minute."""
+    import time
+    if time.monotonic() - _CODEX_LOGIN[0] > 60:
+        try:
+            from .codex import check_login
+            check_login()
+            ok = True
+        except Exception:  # noqa: BLE001
+            ok = False
+        _CODEX_LOGIN[:] = [time.monotonic(), ok]
+    return _CODEX_LOGIN[1]
+
+
+_CLAUDE_LOGIN: list = [0.0, False]
+
+
+def _claude_signed_in() -> bool:
+    """True when Claude Code is installed and signed in with a Claude account. Checked once a minute."""
+    import time
+    if time.monotonic() - _CLAUDE_LOGIN[0] > 60:
+        try:
+            from .claude_code import check_login
+            check_login()
+            ok = True
+        except Exception:  # noqa: BLE001
+            ok = False
+        _CLAUDE_LOGIN[:] = [time.monotonic(), ok]
+    return _CLAUDE_LOGIN[1]
+
+
+def provider_key(name: str) -> tuple[str, str]:
+    """(base_url, api_key) for a provider, read the same way as Config.load."""
+    preset = PRESETS[name]
+    key = (os.environ.get("MYCELIA_API_KEY") or os.environ.get(preset["key_env"], "")) if preset["key_env"] else ""
+    return os.environ.get("MYCELIA_BASE_URL") or preset["base_url"], key
+
+
 def providers() -> list[dict]:
     """Which providers can start without further setup (keys are never returned)."""
+    from .model_catalog import efforts_for
     out = []
     for name, preset in PRESETS.items():
         if name == "codex":
-            ready, need = shutil.which("codex") is not None, "install Codex and run codex login"
+            if shutil.which("codex") is None:
+                ready, need = False, "install Codex: npm install -g @openai/codex"
+            else:
+                ready, need = _codex_signed_in(), "sign in: codex login"
+        elif name == "claude":
+            from .claude_code import installed
+            if not installed():
+                ready, need = False, "install Claude Code, then run claude auth login"
+            else:
+                ready, need = _claude_signed_in(), "sign in: claude auth login"
         elif name in ("mock", "ollama"):
             ready, need = True, ""
         else:
             key = preset["key_env"]
             ready = bool(os.environ.get("MYCELIA_API_KEY") or os.environ.get(key))
             need = f"set {key}"
-        row = {"name": name, "ready": ready, "needs": "" if ready else need}
+        row = {"name": name, "ready": ready, "needs": "" if ready else need,
+               "default_model": preset["model"] if name in PLANS else os.environ.get("MYCELIA_MODEL") or preset["model"],
+               "efforts": list(efforts_for(name))}
+        if name == "claude":
+            from .model_catalog import list_models
+            row.update(models=list_models("claude")[0], default_effort="")
         if name == "codex":
             from .codex_models import DEFAULT_EFFORT, DEFAULT_MODEL, available
             row.update(models=available(),
                        default_model=DEFAULT_MODEL, default_effort=DEFAULT_EFFORT)
         out.append(row)
-    order = ["codex", "deepseek", "openai", "anthropic", "groq", "together", "openrouter", "ollama", "mock"]
+    order = ["codex", "claude", "deepseek", "openai", "anthropic", "groq", "together", "openrouter", "ollama", "mock"]
     return sorted(out, key=lambda p: order.index(p["name"]) if p["name"] in order else 99)
 
 
@@ -96,7 +152,7 @@ class RunSession:
             if not all(ch.isalnum() or ch in "._-:/" for ch in model):
                 raise ValueError("not a model id")
             overrides.update(model_plan=model, model_work=model, model_crit=model)
-        if effort and mode == "live" and provider == "codex":
+        if effort and effort != "auto" and mode == "live" and provider != "mock":
             overrides["effort"] = effort
         if budget is not None:
             overrides["budget_usd"] = budget
@@ -161,7 +217,7 @@ class RunSession:
             "run": h.run_dir.name, "goal": h.goal, "mode": self.mode,
             "provider": h.cfg.provider, "events": events, "next": nxt,
             "model": {"plan": h.cfg.model_plan, "work": h.cfg.model_work, "critic": h.cfg.model_crit,
-                      "effort": h.cfg.effort if h.cfg.provider == "codex" else ""},
+                      "effort": h.cfg.effort},
             "state": {
                 "cycle": snap["cycle"], "max_cycles": h.cfg.max_cycles, "phase": snap["phase"],
                 # Keep the page polling until it has every event.
@@ -334,6 +390,14 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(s.poll(since))
         if path == "/api/findings":
             return self._json({"findings": s.findings()})
+        if path == "/api/models":
+            from .model_catalog import list_models
+            name = (q.get("provider", [""])[0] or "").lower()
+            if name not in PRESETS:
+                return self._error(400, "unknown provider")
+            base, key = provider_key(name)
+            models, problem = list_models(name, base, key)
+            return self._json({"provider": name, "models": models[:2000], "problem": problem})
         return self._error(404, "not found")
 
     def do_HEAD(self) -> None:
