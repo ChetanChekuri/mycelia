@@ -376,3 +376,10 @@ html[data-theme=serious]{--mono-ui:ui-monospace,"SF Mono",Menlo,Consolas,monospa
   .b-answer,.b-tag{color:#000!important}
   .brief h3{break-after:avoid}
 }
+
+/* small screens: header controls wrap, wide evidence tables scroll inside their box */
+@media (max-width:620px){
+  header,.top{flex-wrap:wrap;row-gap:8px}
+  .top-right{flex-wrap:wrap;justify-content:flex-end;gap:6px}
+  .b-table{display:block;overflow-x:auto;min-width:0;max-width:100%}
+}

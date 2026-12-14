@@ -196,3 +196,16 @@ class RegressionTest(unittest.TestCase):
         b = eb.build(s)
         self.assertEqual(b["mode"], "mock")
         self.assertIn("Not evidence", b["mode_text"])
+
+
+class PrintablePageTest(unittest.TestCase):
+    def test_csp_allows_only_the_search_script(self):
+        import base64, hashlib, re
+        from mycelia.webui import BRIEF_CSP, REPORT_CSP
+        h = eb.to_html(eb.build(state()))
+        scripts = re.findall(r"<script>(.*?)</script>", h, re.S)
+        self.assertEqual(len(scripts), 1)
+        digest = base64.b64encode(hashlib.sha256(scripts[0].encode("utf-8")).digest()).decode()
+        self.assertIn(f"script-src 'sha256-{digest}'", BRIEF_CSP)
+        self.assertTrue(BRIEF_CSP.startswith(REPORT_CSP))
+        self.assertNotIn("unsafe-inline'; script", BRIEF_CSP.replace("style-src 'unsafe-inline'", ""))
