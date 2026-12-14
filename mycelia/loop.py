@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import resume as resume_mod
-from .agents import Concluder, Critic, Inducer, Job, Orchestrator, Worker, advance_job_ids
+from .agents import Concluder, Critic, EvidenceCheck, Inducer, Job, Orchestrator, Worker, advance_job_ids
 from .blackboard import Blackboard
 from .config import PLANS, Config
 from .demo import demo_registry
@@ -395,6 +395,16 @@ class Harness:
         self._phase = "concluding"
         self._emit("concluding", "writing the conclusion from admitted findings")
         client = ModelClient(self.cfg, self.budget, stop=self._closing)
+        if self.cfg.provider != "mock" and not self.cfg.demo:
+            try:
+                check = EvidenceCheck(self.registry)
+                added = check.run(self.bb)
+                if added:
+                    self._emit("evidence", f"direct lookups added {len(added)} findings: " + ", ".join(added))
+                for err in check.errors:
+                    self._emit("error", f"Direct lookup failed: {err}")
+            except Exception as exc:  # noqa: BLE001 (lookups are a bonus; never block the conclusion)
+                self._emit("error", f"Direct lookups failed: {type(exc).__name__}: {exc}")
         try:
             result = Concluder(client, self.cfg).conclude(self.bb)
         except Exception as exc:  # noqa: BLE001 (a conclusion must never lose the report)

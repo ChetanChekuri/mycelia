@@ -501,7 +501,7 @@ class App:
             c.print(t.gold("  ⎿ ") + t.grey(ev.text))
         elif k == "error":
             c.print(t.warning("  ! ") + t.grey(ev.text[: width() - 8]))
-        elif k == "concluding":
+        elif k in ("concluding", "evidence"):
             c.print(t.dim("  ⎿ ") + t.grey(ev.text))
         elif k == "conclusion":
             from .blackboard import ANSWER_LABELS
