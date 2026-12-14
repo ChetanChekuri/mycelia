@@ -30,6 +30,28 @@ Checked by a Haiku 5.5 agent, then confirmed by the lead.
 - ChEMBL now includes protein complexes containing the target; `EvidenceCheck` adds approval and phase 3 trial lookups before the conclusion, with one retry; failed efficacy is not_supported even with a safety problem.
 - Live lookups: ITGB7/UC finds vedolizumab, ITGA4/MS natalizumab, TNF/Crohn three approved drugs. No model run or accuracy number yet.
 
+## PR stack (merge in this order)
+1. #10 integrate/baseline -> main (sessions 1-2)
+2. #11 feature/evidence-lookups -> integrate/baseline (session 4)
+3. #14 feature/conclusion-everywhere -> feature/evidence-lookups (session 3)
+4. #13 feature/eval-identity -> feature/evidence-lookups (session 5)
+5. feature/eval-baselines (session 6, in progress) -> feature/eval-identity
+- #12 site/how-we-test -> main: Testing section, already live at https://mycelia-livid.vercel.app/#testing (user asked to update the site on 2026-12-14).
+After each merge, retarget the next PR's base to main.
+
+## Session 3 (2026-12-14): one conclusion in every view
+- `conclusion_view()` in blackboard.py feeds report.md, report.html, CLI, dashboard and the browser UI; the event carries label and note; resume restores the conclusion.
+- tests/test_conclusion_views.py checks all views from one demo run. The browser UI check is static (app.js), not clicked through.
+
+## Session 5 (2026-12-14): run identity (Sonnet 5.5 subagent, lead-verified)
+- `<out>/<config key>/<item>/r<k>/attempt-<n>/` with manifest.json written first; statuses success/failed/quota/timeout/partial/crashed; resume never deletes; lock per config; score.py reads new and legacy layouts.
+- Known limits: Windows pid check untested live; small stale-lock race.
+
+## Blocked on founders
+- Session 8, 13, 14, 15: need a usage/spending limit for benchmark runs (tracker row F5).
+- Session 14: also needs the scientist reviewer (F6) and a Gemini decision (F7).
+- Session 17: needs the Formspree form ID (F8).
+
 ## Lost when the temporary folder was cleared
 - Direct-evidence lookups: rebuilt in session 4 (PR #11).
 - Raw runs `eval15v2`, the partial `eval20v2` (12 of 20 done at last check), and the re-conclude scripts.
