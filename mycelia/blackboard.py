@@ -61,6 +61,9 @@ ANSWER_LABELS = {"supported": "Supported", "not_supported": "Not supported",
                  "unclear": "Unclear", "not_applicable": "Not a yes/no question"}
 
 
+from .evidence import STATUS_WORDS
+
+
 def conclusion_view(c: dict | None) -> dict | None:
     """The one reading of a conclusion that every view shows.
 
@@ -80,11 +83,19 @@ def conclusion_view(c: dict | None) -> dict | None:
         note = reason
     else:
         note = f"Review: {reason}" if reason else ""
+    extra = " ".join(str(c.get("note") or "").split())
+    if extra:
+        note = f"{note} {extra}".strip()
+    es = str(c.get("evidence_status") or "")
+    bal = c.get("balance") or {}
     return {"answer": answer, "label": ANSWER_LABELS[answer],
             "statement": str(c.get("statement") or ""),
             "for": [str(i) for i in c.get("for") or []],
             "against": [str(i) for i in c.get("against") or []],
-            "blocking": str(c.get("blocking") or ""), "status": status, "note": note}
+            "blocking": str(c.get("blocking") or ""), "status": status, "note": note,
+            "evidence_status": es, "evidence_status_text": STATUS_WORDS.get(es, ""),
+            "strongest_for": str(bal.get("for") or ""), "strongest_against": str(bal.get("against") or ""),
+            "missing": [str(m) for m in c.get("missing") or []]}
 
 
 def usage_markdown(budget: dict | None) -> list[str]:
@@ -111,10 +122,17 @@ def evidence_markdown(records: dict, conclusion: dict | None = None) -> list[str
     cited = set((conclusion or {}).get("for") or []) | set((conclusion or {}).get("against") or [])
     out = ["## Evidence records", ""]
     for rec in sorted(records.values(), key=lambda r: (r.id not in cited, r.id)):
+        state = (f" · {rec.status or '?'} · completed {'yes' if rec.completed else 'no'}"
+                 f" · results posted {'yes' if rec.results_posted else 'no'}" if rec.source_type == "trial_registry"
+                 else f" · {rec.source_type} · {rec.status or '?'}")
         out.append(f"- **`{rec.id}`**{' (cited)' if rec.id in cited else ''} [{rec.citation}]({rec.url})"
-                   f" · {rec.status or '?'} · completed {'yes' if rec.completed else 'no'}"
-                   f" · results posted {'yes' if rec.results_posted else 'no'}"
-                   f" · stance {rec.stance}" + (f" ({rec.stance_basis})" if rec.stance_basis else ""))
+                   f"{state} · stance {rec.stance}" + (f" ({rec.stance_basis})" if rec.stance_basis else ""))
+        if rec.details.get("has_boxed_warning"):
+            out.append(f"  - boxed warning: \"{rec.details['boxed_warning']}\"")
+        if rec.same_study:
+            out.append(f"  - same study as: {', '.join(f'`{i}`' for i in rec.same_study)}")
+        if rec.licence or rec.source_version:
+            out.append(f"  - licence: {rec.licence or '?'}" + (f" · source version {rec.source_version}" if rec.source_version else ""))
         for e in rec.endpoints[:2]:
             out.append(f"  - primary endpoint: {e.get('measure', '')}" + (f" (p={e['p']})" if e.get("p") else ""))
         if rec.excerpt:
@@ -133,6 +151,13 @@ def conclusion_markdown(c: dict | None) -> list[str]:
         out.append(f"- evidence for: {', '.join(f'`{i}`' for i in v['for'])}")
     if v["against"]:
         out.append(f"- evidence against: {', '.join(f'`{i}`' for i in v['against'])}")
+    if v["evidence_status"]:
+        out.append(f"- strongest evidence for: {'`' + v['strongest_for'] + '`' if v['strongest_for'] else 'none found'}")
+        out.append(f"- strongest evidence against: "
+                   f"{'`' + v['strongest_against'] + '`' if v['strongest_against'] else 'none found'}")
+        out.append(f"- evidence status: {v['evidence_status_text'] or v['evidence_status']}")
+    if v["missing"]:
+        out.append("- missing: " + "; ".join(v["missing"]))
     if v["blocking"]:
         out.append(f"- blocking problem: {v['blocking']}")
     if v["note"]:
@@ -226,6 +251,8 @@ class Blackboard:
         self.conclusion: dict | None = None
         self.brief: dict | None = None
         self.evidence: dict = {}               # record id -> EvidenceRecord
+        self.lookup_errors: list = []          # failed direct lookups, for the evidence status
+        self.lookup_notes: list = []           # what a lookup could not find ("no label found ...")
         self.resumes = 0
         # newline="\n": JSONL stays LF-only on Windows too; resume counts bytes by b"\n".
         self._log = (self.run_dir / "events.jsonl").open("a", encoding="utf-8", newline="\n")
@@ -479,11 +506,12 @@ class Blackboard:
 
     def add_evidence(self, rec) -> str:
         """Keep one record per source id; a second lookup of the same study merges."""
-        from .evidence import merge
+        from .evidence import link_same_study, merge
         with self._lock:
             old = self.evidence.get(rec.id)
             rec = merge(old, rec) if old else rec
             self.evidence[rec.id] = rec
+            link_same_study(self.evidence)
             self.write_event("evidence_record", {**rec.to_dict(), "merged": old is not None})
             return rec.id
 
