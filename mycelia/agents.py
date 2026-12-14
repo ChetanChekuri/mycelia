@@ -887,18 +887,38 @@ Answer the run goal with one of:
   unclear         the findings are mixed, indirect or too thin to decide
   not_applicable  the goal is not a yes/no question
 
+When the goal asks whether a target is a valid drug target for a disease,
+"holds" means a drug acting on the target helps patients with that disease at
+an acceptable risk: an approved drug for that disease, or positive late-phase
+trials with no blocking problem. Benefit alone is not enough. If the findings
+show benefit but also a blocking problem, answer unclear. If trials of drugs on
+the target failed to show benefit, answer not_supported.
+
+A blocking problem is one the findings report as stopping or holding back the
+drug for this disease: a clinical hold, trials halted or ended for safety, a
+regulatory rejection or withdrawal, or development discontinued. Known side
+effects listed for an approved drug are not blocking problems.
+
 Cite the ids of the findings that support the answer in "for" and of the
 findings that point the other way in "against". An answer of supported needs
 at least one id in "for"; not_supported needs at least one in "against".
+In "blocking", name any blocking problem the findings report, citing its id,
+or write "none".
 
 Reply with ONLY {"answer": "supported", "statement": "two or three sentences",
-"for": ["find-0001"], "against": []}
+"for": ["find-0001"], "against": [], "blocking": "none"}
 """
 
 CONCLUSION_REVIEW = """\
 You check a run's conclusion against the findings it cites. Admit it only if
 the answer and statement follow from those findings alone, without outside
 knowledge, and do not overstate them. Otherwise reject it.
+
+For a question about whether a target is a valid drug target, reject an answer
+of supported when the cited findings report a blocking problem for the drug in
+that disease: a clinical hold, trials halted for safety, a regulatory rejection
+or withdrawal, or development discontinued. Benefit with such a problem is
+unclear, not supported.
 
 Reply with ONLY {"verdict": "admit", "reason": "one sentence"}
 """
@@ -944,8 +964,13 @@ class Concluder:
         statement = " ".join(str(obj.get("statement") or "").split())[:800]
         cited_for = [i for i in _items(obj, "for") if isinstance(i, str) and i in ids]
         cited_against = [i for i in _items(obj, "against") if isinstance(i, str) and i in ids]
+        blocking = " ".join(str(obj.get("blocking") or "").split())[:300]
+        if blocking.lower().strip(" .") in ("", "none", "no", "n/a", "na", "null"):
+            blocking = ""
         out = {"answer": answer, "proposed": answer, "statement": statement,
                "for": cited_for, "against": cited_against}
+        if blocking:
+            out["blocking"] = blocking
 
         problem = ""
         if answer not in ANSWERS:
@@ -956,6 +981,10 @@ class Concluder:
             problem = "supported without a cited admitted finding"
         elif answer == "not_supported" and not cited_against:
             problem = "not_supported without a cited admitted finding"
+        elif answer == "supported" and blocking:
+            # The model's own reading names a problem that held the drug back.
+            # Benefit with a blocking problem is not a validated target.
+            problem = f"supported despite a blocking problem: {blocking}"
         if problem:
             return {**out, "answer": "unclear", "status": "downgraded", "reason": problem}
         if answer in ("unclear", "not_applicable"):
