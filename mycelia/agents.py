@@ -921,6 +921,7 @@ class EvidenceCheck:
     AGENT = "evidence_check"
     MAX_DRUGS = 3
     MAX_TRIALS = 6          # exact study lookups per run
+    MAX_APPROVED = 2        # approved drugs that get an approval and a label record
 
     def __init__(self, registry) -> None:
         self.registry = registry
@@ -955,6 +956,7 @@ class EvidenceCheck:
         target, disease = td
         added = []
         mech = self._call("chembl_drug_mechanisms", {"target": target, "disease": disease})
+        bb.lookup_errors = list(self.errors)
         aid = self._add(bb, mech, f"ChEMBL: drugs on {target} and approval for {disease}")
         if aid:
             added.append(aid)
@@ -966,6 +968,31 @@ class EvidenceCheck:
         if bb.brief and (bb.brief.get("sources") or {}).get("population") == "question":
             population = str((bb.brief.get("values") or {}).get("population") or "")
         lookups = 0
+        from .evidence import EvidenceRecord, check_scope
+        from .evidence import strip_salts
+        lead_names = {strip_salts(str(h.get("title") or "")) for h in lead[: self.MAX_DRUGS]}
+        for rd in ((mech.data or {}).get("records") or [] if mech.ok else []):
+            if (rd.get("entities", {}).get("drugs") or [""])[0] in lead_names:
+                added.append(bb.add_evidence(EvidenceRecord.from_dict(rd)))
+        # Approved drugs: the FDA approval and the label, so the answer rests on a primary source.
+        for h in [h for h in hits if (h.get("max_phase") or 0) >= 4][: self.MAX_APPROVED]:
+            name = str(h.get("title") or "").strip().lower()
+            if not name or name.startswith("chembl"):
+                continue
+            ap = self._call("fda_approvals", {"drug": name})
+            recs = [EvidenceRecord.from_dict(d) for d in ((ap.data or {}).get("records") or [])] if ap.ok else []
+            if ap.ok and not recs:
+                bb.lookup_notes.append(f"no FDA approval record found for {name}")
+            for rec in recs:
+                added.append(bb.add_evidence(rec))
+            lb = self._call("drug_label", {"drug": name})
+            ld = (lb.data or {}).get("record") if lb.ok else None
+            if ld:
+                rec = EvidenceRecord.from_dict(ld)
+                check_scope(rec, disease, population=population)
+                added.append(bb.add_evidence(rec))
+            elif lb.ok:
+                bb.lookup_notes.append(f"no label found for {name}")
         for h in lead[: self.MAX_DRUGS]:
             name = str(h.get("title") or "").strip()
             if not name or name.startswith("CHEMBL"):
@@ -980,7 +1007,6 @@ class EvidenceCheck:
                 lookups += 1
                 one = self._call("clinicaltrials_study", {"nct": nct})
                 if one.ok and (one.data or {}).get("record"):
-                    from .evidence import EvidenceRecord, check_scope
                     rec = EvidenceRecord.from_dict(one.data["record"])
                     check_scope(rec, disease, population=population)
                     recorded.append(bb.add_evidence(rec))
@@ -991,6 +1017,7 @@ class EvidenceCheck:
                 aid = self._add(bb, res, f"ClinicalTrials.gov: phase 3 trials of {name.lower()} in {disease}")
                 if aid:
                     added.append(aid)
+        bb.lookup_errors = list(self.errors)
         return added
 
 
@@ -1029,6 +1056,12 @@ A blocking problem is one the findings report as stopping or holding back the
 drug for this disease: a clinical hold, trials halted or ended for safety, a
 regulatory rejection or withdrawal, or development discontinued. Known side
 effects listed for an approved drug are not blocking problems.
+
+Both sides: the STRONGEST EVIDENCE section names the best record for and the
+best record against, when each exists. Do not cite only one side when the other
+exists: state the opposing record and say why it does or does not change the
+answer. If you answer supported while an against record exists, list that
+record in "against" and address it in the statement.
 
 Cite the ids of the findings that support the answer in "for" and of the
 findings that point the other way in "against". An answer of supported needs
@@ -1078,6 +1111,24 @@ class Concluder:
         self.cfg = cfg
 
     def conclude(self, bb) -> dict:
+        """The checked conclusion, with the evidence status, balance and missing list added."""
+        from .evidence import balance, evidence_status, missing_items
+        out = self._conclude(bb)
+        records = dict(getattr(bb, "evidence", {}) or {})
+        errors = list(getattr(bb, "lookup_errors", []) or [])
+        notes = list(getattr(bb, "lookup_notes", []) or [])
+        found = [a for a in bb.admitted() if a.kind == "finding" and a.provenance.grounded]
+        bal = balance(records)
+        out["evidence_status"] = evidence_status(records, found, errors, out.get("blocking", ""))
+        out["balance"] = {"for": bal["for"].id if bal["for"] else "", "against": bal["against"].id if bal["against"] else ""}
+        out["missing"] = missing_items(records, notes, errors)
+        against_ids = [r.id for r in records.values() if r.stance == "against" and not r.scope_flags]
+        if out.get("answer") == "supported" and against_ids and not set(against_ids) & set(out.get("against") or []):
+            out["note"] = ("Supported, but the conclusion does not mention the record against: "
+                           + ", ".join(against_ids) + ".")
+        return out
+
+    def _conclude(self, bb) -> dict:
         found = [a for a in bb.admitted() if a.kind == "finding" and a.provenance.grounded]
         # direct lookups first, so the cap never drops them
         found = sorted(found, key=lambda a: a.provenance.agent != EvidenceCheck.AGENT)[: self.MAX_FINDINGS]
@@ -1089,6 +1140,11 @@ class Concluder:
         ids = {a.id for a in found} | set(records)
         user = f"RUN GOAL: {bb.goal}\n\nADMITTED FINDINGS:\n\n" + (_finding_lines(found) or "(none)")
         if records:
+            bal = __import__("mycelia.evidence", fromlist=["balance"]).balance(records)
+            user += ("\n\nSTRONGEST EVIDENCE (ranked: approval, label, trial with posted results, paper, "
+                     "trial without results):\n"
+                     f"  for: {bal['for'].id + ' (' + bal['for'].source_type + ')' if bal['for'] else 'none found'}\n"
+                     f"  against: {bal['against'].id + ' (' + bal['against'].source_type + ')' if bal['against'] else 'none found'}")
             user += ("\n\nEVIDENCE RECORDS (cite by id, like a finding; code stance is a hint, "
                      "SCOPE marks a record that does not fit the question):\n\n"
                      + "\n\n".join(r.line() for r in records.values()))

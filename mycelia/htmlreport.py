@@ -317,6 +317,13 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
             f'<p><b>{_e(v["label"])}.</b> {_e(v["statement"])}</p>'
             + (f'<p class="mut">Evidence for: {links(v["for"])}</p>' if v["for"] else "")
             + (f'<p class="mut">Evidence against: {links(v["against"])}</p>' if v["against"] else "")
+            + ((f'<p class="mut">Strongest evidence for: '
+                f'{links([v["strongest_for"]]) if v["strongest_for"] else "none found"}</p>'
+                f'<p class="mut">Strongest evidence against: '
+                f'{links([v["strongest_against"]]) if v["strongest_against"] else "none found"}</p>'
+                f'<p class="mut">Evidence status: {_e(v["evidence_status_text"] or v["evidence_status"])}</p>')
+               if v["evidence_status"] else "")
+            + (f'<p class="mut">Missing: {_e("; ".join(v["missing"]))}</p>' if v["missing"] else "")
             + (f'<p class="mut">Blocking problem: {_e(v["blocking"])}</p>' if v["blocking"] else "")
             + (f'<p class="mut">{_e(v["note"])}</p>' if v["note"] else "") + "</section>")
     recs = dict(getattr(bb, "evidence", {}) or {})
@@ -326,12 +333,20 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
         for r in sorted(recs.values(), key=lambda r: (r.id not in cited, r.id)):
             eps = "".join(f"<li>primary endpoint: {_e(e.get('measure', ''))}"
                           + (f" (p={_e(e['p'])})" if e.get("p") else "") + "</li>" for e in r.endpoints[:2])
+            state = (f'{_e(r.status or "?")} · completed {"yes" if r.completed else "no"} · '
+                     f'results posted {"yes" if r.results_posted else "no"}' if r.source_type == "trial_registry"
+                     else f'{_e(r.source_type)} · {_e(r.status or "?")}')
             parts.append(
                 f'<div class="finding" id="{_e(r.id)}"><b>{_e(r.id)}</b>{" · cited" if r.id in cited else ""} '
                 f'<a href="{_e(r.url)}">{_e(r.citation)}</a>'
-                f'<p class="mut">{_e(r.status or "?")} · completed {"yes" if r.completed else "no"} · '
-                f'results posted {"yes" if r.results_posted else "no"} · stance {_e(r.stance)}'
+                f'<p class="mut">{state} · stance {_e(r.stance)}'
                 + (f" ({_e(r.stance_basis)})" if r.stance_basis else "") + "</p>"
+                + (f'<p class="mut">Boxed warning: {_e(r.details["boxed_warning"])}</p>'
+                   if r.details.get("has_boxed_warning") else "")
+                + (f'<p class="mut">Same study as: {_e(", ".join(r.same_study))}</p>' if r.same_study else "")
+                + (f'<p class="mut">Licence: {_e(r.licence or "?")}'
+                   + (f" · source version {_e(r.source_version)}" if r.source_version else "") + "</p>"
+                   if r.licence or r.source_version else "")
                 + (f"<ul>{eps}</ul>" if eps else "")
                 + (f'<p>{_e(r.excerpt_field)}: &ldquo;{_e(r.excerpt)}&rdquo;</p>' if r.excerpt else "")
                 + (f'<p class="mut">Scope: {_e("; ".join(r.scope_flags))}</p>' if r.scope_flags else "")
