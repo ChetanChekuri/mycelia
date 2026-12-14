@@ -19,8 +19,19 @@ Checked by a Haiku 5.5 agent, then confirmed by the lead.
 - `site/video` 19eee8e "Add the overview video to the site, with a 3D/2D toggle": not on main, never had a PR. Touches web/ only. Founder decision: open a PR or drop it.
 - Every other branch: nothing missing from main.
 
+## Session 2 (2026-12-14): cross-platform and install checks
+- Cause of the Windows failure: tests read report.html with the default Windows code page. Product code already named UTF-8.
+- d9f0072: every test read and write names UTF-8; `tests/test_encoding.py` fails on any text read, write or open without an encoding; non-ASCII goal resume test; CI installs the package, checks UI assets, runs the demo outside the checkout and checks the conclusion is printed and logged.
+- Local clean venv install: UI assets present, demo prints and logs the conclusion.
+- CI on d9f0072 (run 49353768524): Ubuntu and Windows (3.10, 3.13) pass. macOS was still queued for a runner at last check; confirm before marking session 2 fully green.
+
+## Session 4 (2026-12-14): direct evidence lookups (done before session 3, which waits)
+- Branch `feature/evidence-lookups`, PR #11, based on `integrate/baseline`. Retarget to main after #10 merges.
+- ChEMBL now includes protein complexes containing the target; `EvidenceCheck` adds approval and phase 3 trial lookups before the conclusion, with one retry; failed efficacy is not_supported even with a safety problem.
+- Live lookups: ITGB7/UC finds vedolizumab, ITGA4/MS natalizumab, TNF/Crohn three approved drugs. No model run or accuracy number yet.
+
 ## Lost when the temporary folder was cleared
-- Direct-evidence lookups (uncommitted): ChEMBL protein-complex mechanisms, `EvidenceCheck`, tests. Rebuild in session 4.
+- Direct-evidence lookups: rebuilt in session 4 (PR #11).
 - Raw runs `eval15v2`, the partial `eval20v2` (12 of 20 done at last check), and the re-conclude scripts.
 - Historical numbers (10/15 full run, 12/15 conclusion-only re-score) are leads only. No raw data is left to back them.
 
@@ -28,4 +39,4 @@ Checked by a Haiku 5.5 agent, then confirmed by the lead.
 - `site/fun-theme` checkout: uncommitted Results section (`web/index.html`, `web/fun.css`) and `scripts/fill_results.py`.
 
 ## Next
-Session 2 in the prompt pack (cross-platform and install checks).
+Session 3 (one checked conclusion everywhere). Branch it from `feature/evidence-lookups` so it sees the new `evidence` event, or wait for #10 and #11 to merge.
