@@ -561,6 +561,7 @@
       case "ask_answer": line("m", ev.text, { bold: "Answer" }); break;
       case "error": line("m err", ev.text, { bold: "Problem" }); break;
       case "cycle_done": line("m ok", ev.text); break;
+      case "followup": line("m work", ev.text, { bold: "Follow-up" }); break;
       case "conclusion": {
         // label and note come from the harness (conclusion_view), so every view says the same thing
         const d = ev.data || {};
