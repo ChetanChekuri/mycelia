@@ -35,6 +35,7 @@
     <a class="logo" href="#top" aria-label="Mycelia, back to top"><svg aria-hidden="true"><use href="#shroom"/></svg><span>mycelia</span></a>
     <nav aria-label="Main">
       <a href="https://mycelia-app-playful.vercel.app/" target="_blank" rel="noopener">See it run ↗</a>
+      <a href="#brief">Sample brief</a>
       <a href="#console">Console</a>
       <a href="#film">Film</a>
       <a href="#start">Get started</a>
@@ -53,9 +54,9 @@
         <h1>Meet<br>Mycelia<span class="cursor" aria-hidden="true"></span></h1>
         <p class="lede">Your AI research team for drug discovery. Three agents search the literature, protein records and trial registries at once, and every claim is checked against its source before it counts.</p>
         <div class="actions">
-          <a class="btn ink" href="https://mycelia-app-playful.vercel.app/" target="_blank" rel="noopener">See a real run ↗</a>
-          <a class="btn line" href="#console">Try the console</a>
-          <a class="btn line" href="#film">Watch the film</a>
+          <a class="btn ink" href="#brief">Read a sample brief</a>
+          <button class="btn line" type="button" data-request-access>Request a pilot</button>
+          <a class="btn line" href="https://mycelia-app-playful.vercel.app/" target="_blank" rel="noopener">See a real run ↗</a>
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -74,6 +75,43 @@
           </div>
         </div>
       </div>
+    </section>
+
+    <!-- 1b. Sample brief: what a pilot customer gets -->
+    <section class="brief-band cream-bg band" id="brief" aria-labelledby="brief-heading">
+      <header class="band-head">
+        <h2 id="brief-heading">What you get: an evidence brief.</h2>
+        <p class="lede">Ask whether a target is worth pursuing for a disease. Mycelia searches approvals, drug labels, trial registries, papers and protein records, checks every claim against its source, and hands back a brief your team can review, export and refresh.</p>
+      </header>
+      <article class="brief-card" aria-labelledby="brief-q">
+        <p class="meta">Live run · 14 Dec 2026 · GPT-6-Luna, high effort · 45 model calls · not yet reviewed by a scientist</p>
+        <h3 class="q" id="brief-q">Is ITGB7 a valid drug target for ulcerative colitis?</h3>
+        <p class="b-answer">Supported</p>
+        <p class="b-why">Vedolizumab, which acts on the α4β7 integrin that contains ITGB7, is FDA-approved for moderately to severely active ulcerative colitis. A phase 3 trial of etrolizumab, a different drug on the same target, showed no difference from infliximab on its primary endpoint. The brief names that trial and explains why it does not change the answer.</p>
+        <div class="sides">
+          <div>
+            <h3>Evidence for</h3>
+            <ul>
+              <li>FDA label for Entyvio (vedolizumab)</li>
+              <li>FDA application BLA125476</li>
+              <li>ChEMBL: drugs on ITGB7 approved for ulcerative colitis</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Evidence against</h3>
+            <ul><li>NCT02136069: etrolizumab vs infliximab, no difference on the primary endpoint</li></ul>
+          </div>
+          <div>
+            <h3>Still open</h3>
+            <ul><li>Three trials with no posted results yet</li></ul>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn ink" href="/sample-brief">Open the full brief, with all 23 sources</a>
+          <button class="btn line" type="button" data-request-access>Request a pilot</button>
+        </div>
+      </article>
+      <p class="fine">This is one run, shown as it came out. It is an example of the output, not a measure of accuracy; accuracy results come from the testing below. A pilot is two briefs on your own targets, one refresh and one review call.</p>
     </section>
 
     <!-- 2. Team -->
@@ -359,8 +397,8 @@
         <caption>Where the testing stands</caption>
         <thead><tr><th scope="col">Step</th><th scope="col">Status</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Tooling that keeps every run and setup separate</th><td>In progress</td></tr>
-          <tr><th scope="row">25 development questions with checked answers</th><td>Not started</td></tr>
+          <tr><th scope="row">Tooling that keeps every run and setup separate</th><td>Built</td></tr>
+          <tr><th scope="row">25 development questions with checked answers</th><td>Written; waiting for a scientist to check the answers</td></tr>
           <tr><th scope="row">First comparison on the development questions</th><td>Not run yet</td></tr>
           <tr><th scope="row">Final 100-question test, both models</th><td>Not run yet</td></tr>
           <tr><th scope="row">Side-by-side with Codex, Claude Code, ChatGPT and Claude as normally used</th><td>Not run yet</td></tr>
@@ -396,7 +434,7 @@
     <button id="close-waitlist" type="button" aria-label="Close">✕</button>
     <p class="chip">Private preview</p>
     <h2 id="waitlist-heading">Request access</h2>
-    <p id="waitlist-intro">Leave your email and we will be in touch.</p>
+    <p id="waitlist-intro">Leave your email for access or a pilot, and we will be in touch.</p>
     <p id="waitlist-note" class="note" hidden>Waitlist opens soon. Requests cannot be sent yet.</p>
     <form id="waitlist-form" method="post" novalidate>
       <label for="wl-email">Email</label>
