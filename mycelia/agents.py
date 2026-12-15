@@ -1055,7 +1055,11 @@ show whether a drug worked.
 A blocking problem is one the findings report as stopping or holding back the
 drug for this disease: a clinical hold, trials halted or ended for safety, a
 regulatory rejection or withdrawal, or development discontinued. Known side
-effects listed for an approved drug are not blocking problems.
+effects listed for an approved drug are not blocking problems. A blocking
+problem only counts for the drug whose benefit supports the answer: if one
+drug on the target is approved for this disease, another drug's failure or
+discontinuation does not block it. Cite that other drug in "against", explain
+it in the statement, and write "none" in "blocking".
 
 Both sides: the STRONGEST EVIDENCE section names the best record for and the
 best record against, when each exists. Do not cite only one side when the other
@@ -1086,7 +1090,8 @@ For a question about whether a target is a valid drug target, reject an answer
 of supported when the cited findings report a blocking problem for the drug in
 that disease: a clinical hold, trials halted for safety, a regulatory rejection
 or withdrawal, or development discontinued. Benefit with such a problem is
-unclear, not supported.
+unclear, not supported. A problem with a different drug does not count when a
+cited drug on the target is approved for this disease.
 
 Reply with ONLY {"verdict": "admit", "reason": "one sentence"}
 """
@@ -1188,7 +1193,11 @@ class Concluder:
             bad = [i for i in cited_for + cited_against if i in records and records[i].scope_flags]
             problem = "cited evidence does not fit the question: " + "; ".join(
                 f"{i} ({', '.join(records[i].scope_flags)})" for i in bad)
-        elif answer == "supported" and blocking:
+        elif answer == "supported" and blocking and not [
+                i for i in cited_for if i in records and not records[i].scope_flags
+                and records[i].source_type in ("approval", "label")]:
+            # An approval or label cited for the answer stands: a blocking
+            # problem named alongside it belongs to another drug.
             # The model's own reading names a problem that held the drug back.
             # Benefit with a blocking problem is not a validated target.
             problem = f"supported despite a blocking problem: {blocking}"

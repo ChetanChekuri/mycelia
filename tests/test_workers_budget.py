@@ -121,6 +121,32 @@ class RunTest(unittest.TestCase):
         if c["status"] == "partial":
             self.assertIn("stopped before a checked answer", c["statement"])
 
+    def test_call_cap_keeps_calls_for_the_final_answer(self):
+        # A live run hit its cap during work and was left with a partial answer.
+        # Work now stops a few calls early, and the final answer gets those calls.
+        for cap in (6, 12, 30):
+            h, events = self.run_demo(max_calls=cap, max_cycles=6)
+            (c,) = [e for e in events if e["kind"] == "conclusion"]
+            self.assertNotEqual(c["status"], "partial", (cap, h.stop_reason))
+            stop = [e for e in events if e["kind"] == "run_stop"][-1]
+            self.assertLessEqual(stop["budget"]["calls"], cap)
+
+    def test_work_stops_before_the_cap_but_the_final_answer_does_not(self):
+        from mycelia.llm import BudgetExhausted, RunStop
+        b = Budget(Config.load(provider="mock", max_calls=12))
+        for _ in range(9):
+            b.record(1, 1)
+        with b.stage("work", "job"):
+            with self.assertRaises(RunStop) as e:
+                b.check()
+            self.assertNotIsInstance(e.exception, BudgetExhausted)
+        with b.stage("conclude", "answer"):
+            b.check()  # 3 calls kept for the answer
+            for _ in range(3):
+                b.record(1, 1)
+            with self.assertRaises(BudgetExhausted):
+                b.check()
+
     def test_cancel_still_writes_report_and_ledger(self):
         from mycelia.loop import Harness
         tmp = tempfile.mkdtemp()
