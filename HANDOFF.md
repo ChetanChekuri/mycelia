@@ -42,7 +42,7 @@ Checked by a Haiku 5.5 agent, then confirmed by the lead.
 9. #19 feature/worker-budget -> feature/trial-records (session 12)
 10. #20 feature/approvals-verify -> feature/trial-records (session 11; merges cleanly with #19, 319 tests OK combined)
 11. #21 feature/targeted-followup -> feature/worker-budget (session 12 follow-up; contains #20 merged in, 328 tests OK)
-12. #22 feature/evidence-brief -> feature/targeted-followup (session 16, 351 tests OK)
+12. #22 feature/evidence-brief -> feature/targeted-followup (session 16, 352 tests OK)
 - #12 site/how-we-test -> main: Testing section, already live at https://mycelia-livid.vercel.app/#testing (user asked to update the site on 2026-12-14).
 After each merge, retarget the next PR's base to main.
 
@@ -80,10 +80,11 @@ After each merge, retarget the next PR's base to main.
 
 ## Session 16 (2026-12-14): evidence brief in the local app
 - mycelia/evidence_brief.py (brief from the event log; html/md/csv/json exports; diff by evidence id), mycelia/projects.py (projects/ folder: versions, reviewer notes, review status), web API routes, CLI `--export RUN --format`, guided target/disease entry, docs/DATA.md. UI by a Sonnet 5.5 subagent, lead-verified.
-- Not checked: real print to PDF, mobile widths, keyboard-only walkthrough. Refresh auto-save needs the page open.
+- Browser check (bb18da4): phone width 375px now fits (header wraps, brief table scrolls in its box); printable brief CSP allows only the search script by hash, search works. Result posted on PR #22.
+- Not checked: real print to PDF, keyboard-only walkthrough. Refresh auto-save needs the page open.
 
 ## Next
-All remaining sessions wait on founders: 8, 13, 14 (spending limit), 7 labels (scientist), 14 (Gemini), 15 (user's browser), 17 (Formspree ID, production approval). Sessions 8, 13, 14, 15, 17 wait on founders.
+All remaining sessions wait on founders: 8, 13, 14 (spending limit), 7 labels (scientist), 14 (Gemini), 15 (user's browser), 17 (Formspree ID, production approval).
 
 ## Blocked on founders
 - Session 8, 13, 14, 15: need a usage/spending limit for benchmark runs (tracker row F5).
@@ -98,5 +99,3 @@ All remaining sessions wait on founders: 8, 13, 14 (spending limit), 7 labels (s
 ## Still present
 - `site/fun-theme` checkout: uncommitted Results section (`web/index.html`, `web/fun.css`) and `scripts/fill_results.py`.
 
-## Next
-Session 3 (one checked conclusion everywhere). Branch it from `feature/evidence-lookups` so it sees the new `evidence` event, or wait for #10 and #11 to merge.
