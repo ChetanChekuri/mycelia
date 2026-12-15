@@ -13,12 +13,12 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class Client:
-    def __init__(self, run_root: Path, projects: Path, module_args=("-m", "mycelia.mcp_server")):
+    def __init__(self, run_root: Path, projects: Path, module_args=("-m", "mycelia.mcp_server"), cwd=ROOT):
         env = dict(os.environ, MYCELIA_PROJECTS=str(projects), PYTHONPATH=str(ROOT))
         env.pop("MYCELIA_PROVIDER", None)
         self.proc = subprocess.Popen(
             [sys.executable, *module_args, "--run-dir", str(run_root)], stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=str(ROOT), text=True, encoding="utf-8")
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, cwd=str(cwd), text=True, encoding="utf-8")
         self.lines: list[str] = []
         self.n = 0
 
@@ -180,6 +180,32 @@ class McpTest(unittest.TestCase):
             for part in line.splitlines():
                 if part.strip():
                     self.assertEqual(json.loads(part)["jsonrpc"], "2.0")
+
+
+@unittest.skipIf(os.name == "nt", "a read-only folder needs POSIX permissions")
+class ReadOnlyStartFolderTest(unittest.TestCase):
+    """Claude Desktop starts servers from /, which is read-only. A live run
+    used to fail there creating .cache/http in the current folder."""
+
+    def test_live_run_starts_from_a_read_only_folder(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            locked = Path(tmp) / "locked"
+            locked.mkdir()
+            locked.chmod(0o555)
+            home = Path(tmp) / "home"
+            c = Client(home / "runs", home / "projects", cwd=locked)
+            try:
+                c.send("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
+                                      "clientInfo": {"name": "t", "version": "0"}})
+                r = c.tool("start_research", question="Is X a valid drug target for Y?", provider="mock",
+                           max_calls=1, cycles=1)
+                self.assertFalse(r["isError"], r["content"][0]["text"])
+                c.tool("stop_run")
+            finally:
+                c.close()
+                locked.chmod(0o755)
+            self.assertTrue((home / ".cache" / "http").is_dir())
+            self.assertFalse((locked / ".cache").exists())
 
 
 class StdoutLeakTest(unittest.TestCase):

@@ -400,6 +400,12 @@ def _claim_stdio():
 
 
 def serve(run_dir: str | Path = "runs") -> int:
+    # Clients start servers from any folder, often a read-only one (Claude
+    # Desktop uses /). Work from the folder above the runs folder, so the
+    # HTTP cache (.cache/http) and anything else relative lands there.
+    run_dir = Path(run_dir).resolve()
+    run_dir.mkdir(parents=True, exist_ok=True)
+    os.chdir(run_dir.parent)
     fin, out = _claim_stdio()
     print(f"mycelia-mcp {__version__} ready; runs in {Path(run_dir).resolve()}", file=sys.stderr)
     Server(run_dir).serve(fin, out)
