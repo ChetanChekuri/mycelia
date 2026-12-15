@@ -43,6 +43,8 @@ Checked by a Haiku 5.5 agent, then confirmed by the lead.
 10. #20 feature/approvals-verify -> feature/trial-records (session 11; merges cleanly with #19, 319 tests OK combined)
 11. #21 feature/targeted-followup -> feature/worker-budget (session 12 follow-up; contains #20 merged in, 328 tests OK)
 12. #22 feature/evidence-brief -> feature/targeted-followup (session 16, 353 tests OK)
+13. #24 feature/mcp-server -> feature/evidence-brief (MCP server, 363 tests OK)
+- #23 site/sample-brief -> site/how-we-test: live sample brief section and /sample-brief page, pilot button. Merge after #12.
 - #12 site/how-we-test -> main: Testing section, already live at https://mycelia-livid.vercel.app/#testing (user asked to update the site on 2026-12-14).
 After each merge, retarget the next PR's base to main.
 
@@ -83,6 +85,14 @@ After each merge, retarget the next PR's base to main.
 - Browser check (bb18da4): phone width 375px now fits (header wraps, brief table scrolls in its box); printable brief CSP allows only the search script by hash, search works. Result posted on PR #22.
 - Keyboard walkthrough (87e0a0b): five focus drops fixed, slider focus ring added; 353 tests OK.
 - Not checked: real print to PDF, serious theme by keyboard, screen reader. Refresh auto-save needs the page open.
+
+## Stopping point before investor emails (2026-12-14)
+Chosen stop: before any benchmark runs (sessions 8, 13, 14, 15 wait for funding/spending limit).
+- Live sample brief: ITGB7 / ulcerative colitis, GPT-6-Luna high via Codex, 45 model calls, answer Supported (vedolizumab label + BLA; etrolizumab GARDENIA trial cited against). Run folder was in the session scratchpad; the exported page is committed in #23 (web/sample-brief.html).
+- Two harness fixes found by that run, on #22: 20a6c2a (a call cap keeps calls for the final answer: non-final stages stop up to 3 calls early) and bd6733e (another drug's discontinuation does not undo an approval; code keeps supported when an approval or label record is cited for it). ITGB7 is a dev case.
+- MCP server (#24): mycelia-mcp / mycelia --mcp, stdio only, 8 tools, runs in ~/.mycelia/runs. Checked with Claude Code headless and a clean venv install. Live start_research through MCP not tested.
+- Site PRs have no Vercel preview attached; a preview deploy needs the founders' yes. Pilot form needs the Formspree URL.
+- Installing from git+https://github.com/ChetanChekuri/mycelia.git (site Get started) stops working once the repo is private.
 
 ## Next
 All remaining sessions wait on founders: 8, 13, 14 (spending limit), 7 labels (scientist), 14 (Gemini), 15 (user's browser), 17 (Formspree ID, production approval).
