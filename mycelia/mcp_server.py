@@ -406,11 +406,22 @@ def serve(run_dir: str | Path = "runs") -> int:
     return 0
 
 
+def default_run_dir() -> Path:
+    """MCP clients start servers from any folder (Claude Desktop uses /), so a
+    relative runs folder would move around. Use MYCELIA_RUN_DIR, else
+    ~/.mycelia/runs; projects then live in ~/.mycelia/projects."""
+    env = os.environ.get("MYCELIA_RUN_DIR", "").strip()
+    return Path(env).expanduser() if env else Path.home() / ".mycelia" / "runs"
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="mycelia-mcp", description="Mycelia MCP server on stdin/stdout.")
-    p.add_argument("--run-dir", default=None, help="runs folder (default: runs)")
+    p.add_argument("--run-dir", default=None,
+                   help="runs folder (default: MYCELIA_RUN_DIR, else ~/.mycelia/runs)")
     args = p.parse_args(sys.argv[1:] if argv is None else argv)
-    return serve(args.run_dir or "runs")
+    run_dir = Path(args.run_dir).expanduser() if args.run_dir else default_run_dir()
+    run_dir.mkdir(parents=True, exist_ok=True)
+    return serve(run_dir)
 
 
 if __name__ == "__main__":

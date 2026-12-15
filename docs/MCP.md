@@ -31,7 +31,7 @@ Failures come back as a normal result with `isError: true` and a plain message. 
 
 ## Where the runs folder is
 
-The same as the command line: `runs` in the folder the client starts the server from. Clients often start servers from another folder, so pass one explicitly: `mycelia-mcp --run-dir /path/to/runs`. (`mycelia --mcp --run-dir ...` works too.)
+`~/.mycelia/runs`, or the folder in `MYCELIA_RUN_DIR`, or one passed with `--run-dir`. MCP clients start servers from different folders (Claude Desktop uses `/`), so the server never uses a folder relative to where it was started. Projects go in `~/.mycelia/projects`, next to the runs folder, unless `MYCELIA_PROJECTS` is set. To see runs from the command line or browser app, run `mycelia --ui --run-dir ~/.mycelia/runs`.
 
 ## Setup
 
@@ -49,8 +49,7 @@ claude mcp add mycelia -- mycelia-mcp
 {
   "mcpServers": {
     "mycelia": {
-      "command": "mycelia-mcp",
-      "args": ["--run-dir", "/path/to/runs"]
+      "command": "mycelia-mcp"
     }
   }
 }
@@ -61,8 +60,9 @@ claude mcp add mycelia -- mycelia-mcp
 ```toml
 [mcp_servers.mycelia]
 command = "mycelia-mcp"
-args = ["--run-dir", "/path/to/runs"]
 ```
+
+Desktop apps may not see your shell's PATH. If the server does not start, use the full path that `which mycelia-mcp` prints as the command.
 
 Then ask, for example: "Use Mycelia to check whether KRAS is a valid drug target for pancreatic cancer, and show me the brief." Try "run the Mycelia demo" first to see the flow without any model calls.
 

@@ -169,8 +169,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.mcp:
         if args.goal or args.resume or args.demo or args.sample or args.ui or args.allow_code_exec:
             parser.error("--mcp serves an MCP client; the client chooses the goal and mode")
-        from .mcp_server import serve as serve_mcp
-        return serve_mcp(args.run_dir or "runs")
+        from .mcp_server import default_run_dir, serve as serve_mcp
+        run_dir = Path(args.run_dir).expanduser() if args.run_dir else default_run_dir()
+        run_dir.mkdir(parents=True, exist_ok=True)
+        return serve_mcp(run_dir)
     theme = Theme(enabled=not args.no_color)
     if args.ui:
         if args.goal or args.resume or args.demo or args.sample or args.allow_code_exec:
