@@ -7,6 +7,7 @@ Mycelia runs on your computer. This page lists everything it sends elsewhere, so
 - **Saved briefs and exports.** HTML, Markdown, CSV and JSON files.
 - **Run logs.** The `runs/` folder holds them.
 - **API keys.** They are read from your own environment or `.env` and sent only to the provider they belong to. The local web page never receives them.
+- **The MCP server (`mycelia --mcp`).** It talks to your MCP client through pipes on this computer and opens no port. The client's own model sees what the tools return (for example a brief); see [MCP.md](MCP.md).
 - **The local web page.** It listens on `127.0.0.1` only and needs a token that is printed for this session.
 
 ## Mock demo and recorded sample

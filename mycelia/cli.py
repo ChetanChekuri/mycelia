@@ -55,6 +55,8 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     p.add_argument("--plain", action="store_true", help="print a scrolling transcript")
     p.add_argument("--resume", metavar="RUN_DIR", help="continue a stopped run from its events.jsonl "
                    "(a run directory, or 'latest'). --cycles is then a total; spend carries over")
+    p.add_argument("--mcp", action="store_true", help="serve Mycelia to an MCP client (Claude Code, Claude Desktop, "
+                   "Codex) on stdin/stdout; see docs/MCP.md")
     p.add_argument("--ui", action="store_true", help="open the browser interface instead of the terminal")
     p.add_argument("--help-all", action="help", help="show every option")
     group = p.add_argument_group("advanced options")
@@ -164,6 +166,11 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--budget must be positive")
     if args.stall_cycles is not None and args.stall_cycles < 0:
         parser.error("--stall-cycles must be nonnegative")
+    if args.mcp:
+        if args.goal or args.resume or args.demo or args.sample or args.ui or args.allow_code_exec:
+            parser.error("--mcp serves an MCP client; the client chooses the goal and mode")
+        from .mcp_server import serve as serve_mcp
+        return serve_mcp(args.run_dir or "runs")
     theme = Theme(enabled=not args.no_color)
     if args.ui:
         if args.goal or args.resume or args.demo or args.sample or args.allow_code_exec:
