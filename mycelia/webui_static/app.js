@@ -154,7 +154,13 @@
     return rows;
   }
   const selectable = () => picker.rows.map((r, i) => (r.header ? -1 : i)).filter((i) => i >= 0);
-  function closePicker() { if (picker) { picker.el.remove(); picker = null; } }
+  function closePicker() {
+    if (!picker) return;
+    // Focus inside the list would be lost when it is removed: give it back to the Model button.
+    const hadFocus = picker.el.contains(document.activeElement);
+    picker.el.remove(); picker = null;
+    if (hadFocus && !$("model-btn").hidden) $("model-btn").focus();
+  }
   function openPicker() {
     if (REPLAY) return note("The preview replays a recorded run. Install Mycelia to choose a model.");
     closePicker();
@@ -470,7 +476,9 @@
     $("total").textContent = "0 reviewed";
     $("ticker").textContent = "";
     $("steer-msg").textContent = "";
-    showView("run");
+    // The start form is about to be hidden: keep keyboard focus on the page.
+    const focusLost = $("start").contains(document.activeElement) || document.activeElement === document.body;
+    showView("run", focusLost && THEME !== "serious");
     $("report").hidden = true; $("new").hidden = true; $("brief-btn").hidden = true;
     $("pause").hidden = false; $("stop").hidden = false; $("pause").textContent = "Pause";
     $("steer").hidden = false;
@@ -636,8 +644,11 @@
       live = false;
       clearInterval(polling); polling = null;
       setStatus(s.failed ? "failed" : "done", s.failed ? "Stopped with a problem" : "Done");
+      // Pause, Stop and the steer box disappear: move focus off them if it was there.
+      const focusLost = ["pause", "stop", "steer"].some((id) => $(id).contains(document.activeElement));
       $("pause").hidden = true; $("stop").hidden = true; $("stop").disabled = false;
       $("steer").hidden = true; $("new").hidden = false;
+      if (focusLost) $("new").focus();
       if (s.report) {
         $("report").href = `/runs/${encodeURIComponent(d.run)}/report.html`; $("report").hidden = false;
         const v = s.verdicts || {};
@@ -1012,7 +1023,7 @@
     $("nav-brief").setAttribute("aria-pressed", String(name === "brief"));
     $("nav-brief").hidden = REPLAY || !(lastRun || briefCtx);
     if (focusHeading) {
-      const t = { projects: $("projects-title"), brief: $("brief-title") }[name];
+      const t = { projects: $("projects-title"), brief: $("brief-title"), run: $("run-goal") }[name];
       if (t) { t.tabIndex = -1; t.focus(); }
     }
   }
@@ -1222,6 +1233,8 @@
         await api("/api/project/note", { id: ctx.project, text, version: ctx.version, evidence_id: ev.value, author: a, status });
         await openBrief(ctx, true);
         $("brief-status").textContent = "Note saved.";
+        // The brief was redrawn: put focus back in the note box, ready for the next note.
+        if ($("n-text")) $("n-text").focus();
       } catch (err) { msg.textContent = err.message; }
     });
     return h("section", { class: "b-sec no-print", "aria-labelledby": "b-h-notes" }, h("h3", { id: "b-h-notes", text: "Add a reviewer note" }), form);
@@ -1353,7 +1366,8 @@
 
   async function boot() {
     await loadState();
-    showView("start");
+    // Keep the view if the person already opened Projects or a brief while the page loaded.
+    if (curView === "start") showView("start");
     if (THEME === "serious") $("prompt-text").focus();
     if (REPLAY) return replay.intro();
     // A reload while a run is in progress re-attaches to it.

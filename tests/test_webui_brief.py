@@ -179,6 +179,17 @@ class BriefUITest(unittest.TestCase):
         self.assertIn("prefers-reduced-motion:reduce", css)
         self.assertIn(":focus-visible", css)
 
+    def test_keyboard_focus_is_never_dropped(self):
+        # Found in a keyboard-only walkthrough: each of these left focus on <body>.
+        js = (STATIC / "app.js").read_text(encoding="utf-8")
+        self.assertIn('run: $("run-goal")', js)                      # start a run
+        self.assertIn('if (focusLost) $("new").focus();', js)        # run ends
+        self.assertIn('if ($("n-text")) $("n-text").focus();', js)   # note saved
+        self.assertIn('$("model-btn").focus();', js)                 # model picker closed
+        self.assertIn('if (curView === "start") showView("start");', js)  # early click while loading
+        css = (STATIC / "app.css").read_text(encoding="utf-8")
+        self.assertIn('.ask input[type="range"]:focus-visible{outline:3px solid', css)
+
     def test_page_and_scripts_are_served(self):
         status, headers, raw = self.request("GET", "/", token=False)
         self.assertEqual(status, 200)
