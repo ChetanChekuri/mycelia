@@ -283,6 +283,16 @@ class ConcludeTest(unittest.TestCase):
         self.assertIn("against: ev-NCT00000001", prompt)
         self.assertIn("ev-NCT00000001", conclusion_view(c)["note"])
 
+    def test_another_drugs_discontinuation_does_not_undo_an_approval(self):
+        # Live ITGB7 / ulcerative colitis run: vedolizumab approved, etrolizumab
+        # discontinued. The answer was downgraded to unclear for the other drug.
+        self.bb.add_evidence(rec("ev-FDA-1", "approval"))
+        c, _ = self.conclude(
+            {"answer": "supported", "statement": "Approved; another drug was discontinued.",
+             "for": ["ev-FDA-1"], "against": [], "blocking": "other drug discontinued after mixed efficacy"},
+            {"verdict": "admit", "reason": "ok"})
+        self.assertEqual(c["answer"], "supported")
+
     def test_no_note_when_against_is_cited(self):
         self.bb.add_evidence(rec("ev-FDA-1", "approval"))
         self.bb.add_evidence(trial_record(study("NCT00000001", status="TERMINATED", why="futility")))
