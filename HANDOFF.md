@@ -43,7 +43,7 @@ Checked by a Haiku 5.5 agent, then confirmed by the lead.
 10. #20 feature/approvals-verify -> feature/trial-records (session 11; merges cleanly with #19, 319 tests OK combined)
 11. #21 feature/targeted-followup -> feature/worker-budget (session 12 follow-up; contains #20 merged in, 328 tests OK)
 12. #22 feature/evidence-brief -> feature/targeted-followup (session 16, 353 tests OK)
-13. #24 feature/mcp-server -> feature/evidence-brief (MCP server, 363 tests OK)
+13. #24 feature/mcp-server -> feature/evidence-brief (MCP server, 364 tests OK)
 - #23 site/sample-brief -> site/how-we-test: live sample brief section and /sample-brief page, pilot button. Merge after #12.
 - #12 site/how-we-test -> main: Testing section, already live at https://mycelia-livid.vercel.app/#testing (user asked to update the site on 2026-12-14).
 After each merge, retarget the next PR's base to main.
@@ -90,7 +90,7 @@ After each merge, retarget the next PR's base to main.
 Chosen stop: before any benchmark runs (sessions 8, 13, 14, 15 wait for funding/spending limit).
 - Live sample brief: ITGB7 / ulcerative colitis, GPT-6-Luna high via Codex, 45 model calls, answer Supported (vedolizumab label + BLA; etrolizumab GARDENIA trial cited against). Run folder was in the session scratchpad; the exported page is committed in #23 (web/sample-brief.html).
 - Two harness fixes found by that run, on #22: 20a6c2a (a call cap keeps calls for the final answer: non-final stages stop up to 3 calls early) and bd6733e (another drug's discontinuation does not undo an approval; code keeps supported when an approval or label record is cited for it). ITGB7 is a dev case.
-- MCP server (#24): mycelia-mcp / mycelia --mcp, stdio only, 8 tools, runs in ~/.mycelia/runs. Checked with Claude Code headless and a clean venv install. Live start_research through MCP not tested.
+- MCP server (#24): mycelia-mcp / mycelia --mcp, stdio only, 8 tools, runs in ~/.mycelia/runs. Checked with Claude Code headless and a clean venv install. Live start_research through MCP, with the server started from / as Claude Desktop does, passed on 2026-12-14 (TACR1 / CINV, Codex, answer Supported) after fix 662b893: the HTTP cache had been written to .cache/http in the client's folder, which failed with OSError 30 on a read-only folder.
 - Site PRs have no Vercel preview attached; a preview deploy needs the founders' yes. Pilot form needs the Formspree URL.
 - Installing from git+https://github.com/ChetanChekuri/mycelia.git (site Get started) stops working once the repo is private.
 
