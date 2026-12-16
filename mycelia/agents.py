@@ -872,6 +872,92 @@ class Inducer:
 
 
 # --------------------------------------------------------------------------
+# evidence check: two direct lookups before the conclusion
+# --------------------------------------------------------------------------
+
+_TARGET_GOAL = re.compile(
+    r"\b([A-Z][A-Z0-9-]{1,14})\b\s+(?:(?:is|as)\s+)?an?\s+(?:valid\s+|validated\s+|good\s+)?"
+    r"(?:drug\s+)?target\s+(?:for|in)\s+(.+?)\s*[?.]?\s*$")
+
+
+def target_and_disease(goal: str) -> tuple[str, str] | None:
+    """Read "X is a valid drug target for Y" out of a goal; None for other goals."""
+    m = _TARGET_GOAL.search(" ".join(goal.split()))
+    if not m:
+        return None
+    disease = m.group(2).strip().rstrip("?.").strip()
+    return (m.group(1), disease) if disease else None
+
+
+class EvidenceCheck:
+    """Look up the two facts a target-validity answer turns on, without a model.
+
+    Workers search freely and can miss the one record that decides the answer
+    (an approval filed under a protein complex, a phase 3 trial that was
+    stopped). Before the conclusion, for a goal of the form "is X a valid drug
+    target for Y", this asks ChEMBL which drugs act on X and whether any is
+    approved for Y, then asks ClinicalTrials.gov for phase 3 trials of the
+    leading drugs in Y. Each tool result is added verbatim as a finding. It is
+    admitted without a model review: the finding is the tool output itself, so
+    there is no claim to check against it.
+    """
+
+    AGENT = "evidence_check"
+    MAX_DRUGS = 3
+
+    def __init__(self, registry) -> None:
+        self.registry = registry
+        self.errors: list[str] = []
+
+    def _call(self, name: str, args: dict):
+        """One retry: public APIs fail transiently, and a lost lookup is a lost answer."""
+        res = self.registry.call(name, args)
+        if not res.ok:
+            res = self.registry.call(name, args)
+        if not res.ok:
+            self.errors.append(f"{name}: {res.error}"[:200])
+        return res
+
+    def _add(self, bb: Blackboard, res, title: str) -> str | None:
+        if not res.ok or res.empty or not res.summary.strip():
+            return None
+        art = bb.add_once(Artifact(
+            kind="finding", title=title,
+            data={"summary": res.summary.strip()[:1800], "lookup": True},
+            provenance=Provenance(agent=self.AGENT, tool=res.tool, params=dict(res.params),
+                                  source=res.source, result_hash=res.fingerprint())))
+        if art is None:
+            return None
+        bb.set_verdict(art.id, "admit", "direct lookup: the finding is the tool output itself", 1.0)
+        return art.id
+
+    def run(self, bb: Blackboard) -> list[str]:
+        td = target_and_disease(bb.goal)
+        if not td:
+            return []
+        target, disease = td
+        added = []
+        mech = self._call("chembl_drug_mechanisms", {"target": target, "disease": disease})
+        aid = self._add(bb, mech, f"ChEMBL: drugs on {target} and approval for {disease}")
+        if aid:
+            added.append(aid)
+        hits = ((mech.data or {}).get("hits") or []) if mech.ok else []
+        # the drugs that went furthest for this disease, else furthest overall
+        lead = ([h for h in hits if (h.get("indication_phase") or 0) >= 2]
+                or [h for h in hits if (h.get("max_phase") or 0) >= 3])
+        for h in lead[: self.MAX_DRUGS]:
+            name = str(h.get("title") or "").strip()
+            if not name or name.startswith("CHEMBL"):
+                continue
+            res = self._call("clinicaltrials_search", {
+                "condition": disease, "intervention": name, "phase": "PHASE3", "limit": 6})
+            aid = self._add(bb, res, f"ClinicalTrials.gov: phase 3 trials of {name.lower()} in {disease}")
+            if aid:
+                added.append(aid)
+        return added
+
+
+# --------------------------------------------------------------------------
 # conclusion
 # --------------------------------------------------------------------------
 
@@ -892,7 +978,15 @@ When the goal asks whether a target is a valid drug target for a disease,
 an acceptable risk: an approved drug for that disease, or positive late-phase
 trials with no blocking problem. Benefit alone is not enough. If the findings
 show benefit but also a blocking problem, answer unclear. If trials of drugs on
-the target failed to show benefit, answer not_supported.
+the target failed to show benefit, answer not_supported, even when a safety
+problem was also reported: a blocking problem only matters for a drug that
+worked.
+
+Findings from ChEMBL list drugs on the target and say whether one is approved
+for an indication matching the disease. An approval there for this disease is
+strong evidence for supported. Findings from ClinicalTrials.gov list phase 3
+trials and whether they were stopped and why; a trial status alone does not
+show whether a drug worked.
 
 A blocking problem is one the findings report as stopping or holding back the
 drug for this disease: a clinical hold, trials halted or ended for safety, a
@@ -948,7 +1042,8 @@ class Concluder:
 
     def conclude(self, bb) -> dict:
         found = [a for a in bb.admitted() if a.kind == "finding" and a.provenance.grounded]
-        found = found[: self.MAX_FINDINGS]
+        # direct lookups first, so the cap never drops them
+        found = sorted(found, key=lambda a: a.provenance.agent != EvidenceCheck.AGENT)[: self.MAX_FINDINGS]
         if not found:
             return {"answer": "unclear", "status": "no_evidence",
                     "statement": "No grounded finding was admitted, so the run cannot answer its goal.",

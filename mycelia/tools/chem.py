@@ -193,6 +193,9 @@ def _phase_label(p) -> str:
     return {4: "4 (approved)", 0: "unknown"}.get(p, f"{p}" if p else "unknown")
 
 
+_COMPLEX_TYPES = ("PROTEIN COMPLEX", "PROTEIN COMPLEX GROUP")
+
+
 def _disease_terms(disease: str) -> list[str]:
     """The full name, then word stems, since ChEMBL spells diseases its own way."""
     d = " ".join(disease.replace("'s", "").replace("\u2019s", "").split())
@@ -301,8 +304,22 @@ def register(reg: ToolRegistry) -> None:
             return ToolResult(ok=False, error=f"no human single-protein ChEMBL target for {target!r}")
         tid, tname = found[0].get("target_chembl_id"), found[0].get("pref_name", "")
         page = f"https://www.ebi.ac.uk/chembl/explore/target/{tid}"
-        mech = (http.get_json(f"{CHEMBL}/mechanism.json", {
-            "target_chembl_id": tid, "format": "json", "limit": 100}) or {}).get("mechanisms") or []
+        # Many approved antibodies act on a complex the protein is part of (vedolizumab
+        # on integrin alpha-4/beta-7, not on integrin beta-7 alone). Include the human
+        # complexes that contain this protein; skip broad families.
+        names_by_tid = {tid: tname}
+        accs = [c.get("accession") for c in found[0].get("target_components") or [] if c.get("accession")]
+        if accs:
+            for t in (http.get_json(f"{CHEMBL}/target.json", {
+                    "target_components__accession": accs[0], "format": "json", "limit": 50}) or {}).get("targets") or []:
+                if (t.get("organism") == "Homo sapiens" and t.get("target_type") in _COMPLEX_TYPES
+                        and t.get("target_chembl_id")):
+                    names_by_tid.setdefault(t["target_chembl_id"], t.get("pref_name", ""))
+        mech = []
+        for t in names_by_tid:
+            for m in (http.get_json(f"{CHEMBL}/mechanism.json", {
+                    "target_chembl_id": t, "format": "json", "limit": 100}) or {}).get("mechanisms") or []:
+                mech.append({**m, "_via": "" if t == tid else names_by_tid[t]})
         ids = sorted({m.get("molecule_chembl_id") for m in mech if m.get("molecule_chembl_id")})
         if not ids:
             return ToolResult(ok=True, empty=True, source=page, data={"hits": [], "target": tid},
@@ -333,17 +350,21 @@ def register(reg: ToolRegistry) -> None:
             hits.append({
                 "chembl_id": mid, "title": names.get(mid, mid),
                 "mechanism": m.get("mechanism_of_action") or "", "action": m.get("action_type") or "",
+                "via": m.get("_via", ""),
                 "max_phase": phase.get(mid, _phase(m.get("max_phase"))),
                 "indication": best[0] if best else "", "indication_phase": best[1] if best else None,
                 "url": f"https://www.ebi.ac.uk/chembl/explore/compound/{mid}",
             })
         hits.sort(key=lambda h: (-(h["indication_phase"] or 0), -h["max_phase"], h["title"]))
-        lines = [f"  {h['title']} ({h['chembl_id']}): {h['mechanism'] or h['action']}; "
+        lines = [f"  {h['title']} ({h['chembl_id']}): {h['mechanism'] or h['action']}"
+                 + (f" (acts on the complex {h['via']})" if h["via"] else "") + "; "
                  f"highest phase {_phase_label(h['max_phase'])}"
                  + (f"; for {h['indication']}: {_phase_label(h['indication_phase'])}" if h["indication"] else "")
                  for h in hits[:20]]
         approved = [f"{h['title']} ({h['indication']})" for h in hits if h["indication_phase"] == 4]
-        head = (f"ChEMBL: {len(hits)} drugs with a recorded mechanism on {tname} ({tid})."
+        via = sorted({h["via"] for h in hits if h["via"]})
+        head = (f"ChEMBL: {len(hits)} drugs with a recorded mechanism on {tname} ({tid})"
+                + (f" or a complex containing it ({'; '.join(via)})" if via else "") + "."
                 + (f" Approved for an indication matching {disease!r}: {', '.join(approved)}."
                    if approved else
                    f" None is recorded as approved for an indication matching {disease!r}."
