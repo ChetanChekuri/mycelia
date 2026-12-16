@@ -86,6 +86,14 @@ def conclusion_view(c: dict | None) -> dict | None:
     extra = " ".join(str(c.get("note") or "").split())
     if extra:
         note = f"{note} {extra}".strip()
+    fu = c.get("followup") or {}
+    if fu.get("gap"):
+        if fu.get("ran"):
+            first = ANSWER_LABELS.get(fu.get("first_answer"), str(fu.get("first_answer") or "?"))
+            fu_text = f"Follow-up on \"{fu['gap']}\" ran ({fu.get('admitted', 0)} admitted); first answer was {first}."
+        else:
+            fu_text = f"Follow-up on \"{fu['gap']}\" not run: {fu.get('reason') or 'skipped'}."
+        note = f"{note} {fu_text}".strip()
     es = str(c.get("evidence_status") or "")
     bal = c.get("balance") or {}
     return {"answer": answer, "label": ANSWER_LABELS[answer],

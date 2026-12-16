@@ -61,6 +61,18 @@ class ConcluderTest(unittest.TestCase):
         self.assertEqual(len(client.sent), 2)
         self.assertIn(f"[{a}] CLASSIC-I remission", client.sent[0][1]["content"])
 
+    def test_decisive_gap_is_kept_only_when_named(self):
+        a = self.add("Phase 2 signal")
+        out, _ = self.conclude(
+            {"answer": "unclear", "statement": "Phase 2 only.", "for": [a], "against": [],
+             "decisive_gap": "  What did the phase 3 trial report? "},
+            {"verdict": "admit", "reason": "ok"})
+        self.assertEqual(out.get("decisive_gap"), "What did the phase 3 trial report?")
+        out, _ = self.conclude(
+            {"answer": "unclear", "statement": "Phase 2 only.", "for": [a], "against": [], "decisive_gap": "none"},
+            {"verdict": "admit", "reason": "ok"})
+        self.assertNotIn("decisive_gap", out)
+
     def test_only_admitted_grounded_findings_are_shown(self):
         a = self.add("Admitted")
         d = self.add("Deferred", verdict="defer")

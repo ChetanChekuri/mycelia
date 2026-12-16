@@ -95,6 +95,7 @@ class Config:
     workers: str = "auto"           # auto | solo | N (0 = solo); see workers.py
     max_jobs: int = 0               # total jobs for the whole run, 0 = no cap
     max_calls: int = 0              # total model calls for the whole run, 0 = no cap
+    followup: bool = True           # one targeted job when a single fact could change an unclear answer
     jobs_per_cycle: int = 6
     max_job_steps: int = 8          # tool calls allowed inside one job
     max_tool_strikes: int = 2       # malformed/failed calls before the job dies

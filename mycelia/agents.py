@@ -1069,8 +1069,12 @@ at least one id in "for"; not_supported needs at least one in "against".
 In "blocking", name any blocking problem the findings report, citing its id,
 or write "none".
 
+If the answer is unclear and ONE specific, retrievable fact could change it
+(for example the outcome of a named phase 3 trial), put it in "decisive_gap" as
+a short research question; otherwise leave it empty.
+
 Reply with ONLY {"answer": "supported", "statement": "two or three sentences",
-"for": ["find-0001"], "against": [], "blocking": "none"}
+"for": ["find-0001"], "against": [], "blocking": "none", "decisive_gap": ""}
 """
 
 CONCLUSION_REVIEW = """\
@@ -1158,12 +1162,17 @@ class Concluder:
         cited_for = [i for i in _items(obj, "for") if isinstance(i, str) and i in ids]
         cited_against = [i for i in _items(obj, "against") if isinstance(i, str) and i in ids]
         blocking = " ".join(str(obj.get("blocking") or "").split())[:300]
+        gap = " ".join(str(obj.get("decisive_gap") or "").split())[:200]
+        if gap.lower().strip(" .") in ("", "none", "no", "n/a", "na", "null"):
+            gap = ""
         if blocking.lower().strip(" .") in ("", "none", "no", "n/a", "na", "null"):
             blocking = ""
         out = {"answer": answer, "proposed": answer, "statement": statement,
                "for": cited_for, "against": cited_against}
         if blocking:
             out["blocking"] = blocking
+        if gap:
+            out["decisive_gap"] = gap
 
         problem = ""
         if answer not in ANSWERS:

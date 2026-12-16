@@ -71,6 +71,8 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
                 "solo or 0 (one at a time, still verified), or a number")
     option("--max-jobs", type=int, metavar="N", help="cap on jobs for the whole run (default: none)")
     option("--max-calls", type=int, metavar="N", help="cap on model calls for the whole run (default: none)")
+    option("--no-followup", action="store_true",
+           help="skip the one targeted follow-up job an unclear answer may ask for")
     option("--jobs", type=int, help="jobs planned per cycle")
     option("--steps", type=int, help="max tool calls per job")
     option("--temperature", type=float, help="model sampling temperature")
@@ -193,6 +195,8 @@ def main(argv: list[str] | None = None) -> int:
         overrides["max_jobs"] = args.max_jobs
     if args.max_calls is not None:
         overrides["max_calls"] = args.max_calls
+    if args.no_followup:
+        overrides["followup"] = False
     if args.jobs is not None:
         overrides["jobs_per_cycle"] = args.jobs
     if args.steps is not None:
@@ -536,7 +540,7 @@ class App:
             c.print(t.gold("  ⎿ ") + t.grey(ev.text))
         elif k == "error":
             c.print(t.warning("  ! ") + t.grey(ev.text[: width() - 8]))
-        elif k in ("concluding", "evidence"):
+        elif k in ("concluding", "evidence", "followup"):
             c.print(t.dim("  ⎿ ") + t.grey(ev.text))
         elif k == "conclusion":
             from .blackboard import conclusion_view

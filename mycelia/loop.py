@@ -446,6 +446,7 @@ class Harness:
         except Exception as exc:  # noqa: BLE001 (a conclusion must never lose the report)
             result = {"answer": "unclear", "status": "skipped", "statement": "",
                       "for": [], "against": [], "reason": f"{type(exc).__name__}: {exc}"[:300]}
+        result = self._follow_up(client, result)
         from .blackboard import conclusion_view
         view = conclusion_view(result)
         result = {**result, "label": view["label"], "note": view["note"]}
@@ -455,6 +456,53 @@ class Harness:
         except Exception as exc:  # noqa: BLE001
             self._emit("error", f"Could not log conclusion: {exc}")
         self._emit("conclusion", result.get("statement") or result.get("reason", ""), data=result)
+
+    def _follow_up(self, client, first: dict) -> dict:
+        """One targeted job when a single missing fact could change an unclear answer.
+
+        Runs at most once, only if the conclusion named that fact and the
+        ledger can pay for one job plus a second checked answer. The new
+        artifacts go through the critic like any other; then the answer is
+        concluded again. Anything that fails keeps the first answer.
+        """
+        gap = str(first.get("decisive_gap") or "").strip()
+        if (not gap or first.get("answer") != "unclear" or not self.cfg.followup
+                or self.cfg.sample or self._closing.is_set()):
+            return first
+        st = self.budget.snapshot()["stages"]
+        done = max(1, self.bb.jobs_done + self.bb.jobs_failed)
+        per_job = ((st.get("work", {}).get("calls", 0) + st.get("review", {}).get("calls", 0)) / done
+                   if self.bb.jobs_done + self.bb.jobs_failed else self.cfg.max_job_steps + 2)
+        final = max(3, st.get("conclude", {}).get("calls", 0))
+        if self.cfg.max_jobs and self.jobs_started >= self.cfg.max_jobs:
+            return {**first, "followup": {"gap": gap, "ran": False, "reason": f"job cap of {self.cfg.max_jobs} reached"}}
+        if self.budget.afford(1, per_job_calls=per_job, final_calls=final) < 1:
+            self._emit("budget", f"no room for a follow-up on: {gap}")
+            return {**first, "followup": {"gap": gap, "ran": False, "reason": "not enough budget left"}}
+        job = Job("clinical", gap, success="find the one fact named, with its source")
+        self.jobs_started += 1
+        self._emit("followup", f"one targeted follow-up: {gap}", data={"gap": gap, "job": job.id})
+        admitted = 0
+        try:
+            with self.budget.stage("followup", f"targeted follow-up: {gap}"):
+                arts = Worker(client, self.cfg, self.registry).run(
+                    job, self.bb, on_event=lambda j, k, t: self._emit(f"job_{k}", t, job=j),
+                    stopped=self._closing.is_set)
+                critic = Critic(client, self.cfg)
+                for art in arts:
+                    verdict, score, reason = critic.judge(art, self.bb)
+                    self.bb.set_verdict(art.id, verdict, reason, score)
+                    admitted += verdict == "admit"
+            with self.budget.stage("conclude", "checked answer after the follow-up"):
+                second = Concluder(client, self.cfg).conclude(self.bb)
+        except Exception as exc:  # noqa: BLE001 (the first answer stands)
+            self._emit("error", f"follow-up failed: {type(exc).__name__}: {exc}")
+            return {**first, "followup": {"gap": gap, "ran": False, "reason": f"{type(exc).__name__}"}}
+        self.bb.write_event("followup", {"gap": gap, "job": job.id, "admitted": admitted,
+                                         "first_answer": first.get("answer"), "answer": second.get("answer")})
+        second.pop("decisive_gap", None)    # one follow-up only
+        return {**second, "followup": {"gap": gap, "ran": True, "job": job.id, "admitted": admitted,
+                                       "first_answer": first.get("answer")}}
 
     def _save_progress(self) -> None:
         try:
