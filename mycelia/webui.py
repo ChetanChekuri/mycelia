@@ -111,7 +111,8 @@ def providers() -> list[dict]:
             need = f"set {key}"
         row = {"name": name, "ready": ready, "needs": "" if ready else need,
                "default_model": preset["model"] if name in PLANS else os.environ.get("MYCELIA_MODEL") or preset["model"],
-               "efforts": list(efforts_for(name))}
+               "efforts": list(efforts_for(name)),
+               "workers_max": __import__("mycelia.workers", fromlist=["worker_range"]).worker_range(name)[1]}
         if name == "claude":
             from .model_catalog import list_models
             row.update(models=list_models("claude")[0], default_effort="")
@@ -156,6 +157,10 @@ class RunSession:
             overrides["effort"] = effort
         if budget is not None:
             overrides["budget_usd"] = budget
+        workers = body.get("workers")
+        if workers not in (None, "") and mode == "live":
+            from .workers import parse as parse_workers
+            overrides["workers"] = str(parse_workers(workers))
         if mode == "demo":
             provider = "mock"
             overrides.update(demo=True, max_cycles=cycles or 2, cycle_pause=1.5)

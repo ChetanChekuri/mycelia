@@ -53,6 +53,11 @@
              placeholder="Is there clinical evidence for IL23R as a Crohn's disease target?">
       <select id="provider" aria-label="Model"></select>
       <button type="button" class="btn ghost" id="model-btn" aria-haspopup="listbox">Model</button>
+      <label class="workers" title="Parallel workers. Auto uses what the provider and this computer allow; Solo runs one job at a time, still checked.">
+        <span>Workers</span>
+        <input type="range" id="workers" min="-1" max="6" step="1" value="-1" aria-describedby="workers-out">
+        <output id="workers-out" for="workers">Auto</output>
+      </label>
       <button class="btn primary" type="submit" id="go">Start</button>
     </form>
     <p class="err" id="start-err" role="alert"></p>
