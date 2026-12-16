@@ -198,10 +198,22 @@ class Budget:
     def exhausted(self) -> bool:
         return self.spent >= self.cfg.budget_usd
 
+    # Stages that make the final answer. With a call cap, every other stage
+    # stops a few calls early, so the final answer always has calls left.
+    FINAL_STAGES = ("evidence_check", "conclude")
+
+    @staticmethod
+    def cap_reserve(cap: int) -> int:
+        return min(3, max(1, cap // 4)) if cap > 1 else 0
+
     def check(self) -> None:
         cap = getattr(self.cfg, "max_calls", 0) or 0
         if cap and self.calls >= cap:
             raise BudgetExhausted(f"model call cap of {cap} reached ({self.calls} calls)")
+        if cap and self.current_stage()[0] not in self.FINAL_STAGES and self.calls >= cap - self.cap_reserve(cap):
+            # Not BudgetExhausted: the run then still makes its checked final answer.
+            raise RunStop(f"stopped work to keep room for one checked final answer "
+                          f"({self.calls} of {cap} model calls used)")
         if self.exhausted:
             reason = ("local usage threshold reached" if self.cfg.provider in PLANS
                       else f"budget of ${self.cfg.budget_usd:.2f} spent")

@@ -37,6 +37,10 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
         ),
     )
     p.add_argument("goal", nargs="*", help="what to investigate")
+    p.add_argument("--export", metavar="RUN", help="write the evidence brief of a saved run (name, path or 'latest') and exit")
+    p.add_argument("--format", dest="export_format", choices=("html", "md", "csv", "json"), default="html",
+                   help="evidence brief format for --export (default html; print it to PDF from the browser)")
+    p.add_argument("--out", metavar="PATH", help="file for --export (default: inside the run folder)")
     p.add_argument("--sample", action="store_true", help="use ChatGPT via Codex on three synthetic records")
     p.add_argument("--demo", action="store_true", help="offline walkthrough with one automatic follow-up")
     p.add_argument(
@@ -110,11 +114,28 @@ def _utf8_streams() -> None:
                 pass
 
 
+def _export_brief(args, parser) -> int:
+    from .evidence_brief import export, from_run
+    from .resume import ResumeError, resolve
+    root = Path(args.run_dir) if getattr(args, "run_dir", None) else Path("runs")
+    try:
+        run = resolve(args.export, root)
+        text, _ = export(from_run(run), args.export_format)
+    except (ResumeError, ValueError, OSError) as exc:
+        parser.error(f"--export: {exc}")
+    out = Path(args.out) if args.out else run / f"brief.{args.export_format}"
+    out.write_text(text, encoding="utf-8", newline="")
+    print(out)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     _utf8_streams()
     argv = sys.argv[1:] if argv is None else argv
     parser = build_parser(detailed="--help-all" in argv)
     args = parser.parse_args(argv)
+    if args.export:
+        return _export_brief(args, parser)
     if args.workers is not None:
         from .workers import parse as parse_workers
         try:
