@@ -220,6 +220,15 @@ transcript and a prompt at the bottom that takes the same text and `/pause`,
 in the top corner of the playful page. `mycelia --ui --theme serious` starts
 the serious version, which has no switch.
 
+Under the spend gauge, a **Connected** panel lists what this computer can
+reach: a signed-in Claude or ChatGPT plan, a local Ollama server, and each API
+key that is set. Press "Check again" to run the checks once more. It reports
+only what a provider actually publishes. No provider publishes how much of a
+subscription plan is left or when it resets, so the panel never shows a plan
+quota; OpenRouter and DeepSeek do publish a credit balance for an API key, and
+those are shown. The panel carries no key, token, email address or
+organisation name.
+
 The page is served on 127.0.0.1 only. Every API call needs a token that is
 embedded in the page, and requests from other hosts or origins are refused,
 so other websites cannot start or steer a run. Code execution cannot be

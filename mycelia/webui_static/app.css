@@ -68,6 +68,36 @@ svg{display:block;width:100%;height:auto;overflow:visible}
 #gauge{max-width:150px;margin:0 auto}
 .gauge-sub{margin:4px 0 0;text-align:center;font:12px var(--mono);color:var(--mute)}
 
+/* Connections: what this computer can reach. Sits under the gauge. */
+.conn{margin-top:14px;border-top:3px solid var(--ink);padding-top:10px;text-align:left}
+.conn-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.conn h4{margin:0;font:700 13px var(--sans);text-transform:uppercase;letter-spacing:.06em}
+.conn-refresh{font:600 11px var(--mono);color:var(--mute);background:none;border:0;padding:2px 4px;
+  cursor:pointer;border-radius:6px;text-decoration:underline}
+.conn-refresh:hover{color:var(--ink)}
+.conn-refresh:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.conn-refresh[disabled]{cursor:progress;text-decoration:none}
+.conn-sum{margin:4px 0 8px;font:12px var(--mono);color:var(--mute)}
+.conn-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.conn-row{display:grid;grid-template-columns:10px 1fr;gap:8px;align-items:start}
+.conn-dot{width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--mute);
+  border:1px solid var(--ink)}
+.conn-row.ready .conn-dot{background:var(--mint)}
+.conn-row.setup .conn-dot{background:var(--sun)}
+.conn-row.missing .conn-dot{background:transparent}
+.conn-name{font:600 13px var(--sans)}
+.conn-kind{font:11px var(--mono);color:var(--mute);margin-left:6px}
+.conn-detail,.conn-limits{display:block;font:11px var(--mono);color:var(--mute);line-height:1.45}
+.conn-row.missing .conn-name{color:var(--mute);font-weight:400}
+.conn-more{margin-top:2px}
+.conn-foot{margin:10px 0 0;font:11px var(--mono);color:var(--mute);line-height:1.45}
+[data-theme=serious] .conn{border-top:1px solid #2a2b23}
+[data-theme=serious] .conn h4{font-weight:600;color:var(--cream)}
+[data-theme=serious] .conn-name{color:var(--cream)}
+[data-theme=serious] .conn-dot{border-color:#33342b}
+[data-theme=serious] .conn-refresh:hover{color:var(--cream)}
+[data-theme=serious] .conn-refresh:focus-visible{outline-color:var(--sun)}
+
 .steer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .steer input{flex:1;min-width:220px;font:16px var(--sans);border:3px solid var(--ink);border-radius:12px;background:var(--paper);padding:11px 14px;color:var(--ink)}
 .steer input:focus{outline:none;box-shadow:4px 4px 0 var(--ink)}
@@ -184,7 +214,8 @@ html[data-theme=serious]{--mono-ui:ui-monospace,"SF Mono",Menlo,Consolas,monospa
 [data-theme=serious] #net{height:300px}
 [data-theme=serious] #flow{height:120px}
 [data-theme=serious] .viz>.panel:last-child{grid-column:span 2}
-[data-theme=serious] .gauge-panel{flex-direction:row;align-items:center;gap:16px}
+[data-theme=serious] .gauge-panel{flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap}
+[data-theme=serious] .conn{flex-basis:100%}
 [data-theme=serious] .gauge-panel .panel-head{margin:0}
 [data-theme=serious] #gauge{max-width:84px;margin:0}
 [data-theme=serious] .gauge-sub{text-align:left;margin:0}

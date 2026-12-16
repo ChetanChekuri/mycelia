@@ -750,6 +750,78 @@
     if (!keys.length) text(svg, 200, 60, "waiting for the first review", { "text-anchor": "middle" });
   }
 
+  // ------------------------------------------------------- connections
+  // What this computer can reach. Built with textContent only: every string
+  // here comes from a provider or a local CLI.
+  const conn = (() => {
+    let loading = false, showAll = false, rows = [];
+    function row(c) {
+      const li = document.createElement("li");
+      li.className = "conn-row " + c.state;
+      const dot = document.createElement("span");
+      dot.className = "conn-dot";
+      const body = document.createElement("span");
+      const name = document.createElement("span");
+      name.className = "conn-name";
+      name.textContent = c.label;
+      const kind = document.createElement("span");
+      kind.className = "conn-kind";
+      kind.textContent = c.kind;
+      body.append(name, kind);
+      for (const line of [c.detail, c.limits]) {
+        if (!line) continue;
+        const p = document.createElement("span");
+        p.className = "conn-detail";
+        p.textContent = line;
+        body.append(p);
+      }
+      li.append(dot, body);
+      li.title = `${c.label}: ${c.state}`;
+      return li;
+    }
+    async function load(probe) {
+      if (REPLAY) { $("conn-sum").textContent = "Recorded run: connections are not checked."; return; }
+      if (loading) return;
+      loading = true;
+      const btn = $("conn-refresh");
+      if (btn) btn.disabled = true;
+      try {
+        const d = await api("/api/connections" + (probe ? "" : "?probe=0"));
+        rows = d.connections || [];
+        $("conn-sum").textContent = d.summary || "";
+        paint();
+      } catch (err) {
+        $("conn-sum").textContent = "Could not read the connections: " + err.message;
+      } finally {
+        loading = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+    // Only what is connected, unless the person asks for the rest. The
+    // unused providers are the long part of the list and say the same thing.
+    function paint() {
+      const list = $("conn-list");
+      list.textContent = "";
+      const ready = rows.filter((c) => c.state === "ready");
+      const rest = rows.filter((c) => c.state !== "ready");
+      for (const c of showAll ? rows : ready) list.append(row(c));
+      if (!rest.length) return;
+      const li = document.createElement("li");
+      li.className = "conn-more";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "conn-refresh";
+      btn.textContent = showAll
+        ? "Hide the " + rest.length + " not set up"
+        : "Show " + rest.length + " not set up";
+      btn.addEventListener("click", () => { showAll = !showAll; paint(); });
+      li.append(btn);
+      list.append(li);
+    }
+
+    return { load };
+  })();
+
   function drawGauge(b, s) {
     const svg = $("gauge"); svg.textContent = "";
     const sub = !!(b && b.subscription);
@@ -1369,6 +1441,9 @@
     // Keep the view if the person already opened Projects or a brief while the page loaded.
     if (curView === "start") showView("start");
     if (THEME === "serious") $("prompt-text").focus();
+    const refresh = $("conn-refresh");
+    if (refresh) refresh.addEventListener("click", () => conn.load(true));
+    conn.load(true);
     if (REPLAY) return replay.intro();
     // A reload while a run is in progress re-attaches to it.
     const d = await api("/api/events?since=0");

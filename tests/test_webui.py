@@ -75,6 +75,16 @@ class UITest(unittest.TestCase):
         status, _, _ = self.request("POST", "/api/run", {"mode": "demo"}, token=False)
         self.assertEqual(status, 403)
 
+    def test_connections_need_a_token_and_name_every_provider(self):
+        status, _, _ = self.request("GET", "/api/connections", token=False)
+        self.assertEqual(status, 403)
+        status, _, raw = self.request("GET", "/api/connections?probe=0")
+        self.assertEqual(status, 200)
+        d = json.loads(raw)
+        from mycelia import connections
+        self.assertEqual([c["key"] for c in d["connections"]], list(connections.ORDER))
+        self.assertTrue(d["summary"])
+
     def test_foreign_host_and_origin_refused(self):
         # DNS rebinding sends a different Host; a cross-site form sends an Origin.
         status, _, _ = self.request("GET", "/", token=False, host="evil.example:80")
