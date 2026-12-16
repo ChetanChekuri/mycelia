@@ -244,7 +244,7 @@ dialog .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:non
 @media (max-width:760px){
   .agents{grid-template-columns:1fr}
   .agent+.agent{border-left:0;border-top:2px solid var(--cream)}
-  .top nav a[href="#faq"]{display:none}
+  .top nav a[href="#faq"],.top nav a[href="#testing"]{display:none}
   .log .row{grid-template-columns:6.5em 1fr}
   .log .row :last-child{grid-column:1/-1}
 }
@@ -301,3 +301,26 @@ symbol rect,svg rect{shape-rendering:crispEdges}
 .models{border-top:2px solid #ffffff1f}
 .start-head p code{padding:1px 6px;background:#ffffff14;color:var(--sun);font:inherit;font-family:var(--mono);font-size:.9em}
 .steps p.fine a{color:var(--sun)}
+
+/* Testing */
+.testing .sub{font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.08em;margin:clamp(26px,4vw,40px) 0 14px}
+.testing .setups{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,2vw,22px)}
+.testing .setup{padding:22px;border:2px solid var(--ink);border-radius:14px;background:#fff8}
+.testing .setup b{display:block;font:700 40px/1 var(--mono);letter-spacing:-.04em}
+.testing .setup h4{margin:12px 0 8px;font-size:18px}
+.testing .setup p,.testing .same,.testing li{font-size:15px;line-height:1.5}
+.testing .same{margin-top:14px;max-width:80ch}
+.testing .cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,4vw,48px)}
+.testing ul{padding-left:1.1em;margin:0}.testing li{margin:0 0 8px}
+.testing .rule{margin-top:clamp(26px,4vw,40px);padding:18px 22px;border:2px solid var(--ink);border-radius:14px;background:var(--sun);max-width:90ch;line-height:1.55}
+.testing .status{width:100%;margin-top:clamp(28px,4vw,44px);border-collapse:collapse;font-size:15px}
+.testing .status caption{text-align:left;font:12px var(--mono);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.testing .status th,.testing .status td{padding:12px 10px;border-bottom:1px solid #0003;text-align:left;font-weight:400}
+.testing .status thead th{font:12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
+.testing .status td{font-family:var(--mono);width:11em}
+.testing .example{margin-top:clamp(28px,4vw,44px);padding:26px;border-left:6px solid var(--sun);background:var(--ink);color:var(--cream);border-radius:0 14px 14px 0}
+.testing .example h3{font-size:24px;margin-bottom:12px}
+.testing .example p{max-width:70ch;line-height:1.55}
+.testing .fine{max-width:80ch;margin:28px auto 0;line-height:1.6}
+@media (max-width:860px){.testing .setups{grid-template-columns:1fr 1fr}.testing .cols{grid-template-columns:1fr}}
+@media (max-width:520px){.testing .setups{grid-template-columns:1fr}}
