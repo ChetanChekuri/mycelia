@@ -66,18 +66,157 @@ cost per item (from `run_stop` / `cycle_end` budget events), per-item table.
 # smoke test, no API key (still calls public databases)
 python3 evals/run_eval.py --provider mock --cycles 1 --limit 1
 
-# real run
-python3 evals/run_eval.py --provider <p> --cycles 4 --budget 1.0
+# real run, then resume: the same command skips cases that already succeeded
+python3 evals/run_eval.py --provider <p> --model <m> --effort high --cycles 4 --budget 1.0
 python3 evals/run_eval.py --only tid-001,tid-030     # specific items
-python3 evals/run_eval.py --dry-run                  # print commands
+python3 evals/run_eval.py --repeats 3                # repeats r0..r2 per item
+python3 evals/run_eval.py --dry-run                  # print config key, layout, commands
 
 python3 evals/score.py --md evals/report.md --json evals/report.json
 ```
 
-Runs are sequential and go to `evals/out/<id>/<run dir>/` (git-ignored). Items
-with a finished run (a `run_stop` event) are skipped; `--force` reruns. The scorer
-reads the newest run dir per item and checks the `run_start` goal equals the item
-goal.
+Reproduce a result: check out the commit in `<out>/<key>/config.json`
+(`harness.commit`, `dirty` should be false), then rerun with the same items file,
+`--provider`, `--model`, `--effort`, `--cycles`, `--budget`. The same flags give
+the same config key.
+
+### Identity and layout
+
+Each configuration gets a key: the first 12 hex digits of the sha256 of the JSON of
+dataset (file stem and file sha256), provider, model, effort, cycles, budget,
+harness (git commit and a `dirty` flag) and mode. Runs go to
+
+```
+<out>/<config key>/config.json
+<out>/<config key>/<item id>/r<k>/attempt-<n>/manifest.json
+                                              runner.log
+                                              <mycelia run dir>/events.jsonl
+```
+
+Two providers (or models, budgets, commits) in one `--out` never collide. `r<k>` is
+the repeat index (`--repeats N` gives r0..rN-1; r0 is always present). `--model` and
+`--effort` are passed to mycelia only when given. `--mode` is `mycelia`, `plain_agent`
+or `no_tools` (next section).
+
+### Comparison modes
+
+The same question can be answered three ways, scored the same way:
+
+- `mycelia`: the full harness (planner, workers, critic, conclusion step).
+- `no_tools`: one model call, answering from memory. `{"answer","statement","citations","blocking"}`.
+- `plain_agent`: the same model with the union of the tools Mycelia's literature,
+  target and clinical workers get, in a simple loop of at most `--steps` model
+  calls (default 8), then the same JSON. One tool call per step, as in Mycelia's
+  worker. No planner, critic or blackboard.
+
+Both baselines run in a subprocess (`python -m evals.baselines`, from the repo root,
+so timeout, `runner.log` and the manifest work as for mycelia) and write
+`events.jsonl` straight into the attempt dir: `run_start`, `configuration`,
+`tool_call`s, `conclusion` (answer, statement, for/against empty, blocking, status
+`accepted`, `citations` = the sources the model cited), `usage` (calls, tokens,
+`usage_kind` reported or estimated, provider usage if sent) and `run_stop`.
+`--cycles` does not apply to them and is left out of their config key; `--steps`
+is in the key for `plain_agent`.
+
+Step cap: a plain_agent that has not answered after `--steps` calls ends with
+`run_stop` failed false and no conclusion, status `partial`, not scored. Nothing
+forces a final answer, so a cap hit counts against completion rate. A spent budget
+is also `partial`. The prompt tells the model its step limit.
+
+Differences to keep in mind: the baselines' answers are the model's raw answer.
+Mycelia's conclusion step downgrades `supported` to `unclear` when the model names
+a blocking problem or cites no admitted finding; the baselines get no such rule.
+The answer definitions are copied from Mycelia's conclusion prompt, so edit both
+together. The mock provider ends baselines as `partial` (it does not write answers).
+
+Reproduce a 3-way comparison (same items, provider, model, effort and budget; one `--out`):
+
+```
+python3 evals/run_eval.py --out evals/out --provider anthropic --model <m> --effort high --budget 1.0 --mode no_tools
+python3 evals/run_eval.py --out evals/out --provider anthropic --model <m> --effort high --budget 1.0 --mode plain_agent --steps 8
+python3 evals/run_eval.py --out evals/out --provider anthropic --model <m> --effort high --budget 1.0 --mode mycelia --cycles 4
+python3 evals/score.py --runs evals/out --md evals/report.md --json evals/report.json --check-citations
+```
+
+`--check-citations` is optional and uses the network (see below).
+
+### Metrics
+
+Every scored attempt gets: `correct`, `serious_error` (answered `supported` where
+expected is `not_supported` or `unclear`), `correct_uncertainty` (expected and
+answered `unclear`), `decisive` (answer is not `unclear`), `completed`, `seconds`
+(manifest), `calls`, `tokens_in`, `tokens_out` and `usage_kind`.
+
+Usage: baselines write it in a `usage` event. For mycelia mode it is read from the
+`run_stop` budget snapshot: `reported` if the provider gave token counts (no call
+priced from an estimate), `estimated` if any call was estimated, `unavailable` if
+there is no snapshot or no tokens. Codex and Claude plan runs report tokens like any
+other provider; check `usage_kind` before comparing token counts across providers.
+
+Per config (`metrics` in the JSON, each with numerator and denominator):
+
+| metric | numerator / denominator |
+|---|---|
+| accuracy | correct / scored |
+| serious-error rate | serious errors / scored (not only the not_supported and unclear items) |
+| decisive coverage | decisive answers / scored |
+| completion rate | scored (success) / all items |
+| correct uncertainty | unclear answered unclear / scored items expected unclear |
+| median seconds, median calls | over scored rows that have the value; `n` and `missing` reported |
+| tokens per usable answer | total tokens of scored rows with usage / correct answers among those rows |
+
+A missing value is missing, never zero: it is left out of medians and token totals
+and counted in `missing`. Headline numbers use repeat r0 only.
+
+Paired table: for each pair of configs with the same dataset sha256, the questions
+both completed (success on r0), how many each got right, both right, only A right,
+only B right (the discordant pairs) and neither. Counts only, no p-values. It is in
+the Markdown and in `paired` in the JSON.
+
+### Citations
+
+`--check-citations` (default off, needs the network) extracts PMIDs, NCT ids, ChEMBL
+ids and DOIs from each scored answer (the conclusion's `citations` and `statement`;
+for mycelia also the findings it cites) and checks each exists: PubMed esummary,
+`clinicaltrials.gov/api/v2/studies/<NCT>`, ChEMBL `chembl_id_lookup` (molecule or
+target), `doi.org/api/handles`. Per answer: `citations_total` (distinct ids),
+`citations_found`, `citations_missing` (the database says no such id),
+`citations_unchecked` (lookup failed: unknown, not missing) and, for baselines,
+`citations_unidentified` (cited strings with no id). Answers are cached in
+`<--json or --md file>.citations_cache.json` (else `<runs>/citations_cache.json`);
+failed lookups are not cached.
+
+**Existence is not support.** A real PMID can say the opposite of the claim. Each
+citation carries `support: null` in `citation_detail`, and
+`citations.verify_support()` is the hook for a later model or human verifier.
+
+
+`manifest.json` is written (atomically) with `status: "running"` before launch and
+updated at the end with the final status, returncode, seconds and the mycelia run dir.
+
+Statuses:
+
+- `success`: `run_stop` with `failed` false and a `conclusion` event whose status is not `skipped`.
+- `partial`: `run_stop` without a failure but no usable conclusion.
+- `failed`: `run_stop` with `failed` true.
+- `quota`: not a success and the log or error events mention "usage limit", "rate limit", "429" or "quota". The runner stops after one so it does not burn through the items; rerun later.
+- `timeout`: killed after `--timeout` seconds.
+- `crashed`: no `run_stop` at all.
+
+Resume: a case slot with a success is skipped; otherwise the next attempt number is
+used. Earlier attempts are never deleted or overwritten. `--force` adds a new attempt
+even where a success exists. A lock file `<out>/<key>/.lock` (pid and start time) stops
+two runners writing one config; a stale lock (dead pid) is taken over with a message.
+
+### Scoring
+
+`score.py` reads every config folder under `--runs`, one row per case slot (latest
+successful attempt, else latest attempt). Per config it reports attempts, completed,
+failed, quota, timeout, partial, crashed and unique cases. Accuracy and the other
+metrics use success rows only and show their denominators. The headline uses repeat
+r0 only; other repeats are listed, not weighted. Old folders
+(`<out>/<item id>/<run dir>/events.jsonl`) are still read and labelled `legacy`.
+`--json` carries all of it.
 
 ## Add items
 
@@ -88,3 +227,29 @@ if a lookup confirmed the references), and `target_aliases` / `disease_aliases`
 (synonyms the scorer matches in finding text). Name the version in the filename
 (`target_id_v2.jsonl`) when changing labels, so scores stay comparable.
 `python3 -m unittest tests.test_evals` validates the schema.
+
+## Development set (`dev_v1.jsonl`)
+
+25 questions for tuning and comparing setups. The final test is a separate
+holdout, never used for tuning (see `HOLDOUT_PLAN.md`).
+
+- **Labels:** 12 supported, 6 not supported and 7 unclear.
+- **Categories:** easy, ambiguous, negative, recent (evidence after mid-2025) and
+  obscure.
+- **Each item has:**
+  - `category` and `as_of`;
+  - `sources`: PMIDs with short quotes, NCT ids, ChEMBL fields or regulator URLs,
+    all checked on 2026-12-14;
+  - `adjudication`: why the label was chosen;
+  - `review`: every item is still pending the founders' scientist reviewer.
+- **IL23R in Crohn's disease** (`dev-004`) is labelled on direct IL23R evidence only
+  (`evidence_scope: direct`). Evidence on the IL-23 pathway, such as risankizumab on
+  p19, is noted but does not decide the label.
+- **Its variants:** a paraphrase (`dev-005`), a wrong disease (`dev-006`) and an
+  ambiguous name, "p19" (`dev-007`, with `asked_as`).
+- **Development cases kept from v1:** ITGB7, TACR1 and NGF. No v2 question is
+  reused.
+
+```bash
+python evals/run_eval.py --items evals/dev_v1.jsonl --provider codex --mode mycelia --dry-run
+```
