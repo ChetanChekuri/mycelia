@@ -123,6 +123,18 @@
         <div class="panel-head"><h3 id="gauge-title">Spend</h3></div>
         <svg id="gauge" viewBox="0 0 120 120" role="img" aria-label="Spend"></svg>
         <p class="gauge-sub" id="gauge-sub"></p>
+
+        <div class="conn" id="conn">
+          <div class="conn-head">
+            <h4>Connected</h4>
+            <button class="conn-refresh" id="conn-refresh" type="button"
+                    title="Check again">Check again</button>
+          </div>
+          <p class="conn-sum" id="conn-sum" role="status">Checking…</p>
+          <ul class="conn-list" id="conn-list"></ul>
+          <p class="conn-foot">Plans do not report how much is left or when it
+            resets, so this shows what is connected, not a quota.</p>
+        </div>
       </div>
     </div>
 

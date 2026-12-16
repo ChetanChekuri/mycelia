@@ -442,6 +442,13 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(s.poll(since))
         if path == "/api/findings":
             return self._json({"findings": s.findings()})
+        if path == "/api/connections":
+            from . import connections
+            # probe=0 for the first paint: it answers without touching the
+            # network or starting a CLI.
+            probe = q.get("probe", ["1"])[0] != "0"
+            rows = connections.snapshot(probe=probe)
+            return self._json({"connections": rows, "summary": connections.summary(rows)})
         if path in ("/api/brief", "/api/brief/export"):
             from . import evidence_brief, projects
             try:
