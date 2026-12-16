@@ -57,6 +57,29 @@ def claim_key(art: "Artifact") -> bytes | None:
     return hashlib.sha256(json.dumps(claim, sort_keys=True, default=str).encode()).digest()
 
 
+ANSWER_LABELS = {"supported": "Supported", "not_supported": "Not supported",
+                 "unclear": "Unclear", "not_applicable": "Not a yes/no question"}
+
+
+def conclusion_markdown(c: dict | None) -> list[str]:
+    if not c:
+        return []
+    label = ANSWER_LABELS.get(c.get("answer"), "Unclear")
+    out = ["## Conclusion", "", f"**{label}.** {c.get('statement') or ''}".rstrip(), ""]
+    if c.get("for"):
+        out.append(f"- evidence for: {', '.join(f'`{i}`' for i in c['for'])}")
+    if c.get("against"):
+        out.append(f"- evidence against: {', '.join(f'`{i}`' for i in c['against'])}")
+    if c.get("status") == "downgraded":
+        out.append(f"- proposed {ANSWER_LABELS.get(c.get('proposed'), c.get('proposed'))}, "
+                   f"downgraded to Unclear: {c.get('reason')}")
+    elif c.get("status") in ("skipped", "no_evidence"):
+        out.append(f"- {c.get('reason')}")
+    else:
+        out.append(f"- review: {c.get('reason')}")
+    return out + [""]
+
+
 @dataclass
 class Provenance:
     agent: str                 # which worker role produced this
@@ -140,6 +163,7 @@ class Blackboard:
         self.jobs_cancelled = 0
         self.started = time.time()
         self._summary = ""
+        self.conclusion: dict | None = None
         self.resumes = 0
         # newline="\n": JSONL stays LF-only on Windows too; resume counts bytes by b"\n".
         self._log = (self.run_dir / "events.jsonl").open("a", encoding="utf-8", newline="\n")
@@ -385,6 +409,10 @@ class Blackboard:
         ]
         return "\n".join(out)
 
+    def set_conclusion(self, result: dict) -> None:
+        with self._lock:
+            self.conclusion = dict(result)
+
     def set_summary(self, text: str) -> None:
         with self._lock:
             self._summary = text.strip()
@@ -450,6 +478,7 @@ class Blackboard:
             f"**Distinct results supporting admitted or deferred claims** {st['distinct_results']}"
             f" · **Repeats skipped** {st['repeats']} · **Cycles since new data** {st['stalled_cycles']}",
             "",
+            *conclusion_markdown(self.conclusion),
             "## Admitted findings",
             "",
         ]

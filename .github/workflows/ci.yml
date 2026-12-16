@@ -23,6 +23,17 @@ jobs:
         env:
           NO_COLOR: "1"
         run: python -m mycelia --demo --plain --cycles 1
+      - name: Install check
+        shell: bash
+        env:
+          NO_COLOR: "1"
+        run: |
+          python -m pip install --quiet .
+          cd "$RUNNER_TEMP"
+          python -c "import mycelia, pathlib; d = pathlib.Path(mycelia.__file__).with_name('webui_static'); names = {p.name for p in d.iterdir()}; missing = {'index.html', 'app.js', 'app.css', 'replay.js'} - names; assert not missing, missing"
+          mycelia --demo --plain --cycles 1 > demo.log 2>&1
+          grep -q "conclusion" demo.log
+          grep -q '"kind": "conclusion"' runs/*/events.jsonl
       - uses: actions/setup-node@v7
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
         with:

@@ -44,6 +44,10 @@ class CallCancelled(RunStop):
     pass
 
 
+class ProviderTimeout(RuntimeError):
+    """One slow request. Not a RunStop: it fails the job that made it, not the run."""
+
+
 @dataclass
 class ToolCall:
     name: str
@@ -292,6 +296,11 @@ class ModelClient:
                     effort = self.cfg.effort or "high"
                     timeout = max(self.cfg.request_timeout, EFFORT_TIMEOUT.get(effort, 0))
                     comp = complete(messages, model, tools, timeout, self._stop, effort)
+                except ProviderTimeout:
+                    self.budget.record_error()
+                    if attempt < retries:
+                        continue
+                    raise
                 except ProviderFailure:
                     self.budget.record_error()
                     raise
@@ -607,6 +616,13 @@ class _MockBackend:
         subject = self._subject(context)
         # Route on distinctive phrases from each prompt rather than loose
         # keywords, which previously mis-routed the planner to the skill shape.
+        if "You write the conclusion of a research run" in context:
+            ids = re.findall(r"^\[([\w-]+)\]", context, re.M)
+            return {"answer": "supported" if ids else "unclear",
+                    "statement": "Simulated conclusion from the mock provider.",
+                    "for": ids[:2], "against": []}
+        if "You check a run's conclusion" in context:
+            return {"verdict": "admit", "reason": "Simulated review from the mock provider."}
         if "You are the verifier" in context:
             verdict = self._rng.choices(["admit", "defer", "reject"], [6, 2, 2])[0]
             return {
