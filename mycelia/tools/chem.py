@@ -196,6 +196,57 @@ def _phase_label(p) -> str:
 _COMPLEX_TYPES = ("PROTEIN COMPLEX", "PROTEIN COMPLEX GROUP")
 
 
+_RELEASE: dict = {}
+
+
+def chembl_release(refresh: bool = False) -> str:
+    """The ChEMBL release (e.g. "ChEMBL_36"), fetched once per process. "" if unreachable."""
+    if refresh or "v" not in _RELEASE:
+        try:
+            st = http.get_json(f"{CHEMBL}/status.json", {"format": "json"}, retries=1, timeout=15) or {}
+            v = str(st.get("chembl_db_version") or "")
+        except Exception:
+            return ""
+        if not v:
+            return ""
+        _RELEASE["v"] = v
+    return _RELEASE["v"]
+
+
+def resolve_drug(name: str) -> dict:
+    """Canonical lowercase drug name plus synonyms, salts stripped.
+
+    Uses the ChEMBL molecule search. If it fails, the stripped input is the only name."""
+    from ..evidence import strip_salts
+    base = strip_salts(name)
+    out = {"canonical": base, "synonyms": [], "chembl_id": ""}
+    if not base:
+        return out
+    try:
+        mols = (http.get_json(f"{CHEMBL}/molecule/search.json", {"q": base, "format": "json", "limit": 5})
+                or {}).get("molecules") or []
+    except Exception:
+        return out
+
+    def names(m):
+        yield str(m.get("pref_name") or "")
+        for sy in m.get("molecule_synonyms") or []:
+            yield str(sy.get("molecule_synonym") or "")
+    pick = next((m for m in mols if base in {strip_salts(n) for n in names(m)}), None)
+    if pick is None:
+        return out
+    canon = strip_salts(pick.get("pref_name") or base)
+    syn = []
+    for n in names(pick):
+        n = strip_salts(n)
+        if n and n != canon and n not in syn:
+            syn.append(n)
+    if base != canon and base not in syn:
+        syn.append(base)
+    out.update(canonical=canon, synonyms=syn[:25], chembl_id=str(pick.get("molecule_chembl_id") or ""))
+    return out
+
+
 def _disease_terms(disease: str) -> list[str]:
     """The full name, then word stems, since ChEMBL spells diseases its own way."""
     d = " ".join(disease.replace("'s", "").replace("\u2019s", "").split())
@@ -308,6 +359,7 @@ def register(reg: ToolRegistry) -> None:
         # on integrin alpha-4/beta-7, not on integrin beta-7 alone). Include the human
         # complexes that contain this protein; skip broad families.
         names_by_tid = {tid: tname}
+        types_by_tid = {tid: "SINGLE PROTEIN"}
         accs = [c.get("accession") for c in found[0].get("target_components") or [] if c.get("accession")]
         if accs:
             for t in (http.get_json(f"{CHEMBL}/target.json", {
@@ -315,11 +367,12 @@ def register(reg: ToolRegistry) -> None:
                 if (t.get("organism") == "Homo sapiens" and t.get("target_type") in _COMPLEX_TYPES
                         and t.get("target_chembl_id")):
                     names_by_tid.setdefault(t["target_chembl_id"], t.get("pref_name", ""))
+                    types_by_tid.setdefault(t["target_chembl_id"], t.get("target_type", ""))
         mech = []
         for t in names_by_tid:
             for m in (http.get_json(f"{CHEMBL}/mechanism.json", {
                     "target_chembl_id": t, "format": "json", "limit": 100}) or {}).get("mechanisms") or []:
-                mech.append({**m, "_via": "" if t == tid else names_by_tid[t]})
+                mech.append({**m, "_via": "" if t == tid else names_by_tid[t], "_tid": t})
         ids = sorted({m.get("molecule_chembl_id") for m in mech if m.get("molecule_chembl_id")})
         if not ids:
             return ToolResult(ok=True, empty=True, source=page, data={"hits": [], "target": tid},
@@ -350,7 +403,9 @@ def register(reg: ToolRegistry) -> None:
             hits.append({
                 "chembl_id": mid, "title": names.get(mid, mid),
                 "mechanism": m.get("mechanism_of_action") or "", "action": m.get("action_type") or "",
-                "via": m.get("_via", ""),
+                "via": m.get("_via", ""), "target_chembl_id": m.get("_tid", tid),
+                "target_name": names_by_tid.get(m.get("_tid", tid), tname),
+                "target_type": types_by_tid.get(m.get("_tid", tid), ""),
                 "max_phase": phase.get(mid, _phase(m.get("max_phase"))),
                 "indication": best[0] if best else "", "indication_phase": best[1] if best else None,
                 "url": f"https://www.ebi.ac.uk/chembl/explore/compound/{mid}",
@@ -369,8 +424,11 @@ def register(reg: ToolRegistry) -> None:
                    if approved else
                    f" None is recorded as approved for an indication matching {disease!r}."
                    if disease else ""))
+        from ..evidence import mechanism_record
+        release = chembl_release()
+        records = [r.to_dict() for r in (mechanism_record(h, release) for h in hits[:20]) if r]
         return ToolResult(ok=True, summary=head + "\n" + "\n".join(lines), source=page,
-                          data={"hits": hits, "target": tid, "disease_term": term})
+                          data={"hits": hits, "target": tid, "disease_term": term, "records": records})
 
     @reg.add(
         "chembl_activities",
