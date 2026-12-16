@@ -154,10 +154,14 @@ def pid_alive(pid: int) -> bool:
         import ctypes
         k32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
         h = k32.OpenProcess(0x1000, False, pid)
-        if h:
-            k32.CloseHandle(h)
-            return True
-        return False
+        if not h:
+            return False
+        # A process that has exited can still be opened while another handle
+        # to it is held, so ask for its exit code (259 means still running).
+        code = ctypes.c_ulong()
+        ok = k32.GetExitCodeProcess(h, ctypes.byref(code))
+        k32.CloseHandle(h)
+        return not ok or code.value == 259
     try:
         os.kill(pid, 0)
     except ProcessLookupError:

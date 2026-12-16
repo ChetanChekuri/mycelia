@@ -227,3 +227,29 @@ if a lookup confirmed the references), and `target_aliases` / `disease_aliases`
 (synonyms the scorer matches in finding text). Name the version in the filename
 (`target_id_v2.jsonl`) when changing labels, so scores stay comparable.
 `python3 -m unittest tests.test_evals` validates the schema.
+
+## Development set (`dev_v1.jsonl`)
+
+25 questions for tuning and comparing setups. The final test is a separate
+holdout, never used for tuning (see `HOLDOUT_PLAN.md`).
+
+- **Labels:** 12 supported, 6 not supported and 7 unclear.
+- **Categories:** easy, ambiguous, negative, recent (evidence after mid-2025) and
+  obscure.
+- **Each item has:**
+  - `category` and `as_of`;
+  - `sources`: PMIDs with short quotes, NCT ids, ChEMBL fields or regulator URLs,
+    all checked on 2026-12-14;
+  - `adjudication`: why the label was chosen;
+  - `review`: every item is still pending the founders' scientist reviewer.
+- **IL23R in Crohn's disease** (`dev-004`) is labelled on direct IL23R evidence only
+  (`evidence_scope: direct`). Evidence on the IL-23 pathway, such as risankizumab on
+  p19, is noted but does not decide the label.
+- **Its variants:** a paraphrase (`dev-005`), a wrong disease (`dev-006`) and an
+  ambiguous name, "p19" (`dev-007`, with `asked_as`).
+- **Development cases kept from v1:** ITGB7, TACR1 and NGF. No v2 question is
+  reused.
+
+```bash
+python evals/run_eval.py --items evals/dev_v1.jsonl --provider codex --mode mycelia --dry-run
+```
