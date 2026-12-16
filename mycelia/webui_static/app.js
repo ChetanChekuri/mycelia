@@ -518,18 +518,27 @@
   });
 
   // ----------------------------------------------------------------- poll
-  let busy = false;
+  // The server hands out at most this many events per request (webui.py).
+  const EVENT_PAGE = 400;
+  let busy = false, catchUp = 0;
   async function poll() {
     if (busy) return;
     busy = true;
+    let backlog = false;
     try {
       const d = await api(`/api/events?since=${since}`);
       since = d.next;
       for (const ev of d.events) handle(ev);
       if (d.state) update(d);
       if (findingsDue) { findingsDue = false; loadFindings(); }
+      backlog = d.events.length >= EVENT_PAGE;
     } catch (e) { /* server busy or stopped; try again next tick */ }
     busy = false;
+    // Reopening the page replays the run from its first event. Waiting out
+    // the tick between pages would leave the agents panel filling in for
+    // seconds, so a full page is followed at once.
+    if (backlog && live && ++catchUp < 40) poll();
+    else catchUp = 0;
   }
 
   const tick = [];
