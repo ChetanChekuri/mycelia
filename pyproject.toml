@@ -35,6 +35,7 @@ chem = ["rdkit>=2023.9"]
 
 [project.scripts]
 mycelia = "mycelia.cli:main"
+mycelia-mcp = "mycelia.mcp_server:main"
 
 [tool.setuptools.packages.find]
 include = ["mycelia*"]

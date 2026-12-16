@@ -231,6 +231,8 @@ real run. Rebuild it with
 `python scripts/build_app_site.py RUN_DIR TRANSCRIPT`, where TRANSCRIPT is the
 `--plain` output of that run.
 
+`mycelia --mcp` serves Mycelia to Claude Code, Claude Desktop, Codex or any MCP client on your own computer; see [docs/MCP.md](docs/MCP.md).
+
 ---
 
 ## What it is made of

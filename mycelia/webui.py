@@ -173,6 +173,9 @@ class RunSession:
         if budget is not None:
             overrides["budget_usd"] = budget
         workers = body.get("workers")
+        max_calls = _positive(body.get("max_calls"), "max_calls", int)
+        if max_calls is not None and mode == "live":
+            overrides["max_calls"] = max_calls
         if workers not in (None, "") and mode == "live":
             from .workers import parse as parse_workers
             overrides["workers"] = str(parse_workers(workers))
@@ -309,6 +312,16 @@ def _positive(value, name, kind):
     if not v > 0 or v != v or v == float("inf"):
         raise ValueError(f"{name} must be positive")
     return v
+
+
+def run_dir_for(run_root: Path, name: str) -> Path:
+    """The folder of a saved run, by plain name. Refuses paths and unknown runs."""
+    if not name or "/" in name or "\\" in name or name.startswith("."):
+        raise ValueError("unknown run")
+    d = Path(run_root) / name
+    if not (d / "events.jsonl").is_file():
+        raise ValueError("unknown run")
+    return d
 
 
 def past_runs(run_root: Path, limit: int = 30) -> list[dict]:
@@ -466,12 +479,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _run_brief(self, name: str) -> dict:
         from .evidence_brief import from_run
-        if not name or "/" in name or "\\" in name or name.startswith("."):
-            raise ValueError("unknown run")
-        d = self.app.session.run_root / name
-        if not (d / "events.jsonl").is_file():
-            raise ValueError("unknown run")
-        return from_run(d)
+        return from_run(run_dir_for(self.app.session.run_root, name))
 
     def _project_post(self, path: str, body: dict) -> dict:
         from . import projects
