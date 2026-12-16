@@ -2,7 +2,7 @@
 """Score Mycelia runs against evals/target_id_v1.jsonl. Stdlib only.
 
 Usage:
-  python3 evals/score.py [--items FILE] [--runs DIR] [--md FILE] [--json FILE]
+  python3 evals/score.py [--items FILE] [--runs DIR] [--md FILE] [--json FILE] [--check-citations]
 
 Run layout (current): <runs>/<config key>/<item id>/r<k>/attempt-<n>/ with a
 manifest.json and the mycelia run dir inside (evals/run_eval.py writes it).
@@ -39,6 +39,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -268,11 +269,76 @@ def load_items(path: Path) -> list[dict]:
 def _base_row(it: dict) -> dict:
     return {"id": it["id"], "target": (it.get("target") or {}).get("symbol"),
             "disease": it.get("disease"), "expected": it["expected"], "status": "no_run",
-            "verdict": None, "correct": None}
+            "verdict": None, "correct": None, "completed": False, "serious_error": None,
+            "correct_uncertainty": None, "decisive": None, "seconds": None, "calls": None,
+            "tokens_in": None, "tokens_out": None, "usage_kind": "unavailable",
+            "citations_total": None, "citations_found": None, "citations_missing": None,
+            "citations_unchecked": None}
 
 
-def _fill_row(row: dict, it: dict, rd: Path, require_success: bool) -> None:
-    """Analyse the events in rd into row. require_success: new layout (strict)."""
+# ---- usage, citations, per-row metrics -------------------------------------
+
+def usage_from_events(events: list[dict]) -> dict:
+    """calls, tokens_in, tokens_out, usage_kind from a run's events.
+
+    A baseline writes a "usage" event with its own usage_kind. A Mycelia run has
+    only the run_stop budget snapshot: "reported" if the provider gave token
+    counts (no call priced from an estimate), "estimated" if any call was
+    estimated, "unavailable" if there is no snapshot or no tokens in it.
+    """
+    none = {"calls": None, "tokens_in": None, "tokens_out": None, "usage_kind": "unavailable"}
+    u = next((e for e in reversed(events) if e.get("kind") == "usage"), None)
+    if u is not None:
+        kind = u.get("usage_kind") if u.get("usage_kind") in ("reported", "estimated") else "unavailable"
+        return {"calls": u.get("calls"), "tokens_in": u.get("tokens_in"),
+                "tokens_out": u.get("tokens_out"), "usage_kind": kind}
+    stop = next((e for e in reversed(events) if e.get("kind") == "run_stop"), None)
+    b = stop.get("budget") if stop else None
+    if not isinstance(b, dict) or "tokens_in" not in b or "tokens_out" not in b:
+        return none
+    tin, tout = b.get("tokens_in"), b.get("tokens_out")
+    if not (tin or tout):
+        return {**none, "calls": b.get("calls")}
+    return {"calls": b.get("calls"), "tokens_in": tin, "tokens_out": tout,
+            "usage_kind": "estimated" if b.get("estimated") else "reported"}
+
+
+def citation_texts(events: list[dict]) -> tuple[list[str], int]:
+    """Text to search for citation ids, and the number of cited strings with no id.
+
+    Baselines: the conclusion's "citations" strings and statement. Mycelia: the
+    statement plus the findings it cites in "for" and "against".
+    """
+    import citations
+    concl = next((e for e in reversed(events) if e.get("kind") == "conclusion"), None)
+    if concl is None:
+        return [], 0
+    texts = [str(concl.get("statement") or "")]
+    unidentified = 0
+    for c in concl.get("citations") or []:
+        texts.append(str(c))
+        if not citations.extract_ids(str(c)):
+            unidentified += 1
+    cited = set(concl.get("for") or []) | set(concl.get("against") or [])
+    for e in events:
+        if e.get("kind") == "artifact" and e.get("id") in cited:
+            texts.append(json.dumps(e, default=str))
+    return texts, unidentified
+
+
+def check_row_citations(row: dict, events: list[dict], cit: dict) -> None:
+    import citations
+    texts, unidentified = citation_texts(events)
+    ids = citations.extract_from_texts(texts)
+    details = citations.check_exists(ids, fetch=cit.get("fetch"), cache_path=cit.get("cache_path"))
+    row["citation_detail"] = list(details.values())
+    row.update(citations.summarise(details, unidentified))
+
+
+def _fill_row(row: dict, it: dict, rd: Path, require_success: bool,
+              adir: Path | None = None, cit: dict | None = None) -> None:
+    """Analyse the events in rd into row. require_success: new layout (strict).
+    adir: the attempt dir (manifest.json for seconds). cit: citation options or None."""
     r = analyse_run(read_jsonl(rd / "events.jsonl"), it)
     row["run_dir"] = str(rd)
     ok = is_success(read_jsonl(rd / "events.jsonl")) if require_success else r["completed"]
@@ -284,6 +350,16 @@ def _fill_row(row: dict, it: dict, rd: Path, require_success: bool) -> None:
         row["status"] = "scored"
         row["verdict"] = r["verdict"]
         row["correct"] = r["verdict"] == it["expected"]
+        row["completed"] = True
+        row["serious_error"] = r["verdict"] == "supported" and it["expected"] in ("not_supported", "unclear")
+        row["correct_uncertainty"] = it["expected"] == "unclear" and r["verdict"] == "unclear"
+        row["decisive"] = r["verdict"] in ("supported", "not_supported")
+        events = read_jsonl(rd / "events.jsonl")
+        row.update(usage_from_events(events))
+        if adir is not None:
+            row["seconds"] = read_manifest(adir).get("seconds")
+        if cit and cit.get("check"):
+            check_row_citations(row, events, cit)
     row.update({k: r[k] for k in ("provider", "method", "supporting", "contradicting",
                                    "admitted_findings", "spend_usd", "cycles")})
 
@@ -307,8 +383,10 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def score_config(items: list[dict], cfg_dir: Path, items_path: Path | None = None) -> dict:
-    """One config folder: <cfg_dir>/<item id>/r<k>/attempt-<n>/."""
+def score_config(items: list[dict], cfg_dir: Path, items_path: Path | None = None,
+                 cit: dict | None = None) -> dict:
+    """One config folder: <cfg_dir>/<item id>/r<k>/attempt-<n>/.
+    cit: {"check": True, "fetch": fn or None, "cache_path": Path or None} to check citations."""
     try:
         config = json.loads((cfg_dir / "config.json").read_text(encoding="utf-8"))
         config = config.get("config", config)
@@ -337,7 +415,7 @@ def score_config(items: list[dict], cfg_dir: Path, items_path: Path | None = Non
             row = _base_row(it)
             rd = find_events_dir(chosen)
             if rd is not None:
-                _fill_row(row, it, rd, True)
+                _fill_row(row, it, rd, True, chosen, cit)
             else:
                 row["status"] = "incomplete"
             row.update({"repeat": int(slot.name[1:]), "attempt": chosen.name,
@@ -366,16 +444,102 @@ def score_config(items: list[dict], cfg_dir: Path, items_path: Path | None = Non
     return res
 
 
-def score_all(items: list[dict], runs: Path, items_path: Path | None = None) -> dict:
+def score_all(items: list[dict], runs: Path, items_path: Path | None = None,
+              cit: dict | None = None) -> dict:
     """Every config folder under runs, plus the legacy layout if present."""
     configs = []
     if runs.is_dir():
         for d in sorted(runs.iterdir()):
             if d.is_dir() and (d / "config.json").is_file():
-                configs.append(score_config(items, d, items_path))
+                configs.append(score_config(items, d, items_path, cit))
     legacy = score(items, runs)
     has_legacy = any(r["status"] != "no_run" for r in legacy["rows"])
-    return {"configs": configs, "legacy": legacy if (has_legacy or not configs) else None}
+    return {"configs": configs, "legacy": legacy if (has_legacy or not configs) else None,
+            "paired": paired_table(configs)}
+
+
+def config_label(c: dict) -> str:
+    cf = c.get("config") or {}
+    return f"{c.get('config_key')} ({cf.get('mode')}, {cf.get('provider')}/{cf.get('model') or 'default'})"
+
+
+def paired_table(configs: list[dict]) -> list[dict]:
+    """For each pair of configs on the same dataset (same file sha256, else same name):
+    questions both completed, how many each got right, and the discordant pairs.
+    Uses the headline rows (repeat r0). Counts only; no p-values."""
+    groups: dict[str, list[dict]] = {}
+    for c in configs:
+        ds = (c.get("config") or {}).get("dataset") or {}
+        groups.setdefault(ds.get("sha256") or ds.get("name") or "?", []).append(c)
+    out = []
+    for key, cs in groups.items():
+        for i, a in enumerate(cs):
+            for b in cs[i + 1:]:
+                ra = {r["id"]: r for r in a["rows"] if r["status"] == "scored"}
+                rb = {r["id"]: r for r in b["rows"] if r["status"] == "scored"}
+                both = sorted(set(ra) & set(rb))
+                ca = {i_ for i_ in both if ra[i_]["correct"]}
+                cb = {i_ for i_ in both if rb[i_]["correct"]}
+                out.append({
+                    "dataset": (a.get("config") or {}).get("dataset", {}).get("name"),
+                    "a": a["config_key"], "b": b["config_key"],
+                    "a_label": config_label(a), "b_label": config_label(b),
+                    "both_completed": len(both),
+                    "a_correct": len(ca), "b_correct": len(cb),
+                    "both_correct": len(ca & cb), "only_a": len(ca - cb),
+                    "only_b": len(cb - ca), "neither": len(both) - len(ca | cb),
+                    "only_a_items": sorted(ca - cb), "only_b_items": sorted(cb - ca)})
+    return out
+
+
+def _ratio(num: int, den: int) -> dict:
+    return {"num": num, "den": den, "rate": round(num / den, 4) if den else None}
+
+
+def _median(rows: list[dict], field: str) -> dict:
+    vals = [r[field] for r in rows if isinstance(r.get(field), (int, float))]
+    return {"value": round(statistics.median(vals), 2) if vals else None,
+            "n": len(vals), "missing": len(rows) - len(vals)}
+
+
+def compute_metrics(items: list[dict], scored: list[dict]) -> dict:
+    """Per-config metrics over scored rows, each with numerator and denominator.
+
+    serious-error rate: answered supported where expected is not_supported or
+    unclear, over all scored. completion rate: scored over all items.
+    correct uncertainty: over scored items whose expected label is unclear.
+    tokens per usable answer: tokens over the scored rows that report usage, over
+    the correct answers among those rows. A missing value is missing, not zero.
+    """
+    unclear = [r for r in scored if r["expected"] == "unclear"]
+    with_tok = [r for r in scored if r.get("tokens_in") is not None and r.get("tokens_out") is not None]
+    total_tok = sum(r["tokens_in"] + r["tokens_out"] for r in with_tok)
+    n_correct_tok = sum(1 for r in with_tok if r["correct"])
+    return {
+        "accuracy": _ratio(sum(1 for r in scored if r["correct"]), len(scored)),
+        "serious_error_rate": _ratio(sum(1 for r in scored if r["serious_error"]), len(scored)),
+        "decisive_coverage": _ratio(sum(1 for r in scored if r["decisive"]), len(scored)),
+        "completion_rate": _ratio(len(scored), len(items)),
+        "correct_uncertainty": _ratio(sum(1 for r in unclear if r["correct_uncertainty"]), len(unclear)),
+        "median_seconds": _median(scored, "seconds"),
+        "median_calls": _median(scored, "calls"),
+        "tokens_per_correct": {
+            "total_tokens": total_tok, "correct": n_correct_tok,
+            "value": round(total_tok / n_correct_tok, 1) if n_correct_tok else None,
+            "n_with_usage": len(with_tok), "missing": len(scored) - len(with_tok),
+            "usage_kinds": sorted({r["usage_kind"] for r in with_tok}),
+        },
+        "citations": _citation_totals(scored),
+    }
+
+
+def _citation_totals(scored: list[dict]) -> dict | None:
+    checked = [r for r in scored if r.get("citations_total") is not None]
+    if not checked:
+        return None
+    return {"rows_checked": len(checked),
+            **{k: sum(r[k] for r in checked) for k in
+               ("citations_total", "citations_found", "citations_missing", "citations_unchecked")}}
 
 
 def aggregate(items: list[dict], rows: list[dict]) -> dict:
@@ -394,6 +558,7 @@ def aggregate(items: list[dict], rows: list[dict]) -> dict:
         return round(a / b, 4) if b else None
 
     return {
+        "metrics": compute_metrics(items, scored),
         "n_items": len(items), "n_scored": len(scored),
         "status_counts": {s: sum(1 for r in rows if r["status"] == s)
                           for s in ("scored", "incomplete", "goal_mismatch", "no_run")},
@@ -425,7 +590,65 @@ def to_markdown_all(allres: dict) -> str:
                                     f"budget {c_.get('budget')}", level=2))
     if allres["legacy"] is not None:
         parts.append(to_markdown(allres["legacy"], "Legacy layout (no config identity)", level=2))
+    if len(allres["configs"]) > 1:
+        parts.append(comparison_markdown(allres["configs"]))
+    if allres.get("paired"):
+        parts.append(paired_markdown(allres["paired"]))
     return "\n".join(parts)
+
+
+def _fmt_ratio(m: dict) -> str:
+    return "n/a" if m["rate"] is None else f"{100 * m['rate']:.1f}% ({m['num']}/{m['den']})"
+
+
+def _fmt_median(m: dict) -> str:
+    return "n/a" if m["value"] is None else f"{m['value']} (n={m['n']}, missing {m['missing']})"
+
+
+def metrics_lines(m: dict) -> list[str]:
+    t = m["tokens_per_correct"]
+    tok = ("n/a" if t["value"] is None else f"{t['value']:.0f} ({t['total_tokens']} tokens / {t['correct']} correct)")
+    L = [f"- Accuracy: {_fmt_ratio(m['accuracy'])}",
+         f"- Serious-error rate (supported where expected not_supported or unclear): {_fmt_ratio(m['serious_error_rate'])}",
+         f"- Decisive coverage: {_fmt_ratio(m['decisive_coverage'])}",
+         f"- Completion rate: {_fmt_ratio(m['completion_rate'])}",
+         f"- Correct uncertainty (expected unclear, answered unclear): {_fmt_ratio(m['correct_uncertainty'])}",
+         f"- Median seconds: {_fmt_median(m['median_seconds'])}",
+         f"- Median calls: {_fmt_median(m['median_calls'])}",
+         f"- Tokens per usable answer: {tok}; usage missing on {t['missing']} rows; "
+         f"kinds: {', '.join(t['usage_kinds']) or 'n/a'}"]
+    c = m.get("citations")
+    if c:
+        L.append(f"- Citations (ids that exist in public databases, {c['rows_checked']} answers): "
+                 f"{c['citations_found']} found, {c['citations_missing']} missing, "
+                 f"{c['citations_unchecked']} unchecked of {c['citations_total']}. "
+                 "Existence only; support is not judged.")
+    return L
+
+
+def comparison_markdown(configs: list[dict]) -> str:
+    L = ["## Comparison across configs", "",
+         "| config | accuracy | serious errors | decisive | completed | correct uncertainty | "
+         "median s | median calls | tokens / correct |", "|---|---|---|---|---|---|---|---|---|"]
+    for c in configs:
+        m = c["metrics"]
+        t = m["tokens_per_correct"]
+        L.append(f"| {config_label(c)} | {_fmt_ratio(m['accuracy'])} | {_fmt_ratio(m['serious_error_rate'])} | "
+                 f"{_fmt_ratio(m['decisive_coverage'])} | {_fmt_ratio(m['completion_rate'])} | "
+                 f"{_fmt_ratio(m['correct_uncertainty'])} | {_fmt_median(m['median_seconds'])} | "
+                 f"{_fmt_median(m['median_calls'])} | {'n/a' if t['value'] is None else round(t['value'])} |")
+    return "\n".join(L) + "\n"
+
+
+def paired_markdown(paired: list[dict]) -> str:
+    L = ["## Paired comparison (same dataset, questions both completed, repeat r0)", "",
+         "| A | B | both completed | A correct | B correct | both correct | only A | only B | neither |",
+         "|---|---|---|---|---|---|---|---|---|"]
+    for p in paired:
+        L.append(f"| {p['a_label']} | {p['b_label']} | {p['both_completed']} | {p['a_correct']} | "
+                 f"{p['b_correct']} | {p['both_correct']} | {p['only_a']} | {p['only_b']} | {p['neither']} |")
+    L += ["", "Discordant pairs are the 'only A' and 'only B' columns. Counts only, no significance test.", ""]
+    return "\n".join(L)
 
 
 def to_markdown(res: dict, title: str = "Mycelia target-ID eval", level: int = 1) -> str:
@@ -455,7 +678,8 @@ def to_markdown(res: dict, title: str = "Mycelia target-ID eval", level: int = 1
           f"supporting admitted claims on those items: {res['false_admit_claims']}",
           f"- **Coverage** (decisive verdict, not unclear): {pct(res['coverage'])}",
           f"- Precision when decisive: {pct(res['precision_when_decisive'])}",
-          f"- Cost: total ${res['cost_total_usd']} · per item ${res['cost_per_item_usd']}", "",
+          f"- Cost: total ${res['cost_total_usd']} · per item ${res['cost_per_item_usd']}",
+          *metrics_lines(res["metrics"]), "",
           "#" * (level + 1) + " Confusion matrix (rows expected, columns Mycelia)", "",
           "| expected \\ got | " + " | ".join(LABELS) + " |", "|---|" + "---|" * len(LABELS)]
     for e in LABELS:
@@ -485,8 +709,16 @@ def main(argv=None) -> int:
     ap.add_argument("--runs", type=Path, default=here / "out")
     ap.add_argument("--md", type=Path, help="write Markdown report here")
     ap.add_argument("--json", type=Path, help="write JSON results here (all configs, attempts, repeats)")
+    ap.add_argument("--check-citations", action="store_true",
+                    help="check that cited PMIDs, NCT ids, ChEMBL ids and DOIs exist (uses the network)")
     a = ap.parse_args(argv)
-    res = score_all(load_items(a.items), a.runs, a.items)
+    cit = None
+    if a.check_citations:
+        base = a.json or a.md
+        cache = (base.with_name(base.name + ".citations_cache.json") if base
+                 else a.runs / "citations_cache.json")
+        cit = {"check": True, "fetch": None, "cache_path": cache}
+    res = score_all(load_items(a.items), a.runs, a.items, cit)
     md = to_markdown_all(res)
     if a.md:
         a.md.write_text(md, encoding="utf-8")
