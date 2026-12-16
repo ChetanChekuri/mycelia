@@ -868,7 +868,16 @@
   // Agent network: planner in the middle, one node per worker role, tools as satellites.
   const net = (() => {
     const canvas = $("net");
+    // Layout uses a fixed radius, not the live one: a node swells while it
+    // works, and labels placed off the live radius jitter once a frame.
+    const RAD = 26, TOOLS_SHOWN = 3, LINE = 12;
     let nodes, sparks, jobs, glow, t0 = performance.now(), idle = false;
+    function roleLabelY(n, cy) {
+      return n.y + (n.y < cy - 2 ? RAD + 16 : n.y > cy + 2 ? -RAD - 8 : RAD + 16);
+    }
+    function overlaps(a, b) {
+      return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+    }
     function reset() {
       nodes = {}; ROLES.forEach((r, i) => { nodes[r] = { role: r, i, active: 0, done: 0, failed: 0, tools: [], heat: 0 }; });
       sparks = []; jobs = {}; glow = 0; idle = false;
@@ -891,7 +900,7 @@
     function tool(job, name) {
       const n = node(job.role); n.heat = 1;
       let tl = n.tools.find((x) => x.name === name);
-      if (!tl) { tl = { name, hits: 0, heat: 0 }; n.tools.push(tl); if (n.tools.length > 4) n.tools.shift(); }
+      if (!tl) { tl = { name, hits: 0, heat: 0 }; n.tools.push(tl); if (n.tools.length > TOOLS_SHOWN) n.tools.shift(); }
       tl.hits++; tl.heat = 1;
       spark(n, { tool: tl, node: n }, C.cream, 2.5, 1.6);
       spark({ tool: tl, node: n }, n, C.mint, 2.5, 1.2);
@@ -903,12 +912,15 @@
     }
     function pulse() { glow = 1; }
     function burst() { glow = 1; for (const r of ROLES) spark(center, nodes[r], C.sun, 3, 1.4); }
-    function pos(p, cx, cy) {
+    function pos(p, cx, cy, w, h) {
       if (p.center) return [cx, cy];
       if (p.tool) {
         const n = p.node, k = n.tools.indexOf(p.tool), m = n.tools.length;
         const a = n.a + (k - (m - 1) / 2) * 0.42, d = 58;
-        return [n.x + Math.cos(a) * d, n.y + Math.sin(a) * d];
+        // A satellite outside the canvas is cut off, and with it the only
+        // sign that the tool ran, so each one is kept on the panel.
+        return [Math.max(12, Math.min(w - 12, n.x + Math.cos(a) * d)),
+                Math.max(12, Math.min(h - 12, n.y + Math.sin(a) * d))];
       }
       return [p.x, p.y];
     }
@@ -917,6 +929,16 @@
       const t = (now - t0) / 1000;
       const [cx, cy] = layout(w, h);
       ctx.clearRect(0, 0, w, h);
+      // A label may not cover a node, a role's name or the planner, and no
+      // two labels may cover each other. Both lists are filled in the order
+      // the roles are drawn, so a label keeps its place from frame to frame.
+      const labels = [], taken = [];
+      for (const r of ROLES) {
+        const n = nodes[r], ry = roleLabelY(n, cy);
+        taken.push({ x0: n.x - RAD - 3, x1: n.x + RAD + 3, y0: n.y - RAD - 3, y1: n.y + RAD + 3 },
+                   { x0: n.x - 38, x1: n.x + 38, y0: ry - 11, y1: ry + 4 });
+      }
+      taken.push({ x0: cx - 48, x1: cx + 48, y0: cy - 48, y1: cy + 54 });
       // mycelium threads
       for (const r of ROLES) {
         const n = nodes[r];
@@ -929,25 +951,16 @@
         ctx.stroke();
         ctx.setLineDash([]);
         for (const tl of n.tools) {
-          const [tx, ty] = pos({ tool: tl, node: n }, cx, cy);
+          const [tx, ty] = pos({ tool: tl, node: n }, cx, cy, w, h);
           ctx.strokeStyle = `rgba(246,243,232,${0.12 + tl.heat * 0.5})`; ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(tx, ty); ctx.stroke();
           ctx.fillStyle = tl.heat > .05 ? C.cream : C.mute;
           ctx.beginPath(); ctx.arc(tx, ty, 3 + Math.min(4, tl.hits * 0.6), 0, 7); ctx.fill();
-          ctx.font = "10px ui-monospace, Menlo, monospace";
-          ctx.textAlign = tx < n.x - 4 ? "right" : tx > n.x + 4 ? "left" : "center";
-          ctx.fillStyle = `rgba(246,243,232,${0.45 + tl.heat * 0.55})`;
-          const label = tl.name.length > 22 ? tl.name.slice(0, 21) + "…" : tl.name;
-          let lx = tx + (ctx.textAlign === "right" ? -8 : ctx.textAlign === "left" ? 8 : 0);
-          let ly = ty + (ctx.textAlign === "center" ? (ty < n.y ? -9 : 15) : 3);
-          const lw = ctx.measureText(label).width;
-          // keep labels inside the panel: flip to the other side, or tuck under the dot
-          if (ctx.textAlign === "left" && lx + lw > w - 4) {   // no room on the right: label above the dot
-            ctx.textAlign = "center"; lx = tx; ly = ty - 9 - (n.tools.indexOf(tl) % 2) * 11;
-          }
-          if (ctx.textAlign === "right" && lx - lw < 4) { ctx.textAlign = "left"; lx = Math.min(tx + 8, w - 4 - lw); }
-          if (ctx.textAlign === "center") lx = Math.max(4 + lw / 2, Math.min(w - 4 - lw / 2, lx));
-          ctx.fillText(label, lx, ly);
+          // The label is only noted here. They are all placed together at the
+          // end of the frame, where each one can see the others.
+          labels.push({ text: tl.name.length > 20 ? tl.name.slice(0, 19) + "…" : tl.name,
+                        tx, ty, heat: tl.heat,
+                        align: tx < n.x - 4 ? "right" : tx > n.x + 4 ? "left" : "center" });
           tl.heat *= 0.97;
         }
       }
@@ -955,7 +968,7 @@
       sparks = sparks.filter((s) => s.t < 1);
       for (const s of sparks) {
         s.t += 0.018 * s.speed;
-        const [ax, ay] = pos(s.from, cx, cy), [bx, by] = pos(s.to, cx, cy);
+        const [ax, ay] = pos(s.from, cx, cy, w, h), [bx, by] = pos(s.to, cx, cy, w, h);
         const mx = (ax + bx) / 2 + s.bend * Math.sin(Math.atan2(by - ay, bx - ax)), my = (ay + by) / 2 - s.bend * Math.cos(Math.atan2(by - ay, bx - ax));
         const u = s.t, x = (1 - u) * (1 - u) * ax + 2 * (1 - u) * u * mx + u * u * bx, y = (1 - u) * (1 - u) * ay + 2 * (1 - u) * u * my + u * u * by;
         ctx.fillStyle = s.color; ctx.globalAlpha = Math.sin(Math.PI * u) * .9 + .1;
@@ -979,7 +992,7 @@
         ctx.font = "600 11px ui-monospace, Menlo, monospace";
         ctx.fillStyle = n.active ? C.sun : C.mute;
         // labels sit on the inner side; tool satellites fan out on the outer side
-        ctx.fillText(r, n.x, n.y + (n.y < cy - 2 ? rad + 16 : n.y > cy + 2 ? -rad - 8 : rad + 16));
+        ctx.fillText(r, n.x, roleLabelY(n, cy));
         n.heat *= 0.95;
       }
       // planner
@@ -990,6 +1003,43 @@
       drawShroom(ctx, cx, cy, serious ? 3.6 : 4.4, idle || serious ? 0 : t);
       ctx.font = "600 11px ui-monospace, Menlo, monospace"; ctx.fillStyle = C.sun; ctx.textAlign = "center";
       ctx.fillText("planner", cx, cy + 44);
+
+      // Tool labels, last and on top. Each starts beside its dot and steps up
+      // and down until it finds room that nothing else has taken. A label
+      // that finds none is left out: the dot still shows the tool ran, and a
+      // word printed over another word says less than no word at all.
+      ctx.font = "10px ui-monospace, Menlo, monospace";
+      for (const L of labels) {
+        const lw = ctx.measureText(L.text).width;
+        let x = L.tx + (L.align === "right" ? -8 : L.align === "left" ? 8 : 0);
+        if (L.align === "left" && x + lw > w - 4) x = w - 4 - lw;
+        if (L.align === "right" && x - lw < 4) x = 4 + lw;
+        if (L.align === "center") x = Math.max(4 + lw / 2, Math.min(w - 4 - lw / 2, x));
+        const left = L.align === "right" ? x - lw : L.align === "center" ? x - lw / 2 : x;
+        const home = L.ty + 3;
+        let y = null, box = null;
+        for (let step = 0; step <= 9 && y === null; step++) {
+          for (const dir of step === 0 ? [1] : [-1, 1]) {
+            const cand = home + dir * step * LINE;
+            if (cand < 11 || cand > h - 4) continue;
+            const b = { x0: left - 3, x1: left + lw + 3, y0: cand - 9, y1: cand + 3 };
+            if (taken.some((t) => overlaps(t, b))) continue;
+            y = cand; box = b; break;
+          }
+        }
+        if (y === null) continue;
+        taken.push(box);
+        if (Math.abs(y - home) > 6) {           // moved: a hair line back to its dot
+          ctx.strokeStyle = C.edge; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(L.tx, L.ty); ctx.lineTo(left + lw / 2, y - 3); ctx.stroke();
+        }
+        ctx.globalAlpha = .82; ctx.fillStyle = C.bin;
+        ctx.fillRect(box.x0, box.y0, lw + 6, LINE);
+        ctx.globalAlpha = 0.5 + L.heat * 0.5; ctx.fillStyle = C.cream;
+        ctx.textAlign = L.align;
+        ctx.fillText(L.text, x, y);
+        ctx.globalAlpha = 1;
+      }
       glow *= 0.94;
       requestAnimationFrame(frame);
     }
