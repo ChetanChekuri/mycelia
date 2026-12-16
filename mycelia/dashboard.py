@@ -115,6 +115,13 @@ class Dashboard(Console):
         if k == "boot":
             self.append(t.gold("● ") + t.grey("Opening research questions…"))
             self.opening = self.feed[-1]
+        elif k == "brief":
+            from .brief import brief_lines, brief_path_text
+            self.append(t.gold("● ") + t.white("How the question was read ") + t.dim(brief_path_text(data)))
+            for label, value, src in brief_lines(data):
+                self.append(t.dim(f"  {label}: ") + t.grey(value) + ("" if src == "question" else t.dim(f" ({src})")))
+            for chk in data.get("required_checks") or []:
+                self.append(t.dim("  check: ") + t.grey(chk))
         elif k == "seeded":
             heading = t.gold("● ") + t.grey(text)
             if getattr(self, "opening", None):

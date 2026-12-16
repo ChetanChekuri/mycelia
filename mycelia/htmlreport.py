@@ -293,6 +293,21 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
             ("jobs cancelled", st["jobs_cancelled"]), ("open questions", st["frontier_open"]),
             ("distinct results", st["distinct_results"]), ("repeats skipped", st["repeats"]),
             ("cycles since new data", st["stalled_cycles"])]) + "</div>")
+    from .brief import brief_lines, brief_path_text
+    bd = getattr(bb, "brief", None)
+    if bd:
+        rows = "".join(f"<tr><td>{_e(label)}</td><td>{_e(value)}</td><td class=\"mut\">{_e(src)}</td></tr>"
+                       for label, value, src in brief_lines(bd))
+        parts.append(
+            '<section class="brief"><h2>Research brief</h2>'
+            f'<blockquote>{_e(bd.get("question", ""))}</blockquote>'
+            f'<p class="mut">{_e(brief_path_text(bd))} · {_e(bd.get("version", ""))}</p>'
+            f'<table><thead><tr><th>Field</th><th>Value</th><th>From</th></tr></thead><tbody>{rows}</tbody></table>'
+            + ("<h3>Assumptions</h3><ul>" + "".join(f"<li>{_e(a)}</li>" for a in bd["assumptions"]) + "</ul>"
+               if bd.get("assumptions") else "")
+            + ("<h3>Required checks</h3><ul>" + "".join(f"<li>{_e(c)}</li>" for c in bd["required_checks"]) + "</ul>"
+               if bd.get("required_checks") else "")
+            + "</section>")
     from .blackboard import conclusion_view
     v = conclusion_view(getattr(bb, "conclusion", None))
     if v:

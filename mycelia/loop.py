@@ -333,7 +333,16 @@ class Harness:
             else:
                 self._phase = "seeding"
                 self._emit("boot", "seeding frontier from goal")
-                seeds = self.orch.seed(self.goal)
+                seeds = []
+                if self.cfg.brief != "off" and not (self.cfg.demo or self.cfg.sample):
+                    brief = self.orch.read_brief(self.goal).to_dict()
+                    with self.bb._lock:
+                        self.bb.brief = brief
+                    self.bb.write_event("brief", brief)
+                    self._emit("brief", f"question read: {brief['path']}", data=brief)
+                    seeds = list(brief.get("seeds") or [])
+                if not seeds:
+                    seeds = self.orch.seed(self.goal)
                 self.bb.seed_questions(seeds, origin="seed")
                 self._emit("seeded", f"{len(seeds)} opening questions", data={"questions": seeds})
 

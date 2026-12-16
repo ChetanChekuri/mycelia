@@ -283,6 +283,22 @@ class Orchestrator:
             f"What published evidence exists for: {goal}?",
         ]
 
+    def read_brief(self, goal: str):
+        """Code templates first; one planner call only when none fits."""
+        from .brief import PLANNER_SYSTEM, from_planner, read_question
+        import datetime as _dt
+        today = _dt.date.today().isoformat()
+        brief = read_question(goal, today)
+        if brief:
+            return brief
+        comp = self.client.complete(
+            [{"role": "system", "content": PLANNER_SYSTEM},
+             {"role": "user", "content": f"QUESTION: {goal}"}],
+            model=self.cfg.model_plan,
+            max_tokens=900,
+        )
+        return from_planner(goal, extract_json_object(comp.text), today)
+
     def answer(self, bb: Blackboard, question: str) -> str:
         """Out-of-band /ask, answered from the blackboard only."""
         comp = self.client.complete(

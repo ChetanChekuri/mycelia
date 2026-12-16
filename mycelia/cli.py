@@ -75,6 +75,9 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     option("--stall-cycles", type=int, metavar="N",
            help="stop after N cycles without new source data (default 5, 0 disables)")
     option("--run-dir", help="where to write runs (default ./runs)")
+    option("--brief", choices=("auto", "off"),
+           help="auto (default): read the question into a research brief first, with code templates "
+                "for common questions; off: the old path with no brief")
     option(
         "--allow-code-exec",
         action="store_true",
@@ -186,6 +189,8 @@ def main(argv: list[str] | None = None) -> int:
         overrides["cycle_pause"] = max(0.0, args.cycle_pause)
     if args.run_dir:
         overrides["run_dir"] = Path(args.run_dir)
+    if args.brief:
+        overrides["brief"] = args.brief
     if args.no_cache:
         overrides["http_cache"] = False
     if args.model:
@@ -448,6 +453,18 @@ class App:
 
         if k == "boot":
             c.print(t.dim("  " + ev.text))
+        elif k == "brief":
+            from .brief import brief_lines, brief_path_text
+            d = ev.data or {}
+            c.print(t.gold("  ● ") + t.white("How the question was read") + t.dim("  " + brief_path_text(d)))
+            for label, value, src in brief_lines(d):
+                tag = "" if src == "question" else f" ({src})"
+                for i, part in enumerate(_wrap(f"{label}: {value}{tag}", width() - 10)):
+                    c.print(t.dim("      " if i == 0 else "        ") + t.grey(part))
+            for chk in d.get("required_checks") or []:
+                for i, part in enumerate(_wrap("check: " + chk, width() - 10)):
+                    c.print(t.dim("      " if i == 0 else "        ") + t.grey(part))
+            c.blank()
         elif k == "seeded":
             c.print(t.gold("  ● ") + t.white(ev.text))
             for qn in (ev.data or {}).get("questions", [])[:8]:

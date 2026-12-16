@@ -55,7 +55,8 @@ class AutonomousTests(unittest.TestCase):
                               source="catalog://books/1")
 
         cfg = Config(provider="openai", base_url="https://example.invalid", api_key="private",
-                     run_dir=Path(temp.name), max_cycles=12, stall_cycles=2, induce_every=50)
+                     run_dir=Path(temp.name), max_cycles=12, stall_cycles=2, induce_every=50,
+                     brief="off")  # these tests count model calls on the old seed path
         self.h = Harness("Check the catalog", cfg, registry=registry)
         self.jobs = [{"role": "literature", "objective": "Check the catalog"}]
         self.calls = []

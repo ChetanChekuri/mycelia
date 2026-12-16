@@ -100,6 +100,7 @@ class Config:
     stall_cycles: int = 5        # consecutive cycles without fresh source data, 0 disables
     demo: bool = False
     sample: bool = False
+    brief: str = "auto"             # auto: read the question into a brief first; off: old seed path
     cycle_pause: float = 0.0        # seconds between cycles, for rate limits
 
     # --- money ---------------------------------------------------------

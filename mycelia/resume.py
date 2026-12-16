@@ -84,6 +84,7 @@ class ReplayState:
     active_s: float = 0.0
     last_stop: str = ""
     conclusion: dict | None = None
+    brief: dict | None = None
     max_id: int = 0
     max_job_id: int = 0
     warnings: list = field(default_factory=list)
@@ -231,6 +232,8 @@ def load(run_dir: Path) -> ReplayState:
                 state.jobs_done += 1
             state.max_job_id = max(state.max_job_id, _num(ev.get("id", "")))
             state.budget = ev.get("budget") or state.budget
+        elif kind == "brief":
+            state.brief = {k: v for k, v in ev.items() if k not in ("kind", "t", "at")}
         elif kind == "conclusion":
             state.conclusion = {k: v for k, v in ev.items() if k != "kind"}
         elif kind == "run_stop":
@@ -286,6 +289,7 @@ def restore_board(bb: Blackboard, state: ReplayState) -> None:
         bb.jobs_cancelled = state.jobs_cancelled
         bb.resumes = state.resumes + 1
         bb.conclusion = dict(state.conclusion) if state.conclusion else None
+        bb.brief = dict(state.brief) if state.brief else None
         bb.started = __import__("time").time() - state.active_s
     advance_ids(state.max_id)
 
