@@ -319,6 +319,23 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
             + (f'<p class="mut">Evidence against: {links(v["against"])}</p>' if v["against"] else "")
             + (f'<p class="mut">Blocking problem: {_e(v["blocking"])}</p>' if v["blocking"] else "")
             + (f'<p class="mut">{_e(v["note"])}</p>' if v["note"] else "") + "</section>")
+    recs = dict(getattr(bb, "evidence", {}) or {})
+    if recs:
+        cited = set((v or {}).get("for") or []) | set((v or {}).get("against") or [])
+        parts.append(f"<h2>Evidence records ({len(recs)})</h2>")
+        for r in sorted(recs.values(), key=lambda r: (r.id not in cited, r.id)):
+            eps = "".join(f"<li>primary endpoint: {_e(e.get('measure', ''))}"
+                          + (f" (p={_e(e['p'])})" if e.get("p") else "") + "</li>" for e in r.endpoints[:2])
+            parts.append(
+                f'<div class="finding" id="{_e(r.id)}"><b>{_e(r.id)}</b>{" · cited" if r.id in cited else ""} '
+                f'<a href="{_e(r.url)}">{_e(r.citation)}</a>'
+                f'<p class="mut">{_e(r.status or "?")} · completed {"yes" if r.completed else "no"} · '
+                f'results posted {"yes" if r.results_posted else "no"} · stance {_e(r.stance)}'
+                + (f" ({_e(r.stance_basis)})" if r.stance_basis else "") + "</p>"
+                + (f"<ul>{eps}</ul>" if eps else "")
+                + (f'<p>{_e(r.excerpt_field)}: &ldquo;{_e(r.excerpt)}&rdquo;</p>' if r.excerpt else "")
+                + (f'<p class="mut">Scope: {_e("; ".join(r.scope_flags))}</p>' if r.scope_flags else "")
+                + "</div>")
     for title, key, arts in groups:
         if not arts and key != "admit":
             continue

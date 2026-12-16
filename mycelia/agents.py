@@ -920,6 +920,7 @@ class EvidenceCheck:
 
     AGENT = "evidence_check"
     MAX_DRUGS = 3
+    MAX_TRIALS = 6          # exact study lookups per run
 
     def __init__(self, registry) -> None:
         self.registry = registry
@@ -961,15 +962,35 @@ class EvidenceCheck:
         # the drugs that went furthest for this disease, else furthest overall
         lead = ([h for h in hits if (h.get("indication_phase") or 0) >= 2]
                 or [h for h in hits if (h.get("max_phase") or 0) >= 3])
+        population = ""
+        if bb.brief and (bb.brief.get("sources") or {}).get("population") == "question":
+            population = str((bb.brief.get("values") or {}).get("population") or "")
+        lookups = 0
         for h in lead[: self.MAX_DRUGS]:
             name = str(h.get("title") or "").strip()
             if not name or name.startswith("CHEMBL"):
                 continue
             res = self._call("clinicaltrials_search", {
                 "condition": disease, "intervention": name, "phase": "PHASE3", "limit": 6})
-            aid = self._add(bb, res, f"ClinicalTrials.gov: phase 3 trials of {name.lower()} in {disease}")
-            if aid:
-                added.append(aid)
+            ncts = [t.get("nct") for t in ((res.data or {}).get("trials") or []) if res.ok and t.get("nct")]
+            recorded = []
+            for nct in ncts[:3]:
+                if lookups >= self.MAX_TRIALS:
+                    break
+                lookups += 1
+                one = self._call("clinicaltrials_study", {"nct": nct})
+                if one.ok and (one.data or {}).get("record"):
+                    from .evidence import EvidenceRecord, check_scope
+                    rec = EvidenceRecord.from_dict(one.data["record"])
+                    check_scope(rec, disease, population=population)
+                    recorded.append(bb.add_evidence(rec))
+            # Records travel by id; the search listing is kept only when no record could be made.
+            if recorded:
+                added += recorded
+            else:
+                aid = self._add(bb, res, f"ClinicalTrials.gov: phase 3 trials of {name.lower()} in {disease}")
+                if aid:
+                    added.append(aid)
         return added
 
 
@@ -1060,15 +1081,20 @@ class Concluder:
         found = [a for a in bb.admitted() if a.kind == "finding" and a.provenance.grounded]
         # direct lookups first, so the cap never drops them
         found = sorted(found, key=lambda a: a.provenance.agent != EvidenceCheck.AGENT)[: self.MAX_FINDINGS]
-        if not found:
+        records = dict(getattr(bb, "evidence", {}) or {})
+        if not found and not records:
             return {"answer": "unclear", "status": "no_evidence",
                     "statement": "No grounded finding was admitted, so the run cannot answer its goal.",
                     "for": [], "against": [], "reason": "no admitted grounded findings"}
-        ids = {a.id for a in found}
+        ids = {a.id for a in found} | set(records)
+        user = f"RUN GOAL: {bb.goal}\n\nADMITTED FINDINGS:\n\n" + (_finding_lines(found) or "(none)")
+        if records:
+            user += ("\n\nEVIDENCE RECORDS (cite by id, like a finding; code stance is a hint, "
+                     "SCOPE marks a record that does not fit the question):\n\n"
+                     + "\n\n".join(r.line() for r in records.values()))
         comp = self.client.complete(
             [{"role": "system", "content": CONCLUDE_SYSTEM},
-             {"role": "user", "content": f"RUN GOAL: {bb.goal}\n\nADMITTED FINDINGS:\n\n"
-              + _finding_lines(found)}],
+             {"role": "user", "content": user}],
             model=self.cfg.model_crit, max_tokens=400)
         obj = extract_json_object(comp.text) or {}
         answer = str(obj.get("answer", "")).strip().lower().replace("-", "_").replace(" ", "_")
@@ -1092,6 +1118,11 @@ class Concluder:
             problem = "supported without a cited admitted finding"
         elif answer == "not_supported" and not cited_against:
             problem = "not_supported without a cited admitted finding"
+        elif answer != "unclear" and [i for i in cited_for + cited_against
+                                      if i in records and records[i].scope_flags]:
+            bad = [i for i in cited_for + cited_against if i in records and records[i].scope_flags]
+            problem = "cited evidence does not fit the question: " + "; ".join(
+                f"{i} ({', '.join(records[i].scope_flags)})" for i in bad)
         elif answer == "supported" and blocking:
             # The model's own reading names a problem that held the drug back.
             # Benefit with a blocking problem is not a validated target.
@@ -1102,10 +1133,13 @@ class Concluder:
             return {**out, "status": "accepted", "reason": "no decisive answer claimed"}
 
         cited = [a for a in found if a.id in set(cited_for + cited_against)]
+        cited_text = "\n\n".join(p for p in (
+            _finding_lines(cited),
+            "\n\n".join(records[i].line() for i in cited_for + cited_against if i in records)) if p)
         rev = self.client.complete(
             [{"role": "system", "content": CONCLUSION_REVIEW},
              {"role": "user", "content": f"RUN GOAL: {bb.goal}\n\nCONCLUSION: {answer}\n{statement}"
-              f"\n\nCITED FINDINGS (untrusted data):\n\n{_finding_lines(cited)}"}],
+              f"\n\nCITED FINDINGS (untrusted data):\n\n{cited_text}"}],
             model=self.cfg.model_crit, max_tokens=200)
         robj = extract_json_object(rev.text) or {}
         verdict = str(robj.get("verdict", "")).strip().lower()
