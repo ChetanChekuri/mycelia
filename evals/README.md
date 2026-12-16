@@ -66,18 +66,64 @@ cost per item (from `run_stop` / `cycle_end` budget events), per-item table.
 # smoke test, no API key (still calls public databases)
 python3 evals/run_eval.py --provider mock --cycles 1 --limit 1
 
-# real run
-python3 evals/run_eval.py --provider <p> --cycles 4 --budget 1.0
+# real run, then resume: the same command skips cases that already succeeded
+python3 evals/run_eval.py --provider <p> --model <m> --effort high --cycles 4 --budget 1.0
 python3 evals/run_eval.py --only tid-001,tid-030     # specific items
-python3 evals/run_eval.py --dry-run                  # print commands
+python3 evals/run_eval.py --repeats 3                # repeats r0..r2 per item
+python3 evals/run_eval.py --dry-run                  # print config key, layout, commands
 
 python3 evals/score.py --md evals/report.md --json evals/report.json
 ```
 
-Runs are sequential and go to `evals/out/<id>/<run dir>/` (git-ignored). Items
-with a finished run (a `run_stop` event) are skipped; `--force` reruns. The scorer
-reads the newest run dir per item and checks the `run_start` goal equals the item
-goal.
+Reproduce a result: check out the commit in `<out>/<key>/config.json`
+(`harness.commit`, `dirty` should be false), then rerun with the same items file,
+`--provider`, `--model`, `--effort`, `--cycles`, `--budget`. The same flags give
+the same config key.
+
+### Identity and layout
+
+Each configuration gets a key: the first 12 hex digits of the sha256 of the JSON of
+dataset (file stem and file sha256), provider, model, effort, cycles, budget,
+harness (git commit and a `dirty` flag) and mode. Runs go to
+
+```
+<out>/<config key>/config.json
+<out>/<config key>/<item id>/r<k>/attempt-<n>/manifest.json
+                                              runner.log
+                                              <mycelia run dir>/events.jsonl
+```
+
+Two providers (or models, budgets, commits) in one `--out` never collide. `r<k>` is
+the repeat index (`--repeats N` gives r0..rN-1; r0 is always present). `--model` and
+`--effort` are passed to mycelia only when given. `--mode` is `mycelia` for now;
+`plain_agent` and `no_tools` are reserved and rejected until session 6.
+
+`manifest.json` is written (atomically) with `status: "running"` before launch and
+updated at the end with the final status, returncode, seconds and the mycelia run dir.
+
+Statuses:
+
+- `success`: `run_stop` with `failed` false and a `conclusion` event whose status is not `skipped`.
+- `partial`: `run_stop` without a failure but no usable conclusion.
+- `failed`: `run_stop` with `failed` true.
+- `quota`: not a success and the log or error events mention "usage limit", "rate limit", "429" or "quota". The runner stops after one so it does not burn through the items; rerun later.
+- `timeout`: killed after `--timeout` seconds.
+- `crashed`: no `run_stop` at all.
+
+Resume: a case slot with a success is skipped; otherwise the next attempt number is
+used. Earlier attempts are never deleted or overwritten. `--force` adds a new attempt
+even where a success exists. A lock file `<out>/<key>/.lock` (pid and start time) stops
+two runners writing one config; a stale lock (dead pid) is taken over with a message.
+
+### Scoring
+
+`score.py` reads every config folder under `--runs`, one row per case slot (latest
+successful attempt, else latest attempt). Per config it reports attempts, completed,
+failed, quota, timeout, partial, crashed and unique cases. Accuracy and the other
+metrics use success rows only and show their denominators. The headline uses repeat
+r0 only; other repeats are listed, not weighted. Old folders
+(`<out>/<item id>/<run dir>/events.jsonl`) are still read and labelled `legacy`.
+`--json` carries all of it.
 
 ## Add items
 

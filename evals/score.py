@@ -4,9 +4,12 @@
 Usage:
   python3 evals/score.py [--items FILE] [--runs DIR] [--md FILE] [--json FILE]
 
-Run layout: <runs>/<item id>/<run dir>/events.jsonl (what evals/run_eval.py
-writes; --run-dir <runs>/<id>). If several run dirs exist for an item, the
-newest by name is scored.
+Run layout (current): <runs>/<config key>/<item id>/r<k>/attempt-<n>/ with a
+manifest.json and the mycelia run dir inside (evals/run_eval.py writes it).
+One row per case slot (item, repeat): the latest successful attempt, else the
+latest attempt. Only successes are scored. The headline uses repeat r0 only.
+Legacy layout: <runs>/<item id>/<run dir>/events.jsonl (newest run dir by name),
+scored as before and labelled "legacy".
 
 VERDICT RULE (v2): if the run logged a "conclusion" event, its answer is the
 verdict ("not_applicable" counts as unclear). The run's own conclusion step
@@ -118,13 +121,84 @@ def classify_finding(text: str, item: dict) -> str:
 
 
 def find_run_dir(runs: Path, item_id: str) -> Path | None:
-    base = runs / item_id
+    return find_events_dir(runs / item_id)
+
+
+def find_events_dir(base: Path) -> Path | None:
+    """base itself, or its newest subdirectory, holding events.jsonl."""
     if (base / "events.jsonl").is_file():
         return base
     if not base.is_dir():
         return None
     cands = sorted(d for d in base.iterdir() if (d / "events.jsonl").is_file())
     return cands[-1] if cands else None
+
+
+FINAL_STATUSES = ("success", "failed", "quota", "timeout", "partial", "crashed")
+_QUOTA = re.compile(r"usage limit|rate limit|\b429\b|quota", re.I)
+
+
+def is_success(events: list[dict]) -> bool:
+    """run_stop with failed false AND a conclusion whose status is not skipped."""
+    stop = next((e for e in reversed(events) if e.get("kind") == "run_stop"), None)
+    if stop is None or stop.get("failed"):
+        return False
+    concl = next((e for e in reversed(events) if e.get("kind") == "conclusion"), None)
+    return concl is not None and concl.get("status") != "skipped"
+
+
+def classify_attempt(events: list[dict], log_text: str = "", rc=None) -> str:
+    """success | failed | quota | timeout | partial | crashed (rc may be "timeout")."""
+    if is_success(events):
+        return "success"
+    if rc == "timeout":
+        return "timeout"
+    stop = next((e for e in reversed(events) if e.get("kind") == "run_stop"), None)
+    if stop is not None and not stop.get("failed"):
+        return "partial"
+    text = log_text + "\n" + "\n".join(
+        json.dumps(e) for e in events if e.get("kind") in ("error", "run_stop"))
+    if _QUOTA.search(text):
+        return "quota"
+    return "failed" if stop is not None else "crashed"
+
+
+def _read_text(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def read_manifest(adir: Path) -> dict:
+    try:
+        m = json.loads((adir / "manifest.json").read_text(encoding="utf-8"))
+        return m if isinstance(m, dict) else {}
+    except (OSError, json.JSONDecodeError):
+        return {}
+
+
+def attempt_status(adir: Path) -> str:
+    """Status of one attempt dir. Success is always re-derived from events."""
+    rd = find_events_dir(adir)
+    events = read_jsonl(rd / "events.jsonl") if rd else []
+    if is_success(events):
+        return "success"
+    st = read_manifest(adir).get("status")
+    if st in FINAL_STATUSES and st != "success":
+        return st
+    return classify_attempt(events, _read_text(adir / "runner.log"))
+
+
+def attempt_dirs(slot: Path) -> list[Path]:
+    """attempt-<n> dirs of a case slot, in numeric order."""
+    found = []
+    if slot.is_dir():
+        for d in slot.iterdir():
+            m = re.fullmatch(r"attempt-(\d+)", d.name)
+            if m and d.is_dir():
+                found.append((int(m.group(1)), d))
+    return [d for _, d in sorted(found)]
 
 
 def analyse_run(events: list[dict], item: dict) -> dict:
@@ -191,28 +265,120 @@ def load_items(path: Path) -> list[dict]:
     return read_jsonl(path)
 
 
+def _base_row(it: dict) -> dict:
+    return {"id": it["id"], "target": (it.get("target") or {}).get("symbol"),
+            "disease": it.get("disease"), "expected": it["expected"], "status": "no_run",
+            "verdict": None, "correct": None}
+
+
+def _fill_row(row: dict, it: dict, rd: Path, require_success: bool) -> None:
+    """Analyse the events in rd into row. require_success: new layout (strict)."""
+    r = analyse_run(read_jsonl(rd / "events.jsonl"), it)
+    row["run_dir"] = str(rd)
+    ok = is_success(read_jsonl(rd / "events.jsonl")) if require_success else r["completed"]
+    if r["goal"] != it["goal"]:
+        row["status"] = "goal_mismatch"
+    elif not ok:
+        row["status"] = "incomplete"
+    else:
+        row["status"] = "scored"
+        row["verdict"] = r["verdict"]
+        row["correct"] = r["verdict"] == it["expected"]
+    row.update({k: r[k] for k in ("provider", "method", "supporting", "contradicting",
+                                   "admitted_findings", "spend_usd", "cycles")})
+
+
 def score(items: list[dict], runs: Path) -> dict:
+    """Legacy layout: <runs>/<item id>/<run dir>/events.jsonl."""
     rows = []
     for it in items:
-        row = {"id": it["id"], "target": (it.get("target") or {}).get("symbol"),
-               "disease": it.get("disease"), "expected": it["expected"], "status": "no_run",
-               "verdict": None, "correct": None}
+        row = _base_row(it)
         rd = find_run_dir(runs, it["id"])
         if rd is not None:
-            r = analyse_run(read_jsonl(rd / "events.jsonl"), it)
-            row["run_dir"] = str(rd)
-            if r["goal"] != it["goal"]:
-                row["status"] = "goal_mismatch"
-            elif not r["completed"]:
-                row["status"] = "incomplete"
-            else:
-                row["status"] = "scored"
-                row["verdict"] = r["verdict"]
-                row["correct"] = r["verdict"] == it["expected"]
-            row.update({k: r[k] for k in ("provider", "method", "supporting", "contradicting",
-                                           "admitted_findings", "spend_usd", "cycles")})
+            _fill_row(row, it, rd, False)
         rows.append(row)
+    res = aggregate(items, rows)
+    res["layout"] = "legacy"
+    return res
 
+
+def sha256_file(path: Path) -> str:
+    import hashlib
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def score_config(items: list[dict], cfg_dir: Path, items_path: Path | None = None) -> dict:
+    """One config folder: <cfg_dir>/<item id>/r<k>/attempt-<n>/."""
+    try:
+        config = json.loads((cfg_dir / "config.json").read_text(encoding="utf-8"))
+        config = config.get("config", config)
+    except (OSError, json.JSONDecodeError, AttributeError):
+        config = {}
+    counts = {s: 0 for s in FINAL_STATUSES}
+    attempts = 0
+    unique: set[str] = set()
+    head_rows, repeat_rows = [], []
+    for it in items:
+        item_dir = cfg_dir / it["id"]
+        slots = sorted((d for d in item_dir.iterdir() if re.fullmatch(r"r\d+", d.name)),
+                       key=lambda d: int(d.name[1:])) if item_dir.is_dir() else []
+        r0_seen = False
+        for slot in slots:
+            atts = attempt_dirs(slot)
+            if not atts:
+                continue
+            statuses = [(a, attempt_status(a)) for a in atts]
+            for _, st in statuses:
+                attempts += 1
+                counts[st if st in counts else "crashed"] += 1
+            unique.add(it["id"])
+            wins = [a for a, st in statuses if st == "success"]
+            chosen = wins[-1] if wins else atts[-1]
+            row = _base_row(it)
+            rd = find_events_dir(chosen)
+            if rd is not None:
+                _fill_row(row, it, rd, True)
+            else:
+                row["status"] = "incomplete"
+            row.update({"repeat": int(slot.name[1:]), "attempt": chosen.name,
+                        "attempt_status": dict(statuses)[chosen], "n_attempts": len(atts)})
+            if row["status"] != "scored" and row["attempt_status"] == "success":
+                row["attempt_status"] = row["status"]
+            if slot.name == "r0":
+                r0_seen = True
+                head_rows.append(row)
+            else:
+                repeat_rows.append(row)
+        if not r0_seen:
+            head_rows.append(_base_row(it))
+    res = aggregate(items, head_rows)
+    res.update({
+        "layout": "config", "config_key": cfg_dir.name, "config": config,
+        "attempts": {"attempts": attempts, "completed": counts["success"],
+                     **{k: v for k, v in counts.items() if k != "success"},
+                     "unique_cases": len(unique)},
+        "repeats": [{k: r.get(k) for k in ("id", "repeat", "attempt", "attempt_status", "status",
+                                            "verdict", "expected", "correct", "spend_usd")}
+                    for r in repeat_rows],
+    })
+    if items_path is not None and (config.get("dataset") or {}).get("sha256"):
+        res["dataset_mismatch"] = config["dataset"]["sha256"] != sha256_file(items_path)
+    return res
+
+
+def score_all(items: list[dict], runs: Path, items_path: Path | None = None) -> dict:
+    """Every config folder under runs, plus the legacy layout if present."""
+    configs = []
+    if runs.is_dir():
+        for d in sorted(runs.iterdir()):
+            if d.is_dir() and (d / "config.json").is_file():
+                configs.append(score_config(items, d, items_path))
+    legacy = score(items, runs)
+    has_legacy = any(r["status"] != "no_run" for r in legacy["rows"])
+    return {"configs": configs, "legacy": legacy if (has_legacy or not configs) else None}
+
+
+def aggregate(items: list[dict], rows: list[dict]) -> dict:
     scored = [r for r in rows if r["status"] == "scored"]
     conf = {e: {v: 0 for v in LABELS} for e in LABELS}
     for r in scored:
@@ -233,6 +399,7 @@ def score(items: list[dict], runs: Path) -> dict:
                           for s in ("scored", "incomplete", "goal_mismatch", "no_run")},
         "providers": providers,
         "mock_warning": "mock" in providers,
+        "n_correct": sum(1 for r in scored if r["correct"]),
         "accuracy": rate(sum(1 for r in scored if r["correct"]), len(scored)),
         "accuracy_all_items": rate(sum(1 for r in scored if r["correct"]), len(items)),
         "precision_when_decisive": rate(len(dec_correct), len(decisive)),
@@ -248,11 +415,32 @@ def score(items: list[dict], runs: Path) -> dict:
     }
 
 
-def to_markdown(res: dict) -> str:
+def to_markdown_all(allres: dict) -> str:
+    parts = ["# Mycelia target-ID eval", ""]
+    for c in allres["configs"]:
+        c_ = c.get("config") or {}
+        parts.append(to_markdown(c, f"Config {c['config_key']}: provider {c_.get('provider')}, "
+                                    f"model {c_.get('model')}, effort {c_.get('effort')}, "
+                                    f"mode {c_.get('mode')}, cycles {c_.get('cycles')}, "
+                                    f"budget {c_.get('budget')}", level=2))
+    if allres["legacy"] is not None:
+        parts.append(to_markdown(allres["legacy"], "Legacy layout (no config identity)", level=2))
+    return "\n".join(parts)
+
+
+def to_markdown(res: dict, title: str = "Mycelia target-ID eval", level: int = 1) -> str:
     def pct(x):
         return "n/a" if x is None else f"{100 * x:.1f}%"
 
-    L = ["# Mycelia target-ID eval", ""]
+    L = ["#" * level + " " + title, ""]
+    if res.get("dataset_mismatch"):
+        L += ["> **WARNING: the items file differs from the one this config ran on.**", ""]
+    if "attempts" in res:
+        a = res["attempts"]
+        L += [f"Attempts: {a['attempts']} · completed: {a['completed']} · failed: {a['failed']} · "
+              f"quota: {a['quota']} · timeout: {a['timeout']} · partial: {a['partial']} · "
+              f"crashed: {a['crashed']} · unique cases: {a['unique_cases']}",
+              "Headline uses repeat r0 only; success rows only.", ""]
     if res["mock_warning"]:
         L += ["> **WARNING: at least one run used the mock provider. Mock verdicts are "
               "simulated; these numbers are meaningless as accuracy.**", ""]
@@ -260,18 +448,19 @@ def to_markdown(res: dict) -> str:
     L += [f"Items: {res['n_items']} · scored: {sc['scored']} · incomplete: {sc['incomplete']} · "
           f"goal mismatch: {sc['goal_mismatch']} · no run: {sc['no_run']}",
           f"Providers: {', '.join(res['providers']) or 'n/a'}", "",
-          f"- **Accuracy** (scored items): {pct(res['accuracy'])}  (over all items: {pct(res['accuracy_all_items'])})",
+          f"- **Accuracy** (scored items): {pct(res['accuracy'])}  ({res['n_correct']}/{res['n_scored']} scored; over all items: {pct(res['accuracy_all_items'])}, "
+          f"{res['n_correct']}/{res['n_items']})",
           f"- **False-admit rate** (expected not_supported, Mycelia says supported): "
-          f"{pct(res['false_admit_rate'])} of {res['n_not_supported_scored']}; "
+          f"{pct(res['false_admit_rate'])} ({len(res['false_admit_items'])}/{res['n_not_supported_scored']}); "
           f"supporting admitted claims on those items: {res['false_admit_claims']}",
           f"- **Coverage** (decisive verdict, not unclear): {pct(res['coverage'])}",
           f"- Precision when decisive: {pct(res['precision_when_decisive'])}",
           f"- Cost: total ${res['cost_total_usd']} · per item ${res['cost_per_item_usd']}", "",
-          "## Confusion matrix (rows expected, columns Mycelia)", "",
+          "#" * (level + 1) + " Confusion matrix (rows expected, columns Mycelia)", "",
           "| expected \\ got | " + " | ".join(LABELS) + " |", "|---|" + "---|" * len(LABELS)]
     for e in LABELS:
         L.append(f"| {e} | " + " | ".join(str(res["confusion_matrix"][e][v]) for v in LABELS) + " |")
-    L += ["", "## Per item", "",
+    L += ["", "#" * (level + 1) + " Per item", "",
           "| id | target | disease | expected | got | by | ok | status | admitted | sup | con | $ |",
           "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in res["rows"]:
@@ -280,6 +469,12 @@ def to_markdown(res: dict) -> str:
         L.append(f"| {r['id']} | {r['target']} | {r['disease']} | {r['expected']} | "
                  f"{r['verdict'] or ''} | {r.get('method', '')} | {ok} | {r['status']} | {r.get('admitted_findings', '')} | "
                  f"{len(r.get('supporting', []))} | {len(r.get('contradicting', []))} | {sp} |")
+    if res.get("repeats"):
+        L += ["", "Repeats (listed, not in the headline):", "",
+              "| id | repeat | attempt | attempt status | got | expected |", "|---|---|---|---|---|---|"]
+        for r in res["repeats"]:
+            L.append(f"| {r['id']} | r{r['repeat']} | {r['attempt']} | {r['attempt_status']} | "
+                     f"{r['verdict'] or ''} | {r['expected']} |")
     return "\n".join(L) + "\n"
 
 
@@ -289,10 +484,10 @@ def main(argv=None) -> int:
     ap.add_argument("--items", type=Path, default=here / "target_id_v1.jsonl")
     ap.add_argument("--runs", type=Path, default=here / "out")
     ap.add_argument("--md", type=Path, help="write Markdown report here")
-    ap.add_argument("--json", type=Path, help="write JSON results here")
+    ap.add_argument("--json", type=Path, help="write JSON results here (all configs, attempts, repeats)")
     a = ap.parse_args(argv)
-    res = score(load_items(a.items), a.runs)
-    md = to_markdown(res)
+    res = score_all(load_items(a.items), a.runs, a.items)
+    md = to_markdown_all(res)
     if a.md:
         a.md.write_text(md, encoding="utf-8")
     if a.json:
