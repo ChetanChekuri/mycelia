@@ -94,7 +94,7 @@ class RulingTests(AdjudicationCase):
         self.assertEqual(adj["ruling"], "uphold")
         self.assertEqual(adj["reviewer"], "Dr. A. Reviewer")
         self.assertTrue(adj["id"].startswith("adj-"))
-        ev = [json.loads(l) for l in (self.tmp / "events.jsonl").read_text().splitlines()]
+        ev = [json.loads(l) for l in (self.tmp / "events.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual(ev[-1]["kind"], "adjudication")
         self.assertEqual(ev[-1]["challenge"], self.challenge.id)
         led = build_ledger(self.bb)
@@ -231,7 +231,7 @@ class PersistenceTests(AdjudicationCase):
         self.bb.adjudicate(self.challenge.id, "narrow",
                            "Narrow the claim to a differentiated safety strategy.", "Rev X")
         self.bb.write_report(provider="mock", budget={"spent_usd": 0, "calls": 1}, reason="snapshot")
-        before = json.loads((self.tmp / "evidence.json").read_text())
+        before = json.loads((self.tmp / "evidence.json").read_text(encoding="utf-8"))
         self.bb.close()
         state = resume_mod.load(self.tmp)
         self.assertEqual(len(state.adjudications), 1)
@@ -265,14 +265,14 @@ class PersistenceTests(AdjudicationCase):
         self.assertEqual(out["ledger"]["conflicts"][0]["kind"], "qualifies")
         self.assertIn("Narrowed by expert adjudication", g["decision"])
         # Files rewritten and the audit still passes.
-        self.assertIn("Expert adjudications", (run / "dossier.md").read_text())
-        self.assertIn("External reviewer", (run / "dossier.html").read_text())
-        self.assertIn("Expert adjudications", (run / "report.md").read_text())
+        self.assertIn("Expert adjudications", (run / "dossier.md").read_text(encoding="utf-8"))
+        self.assertIn("External reviewer", (run / "dossier.html").read_text(encoding="utf-8"))
+        self.assertIn("Expert adjudications", (run / "report.md").read_text(encoding="utf-8"))
         audit = audit_run(run)
         self.assertTrue(audit["ok"], audit["problems"])
         # Snapshot labelling is preserved after adjudication.
-        self.assertIn("Curated public-record snapshot", (run / "dossier.html").read_text())
-        self.assertIn("Curated public-record snapshot", (run / "report.md").read_text())
+        self.assertIn("Curated public-record snapshot", (run / "dossier.html").read_text(encoding="utf-8"))
+        self.assertIn("Curated public-record snapshot", (run / "report.md").read_text(encoding="utf-8"))
         # Re-running with another ruling keeps the append-only history and updates the latest.
         again = adjudicate_run(run, opp_id, "uphold", "On reflection the objection is upheld in full.", "Second panel")
         self.assertGreater(again["adjudication"]["id"], out["adjudication"]["id"])
@@ -280,7 +280,7 @@ class PersistenceTests(AdjudicationCase):
         self.assertEqual(again["ledger"]["summary"]["adjudications"], 1)
         self.assertEqual(again["ledger"]["summary"]["rulings"], {"uphold": 1, "reject": 0, "narrow": 0})
         self.assertTrue(audit_run(run)["ok"])
-        events = [json.loads(l) for l in (run / "events.jsonl").read_text().splitlines()]
+        events = [json.loads(l) for l in (run / "events.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual([e["kind"] for e in events if e["kind"] == "adjudication"],
                          ["adjudication", "adjudication"])
 
@@ -301,7 +301,7 @@ class PersistenceTests(AdjudicationCase):
         self.assertIn("UPHOLD".lower() in text.lower() and "upheld" or "uphold", text)
         self.assertIn("contested", text)
         self.assertIn("Dr. R", text)
-        led = json.loads((run / "evidence.json").read_text())
+        led = json.loads((run / "evidence.json").read_text(encoding="utf-8"))
         self.assertEqual(led["summary"]["rulings"], {"uphold": 1, "reject": 0, "narrow": 0})
         self.assertEqual(led["groups"][0]["posture"], "contested")
         out = io.StringIO()
@@ -327,14 +327,14 @@ class PersistenceTests(AdjudicationCase):
                 with self.assertRaises(SystemExit):
                     main(argv)
         # Semantic error: nonexistent challenge -> exit 2, files untouched.
-        before = (run / "evidence.json").read_text()
+        before = (run / "evidence.json").read_text(encoding="utf-8")
         out, err = io.StringIO(), io.StringIO()
         with patch("sys.stderr", err), redirect_stdout(out):
             rc = main(["--adjudicate", str(run), "--challenge", "find-9999", "--ruling", "uphold",
                        "--note", "A sufficiently long rationale.", "--no-color"])
         self.assertEqual(rc, 2)
         self.assertIn("cannot adjudicate", err.getvalue())
-        self.assertEqual((run / "evidence.json").read_text(), before)
+        self.assertEqual((run / "evidence.json").read_text(encoding="utf-8"), before)
 
 
 if __name__ == "__main__":

@@ -193,12 +193,51 @@ def analyse_run(events: list[dict], item: dict) -> dict:
     }
 
 
+def _find_run_dir(runs: Path, item_id: str) -> Path | None:
+    """Find a run dir in either the legacy layout (<runs>/<item>/<run>) or the
+    identified-attempt layout used by the merged runner
+    (<runs>/<config key>/<item>/r<k>/attempt-<n>/<run>)."""
+    legacy = v1.find_run_dir(runs, item_id)
+    if legacy is not None:
+        return legacy
+    cands = []
+    for item_dir in runs.glob(f"*/{item_id}"):
+        for slot in item_dir.glob("r*"):
+            if not slot.is_dir():
+                continue
+            attempt_dirs = getattr(v1, "attempt_dirs", None)
+            atts = attempt_dirs(slot) if attempt_dirs else []
+            chosen = None
+            if atts:
+                for a in atts:
+                    try:
+                        status = v1.attempt_status(a)
+                    except Exception:
+                        status = ""
+                    if status == "success":
+                        chosen = a
+                chosen = chosen or atts[-1]
+                events_dir = v1.find_events_dir(chosen)
+                if events_dir is not None:
+                    evf = events_dir / "events.jsonl"
+                    cands.append((evf.stat().st_mtime if evf.exists() else 0, str(events_dir), events_dir))
+            else:
+                events_dir = v1.find_events_dir(slot)
+                if events_dir is not None:
+                    evf = events_dir / "events.jsonl"
+                    cands.append((evf.stat().st_mtime if evf.exists() else 0, str(events_dir), events_dir))
+    if not cands:
+        return None
+    cands.sort(reverse=True)
+    return cands[0][2]
+
+
 def score(items: list[dict], runs: Path) -> dict:
     rows = []
     for it in items:
         row = {"id": it["id"], "task_family": it.get("task_family"), "target": it["target"]["symbol"],
                "disease": it.get("disease"), "expected_verdict": it["expected_verdict"], "status": "no_run"}
-        rd = v1.find_run_dir(runs, it["id"])
+        rd = _find_run_dir(runs, it["id"])
         if rd is not None:
             events = v1.read_jsonl(rd / "events.jsonl")
             a = analyse_run(events, it)

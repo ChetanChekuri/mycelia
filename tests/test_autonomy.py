@@ -58,7 +58,7 @@ class AutonomousTests(unittest.TestCase):
         # scripted job shape; adversarial redteam scheduling is covered separately.
         cfg = Config(provider="openai", base_url="https://example.invalid", api_key="private",
                      run_dir=Path(temp.name), max_cycles=12, stall_cycles=2, induce_every=50,
-                     falsify=False)
+                     falsify=False, brief="off")  # these tests count model calls on the old seed path
         self.h = Harness("Check the catalog", cfg, registry=registry)
         self.jobs = [{"role": "literature", "objective": "Check the catalog"}]
         self.calls = []
@@ -98,7 +98,7 @@ class AutonomousTests(unittest.TestCase):
         self.assertFalse(h.running)
         self.assertEqual(h.failed, failed, h.stop_reason)
         self.assertTrue(h.report_path.exists())
-        events = [json.loads(line) for line in (h.run_dir / "events.jsonl").read_text().splitlines()]
+        events = [json.loads(line) for line in (h.run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual(events[-1]["kind"], "run_stop")
         self.assertEqual(events[-1]["failed"], failed)
         return events
@@ -113,7 +113,7 @@ class AutonomousTests(unittest.TestCase):
         self.assertEqual(self.h.bb.stats()["artifacts"], 1)
         self.assertEqual(self.h.bb.repeats, 2)
         self.assertIn("no new source data in 2 cycles", self.h.stop_reason)
-        self.assertIn(self.h.stop_reason, self.h.report_path.read_text())
+        self.assertIn(self.h.stop_reason, self.h.report_path.read_text(encoding="utf-8"))
         self.assertEqual([e["new_results"] for e in events if e["kind"] == "cycle_end"], [1, 0, 0])
         original, = self.h.bb.admitted()
         self.assertEqual([e["original"] for e in events if e["kind"] == "artifact_repeat"],
@@ -167,7 +167,7 @@ class AutonomousTests(unittest.TestCase):
         self.assertEqual(self.request.call_count, 3)
         self.assertEqual(self.h.bb.jobs_cancelled, 1)
         self.assertIn("HTTP 401", self.h.stop_reason)
-        self.assertNotIn("private", self.h.report_path.read_text() + str(events))
+        self.assertNotIn("private", self.h.report_path.read_text(encoding="utf-8") + str(events))
 
     def test_access_error_during_review_is_fatal(self):
         def deny_review(request, **kwargs):
@@ -251,7 +251,7 @@ class BackgroundRunTests(unittest.TestCase):
                     deadline = time.monotonic() + 5
                     while time.monotonic() < deadline:
                         log = next(Path(tmp).glob("*/events.jsonl"), None)
-                        if log and "cycle_start" in log.read_text():
+                        if log and "cycle_start" in log.read_text(encoding="utf-8"):
                             break
                         time.sleep(.02)
                     else:
@@ -259,10 +259,10 @@ class BackgroundRunTests(unittest.TestCase):
                     proc.terminate()
                     _, errors = proc.communicate(timeout=5)
                     self.assertEqual(proc.returncode, 0, errors)
-                    last = json.loads(log.read_text().splitlines()[-1])
+                    last = json.loads(log.read_text(encoding="utf-8").splitlines()[-1])
                     self.assertEqual(last["kind"], "run_stop")
                     self.assertEqual(last["reason"], "SIGTERM received")
-                    self.assertIn("SIGTERM received", log.with_name("report.md").read_text())
+                    self.assertIn("SIGTERM received", log.with_name("report.md").read_text(encoding="utf-8"))
                 finally:
                     if proc.poll() is None:
                         proc.kill()

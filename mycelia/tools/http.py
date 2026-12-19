@@ -148,6 +148,22 @@ def get_json(
     return _fetch(url, None, retries=retries, timeout=timeout, headers=headers)
 
 
+def get_text(
+    url: str,
+    params: dict | None = None,
+    *,
+    retries: int = 3,
+    timeout: int = 45,
+) -> str:
+    """Like get_json, for endpoints that answer in XML or plain text."""
+    if params:
+        url = url + ("&" if "?" in url else "?") + urllib.parse.urlencode(
+            {k: v for k, v in params.items() if v is not None}
+        )
+    return _fetch(url, None, retries=retries, timeout=timeout, headers={"Accept": "*/*"},
+                  as_text=True)
+
+
 def post_json(
     url: str,
     payload: dict,
@@ -168,12 +184,14 @@ def _fetch(
     retries: int,
     timeout: int,
     headers: dict | None,
-) -> dict | list:
+    as_text: bool = False,
+) -> dict | list | str:
     cache_key = url + (body.decode("utf-8", "replace") if body else "")
     cp = _cache_path(cache_key)
     if _cache_enabled and cp.is_file():
         try:
-            return json.loads(cp.read_text(encoding="utf-8"))
+            cached = cp.read_text(encoding="utf-8")
+            return cached if as_text else json.loads(cached)
         except Exception:
             pass
 
@@ -193,7 +211,7 @@ def _fetch(
             )
             with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
                 raw = resp.read().decode("utf-8", "replace")
-            data = json.loads(raw)
+            data = raw if as_text else json.loads(raw)
             if _cache_enabled:
                 try:
                     _save_cache(cp, raw)

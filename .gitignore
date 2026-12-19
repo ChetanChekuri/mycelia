@@ -28,3 +28,6 @@ debug.log
 # Vercel CLI project link (local only)
 .vercel/
 .env.local
+
+# local project history (briefs and reviewer notes)
+projects/

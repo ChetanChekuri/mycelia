@@ -7,6 +7,10 @@ queries were validated against the live schema rather than guessed.
 
 from __future__ import annotations
 
+import re
+
+import xml.etree.ElementTree as ET
+
 from . import http
 from .registry import ToolRegistry, ToolResult
 
@@ -19,6 +23,7 @@ RCSB_SEARCH = "https://search.rcsb.org/rcsbsearch/v2/query"
 AF = "https://alphafold.ebi.ac.uk/api/prediction"
 CTGOV = "https://clinicaltrials.gov/api/v2/studies"
 BIORXIV = "https://api.biorxiv.org/details"
+OPENFDA = "https://api.fda.gov/drug"
 
 
 def search_url(base: str, **params: str) -> str:
@@ -26,6 +31,36 @@ def search_url(base: str, **params: str) -> str:
     from urllib.parse import urlencode
     q = {k: v for k, v in params.items() if v}
     return f"{base}?{urlencode(q)}" if q else base
+
+
+# Sections that say what a study found, kept first when an abstract is cut.
+_FINDINGS = ("RESULT", "CONCLUSION", "FINDING", "INTERPRETATION", "OUTCOME")
+
+
+def parse_abstracts(xml: str, limit: int = 600) -> dict[str, str]:
+    """PMID -> abstract text from an efetch PubmedArticleSet. Never raises."""
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return {}
+    out: dict[str, str] = {}
+    for art in root.iter("PubmedArticle"):
+        pmid = (art.findtext("MedlineCitation/PMID") or "").strip()
+        parts = []
+        for node in art.iter("AbstractText"):
+            text = " ".join("".join(node.itertext()).split())
+            if not text:
+                continue
+            label = (node.get("Label") or node.get("NlmCategory") or "").strip()
+            parts.append((label, text))
+        if not pmid or not parts:
+            continue
+        if sum(len(t) for _, t in parts) > limit and any(
+                any(k in lab.upper() for k in _FINDINGS) for lab, _ in parts):
+            # Long structured abstract: results and conclusions matter most.
+            parts.sort(key=lambda p: not any(k in p[0].upper() for k in _FINDINGS))
+        out[pmid] = http.trunc(" ".join(f"{lab}: {t}" if lab else t for lab, t in parts), limit)
+    return out
 
 
 def register(reg: ToolRegistry) -> None:
@@ -36,8 +71,8 @@ def register(reg: ToolRegistry) -> None:
         category="evidence_retrieval",
         roles=("literature", "target", "clinical", "redteam"),
         description=(
-            "Search PubMed for peer-reviewed papers. Returns titles, journals, years "
-            "and PMIDs. Use for established biology; use biorxiv_lookup for preprints. "
+            "Search PubMed for peer-reviewed papers. Returns titles, journals, years, "
+            "PMIDs and, for the top 5, the abstract (results first). Use for established biology; use biorxiv_lookup for preprints. "
             "Supports PubMed query syntax, e.g. 'LRRK2 AND inhibitor AND 2024:2026[dp]'."
         ),
         parameters={
@@ -81,7 +116,21 @@ def register(reg: ToolRegistry) -> None:
                     "url": f"https://pubmed.ncbi.nlm.nih.gov/{uid}/",
                 }
             )
-        lines = [f"{h['date']} · {h['journal']} · {h['title']} (PMID {h['pmid']})" for h in hits]
+        # Titles alone say a study exists, not what it found. Fetch abstracts
+        # for the top hits; a failure here must not lose the search.
+        top = uids[:5]
+        try:
+            abstracts = parse_abstracts(http.get_text(
+                f"{EUTILS}/efetch.fcgi",
+                {"db": "pubmed", "id": ",".join(top), "rettype": "abstract", "retmode": "xml"},
+            ))
+        except Exception:
+            abstracts = {}
+        for h in hits:
+            if h["pmid"] in abstracts:
+                h["abstract"] = abstracts[h["pmid"]]
+        lines = [f"{h['date']} · {h['journal']} · {h['title']} (PMID {h['pmid']})"
+                 + (f"\n     {h['abstract']}" if h.get("abstract") else "") for h in hits]
         return ToolResult(
             ok=True,
             summary=f"{total} total PubMed hits for {query!r}; top {len(hits)}:\n"
@@ -533,6 +582,33 @@ def register(reg: ToolRegistry) -> None:
     # =================================================== 4. clinical
 
     @reg.add(
+        "clinicaltrials_study",
+        category="evidence_retrieval",
+        roles=("clinical", "target", "literature"),
+        description=(
+            "Look up one ClinicalTrials.gov study by NCT id and return a compact evidence "
+            "record: status, whether it completed, whether results were posted, arms, "
+            "primary endpoints (with p-values if posted), serious adverse events, and why "
+            "it stopped. Cite the record by its id (ev-NCT...)."
+        ),
+        parameters={
+            "type": "object",
+            "properties": {"nct": {"type": "string", "description": "NCT id, e.g. NCT01234567"}},
+            "required": ["nct"],
+        },
+    )
+    def clinicaltrials_study(nct: str) -> ToolResult:
+        from ..evidence import trial_record
+        nct = str(nct or "").strip().upper()
+        if not re.fullmatch(r"NCT\d{8}", nct):
+            return ToolResult(ok=False, error=f"not an NCT id: {nct!r}")
+        data = http.get_json(f"{CTGOV}/{nct}", {"format": "json"})
+        rec = trial_record(data or {})
+        if rec is None:
+            return ToolResult(ok=False, error=f"no study found for {nct}")
+        return ToolResult(ok=True, summary=rec.line(1200), data={"record": rec.to_dict()}, source=rec.url)
+
+    @reg.add(
         "clinicaltrials_search",
         category="evidence_retrieval",
         roles=("clinical", "target", "literature", "redteam"),
@@ -843,3 +919,109 @@ def register(reg: ToolRegistry) -> None:
                   "total_outcomes": len(measures)},
             source=source,
         )
+    # ================================================= 5. approvals, labels, papers
+
+    def _openfda(endpoint: str, names: list[str], limit: int):
+        """First openFDA hit for the canonical name, then each synonym. (data, name tried)."""
+        from urllib.parse import quote
+        data = {}
+        for n in names:
+            url = f'{OPENFDA}/{endpoint}.json?search=openfda.generic_name:"{quote(n)}"&limit={limit}'
+            try:
+                data = http.get_json(url) or {}
+            except http.HttpError as exc:
+                if "HTTP 404" in str(exc):      # openFDA answers 404 for "no match"
+                    data = {}
+                    continue
+                raise
+            if data.get("results"):
+                return data, n
+        return {}, names[0] if names else ""
+
+    @reg.add(
+        "fda_approvals",
+        category="evidence_retrieval",
+        roles=("clinical", "target", "literature"),
+        description=(
+            "Look up FDA approval records for a drug in openFDA Drugs@FDA. Returns one "
+            "evidence record per application number (id ev-FDA-...), with brand, sponsor, "
+            "submission status and the approval date. Salts are stripped and synonyms tried. "
+            "Cite a record by its id."
+        ),
+        parameters={"type": "object",
+                    "properties": {"drug": {"type": "string", "description": "generic drug name"}},
+                    "required": ["drug"]},
+    )
+    def fda_approvals(drug: str) -> ToolResult:
+        from ..evidence import approval_records
+        from .chem import resolve_drug
+        r = resolve_drug(drug)
+        names = [r["canonical"], *r["synonyms"]]
+        if not r["canonical"]:
+            return ToolResult(ok=False, error="no drug name given")
+        data, used = _openfda("drugsfda", names, 5)
+        recs = approval_records(data, names, r["canonical"])
+        url = f'{OPENFDA}/drugsfda.json?search=openfda.generic_name:"{used}"&limit=5'
+        return ToolResult(ok=True, empty=not recs, source=url,
+                          summary="\n".join(x.line(700) for x in recs) or f"no Drugs@FDA record for {r['canonical']!r}",
+                          data={"records": [x.to_dict() for x in recs], "drug": r["canonical"],
+                                "synonyms": r["synonyms"]})
+
+    @reg.add(
+        "drug_label",
+        category="evidence_retrieval",
+        roles=("clinical", "target", "literature"),
+        description=(
+            "Look up the FDA drug label (openFDA) for a drug: the start of the indications "
+            "and usage text, and whether a boxed warning exists. Returns one evidence record "
+            "(id ev-LABEL-<set id>). Check that the indication names the disease."
+        ),
+        parameters={"type": "object",
+                    "properties": {"drug": {"type": "string", "description": "generic drug name"}},
+                    "required": ["drug"]},
+    )
+    def drug_label(drug: str) -> ToolResult:
+        from ..evidence import label_record
+        from .chem import resolve_drug
+        r = resolve_drug(drug)
+        names = [r["canonical"], *r["synonyms"]]
+        if not r["canonical"]:
+            return ToolResult(ok=False, error="no drug name given")
+        data, used = _openfda("label", names, 1)
+        rec = label_record(data, names, r["canonical"])
+        url = f'{OPENFDA}/label.json?search=openfda.generic_name:"{used}"&limit=1'
+        if rec is None:
+            return ToolResult(ok=True, empty=True, source=url, summary=f"no FDA label found for {r['canonical']!r}",
+                              data={"records": []})
+        return ToolResult(ok=True, source=rec.url, summary=rec.line(900),
+                          data={"record": rec.to_dict(), "records": [rec.to_dict()]})
+
+    @reg.add(
+        "pubmed_record",
+        category="evidence_retrieval",
+        roles=("literature", "target", "clinical"),
+        description=(
+            "Look up one PubMed paper by PMID and return an evidence record (id ev-PMID-...): "
+            "one exact sentence from the abstract (the conclusion if found), the publication "
+            "date, and any NCT ids the paper names. Cite the record by its id."
+        ),
+        parameters={"type": "object",
+                    "properties": {"pmid": {"type": "string", "description": "PubMed id, digits"}},
+                    "required": ["pmid"]},
+    )
+    def pubmed_record(pmid: str) -> ToolResult:
+        from ..evidence import paper_record
+        pmid = str(pmid or "").strip()
+        if not pmid.isdigit():
+            return ToolResult(ok=False, error=f"not a PMID: {pmid!r}")
+        summ = http.get_json(f"{EUTILS}/esummary.fcgi", {"db": "pubmed", "id": pmid, "retmode": "json"})
+        rec_s = (((summ or {}).get("result") or {}).get(pmid)) or {}
+        try:
+            xml = http.get_text(f"{EUTILS}/efetch.fcgi",
+                                {"db": "pubmed", "id": pmid, "rettype": "abstract", "retmode": "xml"})
+        except Exception:
+            xml = ""
+        rec = paper_record(pmid, rec_s, xml)
+        if rec is None:
+            return ToolResult(ok=False, error=f"no PubMed record for {pmid}")
+        return ToolResult(ok=True, summary=rec.line(1200), data={"record": rec.to_dict()}, source=rec.url)

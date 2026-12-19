@@ -133,12 +133,17 @@ reasoning. Use `--demo` for a completely offline walkthrough.
 ### Website and other providers
 
 Open [the website](web/index.html) directly, or serve only the web directory
-with `python3 -m http.server 8020 --bind 127.0.0.1 -d web`. Scroll through the
-walkthrough, use the arrow keys, or select **Play story** for a guided demo.
-**Try console** jumps to the mock terminal. Watch both passes, select
-**/findings** and click a record ID, or type `trial results` to recheck it.
-The website uses a fixed sample in memory. It never connects to the Python
-harness, reads run logs or starts external research.
+with `python3 -m http.server 8020 --bind 127.0.0.1 -d web`. It is a single
+yellow page in the style of the overview film: the three agents, the Study 17
+review (Record link, Citations, Trial outcomes), a mock console and both cuts
+of the film. In the console, type `/` for the command menu, try `/findings`
+and click a record ID, or type `trial results` to recheck it. The console uses
+a fixed sample in memory. It never connects to the Python harness, reads run
+logs or starts external research.
+
+[`web-noir/`](web-noir/index.html) keeps the earlier dark design, with its
+scroll-driven particle film, recoloured to the yellow theme. It is a separate
+design and is not deployed by `vercel deploy` from the repository root.
 
 The site is live at https://mycelia-livid.vercel.app. `vercel.json` serves
 `web/` as static files with no build step, and `.vercelignore` keeps everything
@@ -278,6 +283,48 @@ to a transcript. Manual stepping requires interactive input and output.
 
 ---
 
+## Browser interface
+
+```bash
+mycelia --ui
+```
+
+This opens Mycelia in your browser. Type a question and press Start, or try
+the offline demo. The page shows the agents at work, each verdict as it lands,
+critic scores, verdicts per cycle and spend, then links the report. Type in
+the box under the charts to steer the next cycle. Pause and Stop work as in
+the terminal.
+
+Two looks: **playful** (yellow, the default) and **serious** (dark, with a
+transcript and a prompt at the bottom that takes the same text and `/pause`,
+`/stop`, `/report`, `/demo`, `/model NAME` and `/help`). Switch with the button
+in the top corner of the playful page. `mycelia --ui --theme serious` starts
+the serious version, which has no switch.
+
+Under the spend gauge, a **Connected** panel lists what this computer can
+reach: a signed-in Claude or ChatGPT plan, a local Ollama server, and each API
+key that is set. Press "Check again" to run the checks once more. It reports
+only what a provider actually publishes. No provider publishes how much of a
+subscription plan is left or when it resets, so the panel never shows a plan
+quota; OpenRouter and DeepSeek do publish a credit balance for an API key, and
+those are shown. The panel carries no key, token, email address or
+organisation name.
+
+The page is served on 127.0.0.1 only. Every API call needs a token that is
+embedded in the page, and requests from other hosts or origins are refused,
+so other websites cannot start or steer a run. Code execution cannot be
+enabled from the browser. `--port N` picks the port and `--no-browser` only
+prints the address. Runs are saved in `./runs` as usual.
+
+`web-app/` holds a hosted preview of the same page that replays a recorded
+real run. Rebuild it with
+`python scripts/build_app_site.py RUN_DIR TRANSCRIPT`, where TRANSCRIPT is the
+`--plain` output of that run.
+
+`mycelia --mcp` serves Mycelia to Claude Code, Claude Desktop, Codex or any MCP client on your own computer; see [docs/MCP.md](docs/MCP.md).
+
+---
+
 ## What it is made of
 
 ```
@@ -289,7 +336,12 @@ mycelia/
   loop.py         cycles, parallel dispatch, falsification scheduling, shutdown
   agents.py       orchestrator, worker, redteam, critic, skill inducer
   blackboard.py   artifacts, provenance, the question frontier, reporting
-  evidence.py     evidence ledger, readiness rubric, decision dossier, audit
+  evidence.py     evidence ledger/dossier + compact evidence records
+  evidence_brief.py  reviewer brief exports (HTML/MD/CSV/JSON) and diff
+  workers.py      worker sizing and call accounting
+  brief.py        research-brief templates
+  webui.py        local browser interface
+  mcp_server.py   stdio MCP server
   showcase.py     curated public-record showcase builder
   cases/          bundled snapshot: jak1_crohn.json (retrieved 2026-12-19)
   steering.py     the directive queue
@@ -305,10 +357,13 @@ mycelia/
     http.py       caching, retry, per-host rate limiting
 showcase/jak1-crohn/  prebuilt verified snapshot run (dossier, report, ledger, events)
 docs/EVIDENCE_COURT.md  falsification protocol, rubric, worked example, limits
-docs/ARCHITECTURE.md    the research: what a harness needs, and why this shape
+docs/ARCHITECTURE.md   the research: what a harness needs, and why this shape
 docs/INVESTOR_THESIS.md investor narrative, market context, roadmap and ask
-web/index.html          interactive walkthrough and mock research console
-web/thesis.html         public thesis and investor overview
+investor/              one-pager, FAQ, demo script, deck (PPTX/PDF) and financial model
+validation/            live runs, benchmark v2/v2.1 results, calibration and limits
+web/index.html         website: agents, sample brief, review, mock console, film
+web/thesis.html        public thesis and investor overview
+web-noir/              earlier dark particle design (alternative, not deployed)
 ```
 
 Every run writes to `runs/<timestamp>-<unique suffix>/`:

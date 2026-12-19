@@ -116,6 +116,13 @@ class Dashboard(Console):
         if k == "boot":
             self.append(t.gold("● ") + t.grey("Opening research questions…"))
             self.opening = self.feed[-1]
+        elif k == "brief":
+            from .brief import brief_lines, brief_path_text
+            self.append(t.gold("● ") + t.white("How the question was read ") + t.dim(brief_path_text(data)))
+            for label, value, src in brief_lines(data):
+                self.append(t.dim(f"  {label}: ") + t.grey(value) + ("" if src == "question" else t.dim(f" ({src})")))
+            for chk in data.get("required_checks") or []:
+                self.append(t.dim("  check: ") + t.grey(chk))
         elif k == "seeded":
             heading = t.gold("● ") + t.grey(text)
             if getattr(self, "opening", None):
@@ -159,6 +166,21 @@ class Dashboard(Console):
             self.append(t.echo(" ❯ " + clean(data["question"]) + " "))
             for part in textwrap.wrap(text, max(20, self.page_width - 4)):
                 self.append(t.white("  " + part))
+        elif k == "conclusion":
+            from .blackboard import conclusion_view
+            v = conclusion_view(data)
+            w = max(20, self.page_width - 4)
+            self.append("")
+            self.append(t.gold("● ") + t.bold(t.white("Conclusion: " + v["label"])))
+            for part in textwrap.wrap(v["statement"] or v["note"], w):
+                self.append(t.white("  " + part))
+            extra = ([("evidence for: " + ", ".join(v["for"]))] if v["for"] else []) \
+                + ([("evidence against: " + ", ".join(v["against"]))] if v["against"] else []) \
+                + ([("blocking problem: " + v["blocking"])] if v["blocking"] else []) \
+                + ([v["note"]] if v["note"] and v["statement"] else [])
+            for line in extra:
+                for part in textwrap.wrap(line, w):
+                    self.append(t.dim("  " + part))
         elif k == "cycle_done":
             self.append("")
             self.append(t.dim("✦  " + text))
@@ -275,7 +297,7 @@ class Dashboard(Console):
         if len(header) > 2 and w >= 62:
             usage = f"${b['spent_usd']:.4f} / ${b['budget_usd']:.2f}"
             if b.get("subscription"):
-                usage = f"ChatGPT  ·  {b['calls']} calls"
+                usage = f"{b.get('plan') or 'plan'}  ·  {b['calls']} calls"
             header[2] = pair(header[2], t.dim(usage), w)
         if rows >= 23:
             header.append("")

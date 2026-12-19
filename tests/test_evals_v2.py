@@ -296,6 +296,31 @@ class FrozenDatasetTests(unittest.TestCase):
         self.assertEqual(row["matched_counters"], 1)
 
 
+class RunnerLayoutTests(unittest.TestCase):
+    def test_scores_identified_attempt_layout(self):
+        item = next(x for x in load_items() if x["id"] == "tidv2-001")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            adir = root / "cfg123" / item["id"] / "r0" / "attempt-1"
+            rd = adir / "20261219-000000-newlayout"
+            rd.mkdir(parents=True)
+            f = art("f1", "Ustekinumab approved for Crohn disease",
+                    "Ustekinumab, an IL-12/IL-23 p40 inhibitor, is approved for Crohn disease.",
+                    "supports", subject="IL12B", obj="Crohn disease")
+            ev = [{"kind": "run_start", "goal": item["goal"]},
+                  {"kind": "configuration", "provider": "codex"}, f,
+                  {"kind": "verdict", "id": "f1", "verdict": "admit"},
+                  {"kind": "cycle_end", "cycle": 1, "budget": {"spent_usd": 0.01, "calls": 4}},
+                  {"kind": "run_stop", "budget": {"spent_usd": 0.02, "calls": 8}}]
+            (rd / "events.jsonl").write_text("\n".join(json.dumps(e) for e in ev) + "\n", encoding="utf-8")
+            (adir / "manifest.json").write_text(json.dumps({"status": "success"}), encoding="utf-8")
+            res = score_v2.score([item], root)
+        row = res["rows"][0]
+        self.assertEqual(row["status"], "scored")
+        self.assertEqual(row["predicted_verdict"], "supported")
+        self.assertTrue(row["correct"])
+
+
 class BaselineAndAblationTests(unittest.TestCase):
     def test_memory_baseline_parser_and_summary(self):
         import baseline_memory as bm

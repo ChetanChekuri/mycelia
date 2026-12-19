@@ -5,7 +5,7 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
-const read = name => fs.readFileSync(path.join(__dirname, '../web', name), 'utf8');
+const read = name => fs.readFileSync(path.join(__dirname, '../web-noir', name), 'utf8');
 const html = read('index.html');
 
 function setup(reduced = false) {

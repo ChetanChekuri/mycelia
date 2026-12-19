@@ -60,8 +60,15 @@ PRESETS: dict[str, dict[str, str]] = {
         "model": "claude-haiku-5-5",
     },
     "codex": {"base_url": "", "key_env": "", "model": "gpt-6-luna"},
+    # Claude plan (Pro or Max) through the local Claude Code sign-in.
+    "claude": {"base_url": "", "key_env": "", "model": "claude-opus-5-5"},
     "mock": {"base_url": "", "key_env": "", "model": "mock"},
 }
+
+
+# Providers that use a signed-in plan on this computer instead of an API key.
+# Calls count against the plan's usage limits; there is no dollar spend.
+PLANS = {"codex": "ChatGPT plan", "claude": "Claude plan"}
 
 
 @dataclass
@@ -78,10 +85,17 @@ class Config:
     temperature: float = 0.3
     max_tokens: int = 2048
     request_timeout: int = 120
+    # Reasoning effort for every role. ChatGPT (Codex) defaults to "high";
+    # for API providers "" sends nothing and leaves it to the provider.
+    effort: str = ""
     native_tools: bool = True
 
     # --- loop ----------------------------------------------------------
     max_workers: int = 6
+    workers: str = "auto"           # auto | solo | N (0 = solo); see workers.py
+    max_jobs: int = 0               # total jobs for the whole run, 0 = no cap
+    max_calls: int = 0              # total model calls for the whole run, 0 = no cap
+    followup: bool = True           # one targeted job when a single fact could change an unclear answer
     jobs_per_cycle: int = 6
     max_job_steps: int = 8          # tool calls allowed inside one job
     max_tool_strikes: int = 2       # malformed/failed calls before the job dies
@@ -92,6 +106,7 @@ class Config:
     max_challenges_per_cycle: int = 2   # cap new falsification questions queued per cycle
     demo: bool = False
     sample: bool = False
+    brief: str = "auto"             # auto: read the question into a brief first; off: old seed path
     cycle_pause: float = 0.0        # seconds between cycles, for rate limits
 
     # --- money ---------------------------------------------------------
@@ -125,7 +140,7 @@ class Config:
                 preset["key_env"], ""
             )
 
-        default_model = preset["model"] if prov == "codex" else os.environ.get("MYCELIA_MODEL") or preset["model"]
+        default_model = preset["model"] if prov in PLANS else os.environ.get("MYCELIA_MODEL") or preset["model"]
         cfg.model_plan = default_model
         cfg.model_work = default_model
         cfg.model_crit = default_model
@@ -133,6 +148,7 @@ class Config:
         if prov == "anthropic":
             cfg.native_tools = True
 
+        explicit_workers = overrides.get("max_workers") is not None
         for key, val in overrides.items():
             if val is None:
                 continue
@@ -143,9 +159,29 @@ class Config:
                 val = Path(val)
             setattr(cfg, key, val)
 
-        if prov == "codex" and cfg.max_cycles is None:
+        if not explicit_workers:
+            from .workers import resolve
+            try:
+                cfg.max_workers, cfg.jobs_per_cycle, _ = resolve(cfg.workers, prov, cfg.jobs_per_cycle)
+            except ValueError as exc:
+                raise SystemExit(str(exc)) from None
+        if prov in PLANS and cfg.max_cycles is None:
             cfg.max_cycles = 1
-        if prov not in ("mock", "ollama", "codex") and not cfg.api_key:
+        if prov == "codex":
+            from .codex_models import check
+            cfg.effort = str(cfg.effort or "high").lower()
+        else:
+            from .model_catalog import check_effort
+            cfg.effort = str(cfg.effort or "").lower()
+            problem = check_effort(prov, cfg.effort)
+            if problem:
+                raise SystemExit(problem)
+        if prov == "codex":
+            for model in dict.fromkeys((cfg.model_plan, cfg.model_work, cfg.model_crit)):
+                problem = check(model, cfg.effort)
+                if problem:
+                    raise SystemExit(problem)
+        if prov not in ("mock", "ollama", *PLANS) and not cfg.api_key:
             raise SystemExit(
                 f"no API key for provider {prov!r}.\n"
                 f"  set {preset['key_env']} in your environment or a .env file,\n"

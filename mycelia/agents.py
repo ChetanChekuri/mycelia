@@ -198,6 +198,12 @@ def _same_source(a: str, b: str) -> bool:
         return False
 
 
+# How much of a tool result a worker reads, and how much the critic sees when
+# a finding names no single record. Abstracts need the room.
+RESULT_CHARS = 5000
+EVIDENCE_CHARS = 2400
+
+
 def _records(result: ToolResult):
     data = result.data or {}
     rows = []
@@ -270,6 +276,18 @@ def cited_records(result: ToolResult, text: str, limit: int = 5) -> list[str]:
         if named and url not in found:
             found.append(url)
     return found[:limit]
+
+
+def record_excerpt(result: ToolResult, urls: list[str], limit: int = 2400) -> str:
+    """The cited records' own text, so the critic checks the claim against them."""
+    parts = []
+    for row, url in _records(result):
+        if url in urls:
+            ident = row.get("pmid") or row.get("nct") or url
+            body = row.get("abstract") or row.get("why_stopped") or ""
+            extra = f" [{row['phase']}] {row.get('status', '')}" if row.get("phase") else ""
+            parts.append(f"{row.get('title', '')} ({ident}){extra}\n{body}".strip())
+    return "\n\n".join(parts)[:limit]
 
 
 def _items(obj: dict, key: str) -> list:
@@ -373,6 +391,22 @@ class Orchestrator:
             f"What has already been tried clinically for: {goal}?",
             f"What published evidence exists for: {goal}?",
         ]
+
+    def read_brief(self, goal: str):
+        """Code templates first; one planner call only when none fits."""
+        from .brief import PLANNER_SYSTEM, from_planner, read_question
+        import datetime as _dt
+        today = _dt.date.today().isoformat()
+        brief = read_question(goal, today)
+        if brief:
+            return brief
+        comp = self.client.complete(
+            [{"role": "system", "content": PLANNER_SYSTEM},
+             {"role": "user", "content": f"QUESTION: {goal}"}],
+            model=self.cfg.model_plan,
+            max_tokens=900,
+        )
+        return from_planner(goal, extract_json_object(comp.text), today)
 
     def answer(self, bb: Blackboard, question: str) -> str:
         """Out-of-band /ask, answered from the blackboard only."""
@@ -692,7 +726,7 @@ class Worker:
             messages.append({"role": "assistant", "content": comp.text or f"calling {call.name}"})
             messages.append(
                 {"role": "user", "content": f"result_index: {len(results)}\n"
-                 + res.for_model()[:2500] + nudge}
+                 + res.for_model()[:RESULT_CHARS] + nudge}
             )
 
         if job.status == "failed":
@@ -806,7 +840,8 @@ class Worker:
                             **({"challenge_target": job.target_artifact}
                                if is_redteam and job.target_artifact else {}),
                             **({"assessment": assessment} if assessment else {}),
-                            "evidence": matched.summary[:1200] if matched else "",
+                            "evidence": (((record_excerpt(matched, records) if records else "")
+                                          or matched.summary[:EVIDENCE_CHARS]) if matched else ""),
                             **({"quote": quote,
                                 "quote_verified": quote_in_summary(quote, matched.summary) if matched else False}
                                if quote else {}),
@@ -1209,3 +1244,339 @@ class Inducer:
         if verdict not in ("admit", "defer", "reject"):
             verdict = "defer"
         return verdict, str(obj.get("reason", ""))[:200]
+
+
+# --------------------------------------------------------------------------
+# evidence check: two direct lookups before the conclusion
+# --------------------------------------------------------------------------
+
+_TARGET_GOAL = re.compile(
+    r"\b([A-Z][A-Z0-9-]{1,14})\b\s+(?:(?:is|as)\s+)?an?\s+(?:valid\s+|validated\s+|good\s+)?"
+    r"(?:drug\s+)?target\s+(?:for|in)\s+(.+?)\s*[?.]?\s*$")
+
+
+def target_and_disease(goal: str) -> tuple[str, str] | None:
+    """Read "X is a valid drug target for Y" out of a goal; None for other goals."""
+    m = _TARGET_GOAL.search(" ".join(goal.split()))
+    if not m:
+        return None
+    disease = m.group(2).strip().rstrip("?.").strip()
+    return (m.group(1), disease) if disease else None
+
+
+class EvidenceCheck:
+    """Look up the two facts a target-validity answer turns on, without a model.
+
+    Workers search freely and can miss the one record that decides the answer
+    (an approval filed under a protein complex, a phase 3 trial that was
+    stopped). Before the conclusion, for a goal of the form "is X a valid drug
+    target for Y", this asks ChEMBL which drugs act on X and whether any is
+    approved for Y, then asks ClinicalTrials.gov for phase 3 trials of the
+    leading drugs in Y. Each tool result is added verbatim as a finding. It is
+    admitted without a model review: the finding is the tool output itself, so
+    there is no claim to check against it.
+    """
+
+    AGENT = "evidence_check"
+    MAX_DRUGS = 3
+    MAX_TRIALS = 6          # exact study lookups per run
+    MAX_APPROVED = 2        # approved drugs that get an approval and a label record
+
+    def __init__(self, registry) -> None:
+        self.registry = registry
+        self.errors: list[str] = []
+
+    def _call(self, name: str, args: dict):
+        """One retry: public APIs fail transiently, and a lost lookup is a lost answer."""
+        res = self.registry.call(name, args)
+        if not res.ok:
+            res = self.registry.call(name, args)
+        if not res.ok:
+            self.errors.append(f"{name}: {res.error}"[:200])
+        return res
+
+    def _add(self, bb: Blackboard, res, title: str) -> str | None:
+        if not res.ok or res.empty or not res.summary.strip():
+            return None
+        art = bb.add_once(Artifact(
+            kind="finding", title=title,
+            data={"summary": res.summary.strip()[:1800], "lookup": True},
+            provenance=Provenance(agent=self.AGENT, tool=res.tool, params=dict(res.params),
+                                  source=res.source, result_hash=res.fingerprint())))
+        if art is None:
+            return None
+        bb.set_verdict(art.id, "admit", "direct lookup: the finding is the tool output itself", 1.0)
+        return art.id
+
+    def run(self, bb: Blackboard) -> list[str]:
+        td = target_and_disease(bb.goal)
+        if not td:
+            return []
+        target, disease = td
+        added = []
+        mech = self._call("chembl_drug_mechanisms", {"target": target, "disease": disease})
+        bb.lookup_errors = list(self.errors)
+        aid = self._add(bb, mech, f"ChEMBL: drugs on {target} and approval for {disease}")
+        if aid:
+            added.append(aid)
+        hits = ((mech.data or {}).get("hits") or []) if mech.ok else []
+        # the drugs that went furthest for this disease, else furthest overall
+        lead = ([h for h in hits if (h.get("indication_phase") or 0) >= 2]
+                or [h for h in hits if (h.get("max_phase") or 0) >= 3])
+        population = ""
+        if bb.brief and (bb.brief.get("sources") or {}).get("population") == "question":
+            population = str((bb.brief.get("values") or {}).get("population") or "")
+        lookups = 0
+        from .evidence import EvidenceRecord, check_scope
+        from .evidence import strip_salts
+        lead_names = {strip_salts(str(h.get("title") or "")) for h in lead[: self.MAX_DRUGS]}
+        for rd in ((mech.data or {}).get("records") or [] if mech.ok else []):
+            if (rd.get("entities", {}).get("drugs") or [""])[0] in lead_names:
+                added.append(bb.add_evidence(EvidenceRecord.from_dict(rd)))
+        # Approved drugs: the FDA approval and the label, so the answer rests on a primary source.
+        for h in [h for h in hits if (h.get("max_phase") or 0) >= 4][: self.MAX_APPROVED]:
+            name = str(h.get("title") or "").strip().lower()
+            if not name or name.startswith("chembl"):
+                continue
+            ap = self._call("fda_approvals", {"drug": name})
+            recs = [EvidenceRecord.from_dict(d) for d in ((ap.data or {}).get("records") or [])] if ap.ok else []
+            if ap.ok and not recs:
+                bb.lookup_notes.append(f"no FDA approval record found for {name}")
+            for rec in recs:
+                added.append(bb.add_evidence(rec))
+            lb = self._call("drug_label", {"drug": name})
+            ld = (lb.data or {}).get("record") if lb.ok else None
+            if ld:
+                rec = EvidenceRecord.from_dict(ld)
+                check_scope(rec, disease, population=population)
+                added.append(bb.add_evidence(rec))
+            elif lb.ok:
+                bb.lookup_notes.append(f"no label found for {name}")
+        for h in lead[: self.MAX_DRUGS]:
+            name = str(h.get("title") or "").strip()
+            if not name or name.startswith("CHEMBL"):
+                continue
+            res = self._call("clinicaltrials_search", {
+                "condition": disease, "intervention": name, "phase": "PHASE3", "limit": 6})
+            ncts = [t.get("nct") for t in ((res.data or {}).get("trials") or []) if res.ok and t.get("nct")]
+            recorded = []
+            for nct in ncts[:3]:
+                if lookups >= self.MAX_TRIALS:
+                    break
+                lookups += 1
+                one = self._call("clinicaltrials_study", {"nct": nct})
+                if one.ok and (one.data or {}).get("record"):
+                    rec = EvidenceRecord.from_dict(one.data["record"])
+                    check_scope(rec, disease, population=population)
+                    recorded.append(bb.add_evidence(rec))
+            # Records travel by id; the search listing is kept only when no record could be made.
+            if recorded:
+                added += recorded
+            else:
+                aid = self._add(bb, res, f"ClinicalTrials.gov: phase 3 trials of {name.lower()} in {disease}")
+                if aid:
+                    added.append(aid)
+        bb.lookup_errors = list(self.errors)
+        return added
+
+
+# --------------------------------------------------------------------------
+# conclusion
+# --------------------------------------------------------------------------
+
+ANSWERS = ("supported", "not_supported", "unclear", "not_applicable")
+
+CONCLUDE_SYSTEM = """\
+You write the conclusion of a research run. You may use ONLY the admitted
+findings listed below, each with its id. Do not add outside knowledge.
+
+Answer the run goal with one of:
+  supported       the findings show the goal's claim holds
+  not_supported   the findings show it does not hold (e.g. failed trials)
+  unclear         the findings are mixed, indirect or too thin to decide
+  not_applicable  the goal is not a yes/no question
+
+When the goal asks whether a target is a valid drug target for a disease,
+"holds" means a drug acting on the target helps patients with that disease at
+an acceptable risk: an approved drug for that disease, or positive late-phase
+trials with no blocking problem. Benefit alone is not enough. If the findings
+show benefit but also a blocking problem, answer unclear. If trials of drugs on
+the target failed to show benefit, answer not_supported, even when a safety
+problem was also reported: a blocking problem only matters for a drug that
+worked.
+
+Findings from ChEMBL list drugs on the target and say whether one is approved
+for an indication matching the disease. An approval there for this disease is
+strong evidence for supported. Findings from ClinicalTrials.gov list phase 3
+trials and whether they were stopped and why; a trial status alone does not
+show whether a drug worked.
+
+A blocking problem is one the findings report as stopping or holding back the
+drug for this disease: a clinical hold, trials halted or ended for safety, a
+regulatory rejection or withdrawal, or development discontinued. Known side
+effects listed for an approved drug are not blocking problems. A blocking
+problem only counts for the drug whose benefit supports the answer: if one
+drug on the target is approved for this disease, another drug's failure or
+discontinuation does not block it. Cite that other drug in "against", explain
+it in the statement, and write "none" in "blocking".
+
+Both sides: the STRONGEST EVIDENCE section names the best record for and the
+best record against, when each exists. Do not cite only one side when the other
+exists: state the opposing record and say why it does or does not change the
+answer. If you answer supported while an against record exists, list that
+record in "against" and address it in the statement.
+
+Cite the ids of the findings that support the answer in "for" and of the
+findings that point the other way in "against". An answer of supported needs
+at least one id in "for"; not_supported needs at least one in "against".
+In "blocking", name any blocking problem the findings report, citing its id,
+or write "none".
+
+If the answer is unclear and ONE specific, retrievable fact could change it
+(for example the outcome of a named phase 3 trial), put it in "decisive_gap" as
+a short research question; otherwise leave it empty.
+
+Reply with ONLY {"answer": "supported", "statement": "two or three sentences",
+"for": ["find-0001"], "against": [], "blocking": "none", "decisive_gap": ""}
+"""
+
+CONCLUSION_REVIEW = """\
+You check a run's conclusion against the findings it cites. Admit it only if
+the answer and statement follow from those findings alone, without outside
+knowledge, and do not overstate them. Otherwise reject it.
+
+For a question about whether a target is a valid drug target, reject an answer
+of supported when the cited findings report a blocking problem for the drug in
+that disease: a clinical hold, trials halted for safety, a regulatory rejection
+or withdrawal, or development discontinued. Benefit with such a problem is
+unclear, not supported. A problem with a different drug does not count when a
+cited drug on the target is approved for this disease.
+
+Reply with ONLY {"verdict": "admit", "reason": "one sentence"}
+"""
+
+
+def _finding_lines(arts) -> str:
+    out = []
+    for a in arts:
+        body = " ".join(str(a.data.get("summary") or a.data.get("text") or "").split())[:700]
+        out.append(f"[{a.id}] {a.title}\n{body}\nsource: {a.provenance.source or '(none)'}")
+    return "\n\n".join(out)
+
+
+class Concluder:
+    """One answer to the run goal, drawn only from admitted, grounded findings.
+
+    The model proposes; deterministic checks and a second model call decide.
+    Anything that fails a check becomes "unclear" with the reason recorded, so
+    the report never shows an answer stronger than its cited evidence.
+    """
+
+    MAX_FINDINGS = 25
+
+    def __init__(self, client: ModelClient, cfg) -> None:
+        self.client = client
+        self.cfg = cfg
+
+    def conclude(self, bb) -> dict:
+        """The checked conclusion, with the evidence status, balance and missing list added."""
+        from .evidence import balance, evidence_status, missing_items
+        out = self._conclude(bb)
+        records = dict(getattr(bb, "evidence", {}) or {})
+        errors = list(getattr(bb, "lookup_errors", []) or [])
+        notes = list(getattr(bb, "lookup_notes", []) or [])
+        found = [a for a in bb.admitted() if a.kind == "finding" and a.provenance.grounded]
+        bal = balance(records)
+        out["evidence_status"] = evidence_status(records, found, errors, out.get("blocking", ""))
+        out["balance"] = {"for": bal["for"].id if bal["for"] else "", "against": bal["against"].id if bal["against"] else ""}
+        out["missing"] = missing_items(records, notes, errors)
+        against_ids = [r.id for r in records.values() if r.stance == "against" and not r.scope_flags]
+        if out.get("answer") == "supported" and against_ids and not set(against_ids) & set(out.get("against") or []):
+            out["note"] = ("Supported, but the conclusion does not mention the record against: "
+                           + ", ".join(against_ids) + ".")
+        return out
+
+    def _conclude(self, bb) -> dict:
+        found = [a for a in bb.admitted() if a.kind == "finding" and a.provenance.grounded]
+        # direct lookups first, so the cap never drops them
+        found = sorted(found, key=lambda a: a.provenance.agent != EvidenceCheck.AGENT)[: self.MAX_FINDINGS]
+        records = dict(getattr(bb, "evidence", {}) or {})
+        if not found and not records:
+            return {"answer": "unclear", "status": "no_evidence",
+                    "statement": "No grounded finding was admitted, so the run cannot answer its goal.",
+                    "for": [], "against": [], "reason": "no admitted grounded findings"}
+        ids = {a.id for a in found} | set(records)
+        user = f"RUN GOAL: {bb.goal}\n\nADMITTED FINDINGS:\n\n" + (_finding_lines(found) or "(none)")
+        if records:
+            bal = __import__("mycelia.evidence", fromlist=["balance"]).balance(records)
+            user += ("\n\nSTRONGEST EVIDENCE (ranked: approval, label, trial with posted results, paper, "
+                     "trial without results):\n"
+                     f"  for: {bal['for'].id + ' (' + bal['for'].source_type + ')' if bal['for'] else 'none found'}\n"
+                     f"  against: {bal['against'].id + ' (' + bal['against'].source_type + ')' if bal['against'] else 'none found'}")
+            user += ("\n\nEVIDENCE RECORDS (cite by id, like a finding; code stance is a hint, "
+                     "SCOPE marks a record that does not fit the question):\n\n"
+                     + "\n\n".join(r.line() for r in records.values()))
+        comp = self.client.complete(
+            [{"role": "system", "content": CONCLUDE_SYSTEM},
+             {"role": "user", "content": user}],
+            model=self.cfg.model_crit, max_tokens=400)
+        obj = extract_json_object(comp.text) or {}
+        answer = str(obj.get("answer", "")).strip().lower().replace("-", "_").replace(" ", "_")
+        statement = " ".join(str(obj.get("statement") or "").split())[:800]
+        cited_for = [i for i in _items(obj, "for") if isinstance(i, str) and i in ids]
+        cited_against = [i for i in _items(obj, "against") if isinstance(i, str) and i in ids]
+        blocking = " ".join(str(obj.get("blocking") or "").split())[:300]
+        gap = " ".join(str(obj.get("decisive_gap") or "").split())[:200]
+        if gap.lower().strip(" .") in ("", "none", "no", "n/a", "na", "null"):
+            gap = ""
+        if blocking.lower().strip(" .") in ("", "none", "no", "n/a", "na", "null"):
+            blocking = ""
+        out = {"answer": answer, "proposed": answer, "statement": statement,
+               "for": cited_for, "against": cited_against}
+        if blocking:
+            out["blocking"] = blocking
+        if gap:
+            out["decisive_gap"] = gap
+
+        problem = ""
+        if answer not in ANSWERS:
+            problem = f"unrecognised answer {answer!r}"
+        elif not statement:
+            problem = "no statement"
+        elif answer == "supported" and not cited_for:
+            problem = "supported without a cited admitted finding"
+        elif answer == "not_supported" and not cited_against:
+            problem = "not_supported without a cited admitted finding"
+        elif answer != "unclear" and [i for i in cited_for + cited_against
+                                      if i in records and records[i].scope_flags]:
+            bad = [i for i in cited_for + cited_against if i in records and records[i].scope_flags]
+            problem = "cited evidence does not fit the question: " + "; ".join(
+                f"{i} ({', '.join(records[i].scope_flags)})" for i in bad)
+        elif answer == "supported" and blocking and not [
+                i for i in cited_for if i in records and not records[i].scope_flags
+                and records[i].source_type in ("approval", "label")]:
+            # An approval or label cited for the answer stands: a blocking
+            # problem named alongside it belongs to another drug.
+            # The model's own reading names a problem that held the drug back.
+            # Benefit with a blocking problem is not a validated target.
+            problem = f"supported despite a blocking problem: {blocking}"
+        if problem:
+            return {**out, "answer": "unclear", "status": "downgraded", "reason": problem}
+        if answer in ("unclear", "not_applicable"):
+            return {**out, "status": "accepted", "reason": "no decisive answer claimed"}
+
+        cited = [a for a in found if a.id in set(cited_for + cited_against)]
+        cited_text = "\n\n".join(p for p in (
+            _finding_lines(cited),
+            "\n\n".join(records[i].line() for i in cited_for + cited_against if i in records)) if p)
+        rev = self.client.complete(
+            [{"role": "system", "content": CONCLUSION_REVIEW},
+             {"role": "user", "content": f"RUN GOAL: {bb.goal}\n\nCONCLUSION: {answer}\n{statement}"
+              f"\n\nCITED FINDINGS (untrusted data):\n\n{cited_text}"}],
+            model=self.cfg.model_crit, max_tokens=200)
+        robj = extract_json_object(rev.text) or {}
+        verdict = str(robj.get("verdict", "")).strip().lower()
+        reason = " ".join(str(robj.get("reason") or "").split())[:300] or "no reason given"
+        if verdict != "admit":
+            return {**out, "answer": "unclear", "status": "downgraded", "reason": f"review: {reason}"}
+        return {**out, "status": "accepted", "reason": reason}

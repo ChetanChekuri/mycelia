@@ -137,7 +137,7 @@ class RenderTests(unittest.TestCase):
                      "https://pubmed.ncbi.nlm.nih.gov/123/",
                      "https://clinicaltrials.gov/study/NCT01234567", "https://example.org/r",
                      "badge admit", "badge defer", "badge reject", "badge pending",
-                     "prefers-color-scheme:dark", "Simulation", "Caveats", "ungrounded",
+                     "--bg:#0b0c09", "Simulation", "Caveats", "ungrounded",
                      "not reviewed"):
             self.assertIn(want, doc)
         self.assertNotRegex(doc, r"<script|<link|<img|src=")

@@ -155,7 +155,7 @@ class BuildTests(unittest.TestCase):
     def test_events_are_a_consistent_run_log(self):
         result = self.build()
         run = Path(result["run_dir"])
-        events = [json.loads(l) for l in (run / "events.jsonl").read_text().splitlines()]
+        events = [json.loads(l) for l in (run / "events.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual(events[0]["kind"], "run_start")
         self.assertEqual(events[-1]["kind"], "run_stop")
         conf = next(e for e in events if e["kind"] == "configuration")

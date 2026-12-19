@@ -170,6 +170,91 @@ def _props_key(rec: dict, *names: str):
 # --------------------------------------------------------------------------
 
 
+
+_ACCESSION = re.compile(r"[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2}")
+
+
+def _gene_names(t: dict) -> set[str]:
+    out = {str(t.get("pref_name") or "").upper()}
+    for c in t.get("target_components") or []:
+        for syn in c.get("target_component_synonyms") or []:
+            out.add(str(syn.get("component_synonym") or "").upper())
+    return out
+
+
+def _phase(value) -> int:
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _phase_label(p) -> str:
+    return {4: "4 (approved)", 0: "unknown"}.get(p, f"{p}" if p else "unknown")
+
+
+_COMPLEX_TYPES = ("PROTEIN COMPLEX", "PROTEIN COMPLEX GROUP")
+
+
+_RELEASE: dict = {}
+
+
+def chembl_release(refresh: bool = False) -> str:
+    """The ChEMBL release (e.g. "ChEMBL_36"), fetched once per process. "" if unreachable."""
+    if refresh or "v" not in _RELEASE:
+        try:
+            st = http.get_json(f"{CHEMBL}/status.json", {"format": "json"}, retries=1, timeout=15) or {}
+            v = str(st.get("chembl_db_version") or "")
+        except Exception:
+            return ""
+        if not v:
+            return ""
+        _RELEASE["v"] = v
+    return _RELEASE["v"]
+
+
+def resolve_drug(name: str) -> dict:
+    """Canonical lowercase drug name plus synonyms, salts stripped.
+
+    Uses the ChEMBL molecule search. If it fails, the stripped input is the only name."""
+    from ..evidence import strip_salts
+    base = strip_salts(name)
+    out = {"canonical": base, "synonyms": [], "chembl_id": ""}
+    if not base:
+        return out
+    try:
+        mols = (http.get_json(f"{CHEMBL}/molecule/search.json", {"q": base, "format": "json", "limit": 5})
+                or {}).get("molecules") or []
+    except Exception:
+        return out
+
+    def names(m):
+        yield str(m.get("pref_name") or "")
+        for sy in m.get("molecule_synonyms") or []:
+            yield str(sy.get("molecule_synonym") or "")
+    pick = next((m for m in mols if base in {strip_salts(n) for n in names(m)}), None)
+    if pick is None:
+        return out
+    canon = strip_salts(pick.get("pref_name") or base)
+    syn = []
+    for n in names(pick):
+        n = strip_salts(n)
+        if n and n != canon and n not in syn:
+            syn.append(n)
+    if base != canon and base not in syn:
+        syn.append(base)
+    out.update(canonical=canon, synonyms=syn[:25], chembl_id=str(pick.get("molecule_chembl_id") or ""))
+    return out
+
+
+def _disease_terms(disease: str) -> list[str]:
+    """The full name, then word stems, since ChEMBL spells diseases its own way."""
+    d = " ".join(disease.replace("'s", "").replace("\u2019s", "").split())
+    if not d:
+        return []
+    words = [w for w in re.findall(r"[A-Za-z]{5,}", d) if w.lower() not in ("disease", "disorder", "syndrome", "chronic", "severe")]
+    return [d] + [w[:7] for w in words]
+
 def register(reg: ToolRegistry) -> None:
     # ============================================ compound & activity lookup
 
@@ -234,6 +319,116 @@ def register(reg: ToolRegistry) -> None:
             data={"targets": rows},
             source="https://www.ebi.ac.uk/chembl/",
         )
+
+    @reg.add(
+        "chembl_drug_mechanisms",
+        category="compound_activity",
+        roles=("target", "clinical", "chem", "literature"),
+        description=(
+            "Which drugs act on a target, how, and how far each got. Also, given a "
+            "disease, whether each drug is approved (phase 4) or in trials for it. "
+            "Use this first for any 'is X a valid target for Y' question: it links "
+            "drug names in papers and trials to the target."
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "target": {"type": "string", "description": "gene symbol or UniProt accession, e.g. TNF or P01375"},
+                "disease": {"type": "string", "description": "optional, e.g. Crohn disease"},
+            },
+            "required": ["target"],
+        },
+    )
+    def chembl_drug_mechanisms(target: str, disease: str = "") -> ToolResult:
+        target = target.strip()
+        if _ACCESSION.fullmatch(target.upper()):
+            found = http.get_json(f"{CHEMBL}/target.json", {
+                "target_components__accession": target.upper(), "target_type": "SINGLE PROTEIN",
+                "format": "json"}).get("targets") or []
+        else:
+            hits = (http.get_json(f"{CHEMBL}/target/search", {
+                "q": target, "format": "json", "limit": 20}) or {}).get("targets") or []
+            found = [t for t in hits if t.get("organism") == "Homo sapiens"
+                     and t.get("target_type") == "SINGLE PROTEIN"
+                     and target.upper() in _gene_names(t)]
+        if not found:
+            return ToolResult(ok=False, error=f"no human single-protein ChEMBL target for {target!r}")
+        tid, tname = found[0].get("target_chembl_id"), found[0].get("pref_name", "")
+        page = f"https://www.ebi.ac.uk/chembl/explore/target/{tid}"
+        # Many approved antibodies act on a complex the protein is part of (vedolizumab
+        # on integrin alpha-4/beta-7, not on integrin beta-7 alone). Include the human
+        # complexes that contain this protein; skip broad families.
+        names_by_tid = {tid: tname}
+        types_by_tid = {tid: "SINGLE PROTEIN"}
+        accs = [c.get("accession") for c in found[0].get("target_components") or [] if c.get("accession")]
+        if accs:
+            for t in (http.get_json(f"{CHEMBL}/target.json", {
+                    "target_components__accession": accs[0], "format": "json", "limit": 50}) or {}).get("targets") or []:
+                if (t.get("organism") == "Homo sapiens" and t.get("target_type") in _COMPLEX_TYPES
+                        and t.get("target_chembl_id")):
+                    names_by_tid.setdefault(t["target_chembl_id"], t.get("pref_name", ""))
+                    types_by_tid.setdefault(t["target_chembl_id"], t.get("target_type", ""))
+        mech = []
+        for t in names_by_tid:
+            for m in (http.get_json(f"{CHEMBL}/mechanism.json", {
+                    "target_chembl_id": t, "format": "json", "limit": 100}) or {}).get("mechanisms") or []:
+                mech.append({**m, "_via": "" if t == tid else names_by_tid[t], "_tid": t})
+        ids = sorted({m.get("molecule_chembl_id") for m in mech if m.get("molecule_chembl_id")})
+        if not ids:
+            return ToolResult(ok=True, empty=True, source=page, data={"hits": [], "target": tid},
+                              summary=f"ChEMBL lists no drug mechanisms on {tname} ({tid}).")
+        joined = ",".join(ids[:60])
+        mols = (http.get_json(f"{CHEMBL}/molecule.json", {
+            "molecule_chembl_id__in": joined, "format": "json", "limit": 100,
+            "only": "molecule_chembl_id,pref_name,max_phase"}) or {}).get("molecules") or []
+        names = {m["molecule_chembl_id"]: m.get("pref_name") or m["molecule_chembl_id"] for m in mols}
+        phase = {m["molecule_chembl_id"]: _phase(m.get("max_phase")) for m in mols}
+        indic: dict[str, list[tuple[str, int]]] = {}
+        term = ""
+        for term in _disease_terms(disease):
+            rows = (http.get_json(f"{CHEMBL}/drug_indication.json", {
+                "molecule_chembl_id__in": joined, "efo_term__icontains": term,
+                "format": "json", "limit": 100}) or {}).get("drug_indications") or []
+            for r in rows:
+                indic.setdefault(r.get("molecule_chembl_id"), []).append(
+                    (r.get("efo_term") or "", _phase(r.get("max_phase_for_ind"))))
+            if rows:
+                break
+        hits = []
+        for m in mech:
+            mid = m.get("molecule_chembl_id")
+            if not mid or any(h["chembl_id"] == mid for h in hits):
+                continue
+            best = max(indic.get(mid, []), key=lambda x: x[1], default=None)
+            hits.append({
+                "chembl_id": mid, "title": names.get(mid, mid),
+                "mechanism": m.get("mechanism_of_action") or "", "action": m.get("action_type") or "",
+                "via": m.get("_via", ""), "target_chembl_id": m.get("_tid", tid),
+                "target_name": names_by_tid.get(m.get("_tid", tid), tname),
+                "target_type": types_by_tid.get(m.get("_tid", tid), ""),
+                "max_phase": phase.get(mid, _phase(m.get("max_phase"))),
+                "indication": best[0] if best else "", "indication_phase": best[1] if best else None,
+                "url": f"https://www.ebi.ac.uk/chembl/explore/compound/{mid}",
+            })
+        hits.sort(key=lambda h: (-(h["indication_phase"] or 0), -h["max_phase"], h["title"]))
+        lines = [f"  {h['title']} ({h['chembl_id']}): {h['mechanism'] or h['action']}"
+                 + (f" (acts on the complex {h['via']})" if h["via"] else "") + "; "
+                 f"highest phase {_phase_label(h['max_phase'])}"
+                 + (f"; for {h['indication']}: {_phase_label(h['indication_phase'])}" if h["indication"] else "")
+                 for h in hits[:20]]
+        approved = [f"{h['title']} ({h['indication']})" for h in hits if h["indication_phase"] == 4]
+        via = sorted({h["via"] for h in hits if h["via"]})
+        head = (f"ChEMBL: {len(hits)} drugs with a recorded mechanism on {tname} ({tid})"
+                + (f" or a complex containing it ({'; '.join(via)})" if via else "") + "."
+                + (f" Approved for an indication matching {disease!r}: {', '.join(approved)}."
+                   if approved else
+                   f" None is recorded as approved for an indication matching {disease!r}."
+                   if disease else ""))
+        from ..evidence import mechanism_record
+        release = chembl_release()
+        records = [r.to_dict() for r in (mechanism_record(h, release) for h in hits[:20]) if r]
+        return ToolResult(ok=True, summary=head + "\n" + "\n".join(lines), source=page,
+                          data={"hits": hits, "target": tid, "disease_term": term, "records": records})
 
     @reg.add(
         "chembl_activities",

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mycelia-token" content="__TOKEN__">
+<meta name="mycelia-theme" content="__THEME__">
+<title>Mycelia</title>
+<link rel="icon" href="/static/shroom.svg">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="/static/shroom.svg" alt="" class="shroom"><span>Mycelia</span></div>
+  <div class="top-right">
+    <nav class="nav" id="nav" aria-label="Views">
+      <button type="button" class="pill" id="nav-ask" aria-pressed="true">Ask</button>
+      <button type="button" class="pill" id="nav-projects" aria-pressed="false">Projects</button>
+      <button type="button" class="pill" id="nav-brief" aria-pressed="false" hidden>Brief</button>
+    </nav>
+    <button class="theme" id="theme" type="button" aria-label="Switch theme">Serious</button>
+    <div class="status" id="status" data-state="idle" role="status" aria-live="polite"><i></i><span id="status-text">Ready</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="chat" class="chat" aria-label="Transcript">
+    <div class="log" id="log" aria-live="polite">
+      <div class="welcome">
+        <span class="welcome-title">Mycelia <span class="dim">v0.1.0</span></span>
+        <div class="welcome-l">
+          <b>Evidence review for drug discovery</b>
+          <img src="/static/shroom.svg" alt="" class="welcome-shroom">
+          <span class="dim" id="welcome-model"></span>
+        </div>
+        <div class="welcome-r">
+          <span class="acc">Getting started</span>
+          <span>Type a question and press Enter.</span>
+          <span>/demo runs offline · /help lists commands</span>
+          <span class="acc">During a run</span>
+          <span>Type to steer the agents · /pause · /stop</span>
+        </div>
+      </div>
+    </div>
+    <form class="prompt" id="prompt" autocomplete="off">
+      <div class="rule"><span class="tag" id="prompt-tag">ready</span></div>
+      <div class="line"><span class="caret">❯</span><input id="prompt-text" maxlength="2000" aria-label="Ask or steer" spellcheck="false"></div>
+      <div class="rule"></div>
+      <p class="hint" id="prompt-hint">Enter to ask · / for commands</p>
+    </form>
+  </section>
+
+  <section id="start" class="start">
+    <h1>Ask a drug-discovery question.</h1>
+    <div class="entry-switch" id="entry-switch" role="group" aria-label="How to ask">
+      <button type="button" class="pill" id="entry-free" aria-pressed="true">Ask a question</button>
+      <button type="button" class="pill" id="entry-guided" aria-pressed="false">Target and disease</button>
+    </div>
+    <form id="ask" class="ask">
+      <input id="goal" maxlength="2000" autocomplete="off" aria-label="Question"
+             placeholder="Is there clinical evidence for IL23R as a Crohn's disease target?">
+      <div class="guided-fields" id="guided-fields" hidden>
+        <label class="field" for="g-target"><span>Target</span>
+          <input id="g-target" maxlength="80" autocomplete="off" placeholder="IL23R"></label>
+        <label class="field" for="g-disease"><span>Disease</span>
+          <input id="g-disease" maxlength="120" autocomplete="off" placeholder="Crohn's disease"></label>
+      </div>
+      <select id="provider" aria-label="Model"></select>
+      <button type="button" class="btn ghost" id="model-btn" aria-haspopup="listbox">Model</button>
+      <label class="workers" title="Parallel workers. Auto uses what the provider and this computer allow; Solo runs one job at a time, still checked.">
+        <span>Workers</span>
+        <input type="range" id="workers" min="-1" max="6" step="1" value="-1" aria-describedby="workers-out">
+        <output id="workers-out" for="workers">Auto</output>
+      </label>
+      <button class="btn primary" type="submit" id="go">Start</button>
+    </form>
+    <p class="hint-guided" id="guided-hint" hidden>Asks: Is the target a valid drug target for the disease? The result is saved as a project you can refresh later.</p>
+    <p class="err" id="start-err" role="alert"></p>
+    <p class="try">or try <button class="link" id="demo">the offline demo</button> · <button class="link" id="sample">the ChatGPT sample</button></p>
+  </section>
+
+  <section id="run" class="run" hidden>
+    <div class="run-head">
+      <div class="goal-wrap"><p class="eyebrow" id="run-meta"></p><h2 id="run-goal"></h2></div>
+      <div class="controls">
+        <button class="btn" id="pause">Pause</button>
+        <button class="btn" id="stop">Stop</button>
+        <a class="btn primary" id="report" target="_blank" rel="noopener" hidden>Open report</a>
+        <button class="btn primary" id="brief-btn" type="button" hidden>Evidence brief</button>
+        <button class="btn" id="new" hidden>New question</button>
+      </div>
+    </div>
+
+    <div class="viz">
+      <div class="panel net-panel">
+        <div class="panel-head"><h3>Agents</h3><span id="phase" class="phase">starting</span></div>
+        <canvas id="net" aria-label="Agents at work"></canvas>
+        <p class="ticker" id="ticker" aria-live="polite"></p>
+      </div>
+
+      <div class="panel flow-panel">
+        <div class="panel-head"><h3>Verdicts</h3><span class="phase" id="total">0 reviewed</span></div>
+        <canvas id="flow" aria-label="Evidence sorted into admitted, deferred and rejected"></canvas>
+        <div class="bins">
+          <div class="bin admit"><b id="n-admit">0</b><span>Admitted</span></div>
+          <div class="bin defer"><b id="n-defer">0</b><span>Deferred</span></div>
+          <div class="bin reject"><b id="n-reject">0</b><span>Rejected</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Confidence</h3><span class="phase">critic score</span></div>
+        <svg id="scores" viewBox="0 0 400 120" role="img" aria-label="Critic scores"></svg>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>Cycles</h3><span class="phase" id="cycle-label">cycle 0</span></div>
+        <svg id="cycles" viewBox="0 0 400 120" role="img" aria-label="Verdicts per cycle"></svg>
+      </div>
+
+      <div class="panel gauge-panel">
+        <div class="panel-head"><h3 id="gauge-title">Spend</h3></div>
+        <svg id="gauge" viewBox="0 0 120 120" role="img" aria-label="Spend"></svg>
+        <p class="gauge-sub" id="gauge-sub"></p>
+
+        <div class="conn" id="conn">
+          <div class="conn-head">
+            <h4>Connected</h4>
+            <button class="conn-refresh" id="conn-refresh" type="button"
+                    title="Check again">Check again</button>
+          </div>
+          <p class="conn-sum" id="conn-sum" role="status">Checking…</p>
+          <ul class="conn-list" id="conn-list"></ul>
+          <p class="conn-foot">Plans do not report how much is left or when it
+            resets, so this shows what is connected, not a quota.</p>
+        </div>
+      </div>
+    </div>
+
+    <form class="steer" id="steer">
+      <input id="steer-text" maxlength="1000" autocomplete="off" aria-label="Direction"
+             placeholder="Steer the agents: e.g. focus on phase 3 trials">
+      <button class="btn primary" type="submit">Send</button>
+      <span class="steer-msg" id="steer-msg" role="status"></span>
+    </form>
+
+    <div class="panel find-panel">
+      <div class="panel-head"><h3>Findings</h3></div>
+      <div id="findings" class="findings"><p class="empty">Evidence cards appear as the critic reviews them.</p></div>
+    </div>
+  </section>
+
+  <section class="past" id="past" hidden>
+    <h3>Past runs</h3>
+    <ul id="runs"></ul>
+  </section>
+
+  <section id="projects" class="view" aria-labelledby="projects-title" hidden>
+    <div class="view-head">
+      <h2 id="projects-title">Projects</h2>
+      <button type="button" class="btn" id="projects-back" hidden>All projects</button>
+    </div>
+    <p class="view-note" id="projects-note">Local history on this computer. Each project keeps versions of an evidence brief and your review notes.</p>
+    <p class="err" id="projects-err" role="alert"></p>
+    <div id="projects-body"></div>
+  </section>
+
+  <section id="brief" class="view brief" aria-labelledby="brief-title" hidden>
+    <div class="view-head">
+      <h2 id="brief-title">Evidence brief</h2>
+      <button type="button" class="btn no-print" id="brief-back">Back</button>
+    </div>
+    <p class="view-note no-print" id="brief-status" role="status" aria-live="polite"></p>
+    <div id="brief-body"></div>
+  </section>
+</main>
+<footer>Runs on this computer. Press Ctrl+C in the terminal to quit.</footer>
+</body>
+</html>

@@ -245,6 +245,12 @@ class ToolRegistry:
     def call(self, name: str, args: dict) -> ToolResult:
         """Dispatch. Never raises: every failure comes back as a ToolResult."""
         t0 = time.time()
+        observer = getattr(self, "observer", None)
+        if observer is not None:
+            try:
+                observer(name)       # the run's budget counts every source call
+            except Exception:  # noqa: BLE001
+                pass
         tool = self._tools.get(name)
         if tool is None:
             near = [n for n in self._tools if name.lower() in n.lower() or n.lower() in name.lower()]

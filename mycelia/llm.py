@@ -12,6 +12,7 @@ fallback parser is not optional.
 from __future__ import annotations
 
 import http.client
+import contextlib
 import json
 import random
 import re
@@ -21,7 +22,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
 
-from .config import Config
+from .config import PLANS, Config
 
 
 class ModelError(RuntimeError):
@@ -42,6 +43,10 @@ class ProviderFailure(RunStop):
 
 class CallCancelled(RunStop):
     pass
+
+
+class ProviderTimeout(RuntimeError):
+    """One slow request. Not a RunStop: it fails the job that made it, not the run."""
 
 
 @dataclass
@@ -66,8 +71,17 @@ class Completion:
 # --------------------------------------------------------------------------
 
 
+_STAGE = threading.local()
+
+
 class Budget:
-    """Spend accounting. Shared across threads; the loop checks it every cycle."""
+    """One ledger for a run: model calls, tokens, source calls, time and cost.
+
+    Shared across threads. Each call is booked to the stage that made it
+    (seed, plan, work, conclude ...), set with ``with budget.stage(...)`` on
+    the calling thread, and each booking carries that stage's reason, so
+    every model call in the log says why it was made.
+    """
 
     def __init__(self, cfg: Config) -> None:
         self.cfg = cfg
@@ -77,12 +91,78 @@ class Budget:
         self.calls = 0
         self.errors = 0
         self.estimated = 0     # calls priced from an estimate (provider sent no usage)
+        self.tool_calls = 0
+        self.stages: dict[str, dict] = {}
+        self.started = time.time()
+        self.prior_seconds = 0.0
+        self.on_call = None    # callback(dict) for each booked model call
+
+    @contextlib.contextmanager
+    def stage(self, name: str, reason: str = ""):
+        prev = getattr(_STAGE, "v", None)
+        _STAGE.v = (name, reason)
+        try:
+            yield
+        finally:
+            _STAGE.v = prev
+
+    @staticmethod
+    def current_stage() -> tuple[str, str]:
+        return getattr(_STAGE, "v", None) or ("other", "")
+
+    def _bucket(self, name: str) -> dict:
+        return self.stages.setdefault(name, {"calls": 0, "tokens_in": 0, "tokens_out": 0, "tool_calls": 0})
 
     def record(self, tin: int, tout: int) -> None:
+        name, reason = self.current_stage()
         with self._lock:
             self.tokens_in += tin
             self.tokens_out += tout
             self.calls += 1
+            b = self._bucket(name)
+            b["calls"] += 1
+            b["tokens_in"] += tin
+            b["tokens_out"] += tout
+            cb = self.on_call
+        if cb:
+            try:
+                cb({"stage": name, "reason": reason, "tokens_in": tin, "tokens_out": tout})
+            except Exception:  # noqa: BLE001 (logging must never fail a call)
+                pass
+
+    def record_tool(self, tool: str = "") -> None:
+        name, _ = self.current_stage()
+        with self._lock:
+            self.tool_calls += 1
+            self._bucket(name)["tool_calls"] += 1
+
+    @property
+    def seconds(self) -> float:
+        return self.prior_seconds + (time.time() - self.started)
+
+    def afford(self, n_jobs: int, *, per_job_calls: float, final_calls: float) -> int:
+        """How many of n new jobs fit, keeping room for one checked final answer.
+
+        Counts in model calls. With a dollar budget, the calls left are the
+        dollars left over the average cost of a call so far. With a call cap
+        (``max_calls``) the cap counts too. A subscription run with no call
+        cap is not limited here.
+        """
+        with self._lock:
+            calls, tin, tout = self.calls, self.tokens_in, self.tokens_out
+        left = None
+        if self.cfg.provider not in PLANS:
+            spent = self.cfg.price(tin, tout)
+            per_call = spent / calls if calls and spent > 0 else self.cfg.price(3000, 500)
+            if per_call > 0:
+                left = max(0.0, self.cfg.budget_usd - spent) / per_call
+        cap = getattr(self.cfg, "max_calls", 0) or 0
+        if cap:
+            left = min(left, cap - calls) if left is not None else cap - calls
+        if left is None:
+            return n_jobs
+        fit = int((left - final_calls) // max(1.0, per_job_calls))
+        return max(0, min(n_jobs, fit))
 
     def restore(self, snap: dict) -> None:
         """Carry spend over from an earlier session of the same run (see resume.py)."""
@@ -92,6 +172,9 @@ class Budget:
             self.calls = int(snap.get("calls", 0))
             self.errors = int(snap.get("errors", 0))
             self.estimated = int(snap.get("estimated", 0))
+            self.tool_calls = int(snap.get("tool_calls", 0))
+            self.stages = {k: dict(v) for k, v in (snap.get("stages") or {}).items() if isinstance(v, dict)}
+            self.prior_seconds = float(snap.get("seconds", 0.0) or 0.0)
 
     def record_error(self) -> None:
         with self._lock:
@@ -115,9 +198,24 @@ class Budget:
     def exhausted(self) -> bool:
         return self.spent >= self.cfg.budget_usd
 
+    # Stages that make the final answer. With a call cap, every other stage
+    # stops a few calls early, so the final answer always has calls left.
+    FINAL_STAGES = ("evidence_check", "conclude")
+
+    @staticmethod
+    def cap_reserve(cap: int) -> int:
+        return min(3, max(1, cap // 4)) if cap > 1 else 0
+
     def check(self) -> None:
+        cap = getattr(self.cfg, "max_calls", 0) or 0
+        if cap and self.calls >= cap:
+            raise BudgetExhausted(f"model call cap of {cap} reached ({self.calls} calls)")
+        if cap and self.current_stage()[0] not in self.FINAL_STAGES and self.calls >= cap - self.cap_reserve(cap):
+            # Not BudgetExhausted: the run then still makes its checked final answer.
+            raise RunStop(f"stopped work to keep room for one checked final answer "
+                          f"({self.calls} of {cap} model calls used)")
         if self.exhausted:
-            reason = ("local usage threshold reached" if self.cfg.provider == "codex"
+            reason = ("local usage threshold reached" if self.cfg.provider in PLANS
                       else f"budget of ${self.cfg.budget_usd:.2f} spent")
             raise BudgetExhausted(
                 f"{reason} ({self.calls} calls, {self.tokens_in + self.tokens_out:,} tokens)"
@@ -131,10 +229,15 @@ class Budget:
                 "estimated": self.estimated,
                 "tokens_in": self.tokens_in,
                 "tokens_out": self.tokens_out,
-                "subscription": self.cfg.provider == "codex",
+                "subscription": self.cfg.provider in PLANS,
+                "plan": PLANS.get(self.cfg.provider, ""),
                 "sample": self.cfg.sample,
                 "spent_usd": round(self.cfg.price(self.tokens_in, self.tokens_out), 4),
                 "budget_usd": self.cfg.budget_usd,
+                "tool_calls": self.tool_calls,
+                "seconds": round(self.prior_seconds + (time.time() - self.started), 1),
+                "max_calls": getattr(self.cfg, "max_calls", 0) or 0,
+                "stages": {k: dict(v) for k, v in self.stages.items()},
             }
 
 
@@ -247,6 +350,8 @@ class ModelClient:
         self.budget = budget
         self._stop = stop if stop is not None else threading.Event()
         self._mock = _MockBackend(demo=cfg.demo) if cfg.provider == "mock" else None
+        # Models that refused an effort setting; later calls leave it out.
+        self._no_effort: set[str] = set()
 
     # ------------------------------------------------------------------
 
@@ -270,10 +375,30 @@ class ModelClient:
             if self._stop.is_set():
                 raise CallCancelled("run stopped")
             self.budget.check()
+            if self.cfg.provider == "claude":
+                from .claude_code import complete as claude_complete
+                from .codex_models import EFFORT_TIMEOUT
+                effort = self.cfg.effort or ""
+                timeout = max(self.cfg.request_timeout, EFFORT_TIMEOUT.get(effort or "high", 0))
+                try:
+                    comp = claude_complete(messages, model, tools, timeout, self._stop, effort)
+                except ProviderFailure:
+                    self.budget.record_error()
+                    raise
+                self.budget.record(comp.tokens_in, comp.tokens_out)
+                return comp
             if self.cfg.provider == "codex":
                 from .codex import complete
                 try:
-                    comp = complete(messages, model, tools, self.cfg.request_timeout, self._stop)
+                    from .codex_models import EFFORT_TIMEOUT
+                    effort = self.cfg.effort or "high"
+                    timeout = max(self.cfg.request_timeout, EFFORT_TIMEOUT.get(effort, 0))
+                    comp = complete(messages, model, tools, timeout, self._stop, effort)
+                except ProviderTimeout:
+                    self.budget.record_error()
+                    if attempt < retries:
+                        continue
+                    raise
                 except ProviderFailure:
                     self.budget.record_error()
                     raise
@@ -284,11 +409,12 @@ class ModelClient:
                 self.budget.record(comp.tokens_in, comp.tokens_out)
                 return comp
             retry_after = 0
+            effort = "" if model in self._no_effort else (self.cfg.effort or "")
             try:
                 if self.cfg.provider == "anthropic":
-                    comp = self._anthropic(messages, model, tools, max_tokens, temperature)
+                    comp = self._anthropic(messages, model, tools, max_tokens, temperature, effort)
                 else:
-                    comp = self._openai(messages, model, tools, max_tokens, temperature)
+                    comp = self._openai(messages, model, tools, max_tokens, temperature, effort)
                 if not comp.tokens_in and not comp.tokens_out:
                     # Some endpoints omit usage. Counting the call as free would let
                     # --budget be overrun silently, so estimate ~4 characters a token.
@@ -306,6 +432,10 @@ class ModelClient:
                 exc.close()
                 self.budget.record_error()
                 last = f"provider returned HTTP {exc.code}"
+                if exc.code == 400 and effort:
+                    # This model has no effort setting. Retry at once without it.
+                    self._no_effort.add(model)
+                    continue
                 if exc.code in (401, 403):
                     raise ProviderFailure(f"{last}. Check the configured key and model access.") from None
                 if 400 <= exc.code < 500 and exc.code not in (408, 409, 425, 429):
@@ -334,13 +464,18 @@ class ModelClient:
         with urllib.request.urlopen(req, timeout=self.cfg.request_timeout) as resp:
             return json.loads(resp.read().decode("utf-8", "replace"))
 
-    def _openai(self, messages, model, tools, max_tokens, temperature) -> Completion:
+    def _openai(self, messages, model, tools, max_tokens, temperature, effort="") -> Completion:
         payload: dict = {
             "model": model,
             "messages": messages,
             "max_tokens": max_tokens,
             "temperature": temperature,
         }
+        if effort:
+            if self.cfg.provider == "openrouter":
+                payload["reasoning"] = {"effort": effort}
+            else:
+                payload["reasoning_effort"] = effort
         if tools and self.cfg.native_tools:
             payload["tools"] = [
                 {"type": "function", "function": t} for t in tools
@@ -375,15 +510,17 @@ class ModelClient:
             raw=data,
         )
 
-    def _anthropic(self, messages, model, tools, max_tokens, temperature) -> Completion:
+    def _anthropic(self, messages, model, tools, max_tokens, temperature, effort="") -> Completion:
         system_parts = [m["content"] for m in messages if m.get("role") == "system"]
         convo = [m for m in messages if m.get("role") != "system"]
+        # Current Claude models reject temperature, so it is not sent.
         payload: dict = {
             "model": model,
             "messages": convo or [{"role": "user", "content": "continue"}],
             "max_tokens": max_tokens,
-            "temperature": temperature,
         }
+        if effort:
+            payload["output_config"] = {"effort": effort}
         if system_parts:
             payload["system"] = "\n\n".join(system_parts)
         if tools and self.cfg.native_tools:
@@ -577,6 +714,13 @@ class _MockBackend:
         subject = self._subject(context)
         # Route on distinctive phrases from each prompt rather than loose
         # keywords, which previously mis-routed the planner to the skill shape.
+        if "You write the conclusion of a research run" in context:
+            ids = re.findall(r"^\[([\w-]+)\]", context, re.M)
+            return {"answer": "supported" if ids else "unclear",
+                    "statement": "Simulated conclusion from the mock provider.",
+                    "for": ids[:2], "against": []}
+        if "You check a run's conclusion" in context:
+            return {"verdict": "admit", "reason": "Simulated review from the mock provider."}
         if "You are the verifier" in context:
             verdict = self._rng.choices(["admit", "defer", "reject"], [6, 2, 2])[0]
             return {

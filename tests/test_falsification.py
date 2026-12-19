@@ -418,7 +418,7 @@ class LoopFalsificationTests(unittest.TestCase):
         return h
 
     def events(self, h):
-        return [json.loads(line) for line in (h.run_dir / "events.jsonl").read_text().splitlines()]
+        return [json.loads(line) for line in (h.run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()]
 
     def test_admitted_support_queues_falsification_and_challenge_contests_dossier(self):
         tmp = tempfile.TemporaryDirectory()

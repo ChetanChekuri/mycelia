@@ -145,40 +145,52 @@ def source_links(source: str, tool: str = "") -> list[tuple[str, str]]:
 # ---------------------------------------------------------------- rendering
 
 _CSS = """
-:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
---link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
---pend:#555;--pendbg:#ececec;--code:#f1efe9}
-@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
---link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
---pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+.conclusion{border:1px solid var(--line);border-left:4px solid var(--pend);border-radius:8px;padding:2px 16px;margin:18px 0;background:var(--card)}
+.conclusion.supported{border-left-color:var(--ok)}.conclusion.not_supported{border-left-color:var(--bad)}
+:root{color-scheme:dark;--bg:#0b0c09;--fg:#e7e4d8;--mut:#8d8c82;--card:#12130f;--line:#2b2c24;--sun:#d9b44a;
+--link:#e3c36a;--ok:#7fbf96;--okbg:#16261b;--warn:#d9b44a;--warnbg:#2a2412;--bad:#cf6a60;--badbg:#2e1815;
+--pend:#a9a79c;--pendbg:#22231d;--code:#1b1c16;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
-h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
-h3{font-size:1.05rem;margin:0}
-a{color:var(--link);overflow-wrap:anywhere}
-.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
-.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
-.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
-.stats b{display:block;font-size:1.25rem}
-.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans)}
+main{max-width:58rem;margin:0 auto;padding:2.2rem 1.25rem 4rem}
+h1{font:600 1.05rem/1.3 var(--mono);color:var(--sun);margin:0 0 1rem;letter-spacing:.02em}
+h1::before{content:"● ";color:var(--sun)}
+h2{font:600 .95rem/1.3 var(--mono);color:var(--sun);margin:2.4rem 0 .9rem;padding-bottom:.4rem;border-bottom:1px solid var(--line);text-transform:lowercase;letter-spacing:.03em}
+h3{font-size:1.02rem;margin:0;color:#fff}
+a{color:var(--link);overflow-wrap:anywhere;text-decoration-color:#6b5a2a}
+a:hover{color:#fff}
+.goal{position:relative;border:1px solid var(--sun);border-radius:6px;padding:1.1rem 1rem .9rem;margin:1.4rem 0 1rem;font-size:1.08rem;color:#fff}
+.goal b{position:absolute;top:-.75rem;left:.8rem;background:var(--bg);padding:0 .45rem;font:600 .8rem var(--mono);color:var(--sun)}
+.mut{color:var(--mut)}
+p.mut,p{font-size:.92rem}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:6px;margin:1rem 0;font:600 .88rem var(--mono)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.5rem;margin:1.2rem 0;font:.8rem var(--mono);color:var(--mut)}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.55rem .7rem}
+.stats b{display:block;font-size:1.35rem;color:var(--fg);font-weight:600}
+.finding{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:6px;padding:.9rem 1rem;margin:.8rem 0;break-inside:avoid}
 .finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
 .head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
-.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:.12rem .5rem;border-radius:4px;white-space:nowrap}
 .badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
 .badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
 .badge.ungrounded{background:var(--badbg);color:var(--bad)}
-.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
-.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
-dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
-dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
-code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
-code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
-details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
-table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
-.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
-@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
-a{text-decoration:underline}}
+.id{font-family:var(--mono);font-size:.78rem;color:var(--mut)}
+.body{margin:.55rem 0;overflow-wrap:anywhere;white-space:pre-wrap;color:#d8d5c8}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.2rem .9rem;margin:.7rem 0 0;font-size:.84rem;padding-top:.6rem;border-top:1px dashed var(--line)}
+dt{color:var(--mut);font-family:var(--mono);font-size:.78rem;padding-top:.1rem}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:var(--mono);font-size:.8rem;background:var(--code);border-radius:4px;color:#d8d5c8}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line)}
+details{margin-top:.5rem;font-size:.85rem}summary{cursor:pointer;color:var(--mut);font-family:var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{border:1px solid var(--line);padding:.35rem .55rem;text-align:left;overflow-wrap:anywhere}
+th{color:var(--sun);font:600 .78rem var(--mono);background:var(--card)}
+ul{padding-left:1.2rem}
+.caveats{border-top:1px solid var(--line);margin-top:2.6rem;padding-top:1rem;color:var(--mut);font-size:.88rem}
+.caveats h2{border:0;margin-top:0}
+@media print{:root{color-scheme:light;--bg:#fff;--fg:#000;--card:#fff;--line:#ccc;--link:#000;--mut:#444;--sun:#7a5c00;
+--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;--code:#f3f1ea}
+body{font-size:10.5pt}main{max-width:none;padding:0}h3,.body,.goal,code,pre{color:#000}a{text-decoration:underline}
+.goal b{background:#fff}}
 """
 
 _CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
@@ -258,7 +270,7 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
     parts = [
         "<!DOCTYPE html>", '<html lang="en"><head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width,initial-scale=1">',
-        '<meta name="color-scheme" content="light dark">',
+        '<meta name="color-scheme" content="dark">',
         f'<meta http-equiv="Content-Security-Policy" content="{_e(_CSP)}">',
         '<meta name="referrer" content="no-referrer">',
         "<title>Mycelia run report</title>", f"<style>{_CSS}</style></head><body><main>",
@@ -281,9 +293,13 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
     if budget:
         if budget.get("sample"):
             parts.append('<div class="banner" role="note">Synthetic records for demonstration only.</div>')
-        usage = ("Curated public-record snapshot" if provider == "public-snapshot" else
-                 "ChatGPT plan" if provider == "codex" else
-                 f'estimated spend <b>${budget["spent_usd"]:.4f}</b>')
+        from .config import PLANS
+        if provider == "public-snapshot":
+            usage = "Curated public-record snapshot"
+        elif provider in PLANS:
+            usage = PLANS[provider]
+        else:
+            usage = f'estimated spend <b>${budget["spent_usd"]:.4f}</b>'
         parts.append(f'<p>Provider <b>{_e(provider)}</b> · {usage} · '
                      f'model calls <b>{_e(budget["calls"])}</b> · {_e(state_label)}: <b>{_e(reason)}</b></p>')
         if budget.get("estimated"):
@@ -296,6 +312,64 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
             ("jobs cancelled", st["jobs_cancelled"]), ("open questions", st["frontier_open"]),
             ("distinct results", st["distinct_results"]), ("repeats skipped", st["repeats"]),
             ("cycles since new data", st["stalled_cycles"])]) + "</div>")
+    from .brief import brief_lines, brief_path_text
+    bd = getattr(bb, "brief", None)
+    if bd:
+        rows = "".join(f"<tr><td>{_e(label)}</td><td>{_e(value)}</td><td class=\"mut\">{_e(src)}</td></tr>"
+                       for label, value, src in brief_lines(bd))
+        parts.append(
+            '<section class="brief"><h2>Research brief</h2>'
+            f'<blockquote>{_e(bd.get("question", ""))}</blockquote>'
+            f'<p class="mut">{_e(brief_path_text(bd))} · {_e(bd.get("version", ""))}</p>'
+            f'<table><thead><tr><th>Field</th><th>Value</th><th>From</th></tr></thead><tbody>{rows}</tbody></table>'
+            + ("<h3>Assumptions</h3><ul>" + "".join(f"<li>{_e(a)}</li>" for a in bd["assumptions"]) + "</ul>"
+               if bd.get("assumptions") else "")
+            + ("<h3>Required checks</h3><ul>" + "".join(f"<li>{_e(c)}</li>" for c in bd["required_checks"]) + "</ul>"
+               if bd.get("required_checks") else "")
+            + "</section>")
+    from .blackboard import conclusion_view
+    v = conclusion_view(getattr(bb, "conclusion", None))
+    if v:
+        links = lambda ids: ", ".join(f'<a href="#{_e(i)}">{_e(i)}</a>' for i in ids)
+        parts.append(
+            f'<section class="conclusion {_e(v["answer"])}"><h2>Conclusion</h2>'
+            f'<p><b>{_e(v["label"])}.</b> {_e(v["statement"])}</p>'
+            + (f'<p class="mut">Evidence for: {links(v["for"])}</p>' if v["for"] else "")
+            + (f'<p class="mut">Evidence against: {links(v["against"])}</p>' if v["against"] else "")
+            + ((f'<p class="mut">Strongest evidence for: '
+                f'{links([v["strongest_for"]]) if v["strongest_for"] else "none found"}</p>'
+                f'<p class="mut">Strongest evidence against: '
+                f'{links([v["strongest_against"]]) if v["strongest_against"] else "none found"}</p>'
+                f'<p class="mut">Evidence status: {_e(v["evidence_status_text"] or v["evidence_status"])}</p>')
+               if v["evidence_status"] else "")
+            + (f'<p class="mut">Missing: {_e("; ".join(v["missing"]))}</p>' if v["missing"] else "")
+            + (f'<p class="mut">Blocking problem: {_e(v["blocking"])}</p>' if v["blocking"] else "")
+            + (f'<p class="mut">{_e(v["note"])}</p>' if v["note"] else "") + "</section>")
+    recs = dict(getattr(bb, "evidence", {}) or {})
+    if recs:
+        cited = set((v or {}).get("for") or []) | set((v or {}).get("against") or [])
+        parts.append(f"<h2>Evidence records ({len(recs)})</h2>")
+        for r in sorted(recs.values(), key=lambda r: (r.id not in cited, r.id)):
+            eps = "".join(f"<li>primary endpoint: {_e(e.get('measure', ''))}"
+                          + (f" (p={_e(e['p'])})" if e.get("p") else "") + "</li>" for e in r.endpoints[:2])
+            state = (f'{_e(r.status or "?")} · completed {"yes" if r.completed else "no"} · '
+                     f'results posted {"yes" if r.results_posted else "no"}' if r.source_type == "trial_registry"
+                     else f'{_e(r.source_type)} · {_e(r.status or "?")}')
+            parts.append(
+                f'<div class="finding" id="{_e(r.id)}"><b>{_e(r.id)}</b>{" · cited" if r.id in cited else ""} '
+                f'<a href="{_e(r.url)}">{_e(r.citation)}</a>'
+                f'<p class="mut">{state} · stance {_e(r.stance)}'
+                + (f" ({_e(r.stance_basis)})" if r.stance_basis else "") + "</p>"
+                + (f'<p class="mut">Boxed warning: {_e(r.details["boxed_warning"])}</p>'
+                   if r.details.get("has_boxed_warning") else "")
+                + (f'<p class="mut">Same study as: {_e(", ".join(r.same_study))}</p>' if r.same_study else "")
+                + (f'<p class="mut">Licence: {_e(r.licence or "?")}'
+                   + (f" · source version {_e(r.source_version)}" if r.source_version else "") + "</p>"
+                   if r.licence or r.source_version else "")
+                + (f"<ul>{eps}</ul>" if eps else "")
+                + (f'<p>{_e(r.excerpt_field)}: &ldquo;{_e(r.excerpt)}&rdquo;</p>' if r.excerpt else "")
+                + (f'<p class="mut">Scope: {_e("; ".join(r.scope_flags))}</p>' if r.scope_flags else "")
+                + "</div>")
     for title, key, arts in groups:
         if not arts and key != "admit":
             continue

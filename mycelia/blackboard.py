@@ -57,6 +57,125 @@ def claim_key(art: "Artifact") -> bytes | None:
     return hashlib.sha256(json.dumps(claim, sort_keys=True, default=str).encode()).digest()
 
 
+ANSWER_LABELS = {"supported": "Supported", "not_supported": "Not supported",
+                 "unclear": "Unclear", "not_applicable": "Not a yes/no question"}
+
+
+from .evidence import STATUS_WORDS
+
+
+def conclusion_view(c: dict | None) -> dict | None:
+    """The one reading of a conclusion that every view shows.
+
+    The CLI, the dashboard, the browser UI (through the event's label and note),
+    and the Markdown and HTML reports all render these fields, so they cannot
+    disagree. Older runs whose conclusion has no blocking field still render.
+    """
+    if not c:
+        return None
+    answer = c.get("answer") if c.get("answer") in ANSWER_LABELS else "unclear"
+    status = c.get("status") or ""
+    reason = str(c.get("reason") or "")
+    if status == "downgraded":
+        proposed = ANSWER_LABELS.get(c.get("proposed"), str(c.get("proposed") or "?"))
+        note = f"Proposed {proposed}, downgraded to Unclear: {reason}"
+    elif status in ("skipped", "no_evidence", "partial"):
+        note = reason
+    else:
+        note = f"Review: {reason}" if reason else ""
+    extra = " ".join(str(c.get("note") or "").split())
+    if extra and note and extra.startswith(note):
+        note = ""             # a saved conclusion already carries the full note
+    if extra and extra not in note:
+        note = f"{note} {extra}".strip()
+    fu = c.get("followup") or {}
+    if fu.get("gap"):
+        if fu.get("ran"):
+            first = ANSWER_LABELS.get(fu.get("first_answer"), str(fu.get("first_answer") or "?"))
+            fu_text = f"Follow-up on \"{fu['gap']}\" ran ({fu.get('admitted', 0)} admitted); first answer was {first}."
+        else:
+            fu_text = f"Follow-up on \"{fu['gap']}\" not run: {fu.get('reason') or 'skipped'}."
+        if fu_text not in note:
+            note = f"{note} {fu_text}".strip()
+    es = str(c.get("evidence_status") or "")
+    bal = c.get("balance") or {}
+    return {"answer": answer, "label": ANSWER_LABELS[answer],
+            "statement": str(c.get("statement") or ""),
+            "for": [str(i) for i in c.get("for") or []],
+            "against": [str(i) for i in c.get("against") or []],
+            "blocking": str(c.get("blocking") or ""), "status": status, "note": note,
+            "evidence_status": es, "evidence_status_text": STATUS_WORDS.get(es, ""),
+            "strongest_for": str(bal.get("for") or ""), "strongest_against": str(bal.get("against") or ""),
+            "missing": [str(m) for m in c.get("missing") or []]}
+
+
+def usage_markdown(budget: dict | None) -> list[str]:
+    """Per-stage usage: where the model calls, tokens and source calls went."""
+    stages = (budget or {}).get("stages") or {}
+    if not stages:
+        return []
+    out = ["**Usage by stage**", "", "| Stage | Model calls | Tokens in | Tokens out | Source calls |",
+           "|---|---:|---:|---:|---:|"]
+    for name, s in sorted(stages.items(), key=lambda kv: -kv[1].get("calls", 0)):
+        out.append(f"| {name} | {s.get('calls', 0)} | {s.get('tokens_in', 0):,} | {s.get('tokens_out', 0):,} | "
+                   f"{s.get('tool_calls', 0)} |")
+    out.append(f"| total | {budget.get('calls', 0)} | {budget.get('tokens_in', 0):,} | "
+               f"{budget.get('tokens_out', 0):,} | {budget.get('tool_calls', 0)} |")
+    if budget.get("seconds") is not None:
+        out += ["", f"Run time {budget['seconds']:.0f}s"
+                + (f" · call cap {budget['max_calls']}" if budget.get("max_calls") else "")]
+    return out + [""]
+
+
+def evidence_markdown(records: dict, conclusion: dict | None = None) -> list[str]:
+    if not records:
+        return []
+    cited = set((conclusion or {}).get("for") or []) | set((conclusion or {}).get("against") or [])
+    out = ["## Evidence records", ""]
+    for rec in sorted(records.values(), key=lambda r: (r.id not in cited, r.id)):
+        state = (f" · {rec.status or '?'} · completed {'yes' if rec.completed else 'no'}"
+                 f" · results posted {'yes' if rec.results_posted else 'no'}" if rec.source_type == "trial_registry"
+                 else f" · {rec.source_type} · {rec.status or '?'}")
+        out.append(f"- **`{rec.id}`**{' (cited)' if rec.id in cited else ''} [{rec.citation}]({rec.url})"
+                   f"{state} · stance {rec.stance}" + (f" ({rec.stance_basis})" if rec.stance_basis else ""))
+        if rec.details.get("has_boxed_warning"):
+            out.append(f"  - boxed warning: \"{rec.details['boxed_warning']}\"")
+        if rec.same_study:
+            out.append(f"  - same study as: {', '.join(f'`{i}`' for i in rec.same_study)}")
+        if rec.licence or rec.source_version:
+            out.append(f"  - licence: {rec.licence or '?'}" + (f" · source version {rec.source_version}" if rec.source_version else ""))
+        for e in rec.endpoints[:2]:
+            out.append(f"  - primary endpoint: {e.get('measure', '')}" + (f" (p={e['p']})" if e.get("p") else ""))
+        if rec.excerpt:
+            out.append(f"  - {rec.excerpt_field}: \"{rec.excerpt}\"")
+        if rec.scope_flags:
+            out.append(f"  - scope: {'; '.join(rec.scope_flags)}")
+    return out + [""]
+
+
+def conclusion_markdown(c: dict | None) -> list[str]:
+    v = conclusion_view(c)
+    if not v:
+        return []
+    out = ["## Conclusion", "", f"**{v['label']}.** {v['statement']}".rstrip(), ""]
+    if v["for"]:
+        out.append(f"- evidence for: {', '.join(f'`{i}`' for i in v['for'])}")
+    if v["against"]:
+        out.append(f"- evidence against: {', '.join(f'`{i}`' for i in v['against'])}")
+    if v["evidence_status"]:
+        out.append(f"- strongest evidence for: {'`' + v['strongest_for'] + '`' if v['strongest_for'] else 'none found'}")
+        out.append(f"- strongest evidence against: "
+                   f"{'`' + v['strongest_against'] + '`' if v['strongest_against'] else 'none found'}")
+        out.append(f"- evidence status: {v['evidence_status_text'] or v['evidence_status']}")
+    if v["missing"]:
+        out.append("- missing: " + "; ".join(v["missing"]))
+    if v["blocking"]:
+        out.append(f"- blocking problem: {v['blocking']}")
+    if v["note"]:
+        out.append(f"- {v['note']}")
+    return out + [""]
+
+
 @dataclass
 class Provenance:
     agent: str                 # which worker role produced this
@@ -141,6 +260,11 @@ class Blackboard:
         self.jobs_cancelled = 0
         self.started = time.time()
         self._summary = ""
+        self.conclusion: dict | None = None
+        self.brief: dict | None = None
+        self.evidence: dict = {}               # record id -> EvidenceRecord
+        self.lookup_errors: list = []          # failed direct lookups, for the evidence status
+        self.lookup_notes: list = []           # what a lookup could not find ("no label found ...")
         self.resumes = 0
         # newline="\n": JSONL stays LF-only on Windows too; resume counts bytes by b"\n".
         self._log = (self.run_dir / "events.jsonl").open("a", encoding="utf-8", newline="\n")
@@ -420,6 +544,12 @@ class Blackboard:
             rejected = sum(1 for a in self.artifacts.values() if a.verdict == "reject")
 
         out = [f"GOAL: {self.goal}", ""]
+        if self.brief:
+            from .brief import brief_lines
+            out.append("HOW THE QUESTION WAS READ (fields marked assumption were not in the question):")
+            out += [f"  - {label}: {value} [{src}]" for label, value, src in brief_lines(self.brief)]
+            out += [f"  - required check: {c}" for c in self.brief.get("required_checks") or []]
+            out.append("")
         if self._summary:
             out += ["SUMMARY SO FAR:", self._summary, ""]
         out.append(f"ADMITTED FINDINGS ({len(adm)} shown):")
@@ -432,6 +562,21 @@ class Blackboard:
             f"jobs failed {self.jobs_failed}, rejected artifacts {rejected}",
         ]
         return "\n".join(out)
+
+    def add_evidence(self, rec) -> str:
+        """Keep one record per source id; a second lookup of the same study merges."""
+        from .evidence import link_same_study, merge
+        with self._lock:
+            old = self.evidence.get(rec.id)
+            rec = merge(old, rec) if old else rec
+            self.evidence[rec.id] = rec
+            link_same_study(self.evidence)
+            self.write_event("evidence_record", {**rec.to_dict(), "merged": old is not None})
+            return rec.id
+
+    def set_conclusion(self, result: dict) -> None:
+        with self._lock:
+            self.conclusion = dict(result)
 
     def set_summary(self, text: str) -> None:
         with self._lock:
@@ -471,9 +616,14 @@ class Blackboard:
         adm = self.admitted()
         cands = self.candidates()
         st = self.stats()
-        costs = ("Curated public-record snapshot · deterministic extraction" if provider == "public-snapshot" else
-                 "ChatGPT plan" if provider == "codex" else
-                 f"Estimated spend ${budget['spent_usd']:.4f}" if budget else "")
+        from .config import PLANS
+        if provider == "public-snapshot":
+            costs = "Curated public-record snapshot · deterministic extraction"
+        elif provider in PLANS:
+            costs = PLANS[provider]
+        else:
+            costs = (
+                f"Estimated spend ${budget['spent_usd']:.4f}" if budget else "")
         state_label = "Run status" if reason in ("snapshot", "in progress") else "Stop reason"
         lines = [
             "# Mycelia run report",
@@ -497,6 +647,7 @@ class Blackboard:
                f"· **Model calls** {budget['calls']} · **{state_label}** {reason}", ""] if budget else []),
             *([f"> {budget['estimated']} model call(s) returned no token usage; their cost is "
                "estimated from text length.", ""] if budget and budget.get("estimated") else []),
+            *usage_markdown(budget),
             f"**Jobs** {st['jobs_done']} completed · {st['jobs_failed']} failed · "
             f"{st['jobs_cancelled']} cancelled · "
             f"{st['frontier_open']} open questions",
@@ -504,6 +655,9 @@ class Blackboard:
             f"**Distinct results supporting admitted or deferred claims** {st['distinct_results']}"
             f" · **Repeats skipped** {st['repeats']} · **Cycles since new data** {st['stalled_cycles']}",
             "",
+            *__import__("mycelia.brief", fromlist=["brief_markdown"]).brief_markdown(self.brief),
+            *conclusion_markdown(self.conclusion),
+            *evidence_markdown(self.evidence, self.conclusion),
             "## Admitted findings",
             "",
         ]
