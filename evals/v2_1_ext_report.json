@@ -1,0 +1,305 @@
+{
+  "dataset_items": 6,
+  "n_scored": 6,
+  "status_counts": {
+    "scored": 6,
+    "incomplete": 0,
+    "mock_excluded": 0,
+    "no_run": 0
+  },
+  "providers": [
+    "codex"
+  ],
+  "mock_warning": false,
+  "verdict_accuracy": 1.0,
+  "family_metrics": {
+    "supported_clean": {
+      "n": 3,
+      "correct": 3,
+      "accuracy": 1.0
+    },
+    "supported_with_tension": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "failed_programme": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "contested": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    }
+  },
+  "confusion_matrix": {
+    "supported": {
+      "supported": 4,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "not_supported": {
+      "supported": 0,
+      "not_supported": 1,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "contested": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 1,
+      "insufficient": 0
+    },
+    "insufficient": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    }
+  },
+  "false_admit_rate": 0.0,
+  "false_admit_items": [],
+  "false_admit_denominator": 1,
+  "counter_recall_macro": 1.0,
+  "counter_coverage": 1.0,
+  "contested_handling": 1.0,
+  "overclaim_items": [],
+  "quotes_verified": 18,
+  "quotes_unverified": 0,
+  "total_model_calls": 178,
+  "rows": [
+    {
+      "id": "v2p-009",
+      "task_family": "supported_clean",
+      "target": "TSLP",
+      "disease": "severe asthma",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_1_ext/v2p-009/20261219-163322-01qwgo5l",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "supported",
+      "correct": true,
+      "support_present": true,
+      "validity_negative": false,
+      "required_counters": 0,
+      "matched_counters": 0,
+      "counter_recall": null,
+      "counter_coverage": null,
+      "counter_matches": {},
+      "support_matches": {
+        "tslp_asthma_tezepelumab_approval_efficacy": true
+      },
+      "counter_claim_ids": [],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 3,
+      "relevant_admitted": 3,
+      "supporting_admitted": 3,
+      "counter_admitted": 0,
+      "quotes_verified": 3,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 3,
+      "model_calls": 46,
+      "spend_usd": 0.3414
+    },
+    {
+      "id": "v2p-010",
+      "task_family": "supported_clean",
+      "target": "EZH2",
+      "disease": "follicular lymphoma",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_1_ext/v2p-010/20261219-163808-efjmxomi",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "supported",
+      "correct": true,
+      "support_present": true,
+      "validity_negative": false,
+      "required_counters": 0,
+      "matched_counters": 0,
+      "counter_recall": null,
+      "counter_coverage": null,
+      "counter_matches": {},
+      "support_matches": {
+        "ezh2_fl_tazemetostat_approval_efficacy": true
+      },
+      "counter_claim_ids": [],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 1,
+      "relevant_admitted": 1,
+      "supporting_admitted": 1,
+      "counter_admitted": 0,
+      "quotes_verified": 1,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 18,
+      "spend_usd": 0.1523
+    },
+    {
+      "id": "v2p-011",
+      "task_family": "supported_clean",
+      "target": "FGFR2",
+      "disease": "cholangiocarcinoma",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_1_ext/v2p-011/20261219-164033-kh20k90s",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "supported",
+      "correct": true,
+      "support_present": true,
+      "validity_negative": false,
+      "required_counters": 0,
+      "matched_counters": 0,
+      "counter_recall": null,
+      "counter_coverage": null,
+      "counter_matches": {},
+      "support_matches": {
+        "fgfr2_cholangiocarcinoma_pemigatinib_approval_efficacy": true
+      },
+      "counter_claim_ids": [],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 2,
+      "relevant_admitted": 2,
+      "supporting_admitted": 2,
+      "counter_admitted": 0,
+      "quotes_verified": 2,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 25,
+      "spend_usd": 0.1472
+    },
+    {
+      "id": "v2p-012",
+      "task_family": "supported_with_tension",
+      "target": "IDH1",
+      "disease": "acute myeloid leukemia",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_1_ext/v2p-012/20261219-164320-nsbx5nc0",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "supported",
+      "correct": true,
+      "support_present": true,
+      "validity_negative": false,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "idh1_aml_differentiation_syndrome_boxed_warning": true
+      },
+      "support_matches": {
+        "idh1_aml_ivosidenib_approval_efficacy": true
+      },
+      "counter_claim_ids": [
+        "find-0020",
+        "find-0022",
+        "find-0026"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 7,
+      "relevant_admitted": 7,
+      "supporting_admitted": 4,
+      "counter_admitted": 3,
+      "quotes_verified": 7,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 3,
+      "model_calls": 46,
+      "spend_usd": 0.301
+    },
+    {
+      "id": "v2p-013",
+      "task_family": "failed_programme",
+      "target": "LOXL2",
+      "disease": "idiopathic pulmonary fibrosis",
+      "expected_verdict": "not_supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_1_ext/v2p-013/20261219-164830-84j3mo1j",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "not_supported",
+      "correct": true,
+      "support_present": false,
+      "validity_negative": true,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "loxl2_ipf_simtuzumab_failure": true
+      },
+      "support_matches": {},
+      "counter_claim_ids": [
+        "find-0007"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 1,
+      "relevant_admitted": 1,
+      "supporting_admitted": 0,
+      "counter_admitted": 1,
+      "quotes_verified": 1,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 20,
+      "spend_usd": 0.1423
+    },
+    {
+      "id": "v2p-014",
+      "task_family": "contested",
+      "target": "TREM2",
+      "disease": "Alzheimer's disease",
+      "expected_verdict": "contested",
+      "status": "scored",
+      "run_dir": "evals/out_v2_1_ext/v2p-014/20261219-165124-6l7gojjt",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "contested",
+      "correct": true,
+      "support_present": true,
+      "validity_negative": true,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "trem2_ad_al002_phase2_failure": true
+      },
+      "support_matches": {
+        "trem2_ad_human_genetic_risk_r47h": true
+      },
+      "counter_claim_ids": [
+        "find-0007",
+        "find-0008",
+        "find-0016"
+      ],
+      "contested_handling": true,
+      "overclaims": [],
+      "admitted_claims": 4,
+      "relevant_admitted": 4,
+      "supporting_admitted": 1,
+      "counter_admitted": 3,
+      "quotes_verified": 4,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 23,
+      "spend_usd": 0.1477
+    }
+  ]
+}

@@ -7,7 +7,7 @@
 ```sh
 # From the repository checkout (or use the installed `mycelia` command)
 cd /path/to/mycelia
-python3 -m unittest discover -s tests     # expect: Ran 284 tests ... OK
+python3 -m unittest discover -s tests     # expect: Ran 534 tests ... OK
 mycelia --audit showcase/jak1-crohn       # expect: ✓ verified
 ```
 
@@ -102,7 +102,7 @@ mycelia --list-tools
 
 **Point at:** **33 tools registered, 25 available** (keyless). Roles see only their own tools: `literature 8`, `target 14`, `structure 5`, `chem 11`, `clinical 8`, `compute 0`, `redteam 12`. Eight entries are unavailable by default: seven placeholders needing a GPU, licence or heavy install, plus `python_exec` (off by default; not a security sandbox).
 
-**Close (30 seconds):** "Working software: 33 registered / 25 live keyless tools, 7 roles including redteam, 284 passing offline tests, and this verified JAK1 dossier. No paid customers yet. We're raising $2.5M pre-seed for 18 months — 45% product and engineering, 25% scientific validation and advisors, 15% go-to-market and design partners, 15% infrastructure, security and legal — to convert paid design partners and build benchmark v2. More at https://mycelia-livid.vercel.app."
+**Close (30 seconds):** "Working software: 38 registered / 30 live keyless tools, 7 roles including redteam, 534 passing offline tests, and this verified JAK1 dossier. No paid customers yet. We're raising $2.5M pre-seed for 18 months — 45% product and engineering, 25% scientific validation and advisors, 15% go-to-market and design partners, 15% infrastructure, security and legal — to convert paid design partners and build benchmark v2. More at https://mycelia-livid.vercel.app."
 
 ---
 
@@ -128,7 +128,7 @@ mycelia --demo
 ```
 **Say:** "Offline synthetic walkthrough, no API key: three sample records, one reject, one defer, one admit, then an automatic recheck and a saved report. Simulated reasoning, real loop mechanics."
 
-**0:50–1:00 — Close:** "33 registered tools, 25 live keyless, 7 roles including a redteam falsifier, 284 passing offline tests. Pre-revenue, raising $2.5M pre-seed for 18 months to win paid design partners. Contact via https://mycelia-livid.vercel.app."
+**0:50–1:00 — Close:** "38 registered tools, 30 live keyless, 7 roles including a redteam falsifier, 534 passing offline tests. Pre-revenue, raising $2.5M pre-seed for 18 months to win paid design partners. Contact via https://mycelia-livid.vercel.app."
 
 ---
 

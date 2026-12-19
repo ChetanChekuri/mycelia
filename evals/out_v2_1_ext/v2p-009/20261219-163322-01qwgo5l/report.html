@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that TSLP is a valid drug target for severe asthma?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 3 · artifacts 7 · skills induced 0 · elapsed 285.8s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>46</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>9</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>10</b>open questions</div><div><b>3</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>1</b>cycles since new data</div></div>
+<h2>Admitted findings (3)</h2>
+<article class="finding admit" id="find-0008"><div class="head"><h3>Phase 3 efficacy <span class="id">find-0008</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In NCT03347279, tezepelumab reduced the annual asthma exacerbation rate versus placebo: 0.93 versus 2.10 events per year, with a reported difference of 0.44 (95% CI 0.37 to 0.53; p&lt;0.001). This supports TSLP as a drug target in severe asthma.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The cited Phase 3 results report a significantly lower annual exacerbation rate with tezepelumab than placebo in severe uncontrolled asthma, supporting TSLP as a drug target.</dd><dt>Confidence</dt><dd>0.99 (critic score) · model-claimed 0.95</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT03347279&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT03347279" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT03347279</a></dd><dt>Verified quote</dt><dd><span class="quote">“difference 0.44, 95% CI 0.37 to 0.53, p=&lt;0.001”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:34:22 UTC</dd><dt>Result hash</dt><dd><code>6fa2768cb98a4f0bae964b833468153b7afcd0a5eb18b3de0e1e1ac1409a59ef</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;severe asthma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;TSLP&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.95,
+  &quot;evidence&quot;: &quot;NCT03347279 \u2014 Study to Evaluate Tezepelumab in Adults &amp; Adolescents With Severe Uncontrolled Asthma\n  status: COMPLETED  phase: PHASE3  enrollment: 1061  has posted results: YES\n  interventions: Experimental: Tezepelumab, Placebo\n  published conclusion: if values below are raw counts/event terms without an effect estimate, call europepmc_abstracts with TITLE_ABS:&lt;drug&gt; AND TITLE_ABS:&lt;disease&gt; (use the drug name in interventions/title, not the gene symbol)\n  posted outcome results:\n  [PRIMARY] Annual Asthma Exacerbation Rate in Adult and Adolescent Patients With Uncontrolled Asthma \u00b7 unit: events per year\n      analysis: Tezepelumab 210mg Q4W vs Placebo: difference 0.44, 95% CI 0.37 to 0.53, p=&lt;0.001\n      Tezepelumab 210mg Q4W n=528: 0.93 (95% CI 0.80\u20131.07) vs Placebo n=531: 2.10 (95% CI 1.84\u20132.39)\n  [PRIMARY] Annual Asthma Exacerbation Rate in Adult and Adolescent Patients With Uncontrolled Asthma in Subjects With Baseline Eosinophils &lt; 300 Cells/uL \u00b7 unit: events per year\n      analysis: Tezepelumab 210mg Q4W vs Placebo: difference 0.59, 95% CI 0.46 to 0.75, p=&lt;0.001\n      Tezepelumab 210mg Q4W n=309: 1.02 (95% CI 0.84\u20131.23) vs Placebo n=309: 1.73 (95% CI 1.46\u20132.05)\n  [SECONDARY]&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;difference 0.44, 95% CI 0.37 to 0.53, p=&lt;0.001&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In NCT03347279, tezepelumab reduced the annual asthma exacerbation rate versus placebo: 0.93 versus 2.10 events per year, with a reported difference of 0.44 (95% CI 0.37 to 0.53; p&lt;0.001). This supports TSLP as a drug target in severe asthma.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0009"><div class="head"><h3>FDA indication <span class="id">find-0009</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The label states TEZSPIRE is indicated as add-on maintenance treatment for adults and pediatric patients aged 12 years and older with severe asthma, supporting the TSLP–severe asthma hypothesis.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The label indicates tezepelumab, identified as a TSLP blocker, for add-on maintenance treatment of severe asthma in adults and patients aged 12 years and older.</dd><dt>Confidence</dt><dd>0.99 (critic score) · model-claimed 0.98</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;tezepelumab&quot;, &quot;indication&quot;: &quot;severe asthma&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60f0aa03-ad25-4d48-80ce-7fcfa76f325f" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60f0aa03-ad25-4d48-80ce-7fcfa76f325f</a></dd><dt>Verified quote</dt><dd><span class="quote">“indicated for the add-on maintenance treatment of adult and pediatric patients aged 12 years and older with severe asthma”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:34:22 UTC</dd><dt>Result hash</dt><dd><code>300ae811af7dae1ba88ab628e1e1df2911ea89881644ff9339cd8ebb9820324e</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;severe asthma&quot;,
+    &quot;predicate&quot;: &quot;approved_indication&quot;,
+    &quot;subject&quot;: &quot;TSLP&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.98,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;tezepelumab&#x27; (1):\n  TEZSPIRE (TEZEPELUMAB-EKKO) \u00b7 Amgen Inc \u00b7 effective 20251017\n    boxed warning: none\n    mechanism: 12.1 Mechanism of Action Tezepelumab-ekko is a thymic stromal lymphopoietin (TSLP) blocker, human monoclonal antibody IgG2\u03bb that binds to human TSLP with a dissociation constant of 15.8 pM and blocks its interaction with the heterodimeric TSLP receptor. TSLP is a cytokine mainly derived from epithelial cells and occup\u2026\n    indications \u2014 MATCHED in indications: \u2026 ( 1.2 ) 1.1 Asthma TEZSPIRE is indicated for the add-on maintenance treatment of adult and pediatric patients aged 12 years and older with severe asthma. Limitations of Use: TEZSPIRE is not indicated for the relief of acute bronchospasm or status asthmaticus. 1.2 Chronic Rhinosinusitis with Nasal Polyps TEZSPIRE is indicated for the add-on maintenance treatment of adult and pediatric patients aged 12 years and older with inadequately controlled chronic rhinosinusitis with nasal polyps (CRSwNP).&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;indicated for the add-on maintenance treatment of adult and pediatric patients aged 12 years and older with severe asthma&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;The label states TEZSPIRE is indicated as add-on maintenance treatment for adults and pediatric patients aged 12 years and older with severe asthma, supporting the TSLP\u2013severe asthma hypothesis.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0010"><div class="head"><h3>Tezepelumab targets TSLP <span class="id">find-0010</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The label identifies tezepelumab as a TSLP blocker, providing the target link between the approved drug and the severe asthma indication.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The label explicitly identifies tezepelumab as a TSLP blocker that binds TSLP.</dd><dt>Confidence</dt><dd>0.99 (critic score) · model-claimed 0.99</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;tezepelumab&quot;, &quot;indication&quot;: &quot;severe asthma&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60f0aa03-ad25-4d48-80ce-7fcfa76f325f" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60f0aa03-ad25-4d48-80ce-7fcfa76f325f</a></dd><dt>Verified quote</dt><dd><span class="quote">“Tezepelumab-ekko is a thymic stromal lymphopoietin (TSLP) blocker”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:34:22 UTC</dd><dt>Result hash</dt><dd><code>300ae811af7dae1ba88ab628e1e1df2911ea89881644ff9339cd8ebb9820324e</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;severe asthma&quot;,
+    &quot;predicate&quot;: &quot;drug_target&quot;,
+    &quot;subject&quot;: &quot;TSLP&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.99,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;tezepelumab&#x27; (1):\n  TEZSPIRE (TEZEPELUMAB-EKKO) \u00b7 Amgen Inc \u00b7 effective 20251017\n    boxed warning: none\n    mechanism: 12.1 Mechanism of Action Tezepelumab-ekko is a thymic stromal lymphopoietin (TSLP) blocker, human monoclonal antibody IgG2\u03bb that binds to human TSLP with a dissociation constant of 15.8 pM and blocks its interaction with the heterodimeric TSLP receptor. TSLP is a cytokine mainly derived from epithelial cells and occup\u2026\n    indications \u2014 MATCHED in indications: \u2026 ( 1.2 ) 1.1 Asthma TEZSPIRE is indicated for the add-on maintenance treatment of adult and pediatric patients aged 12 years and older with severe asthma. Limitations of Use: TEZSPIRE is not indicated for the relief of acute bronchospasm or status asthmaticus. 1.2 Chronic Rhinosinusitis with Nasal Polyps TEZSPIRE is indicated for the add-on maintenance treatment of adult and pediatric patients aged 12 years and older with inadequately controlled chronic rhinosinusitis with nasal polyps (CRSwNP).&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Tezepelumab-ekko is a thymic stromal lymphopoietin (TSLP) blocker&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;The label identifies tezepelumab as a TSLP blocker, providing the target link between the approved drug and the severe asthma indication.&quot;
+}</pre></details></article>
+<h2>Deferred (1)</h2>
+<article class="finding defer" id="find-0016"><div class="head"><h3>Tezepelumab reduced oral corticosteroid use <span class="id">find-0016</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">In the terminated phase 3 trial NCT05398263, tezepelumab showed a favorable primary outcome versus placebo for categorized reduction in daily maintenance oral corticosteroid dose while maintaining asthma control: difference 2.93 (95% CI 1.43 to 6.03; p=0.003). The record lists slow recruitment amid evolving clinical practice as the reason for discontinuation, so termination does not indicate a missed endpoint. This supports clinical evidence for the TSLP–severe asthma hypothesis, while the supplied result does not itself establish the drug’s target mechanism.</div><dl><dt>Stance</dt><dd>context</dd><dt>Review</dt><dd>defer: The excerpt supports the favorable primary outcome and termination status, but does not give slow recruitment as the reason for termination or establish that termination did not reflect a missed endpoint.</dd><dt>Confidence</dt><dd>0.88 (critic score) · model-claimed 0.78</dd><dt>Agent</dt><dd>redteam</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT05398263&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT05398263" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT05398263</a></dd><dt>Verified quote</dt><dd><span class="quote">“difference 2.93, 95% CI 1.43 to 6.03, p=0.003”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:35:42 UTC</dd><dt>Result hash</dt><dd><code>0efbf899ed82655de95604a2ce6443f6d8f8caac5d74701da5fa6c0727b61dde</code></dd><dt>Job</dt><dd><code>job-0003</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;severe asthma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;TSLP&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.78,
+  &quot;evidence&quot;: &quot;NCT05398263 \u2014 Tezepelumab Efficacy and Safety in Reducing Oral Corticosteroid Use in Adults With Oral Corticosteroid Dependent Asthma\n  status: TERMINATED  phase: PHASE3  enrollment: 125  has posted results: YES\n  interventions: Tezepelumab, Placebo\n  published conclusion: if values below are raw counts/event terms without an effect estimate, call europepmc_abstracts with TITLE_ABS:&lt;drug&gt; AND TITLE_ABS:&lt;disease&gt; (use the drug name in interventions/title, not the gene symbol)\n  posted outcome results:\n  [PRIMARY] Proportion of Subjects by Categorised Percent Reduction From Baseline in the Daily Maintenance OCS Dose at Week 28 Whilst Maintaining Asthma Control. \u00b7 unit: Participants\n      analysis: Tezepelumab vs Placebo: difference 2.93, 95% CI 1.43 to 6.03, p=0.003\n      Tezepelumab n=83: 30 vs Placebo n=39: 8 vs Tezepelumab n=83: 7 vs Placebo n=39: 3 vs Tezepelumab n=83: 20 vs Placebo n=39: 6\n  [SECONDARY] Change From Baseline in Pre-bronchodilator (Pre-BD) Forced Expiratory Volume in 1 Second (FEV1) at Week 28 \u00b7 unit: Litre\n      Tezepelumab n=56: 0.240 vs Placebo n=27: -0.019\n  [SECONDARY] Proportion of Subjects With 100% Reduction From Baseline in Daily OCS Dose at Week 28 \u00b7 uni&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;difference 2.93, 95% CI 1.43 to 6.03, p=0.003&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;context&quot;,
+  &quot;summary&quot;: &quot;In the terminated phase 3 trial NCT05398263, tezepelumab showed a favorable primary outcome versus placebo for categorized reduction in daily maintenance oral corticosteroid dose while maintaining asthma control: difference 2.93 (95% CI 1.43 to 6.03; p=0.003). The record lists slow recruitment amid evolving clinical practice as the reason for discontinuation, so termination does not indicate a missed endpoint. This supports clinical evidence for the TSLP\u2013severe asthma hypothesis, while the supplied result does not itself establish the drug\u2019s target mechanism.&quot;
+}</pre></details></article>
+<h2>Rejected (3)</h2>
+<article class="finding reject" id="find-0011"><div class="head"><h3>Safety reporting is limited in the retrieved trial summary <span class="id">find-0011</span></h3><span> <span class="badge reject">reject</span></span></div><div class="body">The trial summary reports serious and other adverse event term totals, but notes these are event-term counts rather than incidence; it does not provide comparative safety outcomes in the excerpt. The label reports no boxed warning.</div><dl><dt>Stance</dt><dd>context</dd><dt>Review</dt><dd>reject: The excerpt contains efficacy outcomes but does not support the claims about adverse-event counts, comparative safety reporting, or the label.</dd><dt>Confidence</dt><dd>0.96 (critic score) · model-claimed 0.87</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT03347279&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT03347279" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT03347279</a></dd><dt>Verified quote</dt><dd><span class="quote">“100 serious event term(s), 17 other event term(s)”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:34:22 UTC</dd><dt>Result hash</dt><dd><code>6fa2768cb98a4f0bae964b833468153b7afcd0a5eb18b3de0e1e1ac1409a59ef</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;severe asthma&quot;,
+    &quot;predicate&quot;: &quot;safety_outcomes&quot;,
+    &quot;subject&quot;: &quot;TSLP&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.87,
+  &quot;evidence&quot;: &quot;NCT03347279 \u2014 Study to Evaluate Tezepelumab in Adults &amp; Adolescents With Severe Uncontrolled Asthma\n  status: COMPLETED  phase: PHASE3  enrollment: 1061  has posted results: YES\n  interventions: Experimental: Tezepelumab, Placebo\n  published conclusion: if values below are raw counts/event terms without an effect estimate, call europepmc_abstracts with TITLE_ABS:&lt;drug&gt; AND TITLE_ABS:&lt;disease&gt; (use the drug name in interventions/title, not the gene symbol)\n  posted outcome results:\n  [PRIMARY] Annual Asthma Exacerbation Rate in Adult and Adolescent Patients With Uncontrolled Asthma \u00b7 unit: events per year\n      analysis: Tezepelumab 210mg Q4W vs Placebo: difference 0.44, 95% CI 0.37 to 0.53, p=&lt;0.001\n      Tezepelumab 210mg Q4W n=528: 0.93 (95% CI 0.80\u20131.07) vs Placebo n=531: 2.10 (95% CI 1.84\u20132.39)\n  [PRIMARY] Annual Asthma Exacerbation Rate in Adult and Adolescent Patients With Uncontrolled Asthma in Subjects With Baseline Eosinophils &lt; 300 Cells/uL \u00b7 unit: events per year\n      analysis: Tezepelumab 210mg Q4W vs Placebo: difference 0.59, 95% CI 0.46 to 0.75, p=&lt;0.001\n      Tezepelumab 210mg Q4W n=309: 1.02 (95% CI 0.84\u20131.23) vs Placebo n=309: 1.73 (95% CI 1.46\u20132.05)\n  [SECONDARY]&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;100 serious event term(s), 17 other event term(s)&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;context&quot;,
+  &quot;summary&quot;: &quot;The trial summary reports serious and other adverse event term totals, but notes these are event-term counts rather than incidence; it does not provide comparative safety outcomes in the excerpt. The label reports no boxed warning.&quot;
+}</pre></details></article>
+<article class="finding reject" id="find-0019"><div class="head"><h3>Tezepelumab reduced asthma exacerbations <span class="id">find-0019</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">In a trial of adults with moderate-to-severe asthma, tezepelumab was associated with lower rates of clinically significant exacerbations, including across baseline blood eosinophil counts. This supports TSLP as a drug target in asthma, though the excerpt does not establish the effect specifically in severe asthma or provide outcome estimates.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.85</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“had lower rates of clinically significant asthma exacerbations than those who received placebo, independent of baseline blood eosinophil counts.”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:38:08 UTC</dd><dt>Job</dt><dd><code>job-0007</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;severe asthma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;TSLP&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.85,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;had lower rates of clinically significant asthma exacerbations than those who received placebo, independent of baseline blood eosinophil counts.&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In a trial of adults with moderate-to-severe asthma, tezepelumab was associated with lower rates of clinically significant exacerbations, including across baseline blood eosinophil counts. This supports TSLP as a drug target in asthma, though the excerpt does not establish the effect specifically in severe asthma or provide outcome estimates.&quot;
+}</pre></details></article>
+<article class="finding reject" id="find-0020"><div class="head"><h3>Airway explant evidence identifies stromal cells <span class="id">find-0020</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">Papain-treated lung explants produced TSLP from stromal cells, providing airway cell-type context. The excerpt does not establish that this is human evidence or identify which cells express TSLP during severe asthma exacerbations.</div><dl><dt>Stance</dt><dd>context</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.55</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“Treatment of lung explants with papain induced IL-33 and TSLP production by stroma cells”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:38:08 UTC</dd><dt>Job</dt><dd><code>job-0007</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;severe asthma&quot;,
+    &quot;predicate&quot;: &quot;airway_cell_source&quot;,
+    &quot;subject&quot;: &quot;TSLP&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.55,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Treatment of lung explants with papain induced IL-33 and TSLP production by stroma cells&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;context&quot;,
+  &quot;summary&quot;: &quot;Papain-treated lung explants produced TSLP from stromal cells, providing airway cell-type context. The excerpt does not establish that this is human evidence or identify which cells express TSLP during severe asthma exacerbations.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

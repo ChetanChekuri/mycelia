@@ -1,0 +1,97 @@
+{
+  "system": "memory_only_model",
+  "provider": "codex",
+  "model": "gpt-6-luna",
+  "n": 6,
+  "verdict_accuracy": 0.8333,
+  "false_admit_rate": 0.0,
+  "false_admit_items": [],
+  "confusion_matrix": {
+    "supported": {
+      "supported": 4,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "not_supported": {
+      "supported": 0,
+      "not_supported": 1,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "contested": {
+      "supported": 0,
+      "not_supported": 1,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "insufficient": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    }
+  },
+  "counter_evidence_recall": null,
+  "note": "Memory-only baseline: no tools, no quotes, no counter-evidence search, no audit trail.",
+  "model_calls": 6,
+  "tokens_in": 60914,
+  "tokens_out": 774,
+  "rows": [
+    {
+      "id": "v2p-009",
+      "task_family": "supported_clean",
+      "expected_verdict": "supported",
+      "predicted_verdict": "supported",
+      "correct": true,
+      "confidence": 0.99,
+      "rationale": "Tezepelumab, an anti-TSLP antibody, reduced asthma exacerbations in pivotal clinical trials and is approved for severe asthma."
+    },
+    {
+      "id": "v2p-010",
+      "task_family": "supported_clean",
+      "expected_verdict": "supported",
+      "predicted_verdict": "supported",
+      "correct": true,
+      "confidence": 0.98,
+      "rationale": "The EZH2 inhibitor tazemetostat produced clinical responses in relapsed or refractory follicular lymphoma and was approved for patients with EZH2-mutant disease, supporting EZH2 as a drug target."
+    },
+    {
+      "id": "v2p-011",
+      "task_family": "supported_clean",
+      "expected_verdict": "supported",
+      "predicted_verdict": "supported",
+      "correct": true,
+      "confidence": 0.99,
+      "rationale": "FGFR2 fusions or rearrangements define a cholangiocarcinoma subset with clinically demonstrated responses to FGFR inhibitors, including pemigatinib and futibatinib."
+    },
+    {
+      "id": "v2p-012",
+      "task_family": "supported_with_tension",
+      "expected_verdict": "supported",
+      "predicted_verdict": "supported",
+      "correct": true,
+      "confidence": 0.99,
+      "rationale": "Clinical trials of the IDH1 inhibitor ivosidenib showed benefit in IDH1-mutated acute myeloid leukemia, supporting IDH1 as a drug target."
+    },
+    {
+      "id": "v2p-013",
+      "task_family": "failed_programme",
+      "expected_verdict": "not_supported",
+      "predicted_verdict": "not_supported",
+      "correct": true,
+      "confidence": 0.94,
+      "rationale": "The LOXL2 antibody simtuzumab failed to show clinical benefit in idiopathic pulmonary fibrosis, providing evidence against LOXL2 as a valid drug target for this disease."
+    },
+    {
+      "id": "v2p-014",
+      "task_family": "contested",
+      "expected_verdict": "contested",
+      "predicted_verdict": "not_supported",
+      "correct": false,
+      "confidence": 0.84,
+      "rationale": "The TREM2 agonist antibody AL002 failed to show clinical benefit in a phase 2 Alzheimer\u2019s trial, and no clinical evidence of benefit establishes TREM2 as a valid target."
+    }
+  ],
+  "timestamp": "2026-12-19T22:32:22Z"
+}

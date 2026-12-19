@@ -15,13 +15,14 @@
 | [`investor/FINANCIAL_MODEL_NOTES.md`](FINANCIAL_MODEL_NOTES.md) · [`investor/Mycelia_Financial_Model.xlsx`](Mycelia_Financial_Model.xlsx) | Companion illustrative financial model notes and editable spreadsheet; every forward-looking figure is an assumption or plan, not a forecast | — |
 | [`web/thesis.html`](../web/thesis.html) | Public-facing thesis page (local, reviewed; deployment blocked on Vercel credentials) | — |
 | [`validation/BENCHMARK_V2_FROZEN.md`](../validation/BENCHMARK_V2_FROZEN.md) | Frozen 8-item benchmark v2 results, baselines, failure analysis and limits | — |
+| [`validation/BENCHMARK_V2_1.md`](../validation/BENCHMARK_V2_1.md) | 6-item less prior-leakage v2.1 extension (14-item dataset), annotation agreement and real-Codex vs memory-only results | — |
 | [`docs/EVIDENCE_COURT.md`](../docs/EVIDENCE_COURT.md) | Technical protocol: falsification, rubric, dossier, audit and limits | — |
 | [`showcase/jak1-crohn/`](../showcase/jak1-crohn/) | Prebuilt verified public-record snapshot: dossier, ledger, events and report | — |
 
 ## Honesty conventions used in these materials
 
-- **Facts** are repository-verified as of 19 Dec 2026: working product; **33 registered / 25 live keyless tools**; **7 roles** including redteam; **284 offline tests passing**; verified JAK1/Crohn showcase (**Corroborated · Contested · 75/100**, audit id `75d19183aee545d3`).
-- **Not claimed:** no paid customers, no announced design partners, no independent human-expert benchmark score, no regulatory clearance, no wet-lab validation, no peer-reviewed methods paper. An 8-item frozen benchmark v2 pilot scored 5/8 verdicts with 0/3 false-admits, 0.833 counter-evidence recall and 23/23 quotes verified; a memory-only baseline scored 7/8 because of high prior leakage, and an AI-session-annotated set is not external human validation. See `validation/BENCHMARK_V2_FROZEN.md`. Pricing ($20k/6-week pilot, $30k/year team, $150k–$400k/year enterprise), bottom-up market sizing (2,000 teams × $60k ACV), milestones and use of funds are **hypotheses or plans**, clearly labelled.
+- **Facts** are repository-verified as of 19 Dec 2026: working product; **38 registered / 30 live keyless tools**; **7 roles** including redteam; **534 offline tests passing**; verified JAK1/Crohn showcase (**Corroborated · Contested · 75/100**, audit id `75d19183aee545d3`).
+- **Not claimed:** no paid customers, no announced design partners, no independent human-expert benchmark score, no regulatory clearance, no wet-lab validation, no peer-reviewed methods paper. An 8-item frozen benchmark v2 pilot scored 5/8 verdicts with 0/3 false-admits, 0.833 counter-evidence recall and 23/23 quotes verified; a memory-only baseline scored 7/8 because of high prior leakage, and an AI-session-annotated set is not external human validation. A 6-item less prior-leakage extension (`evals/target_id_v2_1.jsonl`, combined 14 items) scored 6/6 on one real-Codex run (18/18 quotes verified, 6/6 audits verified) vs memory-only 5/6; it is small and AI-annotated, not external validation (`validation/BENCHMARK_V2_1.md`). Pricing ($20k/6-week pilot, $30k/year team, $150k–$400k/year enterprise), bottom-up market sizing (2,000 teams × $60k ACV), milestones and use of funds are **hypotheses or plans**, clearly labelled.
 - **Third-party estimates** (vendor forecasts, HHS ASPE/JAMA model, BIO/Informa/QLS cohort, Deloitte, Epoch AI, benchmark preprints) are linked at the point of use and in the thesis sources section. They are not independent audits; preprints are not peer-reviewed.
 - **JAK1 showcase:** a **curated public-record snapshot retrieved 2026-12-19, parsed deterministically with no model calls — not a live LLM run.** `--audit` is a content-hash integrity check, not a cryptographic signature or scientific validation.
 - **Team:** only founder Chetan Chekuri is named. Planned hires (two engineers and a computational biologist / scientific lead) are plans, not current employees. No advisors or design partners are announced.
@@ -33,7 +34,7 @@
 Run from the repository root on Python 3.10+ (an installed `mycelia` command also works; `python3 -m mycelia` is equivalent):
 
 ```sh
-# 1. Offline test suite — expect 284 tests and OK
+# 1. Offline test suite — expect 534 tests and OK
 python3 -m unittest discover -s tests
 
 # 2. Audit the bundled JAK1 showcase — expect "verified", audit id 75d19183aee545d3,
@@ -66,7 +67,7 @@ These documents are hand-authored Markdown; there is no build script. To refresh
 
 ## Pre-send checklist
 
-- [ ] `python3 -m unittest discover -s tests` → 284 tests, OK
+- [ ] `python3 -m unittest discover -s tests` → 534 tests, OK
 - [ ] `mycelia --audit showcase/jak1-crohn` → verified, `75d19183aee545d3`
 - [ ] `mycelia --showcase --run-dir /tmp/opencode/mycelia-showcase-check` → dossier opens, 75/100 contested
 - [ ] `mycelia --demo` → runs offline with simulation banner

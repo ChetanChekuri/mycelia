@@ -1,0 +1,262 @@
+{
+  "adjudications": [],
+  "audit_id": "cf51ced774c9c2e4",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.94,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "loxl2|idiopathic pulmonary fibrosis",
+      "id": "find-0007",
+      "job_id": "job-0001",
+      "object": "idiopathic pulmonary fibrosis",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT01769196",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "difference 1.13, 95% CI 0.88 to 1.45, p=0.329",
+      "quote_verified": true,
+      "review_reason": "The excerpt reports no significant PFS improvement (p=0.329), supporting the opposing clinical finding, though it does not establish that lack of efficacy was the reason for termination.",
+      "score": 0.95,
+      "source": "https://clinicaltrials.gov/study/NCT01769196",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01769196"
+      ],
+      "stance": "opposes",
+      "subject": "LOXL2",
+      "summary": "In the phase 2 IPF trial, simtuzumab did not significantly improve the primary progression-free survival outcome: the reported difference was 1.13 (95% CI 0.88 to 1.45; p=0.329). The trial was terminated for lack of efficacy. This is clinical evidence against LOXL2 inhibition with simtuzumab in IPF.",
+      "title": "Simtuzumab failed to improve progression-free survival in IPF",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "literature",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": false,
+      "group": "loxl2|idiopathic pulmonary fibrosis",
+      "id": "find-0010",
+      "job_id": "job-0003",
+      "object": "idiopathic pulmonary fibrosis",
+      "params": {},
+      "predicate": "clinical_efficacy",
+      "quote": "Our data do not support the use of simtuzumab for patients with IPF.",
+      "quote_verified": false,
+      "review_reason": "no tool call produced this \u2014 model assertion, not a retrieved fact",
+      "score": 0.0,
+      "source": "",
+      "source_domains": [],
+      "sources": [],
+      "stance": "opposes",
+      "subject": "LOXL2",
+      "summary": "In a phase 2 trial, simtuzumab, an antibody targeting LOXL2, did not improve progression-free survival in patients with IPF. This clinical result opposes LOXL2 as an IPF target, though the retrieved summary does not provide lung-tissue expression data or identify the cell types with the strongest signal.",
+      "title": "Simtuzumab failed to improve IPF progression-free survival",
+      "tool": "model_assertion",
+      "verdict": "reject"
+    }
+  ],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "e7d9eb94fde147cd95f328343ce28e0061e13fbcd9b86ba9d2fdb53069b0e304",
+    "dossier.md": "b630c6fc1ec2683f54b3905f4a968b6d7313333cf53defc0186d4f9f011bfe11",
+    "report.html": "ef8d6f3685e891c20fd02bbd3d58c00f5432abf34ec6cca296839c59d0c4f1b2",
+    "report.md": "ade9b65bccabff86ebdc9be31745f80a2cc302ad2e77bf2c6514310406cf931e"
+  },
+  "generated_at": "2026-12-19T22:51:24Z",
+  "goal": "Is there clinical evidence that LOXL2 is a valid drug target for idiopathic pulmonary fibrosis?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "contradicted by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0007"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "contested",
+      "key": "loxl2|idiopathic pulmonary fibrosis",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Convene an expert review to adjudicate the admitted counter-evidence or narrow the claim to what survives it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage"
+      ],
+      "object": "idiopathic pulmonary fibrosis",
+      "oppose_count": 1,
+      "oppose_ids": [
+        "find-0007"
+      ],
+      "posture": "contested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 0,
+      "score_breakdown": {
+        "auditability": 0,
+        "evidence_breadth": 0,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 0
+      },
+      "subject": "LOXL2",
+      "support_channels": [],
+      "support_count": 0,
+      "support_ids": [],
+      "title": "LOXL2 \u2014 idiopathic pulmonary fibrosis"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "What human genetic variants in or near LOXL2 are associated with idiopathic pulmonary fibrosis risk, disease progression, or lung function, and do those associations support or contradict LOXL2 inhibition?"
+    },
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "What evidence links LOXL2 expression or activity in human IPF lung tissue to fibrosis severity or progression, and which lung cell types show the strongest signal?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What structural or biochemical evidence establishes that LOXL2 can be selectively engaged by drugs, and what potent, selective LOXL2 inhibitors or other chemical matter have been reported?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What safety liabilities have been observed or predicted for inhibiting LOXL2, including effects on wound healing, connective tissue, or other lysyl oxidase family members?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "How do the pharmacokinetics and lung target engagement of simtuzumab or other LOXL2 inhibitors relate to their efficacy or lack of efficacy in IPF clinical studies?"
+    },
+    {
+      "id": "q-0008",
+      "origin": "clinical:job-0001",
+      "text": "Did other LOXL2 inhibitors show clinical efficacy or encounter safety limitations in IPF?"
+    },
+    {
+      "id": "q-0009",
+      "origin": "literature:job-0004",
+      "text": "Check published human genetic studies and clinical trial outcomes for LOXL2 inhibition in idiopathic pulmonary fibrosis."
+    },
+    {
+      "id": "q-0011",
+      "origin": "literature:job-0003",
+      "text": "Which human IPF lung-tissue cell types express LOXL2 most strongly, and does expression correlate with fibrosis severity or progression?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0007"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT01769196"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 1,
+    "conflicts": 0,
+    "contested_groups": 1,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 1,
+      "qualifies": 0,
+      "supports": 0
+    },
+    "falsification_closed": 0,
+    "falsification_questions": 0,
+    "groups": 1,
+    "open_questions": 8,
+    "quotes_unverified": 0,
+    "quotes_verified": 1,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 1,
+    "stances": {
+      "context": 0,
+      "opposes": 1,
+      "qualifies": 0,
+      "supports": 0
+    },
+    "unadjudicated_challenges": 1,
+    "verdicts": {
+      "admit": 1,
+      "reject": 1
+    }
+  }
+}

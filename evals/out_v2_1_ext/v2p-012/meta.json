@@ -1,0 +1,1 @@
+{"id": "v2p-012", "provider": "codex", "cycles": 2, "budget": 150.0, "jobs": 2, "workers": 2, "steps": 3, "stall_cycles": 0, "induce_every": 99, "no_falsify": false, "returncode": 0, "seconds": 309.4}

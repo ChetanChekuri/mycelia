@@ -1,0 +1,120 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is there clinical evidence that IDH1 is a valid drug target for acute myeloid leukemia?
+    25/33 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-012/20261219-164320-nsbx5nc0
+
+  seeding frontier from goal
+  ● 7 opening questions
+      - What FDA-approved IDH1-targeted drugs, including ivosidenib, are indic
+      - What efficacy and safety outcomes have clinical trials of IDH1 inhibit
+      - What clinical trials of IDH1 inhibitors in acute myeloid leukemia were
+      - What human genetic evidence links IDH1 mutations or other IDH1 variati
+      - How are IDH1 mutations and IDH1 expression associated with acute myelo
+      - What structural and biochemical features of mutant IDH1 enable selecti
+      - What material safety liabilities and selectivity concerns have been re
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Establish independent clinical evidence for IDH1 in AML through appr
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Identify FDA-approved IDH1-targeted drugs, including ivosidenib,
+  ◇ [clinical] Summarize efficacy and safety outcomes from clinical trials of I
+    ↳ clinical    openfda_label({"drug": "ivosidenib", "indication": "acute my
+    ↳ clinical    clinicaltrials_search({"condition": "acute myeloid leukemia"
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT03173248", "outcome_li
+    ↳ clinical    openfda_label({"drug": "ivosidenib", "indication": "acute my
+    ↳ clinical    europepmc_abstracts({"query": "TITLE_ABS:ivosidenib AND TITL
+    ↳ clinical    openfda_label({"drug": "olutasidenib", "indication": "acute 
+    ✓ job-0001 2 artifacts  ·  3 tool calls  ·  43.9s
+    ✓ job-0002 4 artifacts  ·  3 tool calls  ·  97.9s
+    ● admit  Ivosidenib is indicated for IDH1-mutated AML  find-0008  0.99
+      The cited FDA label directly identifies ivosidenib as a mutant IDH1 inhibitor and indicates it for adults with susceptible IDH1-mutated relapsed or refractory AML, providing clinical target-validity evidence in that population.
+    ● admit  Olutasidenib is indicated for IDH1-mutated AML  find-0009  0.99
+      The FDA label identifies olutasidenib as a mutated IDH1 inhibitor and indicates it for adults with relapsed or refractory AML carrying a susceptible IDH1 mutation, directly supporting IDH1 as a drug target in that population.
+    ● admit  Ivosidenib plus azacitidine improved event-free survival  find-0011  0.98
+      The cited phase 3 results report a statistically significant event-free-survival benefit for ivosidenib plus azacitidine in previously untreated IDH1-mutated AML.
+    ● reject Ivosidenib was associated with durable remissions in relapsed or refractory AML  find-0012  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+    ● reject Reported treatment-related adverse events were infrequent in the relapsed or refractory study  find-0013  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+    ● reject Adverse-event patterns differed in the ivosidenib and azacitidine phase 3 combination  find-0014  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+  ⚔ falsify  2 adversarial checks queued (find-0008, find-0009)
+  ⎿ Cycle 1  ·  6 artifacts  ·  3 admitted  ·  9 open  ·  13 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  These jobs add detailed efficacy and safety outcomes for the admitte
+  ├─ 4 jobs  ·  2 workers assigned
+  ◇ [clinical] Retrieve the AGILE publication outcomes for ivosidenib plus azac
+  ◇ [redteam] Search for failed or terminated trials of IDH1 inhibitors in acu
+    ↳ clinical    clinicaltrials_search({"condition": "acute myeloid leukemia"
+    ↳ redteam     clinicaltrials_search({"condition": "acute myeloid leukemia"
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT03173248", "outcome_li
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT04013880", "outcome_li
+    ↳ clinical    europepmc_abstracts({"query": "TITLE_ABS:ivosidenib AND TITL
+    ↳ redteam     europepmc_abstracts({"query": "TITLE_ABS:FT-2102 AND TITLE_A
+  ◇ [redteam] Try to refute admitted claim find-0008: "Ivosidenib is indicated
+    ✓ job-0004 ClinicalTrials.gov search and results for NCT04013880 showed a withdrawn, zero-enrollment study stopped for loss of funding with no posted outcomes; Europe PMC abstracts for FT-2102 and AML reported clinical activity, so no counter-evidence was found in the sources checked.  ·  3 tool calls  ·  32.2s
+  ◇ [redteam] Try to refute admitted claim find-0009: "Olutasidenib is indicat
+    ✓ job-0003 2 artifacts  ·  3 tool calls  ·  32.4s
+    ↳ redteam     clinicaltrials_search({"condition": "acute myeloid leukemia"
+    ↳ redteam     clinicaltrials_search({"condition": "acute myeloid leukemia"
+    ↳ redteam     clinicaltrials_search({"condition": "acute myeloid leukemia"
+    ↳ redteam     openfda_label({"drug": "ivosidenib", "indication": "acute my
+    ↳ redteam     openfda_label({"drug": "olutasidenib", "indication": "acute 
+    ↳ redteam     clinicaltrials_search({"condition": "acute myeloid leukemia"
+    ✓ job-0006 1 artifact  ·  3 tool calls  ·  29.3s
+    ✓ job-0005 1 artifact  ·  3 tool calls  ·  31.4s
+    ● admit  AGILE event-free survival  find-0018  0.97
+      The phase 3 AGILE results report a statistically significant event-free survival difference for ivosidenib plus azacitidine in previously untreated IDH1-mutated AML, providing clinical evidence relevant to IDH1 target validity.
+    ● reject AGILE adverse-event pattern  find-0019  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+    ● admit  Boxed warning for potentially fatal differentiation syndrome  find-0020  0.99
+      The cited label explicitly warns that potentially fatal differentiation syndrome can occur with olutasidenib, a drug indicated for susceptible IDH1-mutated AML, making this a material safety qualification.
+    ● admit  Fatal differentiation syndrome warning  find-0022  0.98
+      The cited FDA label warns that differentiation syndrome in AML and MDS can be fatal, supporting a material safety qualification for ivosidenib.
+  ⚔ challenge  Counter-evidence admitted against find-0008 (1 claim(s))
+  ⚔ challenge  Counter-evidence admitted against find-0009 (1 claim(s))
+  ⚔ falsify  2 adversarial checks queued (find-0011, find-0018)
+  ⎿ Cycle 2  ·  4 artifacts  ·  3 admitted  ·  10 open  ·  33 model calls
+  ⚔ falsify  Cycle limit reached; one final falsification cycle for 2 open adversarial checks
+
+  CYCLE 3  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check the human genetic link and independently seek counter-evidence
+  ├─ 3 jobs  ·  2 workers assigned
+  ◇ [literature] Assess human genetic evidence linking IDH1 mutations or other ID
+  ◇ [redteam] Try to refute admitted claim find-0011: "Ivosidenib plus azaciti
+    ↳ literature  europepmc_abstracts({"query": "TITLE_ABS:IDH1 AND TITLE_ABS:
+    ↳ redteam     clinicaltrials_search({"condition": "acute myeloid leukemia"
+    ↳ redteam     openfda_label({"drug": "ivosidenib", "indication": "acute my
+    ↳ redteam     clinicaltrials_search({"condition": "acute myeloid leukemia"
+  ◇ [redteam] Try to refute admitted claim find-0018: "AGILE event-free surviv
+    ✓ job-0008 1 artifact  ·  3 tool calls  ·  30.5s
+    ↳ literature  europepmc_abstracts({"query": "TITLE_ABS:IDH1 AND TITLE_ABS:
+    ↳ redteam     clinicaltrials_search({"condition": "acute myeloid leukemia"
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT03173248", "outcome_li
+    ↳ redteam     clinicaltrials_search({"condition": "acute myeloid leukemia"
+    ✓ job-0009 No counter-evidence found in the ClinicalTrials.gov AGILE results and AML ivosidenib trial searches; the posted AGILE result reports an EFS difference favoring ivosidenib plus azacitidine. Safety warnings and published trial abstracts were not checked.  ·  3 tool calls  ·  24.7s
+    ✓ job-0007 1 artifact  ·  2 tool calls  ·  73.3s
+    ● admit  Fatal differentiation syndrome warning  find-0026  0.99
+      The cited FDA label explicitly warns that differentiation syndrome in AML can be fatal, supporting a material safety limitation for ivosidenib.
+    ● reject IDH mutations have a proleukemogenic mechanism in AML  find-0028  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+  ⚔ challenge  Counter-evidence admitted against find-0011 (1 claim(s))
+  ⚔ survived  Survived falsification pass: find-0018 — No counter-evidence found in the ClinicalTrials.gov AGILE results and AML ivosidenib trial searches; the posted AGILE result reports an EFS difference favoring ivosidenib plus azacitidine. Safety warnings and published trial abstracts were not checked.
+  ⎿ Cycle 3  ·  2 artifacts  ·  1 admitted  ·  10 open  ·  46 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-012/20261219-164320-nsbx5nc0/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   309.3s
+    cycles 3  jobs 9 ok / 0 failed / 0 cancelled  artifacts 12  admitted 7
+    usage  ChatGPT plan  over 46 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-012/20261219-164320-nsbx5nc0/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-012/20261219-164320-nsbx5nc0/events.jsonl
+

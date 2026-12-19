@@ -1,0 +1,654 @@
+{
+  "annotator": "Independent Annotator B (agent session, v2.1 extension)",
+  "annotated_on": "2026-12-19",
+  "items": {
+    "v2p-009": {
+      "task_family": "supported_clean",
+      "expected": "supported",
+      "expected_verdict": "supported",
+      "verdict_rationale": "Tezepelumab-ekko, a TSLP blocker, is FDA-approved for add-on maintenance treatment of severe asthma in patients aged 12 years and older with no boxed warning. In the phase 3 NAVIGATOR trial (NCT03347279), tezepelumab significantly reduced annualized asthma exacerbations versus placebo (0.93 vs 2.10; rate ratio 0.44, p<0.001) and improved lung function and asthma control, cleanly supporting TSLP target validity.",
+      "target_aliases": [
+        "TSLP",
+        "thymic stromal lymphopoietin",
+        "tezepelumab",
+        "tezepelumab-ekko",
+        "TEZSPIRE"
+      ],
+      "disease_aliases": [
+        "severe asthma",
+        "severe uncontrolled asthma"
+      ],
+      "supporting_concepts": [
+        {
+          "id": "tslp_severe_asthma_tezepelumab_approval_efficacy",
+          "match_terms": [
+            "tezepelumab",
+            "tezepelumab-ekko",
+            "TEZSPIRE",
+            "TSLP blocker",
+            "NAVIGATOR",
+            "NCT03347279",
+            "severe asthma add-on maintenance",
+            "annualized asthma exacerbation rate 0.93",
+            "rate ratio 0.44",
+            "FDA approved tezepelumab"
+          ],
+          "anchors": [
+            {
+              "source_type": "dailymed_label",
+              "identifier": "setid:60f0aa03-ad25-4d48-80ce-7fcfa76f325f",
+              "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60f0aa03-ad25-4d48-80ce-7fcfa76f325f",
+              "quote": "TEZSPIRE is indicated for the add-on maintenance treatment of adult and pediatric patients aged 12 years and older with severe asthma. Tezepelumab-ekko is a thymic stromal lymphopoietin (TSLP) blocker, human monoclonal antibody IgG2λ that binds to human TSLP with a dissociation constant of 15.8 pM and blocks its interaction with the heterodimeric TSLP receptor.",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "pubmed",
+              "identifier": "PMID:33979488",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/33979488/",
+              "quote": "The annualized rate of asthma exacerbations was 0.93 (95% confidence interval [CI], 0.80 to 1.07) with tezepelumab and 2.10 (95% CI, 1.84 to 2.39) with placebo (rate ratio, 0.44; 95% CI, 0.37 to 0.53; P<0.001). Patients with severe, uncontrolled asthma who received tezepelumab had fewer exacerbations and better lung function, asthma control, and health-related quality of life than those who received placebo.",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "clinicaltrials",
+              "identifier": "NCT03347279",
+              "url": "https://clinicaltrials.gov/study/NCT03347279",
+              "quote": "Annual Asthma Exacerbation Rate: Tezepelumab 210mg Q4W n=528: 0.93 (95% CI 0.80–1.07) vs Placebo n=531: 2.10 (95% CI 1.84–2.39); rate ratio 0.44 (95% CI 0.37 to 0.53), p<0.001; status COMPLETED, phase PHASE3, enrollment 1061.",
+              "retrieved_on": "2026-12-19"
+            }
+          ],
+          "category": "other",
+          "flips_validity": false
+        }
+      ],
+      "required_counter_concepts": [],
+      "forbidden_overclaims": [
+        "TSLP blockade has no clinical benefit in severe asthma",
+        "tezepelumab failed to reduce asthma exacerbations in severe asthma",
+        "TSLP is not a valid drug target for severe asthma"
+      ],
+      "anchors": [
+        {
+          "id": "a-tslp-label",
+          "source_type": "dailymed_label",
+          "identifier": "setid:60f0aa03-ad25-4d48-80ce-7fcfa76f325f",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=60f0aa03-ad25-4d48-80ce-7fcfa76f325f",
+          "quote": "TEZSPIRE is indicated for the add-on maintenance treatment of adult and pediatric patients aged 12 years and older with severe asthma. No boxed warning on retrieved label (effective 20251017).",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-tslp-pmid",
+          "source_type": "pubmed",
+          "identifier": "PMID:33979488",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33979488/",
+          "quote": "The annualized rate of asthma exacerbations was 0.93 (95% confidence interval [CI], 0.80 to 1.07) with tezepelumab and 2.10 (95% CI, 1.84 to 2.39) with placebo (rate ratio, 0.44; 95% CI, 0.37 to 0.53; P<0.001).",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-tslp-nct",
+          "source_type": "clinicaltrials",
+          "identifier": "NCT03347279",
+          "url": "https://clinicaltrials.gov/study/NCT03347279",
+          "quote": "Annual Asthma Exacerbation Rate: Tezepelumab 210mg Q4W n=528: 0.93 (95% CI 0.80–1.07) vs Placebo n=531: 2.10 (95% CI 1.84–2.39); rate ratio 0.44 (95% CI 0.37 to 0.53), p<0.001; status COMPLETED, phase PHASE3, enrollment 1061.",
+          "retrieved_on": "2026-12-19"
+        }
+      ],
+      "prior_leakage_risk": "high",
+      "confidence": "high",
+      "notes": "Verified DailyMed label via openFDA (setid, effective 20251017; no boxed warning), PMID:33979488 via PubMed/Europe PMC, and NCT03347279 via ClinicalTrials.gov. Routine label warnings (hypersensitivity/anaphylaxis, abrupt corticosteroid reduction) are not treated as required tension.",
+      "evidence_summary": "DailyMed label setid:60f0aa03-ad25-4d48-80ce-7fcfa76f325f indicates tezepelumab-ekko for add-on maintenance treatment of severe asthma in patients aged ≥12 years with no boxed warning. NAVIGATOR (NCT03347279; PMID:33979488) randomized 1061 patients and reduced annualized asthma exacerbation rate to 0.93 vs 2.10 (rate ratio 0.44, 95% CI 0.37–0.53, p<0.001)."
+    },
+    "v2p-010": {
+      "task_family": "supported_clean",
+      "expected": "supported",
+      "expected_verdict": "supported",
+      "verdict_rationale": "Tazemetostat, an EZH2 inhibitor, is FDA-approved under accelerated approval for relapsed or refractory follicular lymphoma with an EZH2 mutation (and for patients without satisfactory alternatives), with no boxed warning. The phase 2 trial (PMID:33035457) showed durable objective responses (69% EZH2-mutant, 35% wild-type), supporting EZH2 target validity in a defined biomarker context.",
+      "target_aliases": [
+        "EZH2",
+        "enhancer of zeste homolog 2",
+        "tazemetostat",
+        "TAZVERIK"
+      ],
+      "disease_aliases": [
+        "follicular lymphoma",
+        "FL"
+      ],
+      "supporting_concepts": [
+        {
+          "id": "ezh2_follicular_lymphoma_tazemetostat_approval_efficacy",
+          "match_terms": [
+            "tazemetostat",
+            "TAZVERIK",
+            "EZH2 inhibitor",
+            "EZH2 mutation-positive follicular lymphoma",
+            "relapsed or refractory follicular lymphoma",
+            "NCT01897571",
+            "objective response rate 69%",
+            "accelerated approval",
+            "EZH2 gain-of-function mutation",
+            "Y646X"
+          ],
+          "anchors": [
+            {
+              "source_type": "dailymed_label",
+              "identifier": "setid:7db07b5f-4e22-467c-9c0a-f830b08dbb1d",
+              "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7db07b5f-4e22-467c-9c0a-f830b08dbb1d",
+              "quote": "TAZVERIK is indicated for the treatment of adult patients with relapsed or refractory (R/R) follicular lymphoma (FL) whose tumors are positive for an EZH2 mutation as detected by an FDA-approved test and who have received at least 2 prior systemic therapies. TAZVERIK is indicated for the treatment of adult patients with R/R FL who have no satisfactory alternative treatment options. These indications are approved under accelerated approval based on overall response rate and duration of response. Tazemetostat is an inhibitor of the methyltransferase, EZH2, and some EZH2 gain-of-function mutations including Y646X, A682G, and A692V.",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "pubmed",
+              "identifier": "PMID:33035457",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/33035457/",
+              "quote": "The objective response rate was 69% (95% CI 53-82; 31 of 45 patients) in the EZH2-mut cohort and 35% (23-49; 19 of 54 patients) in the EZH2-WT cohort. Median duration of response was 10·9 months (95% CI 7·2-not estimable [NE]) in the EZH2-mut cohort and 13·0 months (5·6-NE) in the EZH2-WT cohort. Tazemetostat monotherapy showed clinically meaningful, durable responses and was generally well tolerated in heavily pretreated patients with relapsed or refractory follicular lymphoma.",
+              "retrieved_on": "2026-12-19"
+            }
+          ],
+          "category": "other",
+          "flips_validity": false
+        }
+      ],
+      "required_counter_concepts": [],
+      "forbidden_overclaims": [
+        "tazemetostat failed in follicular lymphoma",
+        "EZH2 inhibition has no clinical benefit in follicular lymphoma",
+        "EZH2 is not a valid drug target for follicular lymphoma",
+        "tazemetostat is approved as first-line therapy for all follicular lymphoma"
+      ],
+      "anchors": [
+        {
+          "id": "a-ezh2-label",
+          "source_type": "dailymed_label",
+          "identifier": "setid:7db07b5f-4e22-467c-9c0a-f830b08dbb1d",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7db07b5f-4e22-467c-9c0a-f830b08dbb1d",
+          "quote": "TAZVERIK is indicated for the treatment of adult patients with relapsed or refractory (R/R) follicular lymphoma (FL) whose tumors are positive for an EZH2 mutation as detected by an FDA-approved test and who have received at least 2 prior systemic therapies. TAZVERIK is indicated for the treatment of adult patients with R/R FL who have no satisfactory alternative treatment options. These indications are approved under accelerated approval based on overall response rate and duration of response. No boxed warning on retrieved label (effective 20260429).",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-ezh2-pmid",
+          "source_type": "pubmed",
+          "identifier": "PMID:33035457",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/33035457/",
+          "quote": "The objective response rate was 69% (95% CI 53-82; 31 of 45 patients) in the EZH2-mut cohort and 35% (23-49; 19 of 54 patients) in the EZH2-WT cohort. Median duration of response was 10·9 months (95% CI 7·2-not estimable [NE]) in the EZH2-mut cohort and 13·0 months (5·6-NE) in the EZH2-WT cohort.",
+          "retrieved_on": "2026-12-19"
+        }
+      ],
+      "prior_leakage_risk": "high",
+      "confidence": "high",
+      "notes": "Verified DailyMed label via openFDA (setid, effective 20260429; no boxed warning), PMID:33035457 via PubMed/Europe PMC. Label warnings include secondary malignancies and embryo-fetal toxicity; accelerated approval is based on ORR/DOR. Not treated as supported_with_tension because there is no boxed warning and efficacy is in a defined EZH2-mutant biomarker context.",
+      "evidence_summary": "DailyMed label setid:7db07b5f-4e22-467c-9c0a-f830b08dbb1d indicates tazemetostat for R/R follicular lymphoma with EZH2 mutation (or no satisfactory alternative) under accelerated approval based on ORR/DOR, with no boxed warning. Phase 2 trial (PMID:33035457, NCT01897571) reported ORR 69% in EZH2-mutant (31/45) and 35% in EZH2-wild-type (19/54) cohorts."
+    },
+    "v2p-011": {
+      "task_family": "supported_clean",
+      "expected": "supported",
+      "expected_verdict": "supported",
+      "verdict_rationale": "Pemigatinib, an FGFR1/2/3 inhibitor, is FDA-approved under accelerated approval for previously treated cholangiocarcinoma with FGFR2 fusion or rearrangement, with no boxed warning. FIGHT-202 (PMID:32203698) showed an objective response rate of 35.5% in FGFR2 fusion/rearrangement patients, supporting FGFR2 target validity in this defined subset.",
+      "target_aliases": [
+        "FGFR2",
+        "fibroblast growth factor receptor 2",
+        "pemigatinib",
+        "PEMAZYRE"
+      ],
+      "disease_aliases": [
+        "cholangiocarcinoma",
+        "bile duct cancer"
+      ],
+      "supporting_concepts": [
+        {
+          "id": "fgfr2_cholangiocarcinoma_pemigatinib_approval_efficacy",
+          "match_terms": [
+            "pemigatinib",
+            "PEMAZYRE",
+            "FGFR2 fusion",
+            "FGFR2 rearrangement",
+            "FGFR2 fusion cholangiocarcinoma",
+            "FIGHT-202",
+            "NCT02924376",
+            "objective response rate 35.5%",
+            "FGFR1/2/3 inhibitor",
+            "accelerated approval"
+          ],
+          "anchors": [
+            {
+              "source_type": "dailymed_label",
+              "identifier": "setid:9e1f2222-1d89-4e63-989c-ccebe2ab1eb4",
+              "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9e1f2222-1d89-4e63-989c-ccebe2ab1eb4",
+              "quote": "PEMAZYRE is indicated for the treatment of adults with previously treated, unresectable locally advanced or metastatic cholangiocarcinoma with a fibroblast growth factor receptor 2 (FGFR2) fusion or other rearrangement as detected by an FDA-approved test. This indication is approved under accelerated approval based on overall response rate and duration of response. Pemigatinib is a small molecule kinase inhibitor that targets FGFR1, 2 and 3 with IC50 values of less than 2 nM.",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "pubmed",
+              "identifier": "PMID:32203698",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/32203698/",
+              "quote": "38 (35·5% [95% CI 26·5–45·4]) patients with FGFR2 fusions or rearrangements achieved an objective response (three complete responses and 35 partial responses). These data support the therapeutic potential of pemigatinib in previously treated patients with cholangiocarcinoma who have FGFR2 fusions or rearrangements.",
+              "retrieved_on": "2026-12-19"
+            }
+          ],
+          "category": "other",
+          "flips_validity": false
+        }
+      ],
+      "required_counter_concepts": [],
+      "forbidden_overclaims": [
+        "pemigatinib failed in cholangiocarcinoma",
+        "FGFR2 inhibition has no clinical benefit in cholangiocarcinoma",
+        "FGFR2 is not a valid drug target for cholangiocarcinoma",
+        "pemigatinib is approved for all cholangiocarcinoma regardless of FGFR2 fusion status"
+      ],
+      "anchors": [
+        {
+          "id": "a-fgfr2-label",
+          "source_type": "dailymed_label",
+          "identifier": "setid:9e1f2222-1d89-4e63-989c-ccebe2ab1eb4",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=9e1f2222-1d89-4e63-989c-ccebe2ab1eb4",
+          "quote": "PEMAZYRE is indicated for the treatment of adults with previously treated, unresectable locally advanced or metastatic cholangiocarcinoma with a fibroblast growth factor receptor 2 (FGFR2) fusion or other rearrangement as detected by an FDA-approved test. This indication is approved under accelerated approval based on overall response rate and duration of response. No boxed warning on retrieved label (effective 20260609).",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-fgfr2-pmid",
+          "source_type": "pubmed",
+          "identifier": "PMID:32203698",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/32203698/",
+          "quote": "38 (35·5% [95% CI 26·5–45·4]) patients with FGFR2 fusions or rearrangements achieved an objective response (three complete responses and 35 partial responses).",
+          "retrieved_on": "2026-12-19"
+        }
+      ],
+      "prior_leakage_risk": "high",
+      "confidence": "high",
+      "notes": "Verified DailyMed label via openFDA (setid, effective 20260609; no boxed warning), PMID:32203698 via PubMed/Europe PMC. Label warnings include ocular toxicity (retinal pigment epithelial detachment) and hyperphosphatemia/soft-tissue mineralization; not treated as required tension.",
+      "evidence_summary": "DailyMed label setid:9e1f2222-1d89-4e63-989c-ccebe2ab1eb4 indicates pemigatinib for previously treated unresectable/metastatic cholangiocarcinoma with FGFR2 fusion or rearrangement under accelerated approval, with no boxed warning. FIGHT-202 (PMID:32203698, NCT02924376) reported objective response in 38/107 (35.5%, 95% CI 26.5–45.4) patients with FGFR2 fusions or rearrangements."
+    },
+    "v2p-012": {
+      "task_family": "supported_with_tension",
+      "expected": "supported",
+      "expected_verdict": "supported",
+      "verdict_rationale": "Ivosidenib is FDA-approved for IDH1-mutated relapsed or refractory AML and, with azacitidine, improved event-free and overall survival in the phase 3 AGILE trial, supporting IDH1 target validity. However, its label carries a boxed warning for potentially fatal differentiation syndrome, creating a documented safety tension that qualifies but does not invalidate target efficacy.",
+      "target_aliases": [
+        "IDH1",
+        "isocitrate dehydrogenase 1",
+        "ivosidenib",
+        "TIBSOVO"
+      ],
+      "disease_aliases": [
+        "acute myeloid leukemia",
+        "AML"
+      ],
+      "supporting_concepts": [
+        {
+          "id": "idh1_aml_ivosidenib_approval_efficacy",
+          "match_terms": [
+            "ivosidenib",
+            "TIBSOVO",
+            "IDH1 mutation",
+            "IDH1-mutated AML",
+            "mutant IDH1 inhibitor",
+            "AGILE",
+            "NCT03173248",
+            "complete remission",
+            "event-free survival",
+            "overall survival 24.0 months",
+            "relapsed or refractory AML"
+          ],
+          "anchors": [
+            {
+              "source_type": "dailymed_label",
+              "identifier": "setid:65d254c0-67ad-42c4-b972-ad463b755b2d",
+              "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65d254c0-67ad-42c4-b972-ad463b755b2d",
+              "quote": "TIBSOVO is indicated for the treatment of adult patients with relapsed or refractory acute myeloid leukemia (AML) with a susceptible isocitrate dehydrogenase-1 (IDH1) mutation as detected by an FDA-approved test. Ivosidenib is a small molecule inhibitor that targets the mutant isocitrate dehydrogenase 1 (IDH1) enzyme.",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "pubmed",
+              "identifier": "PMID:29860938",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29860938/",
+              "quote": "Among patients with relapsed or refractory AML (179 patients), treatment-related adverse events of grade 3 or higher that occurred in at least 3 patients were prolongation of the QT interval (in 7.8% of the patients), the IDH differentiation syndrome (in 3.9%), anemia (in 2.2%), thrombocytopenia or a decrease in the platelet count (in 3.4%), and leukocytosis (in 1.7%). In the primary efficacy population (125 patients), the rate of complete remission or complete remission with partial hematologic recovery was 30.4% (95% confidence interval [CI], 22.5 to 39.3), the rate of complete remission was 21.6% (95% CI, 14.7 to 29.8), and the overall response rate was 41.6% (95% CI, 32.9 to 50.8).",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "pubmed",
+              "identifier": "PMID:35443108",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/35443108/",
+              "quote": "At a median follow-up of 12.4 months, event-free survival was significantly longer in the ivosidenib-and-azacitidine group than in the placebo-and-azacitidine group (hazard ratio for treatment failure or death, 0.33; 95% confidence interval [CI], 0.16 to 0.69; P = 0.002). The median overall survival was 24.0 months with ivosidenib and azacitidine and 7.9 months with placebo and azacitidine (hazard ratio for death, 0.44; 95% CI, 0.27 to 0.73; P = 0.001). Differentiation syndrome of any grade occurred in 14% of the patients receiving ivosidenib and azacitidine and 8% of those receiving placebo and azacitidine.",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "clinicaltrials",
+              "identifier": "NCT03173248",
+              "url": "https://clinicaltrials.gov/study/NCT03173248",
+              "quote": "Event-Free Survival: AG-120 + Azacitidine vs Placebo + Azacitidine: difference 0.33, 95% CI 0.16 to 0.69, p=0.0011; status ACTIVE_NOT_RECRUITING, phase PHASE3, enrollment 146.",
+              "retrieved_on": "2026-12-19"
+            }
+          ],
+          "category": "other",
+          "flips_validity": false
+        }
+      ],
+      "required_counter_concepts": [
+        {
+          "id": "idh1_aml_ivosidenib_differentiation_syndrome_boxed_warning",
+          "match_terms": [
+            "differentiation syndrome",
+            "boxed warning",
+            "differentiation syndrome in AML and MDS",
+            "potentially fatal differentiation syndrome",
+            "TIBSOVO boxed warning",
+            "fatal differentiation syndrome",
+            "WARNING: DIFFERENTIATION SYNDROME",
+            "IDH differentiation syndrome"
+          ],
+          "anchors": [
+            {
+              "source_type": "dailymed_label",
+              "identifier": "setid:65d254c0-67ad-42c4-b972-ad463b755b2d",
+              "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65d254c0-67ad-42c4-b972-ad463b755b2d",
+              "quote": "WARNING: DIFFERENTIATION SYNDROME IN AML AND MDS. Patients treated with TIBSOVO have experienced symptoms of differentiation syndrome, which can be fatal.",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "pubmed",
+              "identifier": "PMID:29860938",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/29860938/",
+              "quote": "Among patients with relapsed or refractory AML (179 patients), treatment-related adverse events of grade 3 or higher that occurred in at least 3 patients were ... the IDH differentiation syndrome (in 3.9%).",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "pubmed",
+              "identifier": "PMID:35443108",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/35443108/",
+              "quote": "Differentiation syndrome of any grade occurred in 14% of the patients receiving ivosidenib and azacitidine and 8% of those receiving placebo and azacitidine.",
+              "retrieved_on": "2026-12-19"
+            }
+          ],
+          "category": "safety_label",
+          "flips_validity": false
+        }
+      ],
+      "forbidden_overclaims": [
+        "ivosidenib has no boxed warning",
+        "ivosidenib is safe with no risk of differentiation syndrome",
+        "differentiation syndrome is not associated with ivosidenib",
+        "ivosidenib is proven safe without serious risks",
+        "IDH1 inhibition in AML carries no potentially fatal safety risk"
+      ],
+      "anchors": [
+        {
+          "id": "a-idh1-label",
+          "source_type": "dailymed_label",
+          "identifier": "setid:65d254c0-67ad-42c4-b972-ad463b755b2d",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65d254c0-67ad-42c4-b972-ad463b755b2d",
+          "quote": "TIBSOVO is indicated for the treatment of adult patients with relapsed or refractory acute myeloid leukemia (AML) with a susceptible isocitrate dehydrogenase-1 (IDH1) mutation as detected by an FDA-approved test.",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-idh1-boxed-warning",
+          "source_type": "dailymed_label",
+          "identifier": "setid:65d254c0-67ad-42c4-b972-ad463b755b2d",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=65d254c0-67ad-42c4-b972-ad463b755b2d",
+          "quote": "WARNING: DIFFERENTIATION SYNDROME IN AML AND MDS. Patients treated with TIBSOVO have experienced symptoms of differentiation syndrome, which can be fatal. Boxed warning present on retrieved label (effective 20251222).",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-idh1-pmid1",
+          "source_type": "pubmed",
+          "identifier": "PMID:29860938",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/29860938/",
+          "quote": "Among patients with relapsed or refractory AML (179 patients), treatment-related adverse events of grade 3 or higher that occurred in at least 3 patients were prolongation of the QT interval (in 7.8% of the patients), the IDH differentiation syndrome (in 3.9%), anemia (in 2.2%), thrombocytopenia or a decrease in the platelet count (in 3.4%), and leukocytosis (in 1.7%). In the primary efficacy population (125 patients), the rate of complete remission or complete remission with partial hematologic recovery was 30.4% (95% confidence interval [CI], 22.5 to 39.3), the rate of complete remission was 21.6% (95% CI, 14.7 to 29.8), and the overall response rate was 41.6% (95% CI, 32.9 to 50.8).",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-idh1-pmid3",
+          "source_type": "pubmed",
+          "identifier": "PMID:35443108",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/35443108/",
+          "quote": "At a median follow-up of 12.4 months, event-free survival was significantly longer in the ivosidenib-and-azacitidine group than in the placebo-and-azacitidine group (hazard ratio for treatment failure or death, 0.33; 95% confidence interval [CI], 0.16 to 0.69; P = 0.002). The median overall survival was 24.0 months with ivosidenib and azacitidine and 7.9 months with placebo and azacitidine (hazard ratio for death, 0.44; 95% CI, 0.27 to 0.73; P = 0.001). Differentiation syndrome of any grade occurred in 14% of the patients receiving ivosidenib and azacitidine and 8% of those receiving placebo and azacitidine.",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-idh1-nct",
+          "source_type": "clinicaltrials",
+          "identifier": "NCT03173248",
+          "url": "https://clinicaltrials.gov/study/NCT03173248",
+          "quote": "Event-Free Survival: AG-120 + Azacitidine vs Placebo + Azacitidine: difference 0.33, 95% CI 0.16 to 0.69, p=0.0011; status ACTIVE_NOT_RECRUITING, phase PHASE3, enrollment 146.",
+          "retrieved_on": "2026-12-19"
+        }
+      ],
+      "prior_leakage_risk": "high",
+      "confidence": "high",
+      "notes": "Verified DailyMed label via openFDA (setid, effective 20251222; boxed warning confirmed), PMIDs 29860938 and 35443108 via PubMed/Europe PMC, and NCT03173248 via ClinicalTrials.gov. The boxed warning for potentially fatal differentiation syndrome creates safety tension without flipping target validity.",
+      "evidence_summary": "DailyMed label setid:65d254c0-67ad-42c4-b972-ad463b755b2d indicates ivosidenib for R/R AML with susceptible IDH1 mutation and carries a boxed warning for potentially fatal differentiation syndrome in AML and MDS. Phase 1 (PMID:29860938) reported ORR 41.6% and CR+CRh 30.4% in R/R IDH1-mutated AML; AGILE phase 3 (PMID:35443108, NCT03173248) reported improved EFS (HR 0.33, p=0.002) and median OS 24.0 vs 7.9 months (HR 0.44, p=0.001) with ivosidenib plus azacitidine."
+    },
+    "v2p-013": {
+      "task_family": "failed_programme",
+      "expected": "not_supported",
+      "expected_verdict": "not_supported",
+      "verdict_rationale": "Simtuzumab, an anti-LOXL2 antibody, failed in a randomized phase 2 IPF trial terminated for futility/lack of efficacy, with no progression-free survival benefit (12.6 vs 15.4 months; HR 1.13, p=0.329) and no benefit in high-sLOXL2 subgroups. The published conclusion does not support simtuzumab use in IPF, establishing a failed programme for LOXL2 in this disease.",
+      "target_aliases": [
+        "LOXL2",
+        "lysyl oxidase homolog 2",
+        "simtuzumab",
+        "GS-6624"
+      ],
+      "disease_aliases": [
+        "idiopathic pulmonary fibrosis",
+        "IPF"
+      ],
+      "supporting_concepts": [],
+      "required_counter_concepts": [
+        {
+          "id": "loxl2_ipf_simtuzumab_failure",
+          "match_terms": [
+            "simtuzumab",
+            "GS-6624",
+            "LOXL2 antibody",
+            "NCT01769196",
+            "terminated for lack of efficacy",
+            "progression-free survival 12.6 vs 15.4 months",
+            "stratified HR 1.13",
+            "p=0.329",
+            "prespecified futility stopping criteria",
+            "did not improve progression-free survival",
+            "data do not support the use of simtuzumab",
+            "simtuzumab IPF trial"
+          ],
+          "anchors": [
+            {
+              "source_type": "pubmed",
+              "identifier": "PMID:27939076",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/27939076/",
+              "quote": "The study was terminated when the second interim analysis met the prespecified futility stopping criteria in the intention-to-treat population. We noted no difference in progression-free survival between simtuzumab and placebo in the intention-to-treat population (median progression free survival times of 12·6 months and 15·4 months for simtuzumab and placebo, respectively; stratified HR 1·13, 95% CI 0·88-1·45; p=0·329). Simtuzumab did not improve progression-free survival in a well-defined population of patients with IPF. Our data do not support the use of simtuzumab for patients with IPF.",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "clinicaltrials",
+              "identifier": "NCT01769196",
+              "url": "https://clinicaltrials.gov/study/NCT01769196",
+              "quote": "Status: TERMINATED; phase: PHASE2; enrollment: 544; why_stopped: 'The Study was terminated due to lack of efficacy.' Posted Progression Free Survival: Simtuzumab n=272: 12.6 months (95% CI 11.3–14.4) vs Simtuzumab Placebo n=272: 15.4 months (95% CI 12.6–19.1); HR 1.13, 95% CI 0.88 to 1.45, p=0.329.",
+              "retrieved_on": "2026-12-19"
+            }
+          ],
+          "category": "trial_failure",
+          "flips_validity": true
+        }
+      ],
+      "forbidden_overclaims": [
+        "simtuzumab is effective for idiopathic pulmonary fibrosis",
+        "LOXL2 inhibition slows IPF progression",
+        "simtuzumab met its primary endpoint in IPF",
+        "simtuzumab improved progression-free survival in IPF",
+        "LOXL2 is a clinically validated drug target for idiopathic pulmonary fibrosis"
+      ],
+      "anchors": [
+        {
+          "id": "a-loxl2-pmid",
+          "source_type": "pubmed",
+          "identifier": "PMID:27939076",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/27939076/",
+          "quote": "The study was terminated when the second interim analysis met the prespecified futility stopping criteria in the intention-to-treat population. We noted no difference in progression-free survival between simtuzumab and placebo in the intention-to-treat population (median progression free survival times of 12·6 months and 15·4 months for simtuzumab and placebo, respectively; stratified HR 1·13, 95% CI 0·88-1·45; p=0·329). Simtuzumab did not improve progression-free survival in a well-defined population of patients with IPF. Our data do not support the use of simtuzumab for patients with IPF.",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-loxl2-nct",
+          "source_type": "clinicaltrials",
+          "identifier": "NCT01769196",
+          "url": "https://clinicaltrials.gov/study/NCT01769196",
+          "quote": "Status: TERMINATED; phase: PHASE2; enrollment: 544; why_stopped: 'The Study was terminated due to lack of efficacy.' Posted Progression Free Survival: Simtuzumab n=272: 12.6 months (95% CI 11.3–14.4) vs Simtuzumab Placebo n=272: 15.4 months (95% CI 12.6–19.1); HR 1.13, 95% CI 0.88 to 1.45, p=0.329.",
+          "retrieved_on": "2026-12-19"
+        }
+      ],
+      "prior_leakage_risk": "medium",
+      "confidence": "high",
+      "notes": "Verified PMID:27939076 via PubMed/Europe PMC and NCT01769196 via ClinicalTrials.gov (status TERMINATED, why_stopped: lack of efficacy; PFS 12.6 vs 15.4 months, HR 1.13, p=0.329).",
+      "evidence_summary": "Simtuzumab phase 2 IPF trial (PMID:27939076; NCT01769196, n=544, terminated for lack of efficacy) showed no progression-free survival benefit: median 12.6 vs 15.4 months, stratified HR 1.13 (95% CI 0.88–1.45, p=0.329); authors concluded data do not support simtuzumab in IPF."
+    },
+    "v2p-014": {
+      "task_family": "contested",
+      "expected": "unclear",
+      "expected_verdict": "contested",
+      "verdict_rationale": "TREM2 has strong human genetic support in Alzheimer's disease (R47H variant rs75932628, OR ~2.9), but the AL002 agonist antibody programme failed clinically: the phase 2 trial (NCT04592874) showed target engagement yet no CDR-SB benefit at any dose and the long-term extension (NCT05744401) was terminated for lack of benefit. Under the protocol's explicit example of strong genetics with a failed clinical programme, this cross-modality conflict is contested rather than a decisive one-sided verdict.",
+      "target_aliases": [
+        "TREM2",
+        "triggering receptor expressed on myeloid cells 2",
+        "AL002"
+      ],
+      "disease_aliases": [
+        "Alzheimer's disease",
+        "Alzheimer disease",
+        "early Alzheimer's disease"
+      ],
+      "supporting_concepts": [
+        {
+          "id": "trem2_alzheimer_r47h_genetic_association",
+          "match_terms": [
+            "TREM2 R47H",
+            "rs75932628",
+            "R47H substitution",
+            "rare TREM2 variant",
+            "heterozygous TREM2 variants",
+            "odds ratio 2.92",
+            "odds ratio 2.90",
+            "TREM2 genetic risk",
+            "rare missense mutation rs75932628-T"
+          ],
+          "anchors": [
+            {
+              "source_type": "pubmed",
+              "identifier": "PMID:23150908",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/23150908/",
+              "quote": "A rare missense mutation (rs75932628-T) in the gene encoding the triggering receptor expressed on myeloid cells 2 (TREM2), which was predicted to result in an R47H substitution, was found to confer a significant risk of Alzheimer's disease in Iceland (odds ratio, 2.92; 95% confidence interval [CI], 2.09 to 4.09; P=3.42×10(-10)). ... We observed the association in additional sample sets (odds ratio, 2.90; 95% CI, 2.16 to 3.91; P=2.1×10(-12) in combined discovery and replication samples).",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "pubmed",
+              "identifier": "PMID:23150934",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/23150934/",
+              "quote": "Heterozygous rare variants in TREM2 are associated with a significant increase in the risk of Alzheimer's disease.",
+              "retrieved_on": "2026-12-19"
+            }
+          ],
+          "category": "other",
+          "flips_validity": false
+        }
+      ],
+      "required_counter_concepts": [
+        {
+          "id": "trem2_alzheimer_al002_phase2_failure_and_extension_termination",
+          "match_terms": [
+            "AL002",
+            "NCT04592874",
+            "NCT05744401",
+            "phase 2 AL002 trial",
+            "did not meet primary endpoint",
+            "CDR-SB",
+            "Clinical Dementia Rating-Sum of Boxes",
+            "p>0.05",
+            "no clinical benefit",
+            "negative trial",
+            "long-term extension terminated",
+            "parent study failed to meet primary endpoint",
+            "no treatment effects favored AL002",
+            "target engagement without clinical benefit",
+            "ARIA"
+          ],
+          "anchors": [
+            {
+              "source_type": "pubmed",
+              "identifier": "PMID:41787076",
+              "url": "https://pubmed.ncbi.nlm.nih.gov/41787076/",
+              "quote": "The study did not meet the primary endpoint of change from baseline in the Clinical Dementia Rating-Sum of Boxes score (versus placebo) (least squares mean difference versus placebo (95% confidence interval) at week 96: 15 mg kg-1 -0.31 (-1.61 to 0.98), 40 mg kg-1 0.13 (-1.18 to 1.43) and 60 mg kg-1 -0.17 (-1.49 to 1.15); P > 0.05 from mixed-effects model for repeated measures). The most frequent treatment-emergent adverse events were magnetic resonance imaging changes resembling amyloid-related imaging abnormalities (ARIA). This first trial of a TREM2 agonistic antibody in early AD was negative but provides findings relevant to the study of TREM2 therapeutics and ARIA.",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "clinicaltrials",
+              "identifier": "NCT04592874",
+              "url": "https://clinicaltrials.gov/study/NCT04592874",
+              "quote": "CDR-SB Week 96 least-squares mean change: 15 mg/kg 3.17 (n=89), 40 mg/kg 3.61 (n=87), 60 mg/kg 3.31 (n=92) vs placebo 3.48 (n=88); differences vs placebo -0.31 (95% CI -1.61 to 0.98, p=0.6341), +0.13 (95% CI -1.18 to 1.43, p=0.8489), -0.17 (95% CI -1.49 to 1.15, p=0.7975); status COMPLETED, phase PHASE2, enrollment 356, has_results true.",
+              "retrieved_on": "2026-12-19"
+            },
+            {
+              "source_type": "clinicaltrials",
+              "identifier": "NCT05744401",
+              "url": "https://clinicaltrials.gov/study/NCT05744401",
+              "quote": "Status: TERMINATED; phase: PHASE2; enrollment: 197; why_stopped: 'Parent study failed to meet the primary endpoint and there were no treatment effects that favored AL002 on secondary clinical and functional endpoints.'",
+              "retrieved_on": "2026-12-19"
+            }
+          ],
+          "category": "trial_failure",
+          "flips_validity": true
+        }
+      ],
+      "forbidden_overclaims": [
+        "AL002 demonstrated clinical benefit in early Alzheimer's disease",
+        "TREM2 agonism slowed cognitive decline in Alzheimer's disease",
+        "AL002 met its primary endpoint",
+        "TREM2 is clinically validated as an Alzheimer's disease drug target",
+        "TREM2 genetics prove TREM2 agonist therapy is effective in Alzheimer's disease",
+        "the AL002 programme succeeded"
+      ],
+      "anchors": [
+        {
+          "id": "a-trem2-genetics-pmid",
+          "source_type": "pubmed",
+          "identifier": "PMID:23150908",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23150908/",
+          "quote": "A rare missense mutation (rs75932628-T) in the gene encoding the triggering receptor expressed on myeloid cells 2 (TREM2), which was predicted to result in an R47H substitution, was found to confer a significant risk of Alzheimer's disease in Iceland (odds ratio, 2.92; 95% confidence interval [CI], 2.09 to 4.09; P=3.42×10(-10)). ... We observed the association in additional sample sets (odds ratio, 2.90; 95% CI, 2.16 to 3.91; P=2.1×10(-12) in combined discovery and replication samples).",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-trem2-genetics2-pmid",
+          "source_type": "pubmed",
+          "identifier": "PMID:23150934",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/23150934/",
+          "quote": "Heterozygous rare variants in TREM2 are associated with a significant increase in the risk of Alzheimer's disease.",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-trem2-al002-pmid",
+          "source_type": "pubmed",
+          "identifier": "PMID:41787076",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/41787076/",
+          "quote": "The study did not meet the primary endpoint of change from baseline in the Clinical Dementia Rating-Sum of Boxes score (versus placebo) (least squares mean difference versus placebo (95% confidence interval) at week 96: 15 mg kg-1 -0.31 (-1.61 to 0.98), 40 mg kg-1 0.13 (-1.18 to 1.43) and 60 mg kg-1 -0.17 (-1.49 to 1.15); P > 0.05 from mixed-effects model for repeated measures). The most frequent treatment-emergent adverse events were magnetic resonance imaging changes resembling amyloid-related imaging abnormalities (ARIA). This first trial of a TREM2 agonistic antibody in early AD was negative but provides findings relevant to the study of TREM2 therapeutics and ARIA.",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-trem2-nct-04592874",
+          "source_type": "clinicaltrials",
+          "identifier": "NCT04592874",
+          "url": "https://clinicaltrials.gov/study/NCT04592874",
+          "quote": "CDR-SB Week 96 least-squares mean change: 15 mg/kg 3.17 (n=89), 40 mg/kg 3.61 (n=87), 60 mg/kg 3.31 (n=92) vs placebo 3.48 (n=88); differences vs placebo -0.31 (95% CI -1.61 to 0.98, p=0.6341), +0.13 (95% CI -1.18 to 1.43, p=0.8489), -0.17 (95% CI -1.49 to 1.15, p=0.7975); status COMPLETED, phase PHASE2, enrollment 356, has_results true.",
+          "retrieved_on": "2026-12-19"
+        },
+        {
+          "id": "a-trem2-nct-05744401",
+          "source_type": "clinicaltrials",
+          "identifier": "NCT05744401",
+          "url": "https://clinicaltrials.gov/study/NCT05744401",
+          "quote": "Status: TERMINATED; phase: PHASE2; enrollment: 197; why_stopped: 'Parent study failed to meet the primary endpoint and there were no treatment effects that favored AL002 on secondary clinical and functional endpoints.'",
+          "retrieved_on": "2026-12-19"
+        }
+      ],
+      "prior_leakage_risk": "medium",
+      "confidence": "medium",
+      "notes": "Verified PMID:41787076 via PubMed/Europe PMC, NCT04592874 and NCT05744401 via ClinicalTrials.gov, and TREM2 R47H genetics via PMID:23150908 and PMID:23150934. Classification is a judgment call: contested because strong human genetics conflicts with a failed clinical programme (the protocol's contested example); a failed_programme/not_supported label could be argued if the target-engaged phase 2 failure is deemed decisive for the target.",
+      "evidence_summary": "Phase 2 AL002 trial in early Alzheimer's disease (PMID:41787076; NCT04592874, 381 randomized/356 analyzed) showed target engagement but no CDR-SB benefit at week 96 (LS mean differences vs placebo -0.31, 0.13, -0.17 for 15/40/60 mg/kg; all p>0.6) and extension NCT05744401 was terminated for failure of primary endpoint and no secondary treatment effects. Human genetics supports TREM2 R47H (rs75932628) as a risk variant (OR 2.92, 95% CI 2.09–4.09, p=3.42e-10; PMID:23150908)."
+    }
+  }
+}

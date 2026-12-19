@@ -1,12 +1,16 @@
 # Mycelia Benchmark v2 Protocol: Falsification-First Target Evaluation
 
-**Status:** protocol draft implemented as an **8-item frozen benchmark-v2 set**
-(`target_id_v2.jsonl`, manifest `target_id_v2_manifest.json`) with two
-independent-context annotator sessions (8/8 verdict/family agreement, κ = 1.0;
-artifacts in `evals/annotations_v2/`) and adjudication. Real-provider Codex
-results, a memory-only baseline and a no-redteam ablation are in
-`validation/BENCHMARK_V2_FROZEN.md`. Annotators are AI agent sessions, not
-external human domain experts; 8 items are too few for definitive conclusions.
+**Status:** protocol implemented as **frozen benchmark v2** (8 items,
+`target_id_v2.jsonl`, manifest `target_id_v2_manifest.json`; independent-context
+annotator agreement 8/8, κ = 1.0; artifacts in `evals/annotations_v2/`) and
+extended by **v2.1** (14 items: the original 8 unchanged + 6 less prior-leakage
+items `v2p-009`–`v2p-014`, `target_id_v2_1.jsonl`, manifest
+`target_id_v2_1_manifest.json`, SHA-256 `c26cd0a2…`; annotation agreement 6/6,
+κ = 1.0; artifacts in `evals/annotations_v2_1/`). Real-provider Codex results,
+memory-only baselines, ablation and post-fix diagnostics are in
+`validation/BENCHMARK_V2_FROZEN.md` and `validation/BENCHMARK_V2_1.md`.
+Annotators are independent-context AI agent sessions, not external human domain
+experts; even 14 items are too few for definitive conclusions.
 This document defines the dataset, labels, metrics, annotation, experimental
 design and implementation plan for a full benchmark replacing the 40-item v1
 smoke check.

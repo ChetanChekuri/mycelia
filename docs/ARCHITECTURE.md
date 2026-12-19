@@ -279,7 +279,7 @@ Implemented and runnable, zero dependencies, stdlib only:
 
 - The full perpetual loop, steering queue, blackboard, provenance, budget accounting
 - Role-scoped tool registry with JSON-schema parameter validation
-- 25 real keyless tools (of 33 registered): PubMed, Europe PMC, bioRxiv, ClinicalTrials.gov
+- 30 real keyless tools (of 38 registered): PubMed, Europe PMC, bioRxiv, ClinicalTrials.gov
   v2, Open Targets, UniProt, Human Protein Atlas, STRING, Reactome, ClinVar, GWAS Catalog
   v2, RCSB PDB, AlphaFold DB, ChEMBL (targets, activities, mechanisms), PubChem, openFDA
   (labels, FAERS, Drugs@FDA), plus local cheminformatics

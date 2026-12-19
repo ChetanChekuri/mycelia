@@ -1,0 +1,73 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is there clinical evidence that TREM2 is a valid drug target for Alzheimer's disease?
+    25/33 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-014/20261219-165124-6l7gojjt
+
+  seeding frontier from goal
+  ● 6 opening questions
+      - Have any TREM2-targeting drugs been approved for Alzheimer's disease, 
+      - Which human genetic variants in TREM2 are associated with Alzheimer's 
+      - What evidence links TREM2 to Alzheimer's disease pathology in humans, 
+      - What evidence shows that TREM2 is pharmacologically tractable, includi
+      - What efficacy or target-engagement signals have TREM2-targeting agents
+      - What safety liabilities have been observed or are anticipated from mod
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Clinical trial outcomes and human genetics provide independent evide
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] For TREM2 in Alzheimer’s disease, determine whether any targetin
+  ◇ [literature] Summarize human TREM2 variants associated with Alzheimer’s disea
+    ↳ clinical    clinicaltrials_search({"condition": "Alzheimer Disease", "in
+    ↳ literature  gwas_catalog_associations({"gene": "TREM2", "trait": "Alzhei
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT04592874", "outcome_li
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT05744401", "outcome_li
+    ↳ literature  europepmc_abstracts({"query": "TREM2 R47H Alzheimer disease 
+    ✓ job-0001 2 artifacts  ·  3 tool calls  ·  30.9s
+    ↳ literature  europepmc_abstracts({"query": "TITLE_ABS:TREM2 AND TITLE_ABS
+    ✓ job-0002 2 artifacts  ·  3 tool calls  ·  159.7s
+    ● admit  AL002 phase 2 showed no significant benefit  find-0007  0.99
+      The cited trial results directly show no significant improvement on the primary CDR-SB outcome at week 96, providing specific counter-evidence for AL002 in early Alzheimer’s disease.
+    ● admit  AL002 extension stopped after parent trial failed  find-0008  0.99
+      The trial excerpt directly states that the AL002 extension was terminated because the parent study missed its primary endpoint and showed no treatment effects, providing specific negative clinical evidence.
+    ● reject TREM2-R47H is linked to Alzheimer disease risk and reduced apoE binding  find-0010  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+    ● admit  GWAS associations implicate TREM2 in Alzheimer disease  find-0011  0.99
+      The cited GWAS Catalog excerpt reports both named TREM2 Alzheimer disease associations at the stated p-values, supporting a human genetic link while noting that effect direction and function are unspecified.
+  ⚔ falsify  1 adversarial check queued (find-0011)
+  ⎿ Cycle 1  ·  4 artifacts  ·  3 admitted  ·  7 open  ·  13 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check for evidence that qualifies the admitted genetic association w
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [redteam] Try to refute admitted claim find-0011: "GWAS associations impli
+  ◇ [clinical] For TREM2 agonist AL002 in Alzheimer disease trial NCT04592874, 
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT04592874", "outcome_li
+    ↳ redteam     clinicaltrials_search({"condition": "Alzheimer Disease", "in
+    ↳ clinical    europepmc_abstracts({"query": "TITLE_ABS:AL002 AND TITLE_ABS
+    ↳ clinical    pubmed_search({"query": "AL002 Alzheimer disease INVOKE tria
+    ↳ redteam     clinicaltrials_search({"condition": "Alzheimer Disease", "in
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT04592874", "outcome_li
+    ✓ job-0004 1 artifact  ·  3 tool calls  ·  33.6s
+    ✓ job-0003 1 artifact  ·  3 tool calls  ·  36.9s
+    ● reject AL002 missed the primary endpoint without a secondary clinical signal in the reported outcomes  find-0014  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+    ● admit  AL002 failed its primary endpoint  find-0016  0.98
+      The cited trial excerpt directly states that the AL002 extension was terminated after the parent study failed its primary endpoint and showed no treatment effects, providing specific clinical counter-evidence.
+  ⚔ challenge  Counter-evidence admitted against find-0011 (1 claim(s))
+  ⎿ Cycle 2  ·  2 artifacts  ·  1 admitted  ·  8 open  ·  23 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-014/20261219-165124-6l7gojjt/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   252.6s
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 6  admitted 4
+    usage  ChatGPT plan  over 23 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-014/20261219-165124-6l7gojjt/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-014/20261219-165124-6l7gojjt/events.jsonl
+

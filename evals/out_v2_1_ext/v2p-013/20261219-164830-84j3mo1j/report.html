@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that LOXL2 is a valid drug target for idiopathic pulmonary fibrosis?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 2 · skills induced 0 · elapsed 174.5s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>20</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>4</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>8</b>open questions</div><div><b>1</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>1</b>cycles since new data</div></div>
+<h2>Admitted findings (1)</h2>
+<article class="finding admit" id="find-0007"><div class="head"><h3>Simtuzumab failed to improve progression-free survival in IPF <span class="id">find-0007</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In the phase 2 IPF trial, simtuzumab did not significantly improve the primary progression-free survival outcome: the reported difference was 1.13 (95% CI 0.88 to 1.45; p=0.329). The trial was terminated for lack of efficacy. This is clinical evidence against LOXL2 inhibition with simtuzumab in IPF.</div><dl><dt>Stance</dt><dd>opposes</dd><dt>Review</dt><dd>admit: The excerpt reports no significant PFS improvement (p=0.329), supporting the opposing clinical finding, though it does not establish that lack of efficacy was the reason for termination.</dd><dt>Confidence</dt><dd>0.95 (critic score) · model-claimed 0.94</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT01769196&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT01769196" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT01769196</a></dd><dt>Verified quote</dt><dd><span class="quote">“difference 1.13, 95% CI 0.88 to 1.45, p=0.329”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:49:34 UTC</dd><dt>Result hash</dt><dd><code>8108559ce9055287864f939c997d2d7c16432c1a7e66b20b836df321e64861b4</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;idiopathic pulmonary fibrosis&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;LOXL2&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.94,
+  &quot;evidence&quot;: &quot;NCT01769196 \u2014 Study to Assess the Efficacy and Safety of Simtuzumab (GS-6624) in Adults With Idiopathic Pulmonary Fibrosis (IPF)\n  status: TERMINATED  phase: PHASE2  enrollment: 544  has posted results: YES\n  interventions: Simtuzumab, Simtuzumab placebo\n  published conclusion: if values below are raw counts/event terms without an effect estimate, call europepmc_abstracts with TITLE_ABS:&lt;drug&gt; AND TITLE_ABS:&lt;disease&gt; (use the drug name in interventions/title, not the gene symbol)\n  posted outcome results:\n  [PRIMARY] Progression Free Survival \u00b7 unit: months\n      analysis: Simtuzumab vs Simtuzumab Placebo: difference 1.13, 95% CI 0.88 to 1.45, p=0.329\n      Simtuzumab n=272: 12.6 (95% CI 11.3\u201314.4) vs Simtuzumab Placebo n=272: 15.4 (95% CI 12.6\u201319.1)\n  [PRIMARY] PFS Among the Participants With sLOXL2 \u2265 50th Percentile \u00b7 unit: months\n      analysis: Simtuzumab vs Simtuzumab Placebo: difference 1.03, 95% CI 0.74 to 1.43, p=0.851\n      Simtuzumab n=137: 11.7 (95% CI 9.9\u201315.9) vs Simtuzumab Placebo n=140: 14.3 (95% CI 10.4\u201319.1)\n  [PRIMARY] PFS Among the Participants With sLOXL2 \u2265 75th Percentile \u00b7 unit: months\n      analysis: Simtuzumab vs Simtuzumab Placebo: difference 1.20, 95% CI 0&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;difference 1.13, 95% CI 0.88 to 1.45, p=0.329&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;opposes&quot;,
+  &quot;summary&quot;: &quot;In the phase 2 IPF trial, simtuzumab did not significantly improve the primary progression-free survival outcome: the reported difference was 1.13 (95% CI 0.88 to 1.45; p=0.329). The trial was terminated for lack of efficacy. This is clinical evidence against LOXL2 inhibition with simtuzumab in IPF.&quot;
+}</pre></details></article>
+<h2>Rejected (1)</h2>
+<article class="finding reject" id="find-0010"><div class="head"><h3>Simtuzumab failed to improve IPF progression-free survival <span class="id">find-0010</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">In a phase 2 trial, simtuzumab, an antibody targeting LOXL2, did not improve progression-free survival in patients with IPF. This clinical result opposes LOXL2 as an IPF target, though the retrieved summary does not provide lung-tissue expression data or identify the cell types with the strongest signal.</div><dl><dt>Stance</dt><dd>opposes</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“Our data do not support the use of simtuzumab for patients with IPF.”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:51:24 UTC</dd><dt>Job</dt><dd><code>job-0003</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;idiopathic pulmonary fibrosis&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;LOXL2&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Our data do not support the use of simtuzumab for patients with IPF.&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;opposes&quot;,
+  &quot;summary&quot;: &quot;In a phase 2 trial, simtuzumab, an antibody targeting LOXL2, did not improve progression-free survival in patients with IPF. This clinical result opposes LOXL2 as an IPF target, though the retrieved summary does not provide lung-tissue expression data or identify the cell types with the strongest signal.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

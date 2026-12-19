@@ -233,9 +233,13 @@ hash-verified frozen dataset was not edited. Post-freeze diagnostic reruns with
 the retrieval fixes fixed JAK1 (supported, 6/6 quotes verified), VEGFA
 (contested, contested handling 1.0) and the PLA2G7 verdict (not_supported via a
 negative genetic association; STABILITY trial-failure retrieval remained
-budget-limited and the lexical match was manually flagged). These are small,
-prior-leakage-prone results with AI-session annotators, not a definitive
-external benchmark or accuracy claim.
+budget-limited and the lexical match was manually flagged). A 6-item
+less-prior-leakage extension (`evals/target_id_v2_1.jsonl`, combined 14 items,
+SHA-256 `c26cd0a2…`; independent-context annotators agreed 6/6, κ = 1.0) scored
+**6/6** on a single real-Codex run (0 false admits, 18/18 quotes verified, all
+6 audits verified) versus a memory-only baseline of 5/6
+(`validation/BENCHMARK_V2_1.md`). These are small results with AI-session
+annotators, not a definitive external benchmark or accuracy claim.
 
 `evals/` holds a first scored evaluation: 40 target–disease questions
 (24 supported, 11 not supported, 5 unclear) built from public knowledge, 28 of
@@ -500,11 +504,13 @@ a malformed response cannot stall the run.
 
 ## Tools
 
-The default registry registers 33 tools and enables 25 keyless tools. Network
+The default registry registers 38 tools and enables 30 keyless tools. Network
 tools depend on upstream availability.
 
 - **Evidence retrieval:** PubMed, Europe PMC, bioRxiv/medRxiv, ClinicalTrials.gov v2
-  (trial search plus `clinicaltrials_results` for posted outcome values and CIs)
+  (trial search, compact `clinicaltrials_study` records, and `clinicaltrials_results`
+  for posted outcome values, final-timepoint analysis estimates and CIs), plus
+  openFDA `fda_approvals`, `drug_label` and `pubmed_record` compact records
 - **Target intelligence:** Open Targets (disease→target association, tractability),
   UniProt, Human Protein Atlas, STRING, Reactome, ClinVar, GWAS Catalog v2
 - **Structure:** RCSB PDB, AlphaFold DB

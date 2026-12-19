@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that EZH2 is a valid drug target for follicular lymphoma?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 4 · skills induced 0 · elapsed 145.1s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>18</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>4</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>9</b>open questions</div><div><b>1</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>1</b>cycles since new data</div></div>
+<h2>Admitted findings (1)</h2>
+<article class="finding admit" id="find-0008"><div class="head"><h3>Tazemetostat supports EZH2 as a target in follicular lymphoma <span class="id">find-0008</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The FDA label identifies tazemetostat as an EZH2 inhibitor and indicates TAZVERIK for adults with relapsed or refractory follicular lymphoma who either have an EZH2 mutation and received at least two prior systemic therapies, or have no satisfactory alternative treatment options. The label says these indications were approved under accelerated approval based on overall response rate.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The cited FDA label identifies tazemetostat as an EZH2 inhibitor and indicates it for relapsed or refractory follicular lymphoma, with accelerated approval based on overall response rate.</dd><dt>Confidence</dt><dd>0.98 (critic score) · model-claimed 0.96</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;tazemetostat&quot;, &quot;indication&quot;: &quot;follicular lymphoma&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7db07b5f-4e22-467c-9c0a-f830b08dbb1d" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7db07b5f-4e22-467c-9c0a-f830b08dbb1d</a></dd><dt>Verified quote</dt><dd><span class="quote">“These indications are approved under accelerated approval based on overall response”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:38:59 UTC</dd><dt>Result hash</dt><dd><code>841ed7057461d49bc404247013baafc1281c00843bf240d79a26d7027f86b1f7</code></dd><dt>Job</dt><dd><code>job-0002</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;follicular lymphoma&quot;,
+    &quot;predicate&quot;: &quot;valid_target&quot;,
+    &quot;subject&quot;: &quot;EZH2&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.96,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;tazemetostat&#x27; (1):\n  TAZVERIK (TAZEMETOSTAT) \u00b7 Epizyme, Inc. \u00b7 effective 20260429\n    boxed warning: none\n    mechanism: 12.1 Mechanism of Action Tazemetostat is an inhibitor of the methyltransferase, EZH2, and some EZH2 gain-of-function mutations including Y646X, A682G, and A692V. Tazemetostat also inhibited EZH1 with a half-maximal inhibitory concentration (IC 50 ) of 392 nM, approximately 36 times higher than the IC 50 for inhibition\u2026\n    indications \u2014 MATCHED in indications: \u2026 1.2 Relapsed or Refractory Follicular Lymphoma TAZVERIK is indicated for the treatment of adult patients with relapsed or refractory (R/R) follicular lymphoma (FL) whose tumors are positive for an EZH2 mutation as detected by an FDA-approved test and who have received at least 2 prior systemic therapies. TAZVERIK is indicated for the treatment of adult patients with R/R FL who have no satisfactory alternative treatment options. These indications are approved under accelerated approval based on overall response r\u2026&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;These indications are approved under accelerated approval based on overall response&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;The FDA label identifies tazemetostat as an EZH2 inhibitor and indicates TAZVERIK for adults with relapsed or refractory follicular lymphoma who either have an EZH2 mutation and received at least two prior systemic therapies, or have no satisfactory alternative treatment options. The label says these indications were approved under accelerated approval based on overall response rate.&quot;
+}</pre></details></article>
+<h2>Rejected (3)</h2>
+<article class="finding reject" id="find-0009"><div class="head"><h3>Tazemetostat activity in EZH2-mutated follicular lymphoma <span class="id">find-0009</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">In the phase 2 study of participants with EZH2-mutated B-cell non-Hodgkin lymphoma, the 17 participants with follicular lymphoma had an objective response rate of 76.5% by independent reviewer assessment (95% CI 50.1–93.2) and 70.6% by investigator assessment (95% CI 44.0–89.7). Independent-reviewer median duration of response was not reached (95% CI 11.0–NA; 13 responders); investigator-assessed median duration was 35.8 months (95% CI 22.1–NA; 12 responders). This supports EZH2 as a drug target, with estimates limited by the small cohort and wide confidence intervals.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.86</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“Participants With Follicular Lymphoma n=17: 76.5 (95% CI 50.1–93.2)”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:39:10 UTC</dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;follicular lymphoma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;EZH2&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.86,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Participants With Follicular Lymphoma n=17: 76.5 (95% CI 50.1\u201393.2)&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In the phase 2 study of participants with EZH2-mutated B-cell non-Hodgkin lymphoma, the 17 participants with follicular lymphoma had an objective response rate of 76.5% by independent reviewer assessment (95% CI 50.1\u201393.2) and 70.6% by investigator assessment (95% CI 44.0\u201389.7). Independent-reviewer median duration of response was not reached (95% CI 11.0\u2013NA; 13 responders); investigator-assessed median duration was 35.8 months (95% CI 22.1\u2013NA; 12 responders). This supports EZH2 as a drug target, with estimates limited by the small cohort and wide confidence intervals.&quot;
+}</pre></details></article>
+<article class="finding reject" id="find-0012"><div class="head"><h3>EZH2 Tyr641 mutations occur in follicular lymphoma <span class="id">find-0012</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">A 2010 study reported somatic EZH2 Tyr641 mutations in 7.2% of follicular lymphomas, supporting a human genetic link to the disease. This establishes mutation prevalence, not inherited risk or treatment response. PMID 20081860.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.8</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“occur in 21.7% of GCB DLBCLs and 7.2% of FLs and are absent from ABC DLBCLs.”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:40:33 UTC</dd><dt>Job</dt><dd><code>job-0004</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;follicular lymphoma&quot;,
+    &quot;predicate&quot;: &quot;human_genetic_association&quot;,
+    &quot;subject&quot;: &quot;EZH2&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.8,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;occur in 21.7% of GCB DLBCLs and 7.2% of FLs and are absent from ABC DLBCLs.&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;A 2010 study reported somatic EZH2 Tyr641 mutations in 7.2% of follicular lymphomas, supporting a human genetic link to the disease. This establishes mutation prevalence, not inherited risk or treatment response. PMID 20081860.&quot;
+}</pre></details></article>
+<article class="finding reject" id="find-0013"><div class="head"><h3>Mutant Tyr641 activity complicates the mechanism <span class="id">find-0013</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">The same study says mutant Tyr641 proteins had reduced enzymatic activity in vitro. That finding qualifies the mechanistic interpretation of these mutations; by itself it does not establish that follicular lymphoma is independent of EZH2.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.65</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“EZH2 proteins with mutant Tyr641 have reduced enzymatic activity in vitro.”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 22:40:33 UTC</dd><dt>Job</dt><dd><code>job-0004</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;follicular lymphoma&quot;,
+    &quot;predicate&quot;: &quot;mechanistic_uncertainty&quot;,
+    &quot;subject&quot;: &quot;EZH2&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.65,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;EZH2 proteins with mutant Tyr641 have reduced enzymatic activity in vitro.&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;The same study says mutant Tyr641 proteins had reduced enzymatic activity in vitro. That finding qualifies the mechanistic interpretation of these mutations; by itself it does not establish that follicular lymphoma is independent of EZH2.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

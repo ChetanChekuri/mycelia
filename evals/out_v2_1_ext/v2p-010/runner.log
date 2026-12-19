@@ -1,0 +1,67 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is there clinical evidence that EZH2 is a valid drug target for follicular lymphoma?
+    25/33 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-010/20261219-163808-efjmxomi
+
+  seeding frontier from goal
+  ● 7 opening questions
+      - What clinical trial evidence exists for tazemetostat, an EZH2 inhibito
+      - Has any EZH2-targeting drug been approved for follicular lymphoma, and
+      - What follicular lymphoma patient outcomes have been reported from term
+      - What human genetic evidence links EZH2 alterations, including activati
+      - How does EZH2 expression or activity in follicular lymphoma compare wi
+      - What structural, biochemical, or medicinal chemistry evidence supports
+      - What clinically observed safety liabilities or selectivity concerns ha
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Clinical outcomes and regulatory evidence are independent lines of e
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Find clinical trial outcomes for tazemetostat in patients with f
+  ◇ [clinical] Determine whether an EZH2-targeting drug has been approved for f
+    ↳ clinical    clinicaltrials_search({"condition": "follicular lymphoma", "
+    ↳ clinical    openfda_label({"drug": "tazemetostat", "indication": "follic
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT03456726", "outcome_li
+    ↳ clinical    openfda_drug_approvals({"drug": "tazemetostat", "limit": 5})
+    ↳ clinical    europepmc_abstracts({"query": "TITLE_ABS:tazemetostat AND TI
+    ✓ job-0002 1 artifact  ·  2 tool calls  ·  33.3s
+    ✓ job-0001 1 artifact  ·  3 tool calls  ·  44.9s
+    ● admit  Tazemetostat supports EZH2 as a target in follicular lymphoma  find-0008  0.98
+      The cited FDA label identifies tazemetostat as an EZH2 inhibitor and indicates it for relapsed or refractory follicular lymphoma, with accelerated approval based on overall response rate.
+    ● reject Tazemetostat activity in EZH2-mutated follicular lymphoma  find-0009  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+  ⚔ falsify  1 adversarial check queued (find-0008)
+  ⎿ Cycle 1  ·  2 artifacts  ·  1 admitted  ·  8 open  ·  10 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  This batch checks the admitted clinical claim for material counter-e
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [redteam] Try to refute admitted claim find-0008: "Tazemetostat supports E
+  ◇ [literature] Assess human genetic evidence linking EZH2 alterations, includin
+    ↳ redteam     clinicaltrials_search({"condition": "follicular lymphoma", "
+    ↳ redteam     clinicaltrials_search({"condition": "follicular lymphoma", "
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT05467943", "outcome_li
+    ↳ literature  europepmc_abstracts({"query": "TITLE_ABS:EZH2 AND TITLE_ABS:
+    ✓ job-0003 ClinicalTrials.gov phase 2 search, phase 3 search, and results for NCT05467943 showed no material counter-evidence; the completed study had no posted outcomes, and the phase 3 search matched nothing.  ·  3 tool calls  ·  25.3s
+    ✓ job-0004 2 artifacts  ·  1 tool call  ·  69.6s
+    ● reject EZH2 Tyr641 mutations occur in follicular lymphoma  find-0012  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+    ● reject Mutant Tyr641 activity complicates the mechanism  find-0013  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+  ⚔ survived  Survived falsification pass: find-0008 — ClinicalTrials.gov phase 2 search, phase 3 search, and results for NCT05467943 showed no material counter-evidence; the completed study had no posted outcomes, and the phase 3 search matched nothing.
+  ⎿ Cycle 2  ·  2 artifacts  ·  0 admitted  ·  9 open  ·  18 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-010/20261219-163808-efjmxomi/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   145.1s
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 4  admitted 1
+    usage  ChatGPT plan  over 18 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-010/20261219-163808-efjmxomi/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_1_ext/v2p-010/20261219-163808-efjmxomi/events.jsonl
+

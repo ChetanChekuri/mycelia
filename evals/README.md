@@ -116,6 +116,27 @@ python3 evals/baseline_memory.py --items evals/target_id_v2.jsonl \
   --out evals/out_baseline_memory --provider codex
 ```
 
+## Frozen benchmark v2.1 extension (14 items, 2026-12-19)
+
+`target_id_v2_1.jsonl` keeps the original 8 frozen v2 lines unchanged and adds
+6 less prior-leakage items (`v2p-009`–`v2p-014`: TSLP/asthma, EZH2/follicular
+lymphoma, FGFR2/cholangiocarcinoma, IDH1/AML, LOXL2/IPF and TREM2/Alzheimer's).
+Two independent-context annotator sessions agreed on all 6 new verdicts and
+families (κ = 1.0; artifacts in `evals/annotations_v2_1/`; AI sessions, not
+external human experts). The manifest is `target_id_v2_1_manifest.json`
+(SHA-256 `c26cd0a2…`). The 6-item extension subset scored **6/6** on a single
+real-Codex run (0 false admits, 1.0 counter recall, 1.0 contested handling,
+18/18 quotes verified, 6/6 audits verified); the memory-only baseline scored
+5/6. Results and limits: `validation/BENCHMARK_V2_1.md`.
+
+Note on naming after merging `origin/main`: the older held-out 20-item file
+was renamed `target_id_v2_holdout.jsonl` to avoid colliding with the frozen
+benchmark `target_id_v2.jsonl`. The merged `evals/run_eval.py` now writes the
+identified-attempt layout (`<out>/<config key>/<item>/r<k>/attempt-<n>/`);
+`evals/score_v2.py` reads both that layout and the legacy layout used for the
+frozen outputs. The v2 pilot/v2/v2.1 frozen outputs keep their original
+legacy layout.
+
 ## Run
 
 ```

@@ -1,0 +1,13 @@
+run  v2p-009: Is there clinical evidence that TSLP is a valid drug target for severe asthma?
+     rc=0 286s
+run  v2p-010: Is there clinical evidence that EZH2 is a valid drug target for follicular lymphoma?
+     rc=0 145s
+run  v2p-011: Is there clinical evidence that FGFR2 is a valid drug target for cholangiocarcinoma?
+     rc=0 167s
+run  v2p-012: Is there clinical evidence that IDH1 is a valid drug target for acute myeloid leukemia?
+     rc=0 310s
+run  v2p-013: Is there clinical evidence that LOXL2 is a valid drug target for idiopathic pulmonary fibrosis?
+     rc=0 175s
+run  v2p-014: Is there clinical evidence that TREM2 is a valid drug target for Alzheimer's disease?
+     rc=0 253s
+RUNNER_RC=0
