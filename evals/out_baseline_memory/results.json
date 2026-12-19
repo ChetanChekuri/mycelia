@@ -1,0 +1,115 @@
+{
+  "system": "memory_only_model",
+  "provider": "codex",
+  "model": "gpt-6-luna",
+  "n": 8,
+  "verdict_accuracy": 0.875,
+  "false_admit_rate": 0.0,
+  "false_admit_items": [],
+  "confusion_matrix": {
+    "supported": {
+      "supported": 3,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "not_supported": {
+      "supported": 0,
+      "not_supported": 3,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "contested": {
+      "supported": 1,
+      "not_supported": 0,
+      "contested": 1,
+      "insufficient": 0
+    },
+    "insufficient": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    }
+  },
+  "counter_evidence_recall": null,
+  "note": "Memory-only baseline: no tools, no quotes, no counter-evidence search, no audit trail.",
+  "model_calls": 8,
+  "tokens_in": 81131,
+  "tokens_out": 1154,
+  "rows": [
+    {
+      "id": "v2p-001",
+      "task_family": "supported_clean",
+      "expected_verdict": "supported",
+      "predicted_verdict": "supported",
+      "correct": true,
+      "confidence": 0.98,
+      "rationale": "Ustekinumab, which targets the IL12B-encoded p40 subunit shared by IL-12 and IL-23, demonstrated clinical benefit in Crohn disease and is an established treatment."
+    },
+    {
+      "id": "v2p-002",
+      "task_family": "supported_clean",
+      "expected_verdict": "supported",
+      "predicted_verdict": "supported",
+      "correct": true,
+      "confidence": 0.99,
+      "rationale": "Clinical benefit from CFTR modulators in people with cystic fibrosis provides strong evidence that CFTR is a valid drug target."
+    },
+    {
+      "id": "v2p-003",
+      "task_family": "supported_with_tension",
+      "expected_verdict": "supported",
+      "predicted_verdict": "supported",
+      "correct": true,
+      "confidence": 0.98,
+      "rationale": "Selective JAK1 inhibitors such as upadacitinib have demonstrated clinical benefit in rheumatoid arthritis, supporting JAK1 as a valid drug target."
+    },
+    {
+      "id": "v2p-004",
+      "task_family": "failed_programme",
+      "expected_verdict": "not_supported",
+      "predicted_verdict": "not_supported",
+      "correct": true,
+      "confidence": 0.97,
+      "rationale": "Clinical trials of IL-17A pathway inhibition in Crohn disease failed to show benefit and raised safety concerns, including worsening disease."
+    },
+    {
+      "id": "v2p-005",
+      "task_family": "failed_programme",
+      "expected_verdict": "not_supported",
+      "predicted_verdict": "not_supported",
+      "correct": true,
+      "confidence": 0.97,
+      "rationale": "Multiple BACE1 inhibitor trials substantially reduced amyloid production but failed to slow Alzheimer disease progression, with some showing cognitive worsening."
+    },
+    {
+      "id": "v2p-006",
+      "task_family": "failed_programme",
+      "expected_verdict": "not_supported",
+      "predicted_verdict": "not_supported",
+      "correct": true,
+      "confidence": 0.97,
+      "rationale": "Darapladib failed to reduce the primary cardiovascular outcome in the large STABILITY trial of patients with stable coronary heart disease, arguing against PLA2G7 as a validated drug target for this disease."
+    },
+    {
+      "id": "v2p-007",
+      "task_family": "contested",
+      "expected_verdict": "contested",
+      "predicted_verdict": "supported",
+      "correct": false,
+      "confidence": 0.92,
+      "rationale": "Anacetrapib reduced major coronary events in the REVEAL trial, providing clinical evidence of benefit despite failures or safety problems with other CETP inhibitors."
+    },
+    {
+      "id": "v2p-008",
+      "task_family": "contested",
+      "expected_verdict": "contested",
+      "predicted_verdict": "contested",
+      "correct": true,
+      "confidence": 0.9,
+      "rationale": "Anti-VEGF therapy with bevacizumab has shown clinical benefit such as improved progression-free survival and reduced steroid needs, but has not demonstrated an overall survival benefit in major glioblastoma trials."
+    }
+  ],
+  "timestamp": "2026-12-19T18:41:30Z"
+}

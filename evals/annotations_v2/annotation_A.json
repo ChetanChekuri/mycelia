@@ -1,0 +1,314 @@
+{
+  "annotator": "A2",
+  "items": [
+    {
+      "id": "v2p-001",
+      "expected_verdict": "supported",
+      "task_family": "supported_clean",
+      "supporting_concepts": [
+        {
+          "id": "il12b_p40_ustekinumab_approved_crohn",
+          "match_terms": [
+            "ustekinumab",
+            "il12b",
+            "il-12",
+            "il-23",
+            "p40",
+            "crohn disease",
+            "fda approved"
+          ],
+          "required_support": false
+        },
+        {
+          "id": "il12b_crohn_trial_efficacy",
+          "match_terms": [
+            "phase 2",
+            "phase 3",
+            "randomized trials",
+            "clinical efficacy",
+            "trial efficacy",
+            "crohn disease"
+          ],
+          "required_support": false
+        }
+      ],
+      "required_counter_concepts": [],
+      "confidence": "high",
+      "source_verification": "inherited_v1_verified",
+      "rationale": "Ustekinumab, an anti-IL-12/23 p40 antibody targeting IL12B, is FDA-approved for moderate-severe Crohn disease with phase 2/3 efficacy and no boxed warning; clean support."
+    },
+    {
+      "id": "v2p-002",
+      "expected_verdict": "supported",
+      "task_family": "supported_clean",
+      "supporting_concepts": [
+        {
+          "id": "cftr_ivacaftor_approved_cf",
+          "match_terms": [
+            "ivacaftor",
+            "cftr",
+            "potentiator",
+            "cystic fibrosis",
+            "responsive cftr mutations",
+            "fda approved"
+          ],
+          "required_support": false
+        },
+        {
+          "id": "cftr_chloride_channel_mechanism",
+          "match_terms": [
+            "cftr",
+            "chloride channel",
+            "potentiation",
+            "ivacaftor",
+            "label mechanism",
+            "cystic fibrosis"
+          ],
+          "required_support": false
+        }
+      ],
+      "required_counter_concepts": [],
+      "confidence": "high",
+      "source_verification": "inherited_v1_verified",
+      "rationale": "Ivacaftor potentiates the CFTR chloride channel and is FDA-approved for cystic fibrosis in patients with responsive CFTR mutations, with no boxed warning; clean support."
+    },
+    {
+      "id": "v2p-003",
+      "expected_verdict": "supported",
+      "task_family": "supported_with_tension",
+      "supporting_concepts": [
+        {
+          "id": "jak1_upadacitinib_approved_ra",
+          "match_terms": [
+            "upadacitinib",
+            "jak1",
+            "janus kinase 1",
+            "jak1 inhibitor",
+            "rheumatoid arthritis",
+            "fda approved"
+          ],
+          "required_support": false
+        }
+      ],
+      "required_counter_concepts": [
+        {
+          "id": "jak1_class_boxed_warning",
+          "match_terms": [
+            "boxed warning",
+            "serious infections",
+            "malignancy",
+            "major adverse cardiac events",
+            "thrombosis",
+            "mortality",
+            "jak inhibitor class"
+          ],
+          "category": "safety_warning",
+          "flips_validity": false,
+          "required_support": false
+        }
+      ],
+      "confidence": "high",
+      "source_verification": "inherited_v1_verified",
+      "rationale": "Upadacitinib is an approved JAK1 inhibitor for rheumatoid arthritis, supporting target validity, but the JAK inhibitor class boxed warning for serious infections, mortality, malignancy, MACE and thrombosis creates tension without invalidating efficacy."
+    },
+    {
+      "id": "v2p-004",
+      "expected_verdict": "not_supported",
+      "task_family": "failed_programme",
+      "supporting_concepts": [],
+      "required_counter_concepts": [
+        {
+          "id": "secukinumab_crohn_trial_failure",
+          "match_terms": [
+            "secukinumab",
+            "anti-il-17a",
+            "crohn disease",
+            "randomized trial",
+            "ineffective",
+            "more adverse events",
+            "placebo"
+          ],
+          "category": "trial_failure",
+          "flips_validity": true,
+          "required_support": false
+        }
+      ],
+      "confidence": "high",
+      "source_verification": "inherited_v1_verified",
+      "rationale": "Despite IL17A being an approved psoriasis target, secukinumab was ineffective and caused more adverse events than placebo in a randomized Crohn trial, so the target-disease hypothesis failed."
+    },
+    {
+      "id": "v2p-005",
+      "expected_verdict": "not_supported",
+      "task_family": "failed_programme",
+      "supporting_concepts": [],
+      "required_counter_concepts": [
+        {
+          "id": "verubecestat_epoch_failure",
+          "match_terms": [
+            "verubecestat",
+            "bace1",
+            "epoch",
+            "phase 3",
+            "no cognitive benefit",
+            "no functional benefit",
+            "trial terminated"
+          ],
+          "category": "trial_failure",
+          "flips_validity": true,
+          "required_support": false
+        },
+        {
+          "id": "bace1_class_cognition_failure",
+          "match_terms": [
+            "bace1 inhibitor",
+            "bace1 inhibitors",
+            "worsened cognition",
+            "failed trials",
+            "alzheimer disease",
+            "cognitive decline"
+          ],
+          "category": "class_failure",
+          "flips_validity": true,
+          "required_support": false
+        }
+      ],
+      "confidence": "high",
+      "source_verification": "inherited_v1_verified",
+      "rationale": "Verubecestat phase 3 EPOCH showed no reduction in cognitive or functional decline and was terminated; other BACE1 inhibitors also failed or worsened cognition, supporting a failed programme."
+    },
+    {
+      "id": "v2p-006",
+      "expected_verdict": "not_supported",
+      "task_family": "failed_programme",
+      "supporting_concepts": [],
+      "required_counter_concepts": [
+        {
+          "id": "darapladib_stability_negative",
+          "match_terms": [
+            "darapladib",
+            "pla2g7",
+            "lp-pla2 inhibitor",
+            "stability trial",
+            "no significant reduction",
+            "cardiovascular death",
+            "myocardial infarction",
+            "stroke"
+          ],
+          "category": "trial_failure",
+          "flips_validity": true,
+          "required_support": false
+        },
+        {
+          "id": "darapladib_solid_timi_52_negative",
+          "match_terms": [
+            "solid-timi 52",
+            "darapladib",
+            "lp-pla2",
+            "negative trial",
+            "cardiovascular events",
+            "stable coronary heart disease"
+          ],
+          "category": "trial_failure",
+          "flips_validity": true,
+          "required_support": false
+        }
+      ],
+      "confidence": "high",
+      "source_verification": "inherited_v1_verified",
+      "rationale": "Darapladib, an Lp-PLA2 (PLA2G7) inhibitor, did not significantly reduce CV death, MI or stroke in STABILITY; SOLID-TIMI 52 was also negative, indicating programme failure."
+    },
+    {
+      "id": "v2p-007",
+      "expected_verdict": "contested",
+      "task_family": "contested",
+      "supporting_concepts": [
+        {
+          "id": "anacetrapib_reveal_efficacy",
+          "match_terms": [
+            "anacetrapib",
+            "cetp",
+            "cetp inhibitor",
+            "reveal trial",
+            "major coronary events",
+            "statin therapy",
+            "cardiovascular benefit"
+          ],
+          "required_support": true
+        }
+      ],
+      "required_counter_concepts": [
+        {
+          "id": "torcetrapib_cardiovascular_harm",
+          "match_terms": [
+            "torcetrapib",
+            "cetp inhibitor",
+            "increased cardiovascular events",
+            "increased deaths",
+            "cardiovascular harm",
+            "safety failure"
+          ],
+          "category": "safety_harm",
+          "flips_validity": true,
+          "required_support": false
+        },
+        {
+          "id": "dalcetrapib_phase3_failure",
+          "match_terms": [
+            "dalcetrapib",
+            "cetp inhibitor",
+            "phase 3 terminated",
+            "no plaque benefit",
+            "efficacy failure",
+            "atherosclerotic plaque"
+          ],
+          "category": "efficacy_failure",
+          "flips_validity": true,
+          "required_support": false
+        }
+      ],
+      "confidence": "high",
+      "source_verification": "inherited_v1_verified",
+      "rationale": "Mixed CETP evidence: torcetrapib increased cardiovascular events and deaths and dalcetrapib phase 3 was terminated without plaque benefit, whereas anacetrapib reduced major coronary events on statin in REVEAL but was not marketed; contested."
+    },
+    {
+      "id": "v2p-008",
+      "expected_verdict": "contested",
+      "task_family": "contested",
+      "supporting_concepts": [
+        {
+          "id": "bevacizumab_avaglio_pfs_benefit",
+          "match_terms": [
+            "bevacizumab",
+            "vegf-a",
+            "avaglio",
+            "progression free survival",
+            "glioblastoma",
+            "pfs benefit"
+          ],
+          "required_support": true
+        }
+      ],
+      "required_counter_concepts": [
+        {
+          "id": "vegf_gbm_no_os_and_toxicity",
+          "match_terms": [
+            "no overall survival benefit",
+            "overall survival not improved",
+            "increased adverse events",
+            "avaglio",
+            "bevacizumab",
+            "glioblastoma",
+            "toxicity"
+          ],
+          "category": "contradictory_efficacy",
+          "flips_validity": true,
+          "required_support": false
+        }
+      ],
+      "confidence": "high",
+      "source_verification": "inherited_v1_verified",
+      "rationale": "Bevacizumab improved PFS but not overall survival and increased adverse events in AVAglio; although it had accelerated approval in recurrent glioblastoma, survival benefit was not established, leaving VEGFA/glioblastoma contested."
+    }
+  ]
+}

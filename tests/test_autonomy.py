@@ -54,8 +54,11 @@ class AutonomousTests(unittest.TestCase):
             return ToolResult(ok=True, summary=self.summary, data={"revision": self.version},
                               source="catalog://books/1")
 
+        # These tests pin the deterministic cycle/stall bookkeeping with one
+        # scripted job shape; adversarial redteam scheduling is covered separately.
         cfg = Config(provider="openai", base_url="https://example.invalid", api_key="private",
-                     run_dir=Path(temp.name), max_cycles=12, stall_cycles=2, induce_every=50)
+                     run_dir=Path(temp.name), max_cycles=12, stall_cycles=2, induce_every=50,
+                     falsify=False)
         self.h = Harness("Check the catalog", cfg, registry=registry)
         self.jobs = [{"role": "literature", "objective": "Check the catalog"}]
         self.calls = []

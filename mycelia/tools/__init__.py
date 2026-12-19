@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from . import bio, chem, compute, http, stubs
+from . import bio, chem, compute, http, stubs, translational
 from .registry import (
     ROLES,
     Tool,
@@ -35,6 +35,7 @@ def build_registry(
     reg = ToolRegistry()
     bio.register(reg)
     chem.register(reg)
+    translational.register(reg)
     stubs.register(reg)
     compute.register(reg, enabled=allow_code_exec, workdir=workdir)
     return reg

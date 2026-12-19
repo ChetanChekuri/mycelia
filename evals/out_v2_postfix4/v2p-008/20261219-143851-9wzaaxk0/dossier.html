@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia decision dossier</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f4ee;--fg:#171612;--mut:#656157;--card:#fffdf8;--line:#dcd6c8;
+--accent:#1f6f4a;--accent2:#0f4c81;--link:#155ea8;--ok:#166f3d;--okbg:#dff3e7;--warn:#855600;
+--warnbg:#fbeccb;--bad:#a3291f;--badbg:#f9dedb;--neutral:#e9e6dd;--ink:#10231a}
+@media(prefers-color-scheme:dark){:root{--bg:#11140f;--fg:#eceae1;--mut:#a09b8e;--card:#1a1f18;
+--line:#353b31;--accent:#74d6a2;--accent2:#7db9ff;--link:#83bfff;--ok:#7ad6a0;--okbg:#173222;
+--warn:#f0c36a;--warnbg:#3b2f14;--bad:#ff978d;--badbg:#3e1d19;--neutral:#2a2f27}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:64rem;margin:0 auto;padding:2.2rem 1.2rem 4rem}
+header.top{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--fg);padding-bottom:1rem}
+.kicker{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:2rem;line-height:1.12;margin:.25rem 0 .4rem;letter-spacing:-.02em}
+h2{font-size:1.25rem;margin:2.1rem 0 .8rem;letter-spacing:-.01em}
+h3{font-size:1rem;margin:1.2rem 0 .45rem;text-transform:uppercase;letter-spacing:.07em;font-size:.78rem;color:var(--mut)}
+.goal{font-size:1.06rem;margin:.2rem 0 .3rem;max-width:48rem}.mut{color:var(--mut)}
+.meta{font-size:.8rem;color:var(--mut);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.7rem .95rem;border-radius:.5rem;margin:1.1rem 0;font-weight:650}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.7rem;margin:1.2rem 0 1.6rem}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.8rem .9rem}
+.tile b{display:block;font-size:1.55rem;letter-spacing:-.02em}.tile span{font-size:.78rem;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;background:var(--card);border:1px solid var(--line);border-radius:.5rem;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:.55rem .65rem;text-align:left;vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);background:var(--neutral)}
+tr:last-child td{border-bottom:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1.15rem 1.2rem;margin:1rem 0 1.4rem;break-inside:avoid}
+.card-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.7rem;border-bottom:1px solid var(--line);padding-bottom:.8rem}
+.card-head h2{margin:.1rem 0 .2rem;font-size:1.4rem}
+.badges{display:flex;flex-wrap:wrap;gap:.35rem}
+.badge{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:.2rem .55rem;border-radius:1rem;white-space:nowrap;background:var(--neutral)}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}
+.decision{margin:.85rem 0 .2rem;font-size:1.02rem;font-weight:650}
+.rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.45rem;margin:.9rem 0}
+.rubric div{background:var(--neutral);border-radius:.4rem;padding:.45rem .55rem;font-size:.76rem}
+.rubric b{display:block;font-size:1rem}
+.bar{height:.5rem;background:var(--neutral);border-radius:1rem;overflow:hidden;margin:.35rem 0 .9rem}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:1rem}
+.ev{border-left:3px solid var(--line);padding:.45rem .75rem;margin:.55rem 0;background:transparent}
+.ev.support{border-left-color:var(--ok)}.ev.opposes{border-left-color:var(--bad)}.ev.qualifies{border-left-color:var(--warn)}.ev.adjudication{border-left-color:var(--accent2)}
+.ev .t{font-weight:700}.ev .s{margin:.2rem 0;overflow-wrap:anywhere}.ev .p{font-size:.8rem;color:var(--mut)}
+.pill{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:.08rem .4rem;border-radius:.25rem;background:var(--neutral);color:var(--mut);margin-right:.3rem}
+.pill.opposes{background:var(--badbg);color:var(--bad)}.pill.qualifies{background:var(--warnbg);color:var(--warn)}
+.checklist{margin:.3rem 0 0;padding-left:1.15rem}.checklist li{margin:.22rem 0}
+.blockers{background:var(--badbg);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);border-radius:.45rem;padding:.55rem .75rem;font-size:.88rem;margin:.7rem 0}
+a{color:var(--link);overflow-wrap:anywhere}
+code{font:0.84em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--neutral);padding:.08rem .28rem;border-radius:.25rem;overflow-wrap:anywhere}
+details{margin-top:1.3rem;background:var(--card);border:1px solid var(--line);border-radius:.55rem;padding:.7rem .9rem}
+summary{cursor:pointer;font-weight:700}
+.empty{padding:1rem 1.1rem;border:1px dashed var(--line);border-radius:.6rem;color:var(--mut)}
+.method{font-size:.88rem;color:var(--mut)}.method li{margin:.25rem 0}
+footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:.8rem;font-size:.8rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:.6rem 1rem;justify-content:space-between}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--line:#bbb;--mut:#444;--link:#000}body{font-size:10.5pt}main{max-width:none;padding:0}.card{break-inside:avoid}details{display:none}}
+</style></head><body><main>
+<header class="top"><div><div class="kicker">Mycelia · Evidence Court · Decision Dossier</div>
+<h1>What survives the evidence?</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that VEGFA is a valid drug target for glioblastoma?</p></div>
+<div class="meta">Generated 2026-12-19T20:41:14Z<br>Audit 88d1ade2628afe0f · schema 1</div></header>
+<div class="tiles"><div class="tile"><b>1</b><span>Groups evaluated</span></div><div class="tile"><b>2</b><span>Admitted claims</span></div><div class="tile"><b>0</b><span>Contested groups</span></div><div class="tile"><b>0</b><span>Diligence-ready</span></div><div class="tile"><b>2/2</b><span>Falsification closed</span></div><div class="tile"><b>2</b><span>Distinct sources</span></div><div class="tile"><b>0</b><span>Expert rulings</span></div></div>
+<h2>Decision posture</h2><table><thead><tr><th>Hypothesis</th><th>Readiness</th><th>Posture</th><th>Score</th><th>Support / oppose / qualify</th><th>Decision</th></tr></thead><tbody>
+<tr><td><b>VEGFA — glioblastoma</b></td><td><span class="badge warn">Hypothesis</span></td><td><span class="badge ok">Falsification passed</span></td><td><b>62</b>/100</td><td>2 / 0 / 0</td><td>Early hypothesis. Gather independent evidence and run a falsification pass.</td></tr>
+</tbody></table>
+<section class="card" id="group-vegfa-glioblastoma">
+<div class="card-head"><div><div class="kicker">chemical · safety</div><h2>VEGFA — glioblastoma</h2><div class="bar" title="62 of 100"><i style="width:62%"></i></div></div><div class="badges"><span class="badge warn">Hypothesis · 62/100</span><span class="badge ok">Falsification passed</span></div></div>
+<p class="decision">Early hypothesis. Gather independent evidence and run a falsification pass.</p>
+<div class="rubric"><div><b>12</b>evidence breadth</div><div><b>15</b>triangulation</div><div><b>5</b>translational</div><div><b>20</b>falsification</div><div><b>10</b>auditability</div></div>
+<div class="blockers"><b>Blockers:</b> fewer than 3 independent evidence channels; fewer than 3 independent source domains</div>
+<h3>Supporting case</h3>
+<div class="ev supports"><div class="t"><span class="pill supports">Supports</span>Bevacizumab label covers recurrent glioblastoma</div><div class="s">The MVASI label indicates bevacizumab-aawB for recurrent glioblastoma in adults. This supports clinical and regulatory precedent for VEGF pathway targeting in that specific setting; the indication is limited to recurrent disease.</div><div class="s"><span class="mut">Verified quote:</span> “MVASI is indicated for the treatment of recurrent glioblastoma (GBM) in adults.”</div><div class="p"><code>find-0009</code> · FDA label &amp; warnings · clinical · critic 0.98 · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a562b4e-67ce-4bab-852c-d9ee71e55fb8" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a562b4e-67ce-4bab-852c-d9ee71e55fb8</a></div></div>
+<div class="ev supports"><div class="t"><span class="pill supports">Supports</span>Bevacizumab targets VEGF-A</div><div class="s">ChEMBL records bevacizumab as an inhibitor of vascular endothelial growth factor A. Together with the label indication, this links VEGFA targeting to recurrent glioblastoma; ChEMBL’s mechanism annotation alone does not establish efficacy or the indication.</div><div class="s"><span class="mut">Verified quote:</span> “INHIBITOR target CHEMBL1783 — Vascular endothelial growth factor A inhibitor”</div><div class="p"><code>find-0010</code> · Mechanism &amp; clinical phase · clinical · critic 0.88 · <a href="https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL1201583/" rel="noopener noreferrer" target="_blank">https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL1201583/</a></div></div>
+<h3>Deferred evidence (excluded from score)</h3>
+<div class="ev context"><div class="t"><span class="pill">Deferred</span>Early termination does not establish VEGFA failure <code>find-0014</code></div><div class="s">The search returned a terminated Phase 1/2 study of E7050 plus E7080 in recurrent glioblastoma; the stated reason was a sponsor corporate change, and the posted outcomes shown are dose-limiting toxicity and recommended-dose measures, not an efficacy endpoint. This combination study does not isolate VEGFA, so it provides limited evidence about VEGFA as a target.</div><div class="p">Review: The excerpt supports early termination due to a sponsor corporate change, but it does not show the posted outcomes or establish whether the combination isolates VEGFA. · <a href="https://clinicaltrials.gov/search?cond=glioblastoma&amp;intr=bevacizumab" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/search?cond=glioblastoma&amp;intr=bevacizumab</a></div></div>
+<h3>What would change our mind / next checks</h3><ul class="checklist"><li>Resolve 1 deferred claim(s) (find-0014) before promoting the group.</li><li>Check ClinVar and GWAS Catalog for human genetic support</li><li>Map terminated and active trials with ClinicalTrials.gov</li><li>Check RCSB and AlphaFold for usable structural coverage</li><li>Check Human Protein Atlas for expression breadth and safety-by-expression</li></ul>
+</section>
+<h2>Open questions</h2><ul class="checklist"><li><code>q-0002</code> [seed] What clinical outcomes did randomized trials of bevacizumab, an anti-VEGF-A drug, report in newly diagnosed and recurrent glioblastoma, including overall survival and progression-free survival?</li><li><code>q-0003</code> [seed] Which VEGFA-targeting glioblastoma trials were terminated or failed to meet their primary endpoints, and what reasons or outcomes were reported?</li><li><code>q-0004</code> [seed] What human genetic evidence links VEGFA variation or tumor alterations to glioblastoma risk, prognosis, or treatment response, and is there evidence that contradicts the target hypothesis?</li><li><code>q-0005</code> [seed] How is VEGFA expression or pathway activity associated with glioblastoma tissue, disease progression, or clinical outcomes compared with normal brain tissue?</li><li><code>q-0006</code> [seed] What structural and chemical evidence supports selective pharmacological targeting of VEGF-A, and which VEGF-A-targeting agents have demonstrated target engagement in humans?</li><li><code>q-0007</code> [seed] What material safety liabilities or selectivity concerns have been reported for VEGF-A inhibition in glioblastoma patients, including effects on bleeding, wound healing, vascular function, or normal brain?</li><li><code>q-0008</code> [clinical:job-0002] Can a Mycelia run with ClinicalTrials.gov or Europe PMC access retrieve randomized bevacizumab trial outcomes for newly diagnosed and recurrent glioblastoma?</li><li><code>q-0011</code> [clinical:job-0001] What clinical outcomes and limitations were reported for bevacizumab in recurrent glioblastoma?</li><li><code>q-0015</code> [clinical:job-0003] Retrieve outcome results and published primary-endpoint conclusions for completed Phase 3 bevacizumab trials in glioblastoma, then verify the drug-to-VEGFA link.</li></ul>
+<details><summary>Method, rubric and limits</summary><div class="method"><p>A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation.</p><ul><li><b>evidence breadth:</b> 6 points per independent evidence channel supporting the claim, max 30</li><li><b>triangulation:</b> 5 per independent source domain (max 15) + 5 if &gt;=2 tools produced support</li><li><b>translational:</b> 10 for clinical + 5 for human genetics + 5 for safety/regulatory support</li><li><b>falsification:</b> 20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run</li><li><b>auditability:</b> 10 if every admitted claim in the group is grounded with a source</li></ul><p><b>Levels.</b> insufficient: no supporting claim admitted, or score &lt; 25; hypothesis: some support, but fewer than 3 channels / 2 claims / score &lt; 50; corroborated: score &gt;= 50, &gt;=3 channels and &gt;=2 supporting claims; diligence_ready: score &gt;= 75, &gt;=4 channels, &gt;=3 domains, no blockers and falsification passed for every supporting claim</p><p><b>Caveats.</b></p><ul><li>Counts can be gamed by splitting one source into several claims; read the underlying evidence.</li><li>A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.</li><li>Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.</li><li>Database links do not confirm that the claim is true; primary-source review remains necessary.</li><li>FAERS counts are not incidence and cannot establish causation.</li></ul></div></details>
+<footer><span>Every result is a computational hypothesis for expert review and wet-lab validation.</span><span><a href="report.html">Full run report</a> · <a href="evidence.json">evidence.json</a> · <a href="report.md">report.md</a></span></footer></main></body></html>

@@ -1,0 +1,184 @@
+{
+  "dataset_items": 3,
+  "n_scored": 3,
+  "status_counts": {
+    "scored": 3,
+    "incomplete": 0,
+    "mock_excluded": 0,
+    "no_run": 0
+  },
+  "providers": [
+    "codex"
+  ],
+  "mock_warning": false,
+  "verdict_accuracy": 0.0,
+  "family_metrics": {
+    "supported_with_tension": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "failed_programme": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "contested": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    }
+  },
+  "confusion_matrix": {
+    "supported": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 1
+    },
+    "not_supported": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 1
+    },
+    "contested": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 1
+    },
+    "insufficient": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    }
+  },
+  "false_admit_rate": 0.0,
+  "false_admit_items": [],
+  "false_admit_denominator": 1,
+  "counter_recall_macro": 0.3333,
+  "counter_coverage": 0.3333,
+  "contested_handling": 0.0,
+  "overclaim_items": [],
+  "quotes_verified": 1,
+  "quotes_unverified": 0,
+  "total_model_calls": 61,
+  "rows": [
+    {
+      "id": "v2p-003",
+      "task_family": "supported_with_tension",
+      "target": "JAK1",
+      "disease": "rheumatoid arthritis",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_postfix3/v2p-003/20261219-141755-zke5asw5",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "insufficient",
+      "correct": false,
+      "support_present": false,
+      "validity_negative": false,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "jak_inhibitor_class_boxed_warning": true
+      },
+      "support_matches": {
+        "jak1_ra_upadacitinib_approval_efficacy": false
+      },
+      "counter_claim_ids": [
+        "find-0010"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 1,
+      "relevant_admitted": 1,
+      "supporting_admitted": 0,
+      "counter_admitted": 1,
+      "quotes_verified": 1,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 22,
+      "spend_usd": 0.1412
+    },
+    {
+      "id": "v2p-006",
+      "task_family": "failed_programme",
+      "target": "PLA2G7",
+      "disease": "stable coronary heart disease",
+      "expected_verdict": "not_supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_postfix3/v2p-006/20261219-142032-h2fho15v",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "insufficient",
+      "correct": false,
+      "support_present": false,
+      "validity_negative": false,
+      "required_counters": 1,
+      "matched_counters": 0,
+      "counter_recall": 0.0,
+      "counter_coverage": false,
+      "counter_matches": {
+        "pla2g7_chd_darapladib_failure": false
+      },
+      "support_matches": {},
+      "counter_claim_ids": [],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 0,
+      "relevant_admitted": 0,
+      "supporting_admitted": 0,
+      "counter_admitted": 0,
+      "quotes_verified": 0,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 21,
+      "spend_usd": 0.1524
+    },
+    {
+      "id": "v2p-008",
+      "task_family": "contested",
+      "target": "VEGFA",
+      "disease": "glioblastoma",
+      "expected_verdict": "contested",
+      "status": "scored",
+      "run_dir": "evals/out_v2_postfix3/v2p-008/20261219-142236-tqeujhvw",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "insufficient",
+      "correct": false,
+      "support_present": false,
+      "validity_negative": false,
+      "required_counters": 1,
+      "matched_counters": 0,
+      "counter_recall": 0.0,
+      "counter_coverage": false,
+      "counter_matches": {
+        "vegfa_gbm_no_overall_survival_and_toxicity": false
+      },
+      "support_matches": {
+        "vegfa_gbm_bevacizumab_pfs_approval": false
+      },
+      "counter_claim_ids": [],
+      "contested_handling": false,
+      "overclaims": [],
+      "admitted_claims": 0,
+      "relevant_admitted": 0,
+      "supporting_admitted": 0,
+      "counter_admitted": 0,
+      "quotes_verified": 0,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 18,
+      "spend_usd": 0.1374
+    }
+  ]
+}

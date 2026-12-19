@@ -85,7 +85,8 @@ class Dashboard(Console):
         if not cmd.startswith("/"):
             self.append(self.t.echo(" ❯ " + clean(line) + " "))
         if cmd in ("/help", "/h", "/?", "/review", "/inspect", "/status", "/board",
-                   "/tools", "/rules", "/skills", "/cands", "/candidates"):
+                   "/tools", "/rules", "/skills", "/cands", "/candidates", "/dossier",
+                   "/adjudicate"):
             self.panel.append(self.t.gold(line) + self.t.dim("    Esc to return"))
 
     def alert(self, text):

@@ -1,0 +1,5 @@
+run  v2p-006: Is there clinical evidence that PLA2G7 is a valid drug target for stable coronary heart disease?
+     rc=0 144s
+run  v2p-008: Is there clinical evidence that VEGFA is a valid drug target for glioblastoma?
+     rc=0 146s
+RUNNER_RC=0

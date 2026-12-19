@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that IL17A is a valid drug target for Crohn disease?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 1 · artifacts 2 · skills induced 0 · elapsed 71.7s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>12</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>2</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>7</b>open questions</div><div><b>2</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>0</b>cycles since new data</div></div>
+<h2>Admitted findings (2)</h2>
+<article class="finding admit" id="find-0008"><div class="head"><h3>Secukinumab trial stopped early for futility <span class="id">find-0008</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The phase II secukinumab study NCT00584740 was terminated prematurely after meeting a planned interim futility criterion, which further weighs against IL17A as a Crohn disease target in this trial context.</div><dl><dt>Stance</dt><dd>opposes</dd><dt>Review</dt><dd>admit: The cited trial excerpt directly states that NCT00584740 was terminated prematurely after meeting a planned interim futility criterion, which is relevant negative clinical evidence for IL17A in Crohn disease.</dd><dt>Confidence</dt><dd>0.98 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_search</code></dd><dt>Parameters</dt><dd><code>{&quot;condition&quot;: &quot;Crohn disease&quot;, &quot;intervention&quot;: &quot;secukinumab&quot;, &quot;limit&quot;: 25, &quot;phase&quot;: &quot;ANY&quot;}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT00584740" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT00584740</a></dd><dt>Verified quote</dt><dd><span class="quote">“The study was terminated prematurely after futility criterion was met at planned interim”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 19:34:02 UTC</dd><dt>Result hash</dt><dd><code>e245db389de8e19f29af156bb1d4d41d123e9abebbcde433238209e29ca15b0a</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;IL17A&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;2 matching trials (cond=Crohn disease, intr=secukinumab, phase=ANY); showing 2:\n  NCT01009281 [PHASE2] TERMINATED\n      An Open Label Safety and Tolerability Study of AIN457 in Patients With Moderate to Severe Crohn&#x27;s Disease\n      sponsor: Novartis Pharmaceuticals  n=7  start: 2009-10\n  NCT00584740 [PHASE2] TERMINATED \u2014 STOPPED: The study was terminated prematurely after futility criterion was met at planned interim \u2026\n      Efficacy, Safety and Tolerability of AIN457 in Moderate to Severe Active Crohn&#x27;s Disease\n      sponsor: Novartis Pharmaceuticals  n=59  start: 2008-08&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;The study was terminated prematurely after futility criterion was met at planned interim&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;opposes&quot;,
+  &quot;summary&quot;: &quot;The phase II secukinumab study NCT00584740 was terminated prematurely after meeting a planned interim futility criterion, which further weighs against IL17A as a Crohn disease target in this trial context.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0007"><div class="head"><h3>Secukinumab showed worse secondary outcomes than placebo <span class="id">find-0007</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In a terminated phase II Crohn disease trial, secukinumab (AIN457) had lower reported response and remission/response percentages than placebo (26% vs 65%) and a smaller mean CDAI score reduction (-15.28 vs -52.85). These are posted secondary outcome values; the result does not provide confidence intervals or establish statistical significance. The record lists 6 serious and 36 other adverse-event terms, which are counts, not incidence, and do not establish a safety conclusion.</div><dl><dt>Stance</dt><dd>opposes</dd><dt>Review</dt><dd>admit: The posted trial results directly show lower AIN457 response/remission percentages and a smaller mean CDAI reduction than placebo, providing relevant counter-evidence while appropriately avoiding a claim of statistical significance or safety conclusions.</dd><dt>Confidence</dt><dd>0.91 (critic score) · model-claimed 0.82</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT00584740&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT00584740" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT00584740</a></dd><dt>Verified quote</dt><dd><span class="quote">“AIN457 n=39: 26 vs Placebo n=20: 65”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 19:34:02 UTC</dd><dt>Result hash</dt><dd><code>bab6326a27cae9ecf44166c8bff9a62d4b6214781918f326863f89b7c93d3679</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;IL17A&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.82,
+  &quot;evidence&quot;: &quot;NCT00584740 \u2014 Efficacy, Safety and Tolerability of AIN457 in Moderate to Severe Active Crohn&#x27;s Disease\n  status: TERMINATED  phase: PHASE2  enrollment: 59  has posted results: YES\n  interventions: AIN457, Placebo\n  posted outcome results:\n  [SECONDARY] Percentage of Participants Achieving Remission and/or Response \u00b7 unit: Percentage of participants\n      AIN457 n=39: 26 vs Placebo n=20: 65\n  [SECONDARY] Percentage of Participants Achieving Remission \u00b7 unit: Percentage of participants\n      AIN457 n=39: 10 vs Placebo n=20: 15\n  [SECONDARY] Percentage of Participants Achieving Response \u00b7 unit: Percentage of participants\n      AIN457 n=39: 26 vs Placebo n=10: 65\n  [SECONDARY] Mean Change From Baseline in CDAI Score \u00b7 unit: score on a scale\n      AIN457 n=39: -15.28 vs Placebo n=20: -52.85\n  adverse events: 6 serious event term(s), 36 other event term(s) (event-term counts, not incidence; see record for definitions)\n  7 outcome measures posted; showing first 4\n  (Values copied from ClinicalTrials.gov v2; check the record for estimands, missing data and multiplicity.)&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;AIN457 n=39: 26 vs Placebo n=20: 65&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;opposes&quot;,
+  &quot;summary&quot;: &quot;In a terminated phase II Crohn disease trial, secukinumab (AIN457) had lower reported response and remission/response percentages than placebo (26% vs 65%) and a smaller mean CDAI score reduction (-15.28 vs -52.85). These are posted secondary outcome values; the result does not provide confidence intervals or establish statistical significance. The record lists 6 serious and 36 other adverse-event terms, which are counts, not incidence, and do not establish a safety conclusion.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

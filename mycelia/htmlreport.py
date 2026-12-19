@@ -211,7 +211,10 @@ def _finding(a) -> str:
     body = a.data.get("summary") or a.data.get("text") or json.dumps(a.data, default=str)
     claimed = a.data.get("claimed_confidence")
     conf = f"{a.score:.2f}" if a.verdict != "pending" else "not reviewed"
-    rows = [("Review", f"{_e(a.verdict)}: {_e(a.verdict_reason) or 'no reason recorded'}"),
+    stance = str(a.data.get("stance") or (
+        "opposes" if str(p.agent or "").lower() == "redteam" else "supports"))
+    rows = [("Stance", _e(stance)),
+            ("Review", f"{_e(a.verdict)}: {_e(a.verdict_reason) or 'no reason recorded'}"),
             ("Confidence", f"{_e(conf)} (critic score)"
              + (f" · model-claimed {_e(claimed)}" if claimed not in (None, "") else "")),
             ("Agent", _e(p.agent or "—")),
@@ -220,6 +223,12 @@ def _finding(a) -> str:
             ("Source", _links(p.source, p.tool)),
             *([("Records", " · ".join(_links(str(u), p.tool) for u in a.data["records"][:5]))]
               if isinstance(a.data.get("records"), list) and a.data["records"] else []),
+            *([("Verified quote", f'<span class="quote">“{_e(a.data["quote"])}”</span> '
+                                  '<span class="mut">found in cited tool result</span>')]
+              if a.data.get("quote_verified") and a.data.get("quote") else []),
+            *([("Unverified quote", f'<span class="quote">“{_e(a.data["quote"])}”</span> '
+                                    '<span class="mut">NOT found in cited tool result</span>')]
+              if a.data.get("quote") and a.data.get("quote_verified") is False else []),
             ("Recorded", _e(_when(p.at)))]
     # Workers set note to "job <id>", which the Job row already shows.
     if p.note and p.note != f"job {a.job_id}":
@@ -258,6 +267,12 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
     if provider == "mock":
         parts.append('<div class="banner" role="note">Simulation. Mock reasoning and verdicts. '
                      "Do not use as evidence.</div>")
+    elif provider == "public-snapshot":
+        parts.append('<div class="banner" role="note">Curated public-record snapshot. Deterministic '
+                     "extraction from bundled public records; no model reasoning. Re-query live "
+                     "sources before acting.</div>")
+    parts.append('<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, '
+                 'readiness rubric, counter-evidence and next checks.</p>')
     meta = [f"Cycles {st['cycle']}", f"artifacts {st['artifacts']}", f"skills induced {st['skills']}",
             f"elapsed {st['elapsed_s']}s"]
     if bb.resumes:
@@ -266,7 +281,8 @@ def render_html(bb, provider: str = "", budget: dict | None = None, reason: str 
     if budget:
         if budget.get("sample"):
             parts.append('<div class="banner" role="note">Synthetic records for demonstration only.</div>')
-        usage = ("ChatGPT plan" if provider == "codex" else
+        usage = ("Curated public-record snapshot" if provider == "public-snapshot" else
+                 "ChatGPT plan" if provider == "codex" else
                  f'estimated spend <b>${budget["spent_usd"]:.4f}</b>')
         parts.append(f'<p>Provider <b>{_e(provider)}</b> · {usage} · '
                      f'model calls <b>{_e(budget["calls"])}</b> · {_e(state_label)}: <b>{_e(reason)}</b></p>')

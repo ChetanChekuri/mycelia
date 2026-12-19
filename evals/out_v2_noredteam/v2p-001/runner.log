@@ -1,0 +1,48 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is there clinical evidence that IL12B is a valid drug target for Crohn disease?
+    25/33 tools available · ChatGPT plan · up to 1 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_noredteam/v2p-001/20261219-133014-qdos9c49
+
+  seeding frontier from goal
+  ● 6 opening questions
+      - Has ustekinumab, which binds the IL12B-encoded p40 subunit shared by I
+      - What were the efficacy and safety outcomes of clinical trials of briak
+      - Do human genetic studies associate IL12B variants with Crohn disease r
+      - What evidence links IL12B and IL-12/IL-23 signaling to Crohn disease t
+      - What structural or biochemical evidence supports selective binding of 
+      - What material safety or selectivity liabilities have been reported for
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Clinical efficacy and human genetics provide independent evidence fo
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Determine whether ustekinumab, which targets IL12B-encoded p40, 
+  ◇ [literature] Assess whether human genetic studies associate IL12B variants wi
+    ↳ literature  gwas_catalog_associations({"gene": "IL12B", "trait": "Crohn 
+    ↳ clinical    openfda_label({"drug": "ustekinumab", "indication": "Crohn d
+    ↳ literature  europepmc_abstracts({"query": "(IL12B OR IL-12B) AND (Crohn 
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT01369342", "outcome_li
+    ↳ literature  europepmc_abstracts({"query": "TITLE:\"Genetic Evaluation of
+    ✓ job-0001 2 artifacts  ·  3 tool calls  ·  41.3s
+    ✓ job-0002 The GWAS search returned no curated IL12B–Crohn disease association, and the Europe PMC result was truncated before the Crohn-specific estimate; the available evidence is insufficient to assess that claim.  ·  3 tool calls  ·  43.6s
+    ● admit  Ustekinumab is approved for Crohn disease and targets p40  find-0007  0.90
+      The cited label supports that ustekinumab is indicated for Crohn disease and binds p40, the shared IL-12/IL-23 subunit, providing relevant clinical evidence for IL12B.
+    ● defer  Phase 3 posted outcomes show higher response and remission counts  find-0008  0.98
+      The excerpt shows higher response and remission counts with ustekinumab, but provides only raw counts and no effect estimate or statistical test, so it does not establish clinical benefit.
+  ⎿ Cycle 1  ·  2 artifacts  ·  1 admitted  ·  6 open  ·  12 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_noredteam/v2p-001/20261219-133014-qdos9c49/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   76.4s
+    cycles 1  jobs 2 ok / 0 failed / 0 cancelled  artifacts 2  admitted 1
+    usage  ChatGPT plan  over 12 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_noredteam/v2p-001/20261219-133014-qdos9c49/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_noredteam/v2p-001/20261219-133014-qdos9c49/events.jsonl
+

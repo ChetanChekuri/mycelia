@@ -1,0 +1,272 @@
+{
+  "adjudications": [],
+  "audit_id": "11ba97864539d675",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il12b|crohn disease",
+      "id": "find-0007",
+      "job_id": "job-0001",
+      "object": "Crohn disease",
+      "params": {
+        "drug": "ustekinumab",
+        "indication": "Crohn disease",
+        "limit": 1
+      },
+      "predicate": "valid_target",
+      "quote": "Ustekinumab-aekn is indicated for the treatment of adult patients with moderately to severely active Crohn\u2019s disease.",
+      "quote_verified": true,
+      "review_reason": "The cited label supports that ustekinumab is indicated for Crohn disease and binds p40, the shared IL-12/IL-23 subunit, providing relevant clinical evidence for IL12B.",
+      "score": 0.9,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=052a3fb2-21c3-4c4e-a01e-afdd1accd1cd",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=052a3fb2-21c3-4c4e-a01e-afdd1accd1cd"
+      ],
+      "stance": "supports",
+      "subject": "IL12B",
+      "summary": "The FDA label lists ustekinumab-aekn for adults with moderately to severely active Crohn disease and says it binds the p40 subunit shared by IL-12 and IL-23. This supports IL12B as a drug target in Crohn disease. In the phase 3 UNITI-2 results, week 6 clinical response counts were 60/209 for placebo, 108/209 for 130 mg ustekinumab, and 116/209 for approximately 6 mg/kg; week 8 remission counts were 41/209, 64/209, and 84/209, respectively. These are descriptive counts; the result excerpt provid\u2026",
+      "title": "Ustekinumab is approved for Crohn disease and targets p40",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.75,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il12b|crohn disease",
+      "id": "find-0008",
+      "job_id": "job-0001",
+      "object": "Crohn disease",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT01369342",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Placebo n=209: 60 vs Ustekinumab 130 mg n=209: 108",
+      "quote_verified": true,
+      "review_reason": "The excerpt shows higher response and remission counts with ustekinumab, but provides only raw counts and no effect estimate or statistical test, so it does not establish clinical benefit.",
+      "score": 0.98,
+      "source": "https://clinicaltrials.gov/study/NCT01369342",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01369342"
+      ],
+      "stance": "context",
+      "subject": "IL12B",
+      "summary": "In the completed phase 3 UNITI-2 study, posted results show more participants with clinical response at week 6 and clinical remission at week 8 in both ustekinumab groups than in the placebo group. The excerpt reports participant counts but no effect estimate or statistical test, so these numbers alone do not establish statistical significance.",
+      "title": "Phase 3 posted outcomes show higher response and remission counts",
+      "tool": "clinicaltrials_results",
+      "verdict": "defer"
+    }
+  ],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "0f0f72efb226d2745980b6c9ebe270361cded2d35a6ea70209c7799da0d88ae1",
+    "dossier.md": "a7eab3bcf6275d79400320eeb2f590030fe934271bdcece377f64ca4b6d0fd99",
+    "report.html": "ad1c92de6a164a815b6dc3aba1742708b1970fff255536db5abfdb45299ce659",
+    "report.md": "f47f1374e75c26daf6520fb005d0ed16f0ff8eb4561a6e0557d74fb0dd11fb67"
+  },
+  "generated_at": "2026-12-19T19:31:31Z",
+  "goal": "Is there clinical evidence that IL12B is a valid drug target for Crohn disease?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0007"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Early hypothesis. Gather independent evidence and run a falsification pass.",
+      "deferred": [
+        {
+          "id": "find-0008",
+          "review_reason": "The excerpt shows higher response and remission counts with ustekinumab, but provides only raw counts and no effect estimate or statistical test, so it does not establish clinical benefit.",
+          "source": "https://clinicaltrials.gov/study/NCT01369342",
+          "summary": "In the completed phase 3 UNITI-2 study, posted results show more participants with clinical response at week 6 and clinical remission at week 8 in both ustekinumab groups than in the placebo group. The excerpt reports participant counts but no effect estimate or statistical test, so these numbers alone do not establish statistical significance.",
+          "title": "Phase 3 posted outcomes show higher response and remission counts",
+          "tool": "clinicaltrials_results"
+        }
+      ],
+      "deferred_ids": [
+        "find-0008"
+      ],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "il12b|crohn disease",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Resolve 1 deferred claim(s) (find-0008) before promoting the group.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "Crohn disease",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "hypothesis",
+      "score": 26,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 5,
+        "triangulation": 5
+      },
+      "subject": "IL12B",
+      "support_channels": [
+        "safety"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0007"
+      ],
+      "title": "IL12B \u2014 Crohn disease"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "What were the efficacy and safety outcomes of clinical trials of briakinumab or other IL12B/p40-targeting drugs in Crohn disease, including any trials that failed or were terminated?"
+    },
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "Do human genetic studies associate IL12B variants with Crohn disease risk or severity, and what do the direction and strength of those associations imply about inhibiting IL12B?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What evidence links IL12B and IL-12/IL-23 signaling to Crohn disease tissue biology, including IL12B expression in affected intestinal tissue compared with controls?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What structural or biochemical evidence supports selective binding of IL12B/p40 by drugs such as ustekinumab, and what other IL12B-targeting chemical or biologic matter has demonstrated activity?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "What material safety or selectivity liabilities have been reported for IL12B/p40 inhibition, including risks from blocking both IL-12 and IL-23 signaling or from effects on host defense?"
+    },
+    {
+      "id": "q-0009",
+      "origin": "literature:job-0002",
+      "text": "Retrieve the complete 2026 Mendelian randomization abstract or paper to check the Crohn-specific IL12B effect estimate, direction, and strength."
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "safety",
+      "claim_ids": [
+        "find-0007"
+      ],
+      "domain": "DailyMed",
+      "tool": "openfda_label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=052a3fb2-21c3-4c4e-a01e-afdd1accd1cd"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 1,
+    "conflicts": 0,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 0,
+      "supports": 1
+    },
+    "falsification_closed": 0,
+    "falsification_questions": 0,
+    "groups": 1,
+    "open_questions": 6,
+    "quotes_unverified": 0,
+    "quotes_verified": 1,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 1,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 0,
+      "supports": 1
+    },
+    "unadjudicated_challenges": 0,
+    "verdicts": {
+      "admit": 1,
+      "defer": 1
+    }
+  }
+}

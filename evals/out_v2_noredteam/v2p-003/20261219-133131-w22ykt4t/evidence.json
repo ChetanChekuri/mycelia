@@ -1,0 +1,365 @@
+{
+  "adjudications": [],
+  "audit_id": "e7a9ef1837cea8e6",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "jak1|rheumatoid arthritis",
+      "id": "find-0008",
+      "job_id": "job-0002",
+      "object": "rheumatoid arthritis",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT02629159",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Placebo n=651: 36.4 (95% CI 32.7\u201340.1) vs Adalimumab n=327: 63.0 (95% CI 57.8\u201368.2) vs Upadacitinib n=651: 70.5 (95% CI 67.0\u201374.0)",
+      "quote_verified": true,
+      "review_reason": "The cited results support upadacitinib\u2019s rheumatoid arthritis efficacy, while the excerpt does not identify JAK1 specifically, making the qualification relevant to target attribution.",
+      "score": 0.9,
+      "source": "https://clinicaltrials.gov/study/NCT02629159",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT02629159"
+      ],
+      "stance": "qualifies",
+      "subject": "JAK1",
+      "summary": "In the phase 3 trial NCT02629159, week 12 ACR20 response was 70.5% with upadacitinib, versus 36.4% with placebo and 63.0% with adalimumab. DAS28(CRP) remission was 28.7%, versus 6.1% and 18.0%, respectively. This supports clinical efficacy of upadacitinib, but the supplied label excerpt identifies it as a JAK inhibitor without specifying JAK1, so the result does not establish JAK1-specific validity.",
+      "title": "Upadacitinib improved rheumatoid arthritis outcomes",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.8,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "jak1|rheumatoid arthritis",
+      "id": "find-0009",
+      "job_id": "job-0002",
+      "object": "rheumatoid arthritis",
+      "params": {
+        "drug": "upadacitinib",
+        "indication": "rheumatoid arthritis",
+        "limit": 1
+      },
+      "predicate": "safety_margin",
+      "quote": "WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS",
+      "quote_verified": true,
+      "review_reason": "The cited label confirms a boxed warning for upadacitinib used in rheumatoid arthritis, establishing a material treatment safety limitation while appropriately noting that the excerpt does not attribute it specifically to JAK1.",
+      "score": 0.96,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095"
+      ],
+      "stance": "qualifies",
+      "subject": "JAK1",
+      "summary": "The label excerpt lists a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This is a material safety limitation for treatment with upadacitinib; the supplied excerpt does not establish that these risks are specific to JAK1.",
+      "title": "Rheumatoid arthritis indication carries a boxed safety warning",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.82,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "jak1|rheumatoid arthritis",
+      "id": "find-0011",
+      "job_id": "job-0001",
+      "object": "rheumatoid arthritis",
+      "params": {
+        "drug": "upadacitinib",
+        "indication": "rheumatoid arthritis",
+        "limit": 1
+      },
+      "predicate": "regulatory_evidence",
+      "quote": "RINVOQ \u00ae is indicated for the treatment of adults with moderately to severely active rheumatoid arthritis who have had an inadequate response or intolerance to one or more TNF blockers.",
+      "quote_verified": true,
+      "review_reason": "The label supports approval of upadacitinib for a defined RA population as a JAK inhibitor, while the claim accurately limits that evidence because the excerpt does not establish JAK1-specific action.",
+      "score": 0.84,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095"
+      ],
+      "stance": "qualifies",
+      "subject": "JAK1",
+      "summary": "The FDA label indicates upadacitinib for adults with moderately to severely active rheumatoid arthritis after inadequate response or intolerance to one or more TNF blockers, and describes it as a JAK inhibitor. This supports regulatory approval of a JAK inhibitor for RA, but the excerpt does not specify JAK1 selectivity or describe the clinical evidence underlying approval, so it does not establish JAK1-specific validity.",
+      "title": "Upadacitinib is approved for a defined rheumatoid arthritis population",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.82,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "jak1|rheumatoid arthritis",
+      "id": "find-0012",
+      "job_id": "job-0001",
+      "object": "rheumatoid arthritis",
+      "params": {
+        "drug": "baricitinib",
+        "indication": "rheumatoid arthritis",
+        "limit": 3
+      },
+      "predicate": "regulatory_evidence",
+      "quote": "OLUMIANT \u00ae is indicated for the treatment of moderately to severely active rheumatoid arthritis in adults who have had an inadequate response to one or more tumor necrosis factor (TNF) blockers.",
+      "quote_verified": true,
+      "review_reason": "The label excerpt supports baricitinib as a JAK inhibitor indicated for moderately to severely active rheumatoid arthritis in adults, while the excerpt does not establish JAK1 selectivity.",
+      "score": 0.88,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7052c055-fedf-453b-86bc-01f5465eb157",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7052c055-fedf-453b-86bc-01f5465eb157"
+      ],
+      "stance": "qualifies",
+      "subject": "JAK1",
+      "summary": "The Olumiant label indicates baricitinib for adults with moderately to severely active rheumatoid arthritis after inadequate response to one or more TNF blockers, and describes it as a JAK inhibitor. This supports regulatory approval of a JAK inhibitor for RA, but the excerpt does not specify JAK1 selectivity or describe the clinical evidence underlying approval, so it does not establish JAK1-specific validity.",
+      "title": "Baricitinib is approved for a defined rheumatoid arthritis population",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "a9fd7d66cca08aac621644be982fd60e48c665169ed8622278aad996ec22098c",
+    "dossier.md": "ef4c919c1e8b79b9a786acd9d4d92642fcbd4099287365b2024f60c1368d6545",
+    "report.html": "53b76c98c67cd9dd4710a14604d24a2cf63d10cbc001a8ec98d07cc9652c2c5f",
+    "report.md": "6c9aaaaedd44f85b173dea384dead61c40f8116724b68e5d63ca991a5e2be0be"
+  },
+  "generated_at": "2026-12-19T19:33:05Z",
+  "goal": "Is there clinical evidence that JAK1 is a valid drug target for rheumatoid arthritis?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0008",
+        "find-0009",
+        "find-0011",
+        "find-0012"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "qualified",
+      "key": "jak1|rheumatoid arthritis",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage",
+        "Check Human Protein Atlas for expression breadth and safety-by-expression"
+      ],
+      "object": "rheumatoid arthritis",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "qualified",
+      "qualify_count": 4,
+      "qualify_ids": [
+        "find-0008",
+        "find-0009",
+        "find-0011",
+        "find-0012"
+      ],
+      "readiness": "insufficient",
+      "score": 5,
+      "score_breakdown": {
+        "auditability": 0,
+        "evidence_breadth": 0,
+        "falsification": 5,
+        "translational": 0,
+        "triangulation": 0
+      },
+      "subject": "JAK1",
+      "support_channels": [],
+      "support_count": 0,
+      "support_ids": [],
+      "title": "JAK1 \u2014 rheumatoid arthritis"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "Have any JAK1-directed rheumatoid arthritis drug programs been terminated or failed clinical trials, and what reasons and trial outcomes were reported?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic variants or gene-level association results link JAK1 to rheumatoid arthritis risk or disease severity, and do any findings contradict a causal role?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "How is JAK1 expressed or activated in rheumatoid arthritis synovium and relevant immune cell types, and what evidence links its activity to disease mechanisms?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "What structural, biochemical, and chemical evidence supports selective inhibition of JAK1, including available structures, potency, and selectivity over JAK2, JAK3, and TYK2?"
+    },
+    {
+      "id": "q-0007",
+      "origin": "seed",
+      "text": "What material safety liabilities are associated with JAK1 inhibition in rheumatoid arthritis, including infection, cardiovascular, malignancy, hematologic, and off-target risks?"
+    },
+    {
+      "id": "q-0010",
+      "origin": "clinical:job-0002",
+      "text": "Does JAK1-specific clinical or mechanistic evidence link upadacitinib's rheumatoid arthritis benefit to JAK1 inhibition rather than broader JAK inhibition?"
+    },
+    {
+      "id": "q-0013",
+      "origin": "clinical:job-0001",
+      "text": "Do the full regulatory labels or approval reviews identify these drugs as JAK1-directed and describe the clinical data supporting their rheumatoid arthritis approvals?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0008"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT02629159"
+    },
+    {
+      "channel": "safety",
+      "claim_ids": [
+        "find-0009",
+        "find-0011"
+      ],
+      "domain": "DailyMed",
+      "tool": "openfda_label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095"
+    },
+    {
+      "channel": "safety",
+      "claim_ids": [
+        "find-0012"
+      ],
+      "domain": "DailyMed",
+      "tool": "openfda_label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7052c055-fedf-453b-86bc-01f5465eb157"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 4,
+    "conflicts": 0,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 4,
+      "supports": 0
+    },
+    "falsification_closed": 0,
+    "falsification_questions": 0,
+    "groups": 1,
+    "open_questions": 7,
+    "quotes_unverified": 0,
+    "quotes_verified": 4,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 3,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 4,
+      "supports": 0
+    },
+    "unadjudicated_challenges": 4,
+    "verdicts": {
+      "admit": 4
+    }
+  }
+}

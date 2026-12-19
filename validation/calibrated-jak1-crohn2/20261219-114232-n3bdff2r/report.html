@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is JAK1 a valid drug target for Crohn disease?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 5 · skills induced 0 · elapsed 145.0s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>24</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>4</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>9</b>open questions</div><div><b>2</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>1</b>cycles since new data</div></div>
+<h2>Admitted findings (3)</h2>
+<article class="finding admit" id="find-0009"><div class="head"><h3>Upadacitinib has a significant labeled safety warning <span class="id">find-0009</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The FDA label indicates upadacitinib for certain adults with moderately to severely active Crohn disease, while carrying a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This qualifies the therapeutic case with a material safety consideration; the supplied evidence does not establish a JAK1-specific safety liability.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>admit: The cited label supports both the Crohn disease indication and boxed warning for serious safety risks, which materially qualifies the therapeutic case while the claim appropriately avoids attributing those risks specifically to JAK1.</dd><dt>Confidence</dt><dd>0.98 (critic score) · model-claimed 0.88</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;upadacitinib&quot;, &quot;indication&quot;: &quot;Crohn disease&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095</a></dd><dt>Verified quote</dt><dd><span class="quote">“WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 17:43:44 UTC</dd><dt>Result hash</dt><dd><code>0cef59bfac4106337f7280585a1f8279a1ab71d1ae701ec201dccec47a876797</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;safety_margin&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.88,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;upadacitinib&#x27; (1):\n  Rinvoq (UPADACITINIB) \u00b7 AbbVie Inc. \u00b7 effective 20261119\n    boxed warning: YES \u2014 WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS SERIOUS INFECTIONS Patients treated with RINVOQ /RINVOQ LQ are at increased risk for developing serious infections that may lead to hospitalization or death [see Warnings and Precautions ( 5.1 ),\u2026\n    indications \u2014 MATCHED in indications: \u2026 ation with other JAK inhibitors, biological therapies for UC, or with potent immunosuppressants such as azathioprine and cyclosporine. 1. 6 Crohn\u2019s Disease RINVOQ is indicated for the treatment of adult patients with moderately to severely active Crohn\u2019s disease (CD) who have had an inadequate response or intolerance to one or more TNF blockers. If TNF blockers are clinically inadvisable, patients should have received at least one approved systemic therapy prior to use of RINVOQ. Limitations of Use: RINVOQ is no\u2026&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;The FDA label indicates upadacitinib for certain adults with moderately to severely active Crohn disease, while carrying a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This qualifies the therapeutic case with a material safety consideration; the supplied evidence does not establish a JAK1-specific safety liability.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0012"><div class="head"><h3>Boxed safety warning qualifies clinical use <span class="id">find-0012</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The current FDA label carries a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This materially qualifies the clinical benefit by adding serious safety concerns to upadacitinib use in Crohn disease.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>admit: The cited FDA label confirms both the boxed warnings for serious infections, mortality, malignancy, major cardiovascular events, and thrombosis and upadacitinib’s Crohn disease indication, so the safety concerns materially qualify its clinical use.</dd><dt>Confidence</dt><dd>0.96 (critic score) · model-claimed 0.85</dd><dt>Agent</dt><dd>redteam</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;upadacitinib&quot;, &quot;indication&quot;: &quot;Crohn disease&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095</a></dd><dt>Verified quote</dt><dd><span class="quote">“WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 17:44:44 UTC</dd><dt>Result hash</dt><dd><code>0cef59bfac4106337f7280585a1f8279a1ab71d1ae701ec201dccec47a876797</code></dd><dt>Job</dt><dd><code>job-0004</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;challenge_target&quot;: &quot;find-0008&quot;,
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;safety_margin&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.85,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;upadacitinib&#x27; (1):\n  Rinvoq (UPADACITINIB) \u00b7 AbbVie Inc. \u00b7 effective 20261119\n    boxed warning: YES \u2014 WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS SERIOUS INFECTIONS Patients treated with RINVOQ /RINVOQ LQ are at increased risk for developing serious infections that may lead to hospitalization or death [see Warnings and Precautions ( 5.1 ),\u2026\n    indications \u2014 MATCHED in indications: \u2026 ation with other JAK inhibitors, biological therapies for UC, or with potent immunosuppressants such as azathioprine and cyclosporine. 1. 6 Crohn\u2019s Disease RINVOQ is indicated for the treatment of adult patients with moderately to severely active Crohn\u2019s disease (CD) who have had an inadequate response or intolerance to one or more TNF blockers. If TNF blockers are clinically inadvisable, patients should have received at least one approved systemic therapy prior to use of RINVOQ. Limitations of Use: RINVOQ is no\u2026&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;The current FDA label carries a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This materially qualifies the clinical benefit by adding serious safety concerns to upadacitinib use in Crohn disease.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0008"><div class="head"><h3>Upadacitinib showed Crohn disease efficacy <span class="id">find-0008</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In a completed phase 3 trial, upadacitinib 45 mg had higher Week 12 clinical remission than placebo (38.9% vs 21.1%) and higher endoscopic response (34.6% vs 3.5%). This supports upadacitinib in Crohn disease, but the supplied results do not independently establish that the benefit is attributable to JAK1 inhibition.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The cited trial results directly support upadacitinib efficacy in Crohn disease, and the claim appropriately limits what they establish about JAK1 attribution.</dd><dt>Confidence</dt><dd>0.92 (critic score) · model-claimed 0.78</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT03345836&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT03345836" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT03345836</a></dd><dt>Verified quote</dt><dd><span class="quote">“Upadacitinib 45 mg n=324: 38.9 (95% CI 33.6–44.2)”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 17:43:44 UTC</dd><dt>Result hash</dt><dd><code>999e8ce8f276365f23dfef182493811d94437b4052842aee8425eba35ee7794c</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.78,
+  &quot;evidence&quot;: &quot;NCT03345836 \u2014 A Study of the Efficacy and Safety of Upadacitinib (ABT-494) in Participants With Moderately to Severely Active Crohn&#x27;s Disease Who Have Inadequately Responded to or Are\u2026\n  status: COMPLETED  phase: PHASE3  enrollment: 624  has posted results: YES\n  interventions: Matching Placebo for Upadacitinib, Upadacitinib\n  posted outcome results:\n  [PRIMARY] Percentage of Participants With Clinical Remission Per Crohn&#x27;s Disease Activity Index (CDAI) at Week 12 \u00b7 unit: percentage of participants\n      Part 1 (Double Blind): Placebo n=171: 21.1 (95% CI 14.9\u201327.2) vs Part 1 (Double Blind): Upadacitinib 45 mg n=324: 38.9 (95% CI 33.6\u201344.2)\n  [PRIMARY] Percentage of Participants With Endoscopic Response at Week 12 \u00b7 unit: percentage of participants\n      Part 1 (Double Blind): Placebo n=171: 3.5 (95% CI 0.8\u20136.3) vs Part 1 (Double Blind): Upadacitinib 45 mg n=324: 34.6 (95% CI 29.4\u201339.8)\n  [PRIMARY] Number of Participants With Adverse Events \u00b7 unit: Participants\n      Part 1 (Double-blind): Placebo n=171: 112 vs Part 1 (Double-blind): Upadacitinib 45 mg n=324: 221 vs Part 2 (Open-label): Upadacitinib 45 mg n=129: 86 vs Part 3 (Extended Treatment DB): Upadacitinib 45 mg From Par\u2026 n=78&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Upadacitinib 45 mg n=324: 38.9 (95% CI 33.6\u201344.2)&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In a completed phase 3 trial, upadacitinib 45 mg had higher Week 12 clinical remission than placebo (38.9% vs 21.1%) and higher endoscopic response (34.6% vs 3.5%). This supports upadacitinib in Crohn disease, but the supplied results do not independently establish that the benefit is attributable to JAK1 inhibition.&quot;
+}</pre></details></article>
+<h2>Rejected (2)</h2>
+<article class="finding reject" id="find-0014"><div class="head"><h3>Crohn-derived intestinal tissue is responsive to JAK1 inhibition ex vivo <span class="id">find-0014</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">A 2026 Europe PMC abstract reports that primary human intestinal fibroblasts established from Crohn disease surgical tissue were exposed to upadacitinib, a JAK1 inhibitor. This supports JAK1-pathway tractability in affected tissue, but the abstract does not report a comparison with unaffected tissue or establish that JAK1 expression or activity is elevated in Crohn disease.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.48</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“the Janus Kinase (JAK)1 inhibitor upadacitinib”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 17:44:52 UTC</dd><dt>Job</dt><dd><code>job-0003</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;tractability&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.48,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;the Janus Kinase (JAK)1 inhibitor upadacitinib&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;A 2026 Europe PMC abstract reports that primary human intestinal fibroblasts established from Crohn disease surgical tissue were exposed to upadacitinib, a JAK1 inhibitor. This supports JAK1-pathway tractability in affected tissue, but the abstract does not report a comparison with unaffected tissue or establish that JAK1 expression or activity is elevated in Crohn disease.&quot;
+}</pre></details></article>
+<article class="finding reject" id="find-0015"><div class="head"><h3>Colonic Crohn tissue shows ex vivo response to JAK1 inhibition <span class="id">find-0015</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">A 2026 abstract reports suppression of Th1/Th17 cytokines and STAT signaling by filgotinib in colonic precision-cut intestinal slices from Crohn disease patients. This suggests region-specific pathway responsiveness, but the result is ex vivo and does not compare affected with unaffected tissue or establish elevated JAK1 expression.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.48</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“with suppression of Th1/Th17 cytokines, oxidative stress, and STAT signaling ex vivo”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 17:44:52 UTC</dd><dt>Job</dt><dd><code>job-0003</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;tractability&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.48,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;with suppression of Th1/Th17 cytokines, oxidative stress, and STAT signaling ex vivo&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;A 2026 abstract reports suppression of Th1/Th17 cytokines and STAT signaling by filgotinib in colonic precision-cut intestinal slices from Crohn disease patients. This suggests region-specific pathway responsiveness, but the result is ex vivo and does not compare affected with unaffected tissue or establish elevated JAK1 expression.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

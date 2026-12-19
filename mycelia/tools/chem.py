@@ -346,15 +346,19 @@ def register(reg: ToolRegistry) -> None:
             for r in uniq
         )
         best = uniq[0]
+        matching = ((data or {}).get("page_meta") or {}).get("total_count")
+        matching_text = (f"ChEMBL has {matching} {activity_type} record(s) in nM for "
+                         f"{target_chembl_id}; " if matching is not None else "")
         return ToolResult(
             ok=True,
             empty=not uniq,
             summary=(
-                f"{len(uniq)} distinct compounds with {activity_type} <= {max_nm} nM "
+                f"{matching_text}{len(uniq)} distinct compounds with {activity_type} <= {max_nm} nM "
                 f"against {target_chembl_id}. Best: {best['molecule']} at "
                 f"{best['value_nm']:.2f} nM.\n{listing}"
             ),
-            data={"actives": uniq, "target": target_chembl_id},
+            data={"actives": uniq, "target": target_chembl_id,
+                  "matching_records": int(matching) if str(matching or "").isdigit() else matching},
             source=f"https://www.ebi.ac.uk/chembl/target_report_card/{target_chembl_id}/",
         )
 
@@ -549,7 +553,7 @@ def register(reg: ToolRegistry) -> None:
     @reg.add(
         "structural_alerts",
         category="property_prediction",
-        roles=("chem",),
+        roles=("chem", "redteam"),
         description=(
             "Screen a SMILES for reactive and assay-interfering substructures (nitro, "
             "azide, acyl halide, Michael acceptor, free thiol and similar). Run this "

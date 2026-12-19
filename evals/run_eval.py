@@ -29,9 +29,19 @@ def is_done(item_dir: Path) -> bool:
     return False
 
 
-def build_cmd(goal: str, provider: str, cycles: int, budget: float, run_dir: Path) -> list[str]:
-    return [sys.executable, "-m", "mycelia", "--provider", provider, "--cycles", str(cycles),
-            "--budget", str(budget), "--run-dir", str(run_dir), "--no-color", "--plain", goal]
+def build_cmd(goal: str, provider: str, cycles: int, budget: float, run_dir: Path,
+              *, jobs: int | None = None, workers: int | None = None, steps: int | None = None,
+              stall_cycles: int | None = None, induce_every: int | None = None,
+              no_falsify: bool = False) -> list[str]:
+    cmd = [sys.executable, "-m", "mycelia", "--provider", provider, "--cycles", str(cycles),
+           "--budget", str(budget), "--run-dir", str(run_dir), "--no-color", "--plain"]
+    for flag, value in (("--jobs", jobs), ("--workers", workers), ("--steps", steps),
+                        ("--stall-cycles", stall_cycles), ("--induce-every", induce_every)):
+        if value is not None:
+            cmd += [flag, str(value)]
+    if no_falsify:
+        cmd.append("--no-falsify")
+    return cmd + [goal]
 
 
 def select(items: list[dict], only: list[str] | None, limit: int | None) -> list[dict]:
@@ -56,6 +66,12 @@ def main(argv=None) -> int:
     ap.add_argument("--timeout", type=int, default=1800, help="seconds per item")
     ap.add_argument("--force", action="store_true", help="rerun items already done")
     ap.add_argument("--dry-run", action="store_true", help="print commands, run nothing")
+    ap.add_argument("--jobs", type=int, help="job/cycle override passed to mycelia")
+    ap.add_argument("--workers", type=int, help="worker override passed to mycelia")
+    ap.add_argument("--steps", type=int, help="max tool calls per job override")
+    ap.add_argument("--stall-cycles", type=int, help="stall-cycle override")
+    ap.add_argument("--induce-every", type=int, help="skill-induction interval override")
+    ap.add_argument("--no-falsify", action="store_true", help="disable redteam pass (ablation)")
     a = ap.parse_args(argv)
 
     items = [json.loads(l) for l in a.items.read_text(encoding="utf-8").splitlines() if l.strip()]
@@ -68,7 +84,10 @@ def main(argv=None) -> int:
             continue
         if a.limit and ran >= a.limit:
             break
-        cmd = build_cmd(it["goal"], a.provider, a.cycles, a.budget, d)
+        cmd = build_cmd(it["goal"], a.provider, a.cycles, a.budget, d,
+                        jobs=a.jobs, workers=a.workers, steps=a.steps,
+                        stall_cycles=a.stall_cycles, induce_every=a.induce_every,
+                        no_falsify=a.no_falsify)
         print(f"run  {it['id']}: {it['goal']}")
         if a.dry_run:
             print("     " + " ".join(cmd))
@@ -84,6 +103,9 @@ def main(argv=None) -> int:
             rc = "timeout"
         (d / "meta.json").write_text(json.dumps(
             {"id": it["id"], "provider": a.provider, "cycles": a.cycles, "budget": a.budget,
+             "jobs": a.jobs, "workers": a.workers, "steps": a.steps,
+             "stall_cycles": a.stall_cycles, "induce_every": a.induce_every,
+             "no_falsify": a.no_falsify,
              "returncode": rc, "seconds": round(time.time() - t0, 1)}), encoding="utf-8")
         print(f"     rc={rc} {time.time() - t0:.0f}s")
         ran += 1

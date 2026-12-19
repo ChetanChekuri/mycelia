@@ -88,6 +88,8 @@ class Config:
     induce_every: int = 3           # cycles between skill-induction passes
     max_cycles: int | None = None
     stall_cycles: int = 5        # consecutive cycles without fresh source data, 0 disables
+    falsify: bool = True         # adversarial redteam pass on admitted claims (off in demo/sample)
+    max_challenges_per_cycle: int = 2   # cap new falsification questions queued per cycle
     demo: bool = False
     sample: bool = False
     cycle_pause: float = 0.0        # seconds between cycles, for rate limits

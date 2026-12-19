@@ -1,0 +1,325 @@
+{
+  "adjudications": [],
+  "audit_id": "750af8771d2e0096",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "il12b|crohn disease",
+      "id": "find-0009",
+      "job_id": "job-0001",
+      "object": "Crohn disease",
+      "params": {
+        "drug": "ustekinumab",
+        "indication": "Crohn disease",
+        "limit": 1
+      },
+      "predicate": "valid_target",
+      "quote": "bind with specificity to the p40 protein subunit used by both the IL-12 and IL-23 cytokines",
+      "quote_verified": true,
+      "review_reason": "The label indicates ustekinumab-aekn for Crohn disease and states it binds the shared IL-12/IL-23 p40 subunit, supporting IL12B as an in-label drug target.",
+      "score": 0.96,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=052a3fb2-21c3-4c4e-a01e-afdd1accd1cd",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=052a3fb2-21c3-4c4e-a01e-afdd1accd1cd"
+      ],
+      "stance": "supports",
+      "subject": "IL12B",
+      "summary": "The ustekinumab-aekn label indicates treatment of adults with moderately to severely active Crohn disease and says the antibody binds the p40 subunit shared by IL-12 and IL-23. This supports IL12B as a clinically actionable target; the label excerpt does not provide efficacy or safety outcome data.",
+      "title": "Approved p40 inhibitor for Crohn disease",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il12b|crohn disease",
+      "id": "find-0010",
+      "job_id": "job-0001",
+      "object": "Crohn disease",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT01369342",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Placebo n=209: 60 vs Ustekinumab 130 mg n=209: 108",
+      "quote_verified": true,
+      "review_reason": "The efficacy counts are supported, but the excerpt does not support the stated 23 serious and 5 other adverse-event term counts.",
+      "score": 0.91,
+      "source": "https://clinicaltrials.gov/study/NCT01369342",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01369342"
+      ],
+      "stance": "supports",
+      "subject": "IL12B",
+      "summary": "In UNITI-2, week 6 clinical response was reported for 60 of 209 placebo participants, 108 of 209 receiving ustekinumab 130 mg, and 116 of 209 receiving approximately 6 mg/kg. Week 8 clinical remission was reported for 41, 64, and 84 participants, respectively. The record lists 23 serious and 5 other adverse-event terms, but describes these as event-term counts, not incidence; this excerpt does not give comparative safety rates or event details.",
+      "title": "Phase 3 induction efficacy and limited safety detail",
+      "tool": "clinicaltrials_results",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.83,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il12b|crohn disease",
+      "id": "find-0013",
+      "job_id": "job-0003",
+      "object": "Crohn disease",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT00771667",
+        "outcome_limit": 6
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Placebo (IP) n=132: 31 vs Ustekinumab 1 mg/kg (IP) n=131: 48",
+      "quote_verified": true,
+      "review_reason": "The cited results report more week-6 clinical responses with ustekinumab than placebo in Crohn disease, supporting clinical efficacy of an IL12B/p40-targeting drug.",
+      "score": 0.9,
+      "source": "https://clinicaltrials.gov/study/NCT00771667",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT00771667"
+      ],
+      "stance": "supports",
+      "subject": "IL12B",
+      "summary": "The completed phase 2 study NCT00771667 reported clinical response at week 6 in 48 of 131 participants receiving ustekinumab 1 mg/kg versus 31 of 132 receiving placebo. This supports clinical efficacy of the IL12B/p40 inhibitor in Crohn disease; the supplied results excerpt does not include confidence intervals.",
+      "title": "Phase 2 ustekinumab response in Crohn disease",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "686de648abea5261f789f14c19886f31f05886f5bb8a711e507d3d9fbb9998a8",
+    "dossier.md": "fccf04700341a55465f6a01eb0f1b93f01ec35adb255187fcfb261c52f939d42",
+    "report.html": "f7ec6778adc33f24b2e90b4cb466ed9ec096b9784b830df17097fa1efeef9699",
+    "report.md": "9c49b167d4b0a678c39e4b911fe33498ca52fc8f24e17a5ffe91b463bcc8b0e4"
+  },
+  "generated_at": "2026-12-19T18:12:55Z",
+  "goal": "Is there clinical evidence that IL12B is a valid drug target for Crohn disease?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "falsification checks are still open",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0009",
+        "find-0013"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Early hypothesis. Gather independent evidence and run a falsification pass.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "running",
+      "key": "il12b|crohn disease",
+      "missing_channels": [
+        "human_genetics",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage",
+        "Check Human Protein Atlas for expression breadth and safety-by-expression"
+      ],
+      "object": "Crohn disease",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "falsification_running",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "hypothesis",
+      "score": 52,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 12,
+        "falsification": 0,
+        "translational": 15,
+        "triangulation": 15
+      },
+      "subject": "IL12B",
+      "support_channels": [
+        "clinical",
+        "safety"
+      ],
+      "support_count": 2,
+      "support_ids": [
+        "find-0009",
+        "find-0013"
+      ],
+      "title": "IL12B \u2014 Crohn disease"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "What human genetic variants in or near IL12B are associated with Crohn disease risk or protection, and what do their effect sizes and directions imply about the target?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What evidence links IL12B expression or p40 pathway activity to Crohn disease in affected human intestinal tissue, and how does it compare with healthy tissue?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What structural data and selective chemical or biologic agents are available for IL12B or p40, and what do they show about target tractability and mechanism?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "What safety liabilities have been observed with IL12B or p40 inhibition, including serious infections, malignancy, or effects attributable to blocking IL-12 versus IL-23?"
+    },
+    {
+      "id": "q-0007",
+      "origin": "seed",
+      "text": "How does IL12B inhibition affect IL-12 and IL-23 signaling relative to selective inhibition of IL12A, IL23A, or their receptors, and what evidence indicates clinically relevant selectivity or pathway risks?"
+    },
+    {
+      "id": "q-0008",
+      "origin": "clinical:job-0002",
+      "text": "Can the ClinicalTrials.gov search and results tools be made available to identify and assess phase 2 or 3 IL12B inhibition trials in Crohn disease?"
+    },
+    {
+      "id": "q-0011",
+      "origin": "clinical:job-0001",
+      "text": "What were the comparative adverse-event rates and specific serious events in the ustekinumab Crohn disease trials?"
+    },
+    {
+      "id": "q-0014",
+      "origin": "clinical:job-0003",
+      "text": "Review posted results for the completed phase 2 ustekinumab studies NCT00265122 and NCT02877134, and establish whether the terminated combination study NCT04978493 posted outcomes."
+    },
+    {
+      "id": "q-0015",
+      "origin": "falsify:find-0013",
+      "text": "Try to refute admitted claim find-0013: \"Phase 2 ustekinumab response in Crohn disease\". Claim: The completed phase 2 study NCT00771667 reported clinical response at week 6 in 48 of 131 participants receiving ustekinuma\u2026"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "safety",
+      "claim_ids": [
+        "find-0009"
+      ],
+      "domain": "DailyMed",
+      "tool": "openfda_label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=052a3fb2-21c3-4c4e-a01e-afdd1accd1cd"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0013"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT00771667"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 2,
+    "conflicts": 0,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 0,
+      "supports": 2
+    },
+    "falsification_closed": 1,
+    "falsification_questions": 2,
+    "groups": 1,
+    "open_questions": 9,
+    "quotes_unverified": 0,
+    "quotes_verified": 2,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 2,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 0,
+      "supports": 2
+    },
+    "unadjudicated_challenges": 0,
+    "verdicts": {
+      "admit": 2,
+      "reject": 1
+    }
+  }
+}

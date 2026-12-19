@@ -1,13 +1,24 @@
 # Mycelia
 
-A multi-agent harness for computational drug discovery.
+**The Evidence Court for computational biology.** A self-falsifying multi-agent
+harness that turns public biomedical evidence into decision-ready, auditable
+dossiers.
 
-Give Mycelia a goal. It opens questions, assigns parallel jobs, reviews the
-results and writes a report. Runs continue until they reach a configured
-limit or you stop them. You can leave a run alone or add directions as it works.
+Give Mycelia a goal. It opens questions, assigns role-scoped agents to parallel
+jobs, checks every claim against its tool result, and then sends each admitted
+claim to an adversarial **redteam** pass that searches for failed trials, safety
+warnings, contradictory genetics and chemical liabilities. Counter-evidence is
+admitted alongside supporting evidence. Every run produces a report, a
+machine-readable evidence ledger and a decision dossier with an explicit
+readiness score. A deterministic **quote gate** verifies verbatim spans against
+the cited tool result, and an **expert adjudication** workflow records human
+rulings that uphold, reject or narrow counter-evidence — with the full history
+preserved. Runs continue until they reach a configured limit or you stop them;
+you can leave a run alone or steer it while it works.
 
 **Private software.** Access and redistribution require authorization.
-See [LICENSE](LICENSE) and the [engineering review](docs/REVIEW.md).
+See [LICENSE](LICENSE), the [Evidence Court design](docs/EVIDENCE_COURT.md)
+and the [engineering review](docs/REVIEW.md).
 
 ## Quickstart
 
@@ -40,6 +51,47 @@ The demo checks three sample records, automatically revisits one unresolved
 question, saves a report and exits. The sample stays unchanged, so the recheck
 adds no duplicate findings. No API key or network connection is needed.
 For a single pass, add `--cycles 1`. To pause between passes, add `--step`.
+
+### See the Evidence Court on a real public-record case
+
+`--showcase` builds a complete, offline decision dossier for a hard question:
+**Should a new small-molecule programme target JAK1 for Crohn disease?** It uses
+a bundled snapshot of real public records retrieved 2026-12-19 from Open Targets,
+ClinicalTrials.gov, openFDA/DailyMed, ChEMBL, RCSB PDB, AlphaFold DB, Reactome,
+STRING, UniProt, Human Protein Atlas, GWAS Catalog v2 and ClinVar. No model calls
+or network requests are made when building it.
+
+```sh
+mycelia --showcase
+mycelia --audit showcase/jak1-crohn
+```
+
+The bundled run in [`showcase/jak1-crohn/`](showcase/jak1-crohn/) concludes that
+JAK1's biology is **corroborated across 10 supporting claims and 7 evidence
+channels**, but the programme is **contested (75/100)** because of the FDA boxed
+warning, broad tissue expression and post-market safety reports. It refuses to
+call a contested programme "ready" and lists the decisions that would change
+that. `--audit` replays `events.jsonl`, verifies the decision fields of
+`evidence.json` and checks the report/dossier files against the SHA-256
+`deliverables` manifest.
+
+When a dossier is contested, an expert can record a ruling without editing any
+log or dossier by hand:
+
+```sh
+mycelia --adjudicate showcase/jak1-crohn \
+  --challenge find-0024 --ruling narrow \
+  --note "Narrow to a differentiated safety-margin strategy with a measurable assay." \
+  --reviewer "Dr. Reviewer"
+mycelia --audit showcase/jak1-crohn
+```
+
+Rulings are append-only events: `uphold` keeps the objection in force,
+`reject` excludes the challenge from the score (still shown), and `narrow`
+turns it into a qualification. The dossier, reports and evidence ledger are
+rewritten atomically, and the audit still verifies. (The bundled showcase run is
+left unadjudicated at 75/100; the command above illustrates the workflow on a
+copy or after you make it.)
 
 ![Mycelia automatically following up on a sample record](docs/terminal-activity.png)
 
@@ -152,12 +204,33 @@ py -m unittest discover -s tests
 ```
 
 The offline suite covers terminal layout and input, automatic reporting,
-worker counts, cancellation, steering, budget stops and review decisions.
-The optional browser console checks run with `node --test tests/console.test.cjs`.
+worker counts, cancellation, steering, budget stops, review decisions,
+adversarial falsification scheduling, the evidence ledger/readiness rubric,
+dossier escaping, audit verification, verbatim quote-gate matching, expert
+adjudication and latest-wins persistence, resume round-trips and the nine new
+translational tools (with simulated HTTP). The optional browser console checks
+run with `node --test tests/console.test.cjs`.
 GitHub Actions (`.github/workflows/ci.yml`) runs both on Linux, macOS and
 Windows with Python 3.10 and 3.13.
 
 ### Evaluation
+
+`validation/` records live end-to-end evidence: an eight-cycle Codex run with
+redteam, quotes, adjudication and verified audit (`validation/README.md`), a
+calibrated JAK1/Crohn run (`validation/CALIBRATION.md`), and benchmark v2
+results. The frozen 8-item v2 set (`evals/target_id_v2.jsonl`, manifest SHA-256
+`0a772281…`, independent annotator agreement 8/8, κ = 1.0) is evaluated with
+real-provider Codex, a memory-only baseline and a no-redteam ablation in
+`validation/BENCHMARK_V2_FROZEN.md`. The frozen primary result was 5/8
+verdicts with 0/3 false admits, 0.833 counter-evidence recall and 23/23 quotes
+verified; a memory-only baseline scored 7/8, showing high prior leakage. The
+hash-verified frozen dataset was not edited. Post-freeze diagnostic reruns with
+the retrieval fixes fixed JAK1 (supported, 6/6 quotes verified), VEGFA
+(contested, contested handling 1.0) and the PLA2G7 verdict (not_supported via a
+negative genetic association; STABILITY trial-failure retrieval remained
+budget-limited and the lexical match was manually flagged). These are small,
+prior-leakage-prone results with AI-session annotators, not a definitive
+external benchmark or accuracy claim.
 
 `evals/` holds a first scored evaluation: 40 target–disease questions
 (24 supported, 11 not supported, 5 unclear) built from public knowledge, 28 of
@@ -165,8 +238,9 @@ them source-checked. It is a small v1 check, not a benchmark. Run
 `python3 evals/run_eval.py --provider <p>`, then `python3 evals/score.py` for
 accuracy, a confusion matrix, false-admit rate, coverage and cost per item.
 Mock-provider scores are meaningless because mock verdicts are simulated. The
-verdict rule is a keyword heuristic over admitted findings, so audit the
-per-item table by hand. See [evals/README.md](evals/README.md).
+verdict rule uses structured stance when present with a keyword fallback for
+older logs, so audit the per-item table by hand. See
+[evals/README.md](evals/README.md).
 
 ---
 
@@ -182,9 +256,16 @@ Tab completes a command. Esc goes back.
 | Control | Action |
 |---|---|
 | `/findings` | Select a record with ↑ or ↓. Press Enter for the source and review. |
-| `/status` | View progress, worker counts and estimated spend. |
+| `/dossier` | Print decision posture and save `dossier.md`, `dossier.html`, `evidence.json`. |
+| `/adjudicate <id> <ruling> <note>` | Record an expert ruling (`uphold`, `reject`, `narrow`) on admitted counter-evidence. |
+| `/status` | View progress, worker counts, falsification checks and estimated spend. |
 | `/pause` or `/resume` | Hold after the current cycle or continue automatically. |
 | `/quit` | Stop, finish in-flight calls and save the report. |
+
+Falsification is on by default. It is disabled automatically in `--demo` and
+`--sample`, and can be turned off with `--no-falsify`. After each real run,
+`mycelia --audit <run-dir>` recomputes the evidence ledger from `events.jsonl`
+and verifies the content hash and deliverables.
 
 Press **?** for shortcuts. **F1** through **F4** switch between activity,
 workers, findings and questions. **PgUp** and **PgDn** scroll. While paused,
@@ -201,13 +282,16 @@ to a transcript. Manual stepping requires interactive input and output.
 
 ```
 mycelia/
-  cli.py          terminal app: rendering, commands, the input loop
+  cli.py          terminal app: rendering, commands, --showcase, --audit
   ui.py           terminal styles, input and command help
   dashboard.py    live transcript, keyboard navigation and record inspector
   demo.py         offline sample library and scripted reviews
-  loop.py         cycle limits, parallel dispatch and automatic shutdown
-  agents.py       orchestrator, worker, critic, skill inducer
+  loop.py         cycles, parallel dispatch, falsification scheduling, shutdown
+  agents.py       orchestrator, worker, redteam, critic, skill inducer
   blackboard.py   artifacts, provenance, the question frontier, reporting
+  evidence.py     evidence ledger, readiness rubric, decision dossier, audit
+  showcase.py     curated public-record showcase builder
+  cases/          bundled snapshot: jak1_crohn.json (retrieved 2026-12-19)
   steering.py     the directive queue
   llm.py          model client (OpenAI-compatible + Anthropic + mock), budget
   config.py       providers, pricing, limits
@@ -215,11 +299,16 @@ mycelia/
     registry.py   role scoping and JSON-schema validation
     bio.py        evidence, target, structure, clinical
     chem.py       compounds, activity, cheminformatics
+    translational.py  ClinVar, GWAS, HPA, STRING, Reactome, ChEMBL mechanisms, openFDA
     stubs.py      GPU/licensed tools, registered as unavailable
     compute.py    optional Python execution without a security sandbox (off by default)
     http.py       caching, retry, per-host rate limiting
-docs/ARCHITECTURE.md   the research: what a harness needs, and why this shape
-web/index.html         interactive walkthrough and mock research console
+showcase/jak1-crohn/  prebuilt verified snapshot run (dossier, report, ledger, events)
+docs/EVIDENCE_COURT.md  falsification protocol, rubric, worked example, limits
+docs/ARCHITECTURE.md    the research: what a harness needs, and why this shape
+docs/INVESTOR_THESIS.md investor narrative, market context, roadmap and ask
+web/index.html          interactive walkthrough and mock research console
+web/thesis.html         public thesis and investor overview
 ```
 
 Every run writes to `runs/<timestamp>-<unique suffix>/`:
@@ -229,9 +318,17 @@ Every run writes to `runs/<timestamp>-<unique suffix>/`:
   and the caveats
 - `report.html` — the same report as one self-contained page with no
   JavaScript, light and dark themes and print styles. Each finding shows its
-  review decision, reason, confidence and provenance, with sources linked to
-  PubMed, ChEMBL, UniProt, PDB, ClinicalTrials.gov, DOI and similar records.
-  All text from tools is escaped.
+  stance, review decision, reason, confidence and provenance, with sources
+  linked to PubMed, ChEMBL, UniProt, PDB, ClinicalTrials.gov, DOI and similar
+  records. All text from tools is escaped.
+- `dossier.md` / `dossier.html` — the decision memo: groups claims by
+  target/object, separates supporting evidence from counter-evidence and
+  qualifications, shows the transparent 0–100 readiness rubric, unresolved
+  conflicts, expert adjudications, open questions and what would change our
+  mind. No JavaScript or external assets; print-friendly.
+- `evidence.json` — machine-readable ledger of claims, stances, verified
+  quotes, sources, conflicts, expert rulings, rubric breakdown, method and a
+  content hash (`audit_id`).
 
 `--resume <run-dir>` (or `--resume latest`) continues a stopped run. It
 replays `events.jsonl`, keeps appending to the same log and reports, carries
@@ -274,7 +371,9 @@ the last completed snapshot.
 stable context is what cheap models need.
 
 **Workers are role-scoped.** Tool-selection accuracy falls as a registry grows,
-so a literature worker sees 5 tools and a chemistry worker sees 8. Never 23.
+so roles see only their own tools (5–13 of 33; the redteam falsifier sees 12),
+never the whole registry. `redteam` is a first-class role alongside literature,
+target, structure, chem, clinical and compute.
 
 **Hard gates before model gates.** Deterministic checks run first and cost
 nothing: does the SMILES parse, is there a provenance record, is this a refusal
@@ -291,7 +390,46 @@ travels with the artifact, and the gate defers on it rather than spending a
 model call to discover the same thing.
 
 **Everything carries provenance.** `(agent, tool, params, source, timestamp)`.
-Findings that could not be grounded are marked as such in the report.
+Findings that could not be grounded are marked as such in the report. Workers
+should also supply a short verbatim `quote` from the selected tool result: a
+deterministic quote gate checks that the span occurs in that exact result
+(case/whitespace/typography-normalised, on token boundaries) and the critic
+rejects a finding whose quote cannot be found. Quotes are optional for legacy
+and demo artifacts, but a supplied quote is never taken on trust.
+
+**Adversarial falsification.** An ordinary critic checks whether a finding is
+supported by its own source; it does not look for evidence *against* it. So
+after each cycle, Mycelia queues a falsification question for every admitted
+support claim (capped per cycle; the backlog is drained in later cycles). The
+loop guarantees each open falsification question gets a `redteam` job even if
+the planner forgets. The redteam worker is instructed to search for terminated
+trials, regulatory warnings, contradictory genetics or expression, and chemical
+liabilities. It may submit only grounded counter-evidence, with stance `opposes`
+or `qualifies`; if the claim survives, it returns no finding and states what it
+checked. The question closes only after the critic reviews the output. A raw
+search result is never auto-harvested as a refutation. Counter-evidence is
+admitted alongside the original claim, never silently overwritten.
+
+**The Evidence Court.** Every finding can carry a structured stance
+(`supports`, `opposes`, `qualifies`, `context`) and a claim
+`{subject, predicate, object}`. The deterministic ledger groups claims by
+subject/object, links challenges to their targets, counts independent evidence
+channels and source domains, and computes a transparent 0–100 readiness score:
+evidence breadth (30), triangulation (20), translational data (20),
+falsification (20) and auditability (10). A group cannot be `diligence_ready`
+while it is contested, qualified, un-falsified or under-evidenced. The dossier
+states the exact blockers and next checks. This is a prioritisation aid, not a
+probability of truth or a clinical verdict. See
+[docs/EVIDENCE_COURT.md](docs/EVIDENCE_COURT.md).
+
+**Expert adjudication.** A contested dossier is not a dead end. An expert can
+record `uphold`, `reject` or `narrow` on any admitted `opposes`/`qualifies`
+claim, either in-run with `/adjudicate` or offline with
+`mycelia --adjudicate`. Rulings are append-only events with reviewer, rationale
+and timestamp; the latest ruling wins. `reject` removes the challenge from the
+score while leaving it visible, `narrow` treats it as a qualification, and
+`uphold` leaves it in force — the group's readiness, conflicts, blockers and
+decision are recomputed. The audit hash still verifies after adjudication.
 
 **Skill induction.** The loop reads its own job history, writes reusable
 procedure with an observable precondition, and a separate reviewer admits,
@@ -307,16 +445,32 @@ a malformed response cannot stall the run.
 
 ## Tools
 
-The default registry enables 15 of 23 tools. Network tools depend on upstream availability.
+The default registry registers 33 tools and enables 25 keyless tools. Network
+tools depend on upstream availability.
 
-Open Targets (disease→target association, tractability), UniProt, RCSB PDB,
-AlphaFold DB, ChEMBL (targets + measured IC50/Ki/EC50), PubChem, PubMed,
-Europe PMC, bioRxiv, ClinicalTrials.gov v2, plus local SMILES validation,
-Lipinski/Veber filtering and a reactive-substructure pre-screen.
+- **Evidence retrieval:** PubMed, Europe PMC, bioRxiv/medRxiv, ClinicalTrials.gov v2
+  (trial search plus `clinicaltrials_results` for posted outcome values and CIs)
+- **Target intelligence:** Open Targets (disease→target association, tractability),
+  UniProt, Human Protein Atlas, STRING, Reactome, ClinVar, GWAS Catalog v2
+- **Structure:** RCSB PDB, AlphaFold DB
+- **Compound & mechanism:** ChEMBL targets, mechanisms/clinical phase and measured
+  IC50/Ki/EC50, PubChem properties
+- **Safety & regulatory:** openFDA drug labels (with indication-focused excerpts),
+  FAERS adverse-event aggregates and Drugs@FDA approvals
+- **Cheminformatics:** local SMILES validation, Lipinski/Veber filtering and a
+  reactive-substructure pre-screen
 
-Seven entries are placeholders for external tools. Installing their dependencies
-alone does not enable them. Python execution is separately disabled by default.
-Use `--list-tools` to inspect the current registry.
+Eight entries are unavailable by default: seven placeholders for external tools
+requiring a GPU, a licence or a heavy install, plus `python_exec`. Installing a
+placeholder's dependency alone does not enable it. Python execution is
+separately disabled by default. Use `--list-tools` to inspect the current
+registry.
+
+The translational tools state their own limits in every result: ClinVar counts
+are records, not patients; GWAS association is not causation; HPA expression is
+not a toxicity verdict; ChEMBL phase is a registry annotation; FAERS report
+counts are not incidence and do not establish causation; label excerpts are
+bounded and the indicated section should be read in full.
 
 RDKit is optional and detected at import. Without it, properties come from
 PubChem rather than from a hand-rolled approximation, and the result says so.
@@ -343,6 +497,16 @@ predictors have wide error bars and are only valid in-distribution. Nothing here
 touches clinical attrition, which is where drug programmes actually die. There
 is no accepted benchmark in this field — MolBench and PharmaBench were both
 proposed by the authors of the systems they evaluate.
+
+The readiness score is a transparent heuristic over critic-admitted claims, not
+a probability of truth. It counts evidence channels and independence and can be
+gamed by splitting one source into several claims; read the underlying evidence.
+A passed falsification means the scheduled adversarial searches closed without
+an admitted challenge, not that contradictory evidence does not exist.
+`mycelia --showcase` is a curated snapshot of public records with deterministic
+extraction and no model calls, not a live agent run. `mycelia --audit` is a
+content-hash integrity check, not a cryptographic signature or scientific
+validation.
 
 Parallelism buys coverage, variance reduction against a cheap deterministic
 filter, and failure isolation. It does not make a weak model think. Those three

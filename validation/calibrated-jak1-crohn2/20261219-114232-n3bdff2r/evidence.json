@@ -1,0 +1,400 @@
+{
+  "adjudications": [],
+  "audit_id": "c6c594ba71deea61",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.78,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "jak1|crohn disease",
+      "id": "find-0008",
+      "job_id": "job-0001",
+      "object": "Crohn disease",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT03345836",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Upadacitinib 45 mg n=324: 38.9 (95% CI 33.6\u201344.2)",
+      "quote_verified": true,
+      "review_reason": "The cited trial results directly support upadacitinib efficacy in Crohn disease, and the claim appropriately limits what they establish about JAK1 attribution.",
+      "score": 0.92,
+      "source": "https://clinicaltrials.gov/study/NCT03345836",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT03345836"
+      ],
+      "stance": "supports",
+      "subject": "JAK1",
+      "summary": "In a completed phase 3 trial, upadacitinib 45 mg had higher Week 12 clinical remission than placebo (38.9% vs 21.1%) and higher endoscopic response (34.6% vs 3.5%). This supports upadacitinib in Crohn disease, but the supplied results do not independently establish that the benefit is attributable to JAK1 inhibition.",
+      "title": "Upadacitinib showed Crohn disease efficacy",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.88,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "jak1|crohn disease",
+      "id": "find-0009",
+      "job_id": "job-0001",
+      "object": "Crohn disease",
+      "params": {
+        "drug": "upadacitinib",
+        "indication": "Crohn disease",
+        "limit": 1
+      },
+      "predicate": "safety_margin",
+      "quote": "WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS",
+      "quote_verified": true,
+      "review_reason": "The cited label supports both the Crohn disease indication and boxed warning for serious safety risks, which materially qualifies the therapeutic case while the claim appropriately avoids attributing those risks specifically to JAK1.",
+      "score": 0.98,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095"
+      ],
+      "stance": "qualifies",
+      "subject": "JAK1",
+      "summary": "The FDA label indicates upadacitinib for certain adults with moderately to severely active Crohn disease, while carrying a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This qualifies the therapeutic case with a material safety consideration; the supplied evidence does not establish a JAK1-specific safety liability.",
+      "title": "Upadacitinib has a significant labeled safety warning",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0008",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "jak1|crohn disease",
+      "id": "find-0012",
+      "job_id": "job-0004",
+      "object": "Crohn disease",
+      "params": {
+        "drug": "upadacitinib",
+        "indication": "Crohn disease",
+        "limit": 1
+      },
+      "predicate": "safety_margin",
+      "quote": "WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS",
+      "quote_verified": true,
+      "review_reason": "The cited FDA label confirms both the boxed warnings for serious infections, mortality, malignancy, major cardiovascular events, and thrombosis and upadacitinib\u2019s Crohn disease indication, so the safety concerns materially qualify its clin\u2026",
+      "score": 0.96,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095"
+      ],
+      "stance": "qualifies",
+      "subject": "JAK1",
+      "summary": "The current FDA label carries a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This materially qualifies the clinical benefit by adding serious safety concerns to upadacitinib use in Crohn disease.",
+      "title": "Boxed safety warning qualifies clinical use",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "literature",
+      "challenge_target": "",
+      "claimed_confidence": 0.48,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": false,
+      "group": "jak1|crohn disease",
+      "id": "find-0014",
+      "job_id": "job-0003",
+      "object": "Crohn disease",
+      "params": {},
+      "predicate": "tractability",
+      "quote": "the Janus Kinase (JAK)1 inhibitor upadacitinib",
+      "quote_verified": false,
+      "review_reason": "no tool call produced this \u2014 model assertion, not a retrieved fact",
+      "score": 0.0,
+      "source": "",
+      "source_domains": [],
+      "sources": [],
+      "stance": "qualifies",
+      "subject": "JAK1",
+      "summary": "A 2026 Europe PMC abstract reports that primary human intestinal fibroblasts established from Crohn disease surgical tissue were exposed to upadacitinib, a JAK1 inhibitor. This supports JAK1-pathway tractability in affected tissue, but the abstract does not report a comparison with unaffected tissue or establish that JAK1 expression or activity is elevated in Crohn disease.",
+      "title": "Crohn-derived intestinal tissue is responsive to JAK1 inhibition ex vivo",
+      "tool": "model_assertion",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "literature",
+      "challenge_target": "",
+      "claimed_confidence": 0.48,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": false,
+      "group": "jak1|crohn disease",
+      "id": "find-0015",
+      "job_id": "job-0003",
+      "object": "Crohn disease",
+      "params": {},
+      "predicate": "tractability",
+      "quote": "with suppression of Th1/Th17 cytokines, oxidative stress, and STAT signaling ex vivo",
+      "quote_verified": false,
+      "review_reason": "no tool call produced this \u2014 model assertion, not a retrieved fact",
+      "score": 0.0,
+      "source": "",
+      "source_domains": [],
+      "sources": [],
+      "stance": "qualifies",
+      "subject": "JAK1",
+      "summary": "A 2026 abstract reports suppression of Th1/Th17 cytokines and STAT signaling by filgotinib in colonic precision-cut intestinal slices from Crohn disease patients. This suggests region-specific pathway responsiveness, but the result is ex vivo and does not compare affected with unaffected tissue or establish elevated JAK1 expression.",
+      "title": "Colonic Crohn tissue shows ex vivo response to JAK1 inhibition",
+      "tool": "model_assertion",
+      "verdict": "reject"
+    }
+  ],
+  "conflicts": [
+    {
+      "challenge": "Boxed safety warning qualifies clinical use",
+      "challenge_id": "find-0012",
+      "claim": "Upadacitinib showed Crohn disease efficacy",
+      "claim_id": "find-0008",
+      "group": "jak1|crohn disease",
+      "kind": "qualifies",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095",
+      "summary": "The current FDA label carries a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This materially qualifies the clinical benefit by adding serious safety concerns to upadacitinib use in Crohn disease."
+    }
+  ],
+  "deliverables": {
+    "dossier.html": "a565a94eaeaccda869644c14687b5acea131f83897ea6370862607b81bbb637c",
+    "dossier.md": "f87d091d4a12fca566f77382e696342cb75119db2bc62e0fa72914f02b1905cb",
+    "report.html": "67ea2861a2d3fc159b7bdefe9c6a4e392544c0e62936e3e7e5666f1ca4180169",
+    "report.md": "ef6a9f4724e4cd65bd14371e5da2bc4afc972d3c55faf2798c3d64688c522759"
+  },
+  "generated_at": "2026-12-19T17:44:57Z",
+  "goal": "Is JAK1 a valid drug target for Crohn disease?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0008",
+        "find-0009",
+        "find-0012"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Qualified. Advance only if the admitted qualification is acceptable within the target product profile, with a named mitigation and test.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "qualified",
+      "key": "jak1|crohn disease",
+      "missing_channels": [
+        "human_genetics",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage",
+        "Check Human Protein Atlas for expression breadth and safety-by-expression"
+      ],
+      "object": "Crohn disease",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "qualified",
+      "qualify_count": 2,
+      "qualify_ids": [
+        "find-0009",
+        "find-0012"
+      ],
+      "readiness": "hypothesis",
+      "score": 36,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 5,
+        "translational": 10,
+        "triangulation": 5
+      },
+      "subject": "JAK1",
+      "support_channels": [
+        "clinical"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0008"
+      ],
+      "title": "JAK1 \u2014 Crohn disease"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "Do human genetic variants that alter JAK1 function or expression associate with Crohn disease risk or severity, and what direction of effect do they indicate?"
+    },
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "What evidence links JAK1 activity to Crohn disease biology in human intestinal tissue, including JAK1 expression and pathway activation in affected versus unaffected tissue?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "Which immune and intestinal cell types express JAK1 in Crohn disease, and how does expression compare with healthy controls?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What structural data, validated binding sites, and selective chemical inhibitors are available for JAK1, and what do they show about its pharmacological tractability?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "What safety liabilities arise from inhibiting JAK1, including effects on host defense, blood cell production, or other cytokine pathways, and how selective are available inhibitors over other JAK family kinases?"
+    },
+    {
+      "id": "q-0007",
+      "origin": "literature:job-0002",
+      "text": "Can a targeted human genetics analysis identify Crohn disease risk variants that alter JAK1 expression or function, and establish the direction of effect?"
+    },
+    {
+      "id": "q-0010",
+      "origin": "clinical:job-0001",
+      "text": "Verify the target mechanism of upadacitinib and filgotinib, then assess the full posted safety outcomes and any terminated Crohn disease trials."
+    },
+    {
+      "id": "q-0013",
+      "origin": "redteam:job-0004",
+      "text": "How do the serious safety risks compare with alternative therapies for Crohn disease, and what are the rates in the Crohn trials?"
+    },
+    {
+      "id": "q-0016",
+      "origin": "literature:job-0003",
+      "text": "Do peer-reviewed studies directly compare JAK1 expression, phosphorylation, or downstream signaling in affected versus unaffected human Crohn intestinal tissue?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0008"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT03345836"
+    },
+    {
+      "channel": "safety",
+      "claim_ids": [
+        "find-0009",
+        "find-0012"
+      ],
+      "domain": "DailyMed",
+      "tool": "openfda_label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 3,
+    "conflicts": 1,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 2,
+      "supports": 1
+    },
+    "falsification_closed": 1,
+    "falsification_questions": 1,
+    "groups": 1,
+    "open_questions": 9,
+    "quotes_unverified": 0,
+    "quotes_verified": 3,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 2,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 2,
+      "supports": 1
+    },
+    "unadjudicated_challenges": 2,
+    "verdicts": {
+      "admit": 3,
+      "reject": 2
+    }
+  }
+}

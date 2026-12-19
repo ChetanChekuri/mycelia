@@ -273,6 +273,13 @@ class TestHardGates(unittest.TestCase):
         art = finding(from_empty_result=False)
         self.assertIsNone(self.gate(art)[0])
 
+    def test_auto_harvested_raw_output_is_deferred_not_admitted(self):
+        art = finding(auto_harvested=True)
+        verdict, score, reason = self.gate(art)
+        self.assertEqual(verdict, "defer")
+        self.assertLess(score, 0.3)
+        self.assertIn("auto-harvested", reason)
+
     def test_model_assertion_rejected_for_free(self):
         art = finding()
         art.provenance = Provenance(agent="target", tool="model_assertion")

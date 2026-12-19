@@ -1,0 +1,17 @@
+run  v2p-001: Is there clinical evidence that IL12B is a valid drug target for Crohn disease?
+     rc=0 173s
+run  v2p-002: Is there clinical evidence that CFTR is a valid drug target for cystic fibrosis?
+     rc=0 175s
+run  v2p-003: Is there clinical evidence that JAK1 is a valid drug target for rheumatoid arthritis?
+     rc=0 175s
+run  v2p-004: Is there clinical evidence that IL17A is a valid drug target for Crohn disease?
+     rc=0 153s
+run  v2p-005: Is there clinical evidence that BACE1 is a valid drug target for Alzheimer disease?
+     rc=0 142s
+run  v2p-006: Is there clinical evidence that PLA2G7 is a valid drug target for stable coronary heart disease?
+     rc=0 114s
+run  v2p-007: Is there clinical evidence that CETP is a valid drug target for atherosclerotic cardiovascular disease?
+     rc=0 138s
+run  v2p-008: Is there clinical evidence that VEGFA is a valid drug target for glioblastoma?
+     rc=0 138s
+RUNNER_RC=0

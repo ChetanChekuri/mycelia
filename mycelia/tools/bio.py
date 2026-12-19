@@ -34,7 +34,7 @@ def register(reg: ToolRegistry) -> None:
     @reg.add(
         "pubmed_search",
         category="evidence_retrieval",
-        roles=("literature", "target", "clinical"),
+        roles=("literature", "target", "clinical", "redteam"),
         description=(
             "Search PubMed for peer-reviewed papers. Returns titles, journals, years "
             "and PMIDs. Use for established biology; use biorxiv_lookup for preprints. "
@@ -93,22 +93,33 @@ def register(reg: ToolRegistry) -> None:
     @reg.add(
         "europepmc_abstracts",
         category="evidence_retrieval",
-        roles=("literature",),
+        roles=("literature", "clinical", "redteam"),
         description=(
             "Full abstracts from Europe PMC (includes preprints and PMC full text "
             "flags). Use when you need the actual abstract text, not just titles. "
-            "This service is intermittently unavailable; fall back to pubmed_search."
+            "Defaults to sorting by citation count so landmark trials/reviews surface "
+            "ahead of recent low-signal papers. For trial conclusions use field syntax: "
+            "TITLE_ABS:<drug> AND TITLE_ABS:<disease> (or a specific trial name). This "
+            "service is intermittently unavailable; fall back to pubmed_search."
         ),
         parameters={
             "type": "object",
             "properties": {
-                "query": {"type": "string"},
+                "query": {"type": "string",
+                          "description": "Europe PMC query, e.g. 'TITLE_ABS:bevacizumab AND TITLE_ABS:glioblastoma'"},
                 "limit": {"type": "integer", "default": 5, "minimum": 1, "maximum": 15},
+                "sort": {
+                    "type": "string",
+                    "enum": ["cited", "recent"],
+                    "default": "cited",
+                    "description": "cited (default): highest citation count first; recent: newest first",
+                },
             },
             "required": ["query"],
         },
     )
-    def europepmc_abstracts(query: str, limit: int = 5) -> ToolResult:
+    def europepmc_abstracts(query: str, limit: int = 5, sort: str = "cited") -> ToolResult:
+        sort_param = "P_PDATE_D desc" if str(sort).lower() == "recent" else "CITED desc"
         data = http.get_json(
             EPMC,
             {
@@ -116,6 +127,10 @@ def register(reg: ToolRegistry) -> None:
                 "format": "json",
                 "pageSize": limit,
                 "resultType": "core",
+                # Without an explicit sort Europe PMC's default order can put
+                # brand-new low-signal papers ahead of the landmark trial. Citation
+                # order surfaces the trial publications that answer the question.
+                "sort": sort_param,
             },
             # Deliberately short. This endpoint is frequently unreachable
             # (503s, and TLS handshake timeouts observed on 2026-12-10), and a
@@ -124,6 +139,20 @@ def register(reg: ToolRegistry) -> None:
             retries=1,
             timeout=12,
         )
+
+        def compact_abstract(text: object, max_chars: int = 620) -> str:
+            """Keep the beginning and the conclusion so a word limit never cuts
+            off the result sentence (the part that matters for evidence)."""
+            import html as _html
+            import re as _re
+            clean = _re.sub(r"<[^>]+>", " ", str(text or ""))
+            clean = " ".join(_html.unescape(clean).split())
+            if len(clean) <= max_chars:
+                return clean
+            head = 230
+            tail = max_chars - head - 5
+            return clean[:head].rstrip() + " … " + clean[-tail:].lstrip()
+
         rows = (((data or {}).get("resultList") or {}).get("result")) or []
         hits = []
         for r in rows:
@@ -134,7 +163,8 @@ def register(reg: ToolRegistry) -> None:
                     "title": http.trunc(r.get("title"), 200),
                     "year": r.get("pubYear", ""),
                     "journal": r.get("journalTitle", "") or r.get("bookOrReportDetails", ""),
-                    "abstract": http.trunc(r.get("abstractText"), 700),
+                    "abstract": compact_abstract(r.get("abstractText")),
+                    "cited_by": r.get("citedByCount"),
                     "open_access": r.get("isOpenAccess", "N"),
                     "pmid": r.get("pmid", ""),
                     "url": (f"https://europepmc.org/article/{r.get('source')}/{r.get('id')}"
@@ -142,12 +172,15 @@ def register(reg: ToolRegistry) -> None:
                 }
             )
         body = "\n\n".join(
-            f"[{h['year']}] {h['title']}\n  {h['abstract'] or '(no abstract)'}" for h in hits
+            f"[{h['year']}] {h['title']}\n"
+            f"  {http.trunc(h['journal'], 45)} · PMID {h['pmid'] or '—'} · cited {h['cited_by'] or 0}\n"
+            f"  {h['abstract'] or '(no abstract)'}"
+            for h in hits
         )
         return ToolResult(
             ok=True,
             empty=not hits,
-            summary=f"{len(hits)} Europe PMC records for {query!r}:\n\n{body}",
+            summary=f"{len(hits)} Europe PMC records for {query!r} (sorted by {sort}):\n\n{body}",
             data={"hits": hits},
             source=search_url("https://europepmc.org/search", query=query),
         )
@@ -502,11 +535,13 @@ def register(reg: ToolRegistry) -> None:
     @reg.add(
         "clinicaltrials_search",
         category="evidence_retrieval",
-        roles=("clinical", "target", "literature"),
+        roles=("clinical", "target", "literature", "redteam"),
         description=(
             "Search ClinicalTrials.gov. Gives trial precedent: who tried what, at what "
             "phase, and whether it stopped. A terminated phase II on your target is the "
-            "cheapest negative result you will ever get."
+            "cheapest negative result you will ever get. Results are NOT relevance-sorted: "
+            "to find late-stage outcome evidence pass phase='PHASE3' and has_results=true, "
+            "then read the posted outcomes with clinicaltrials_results."
         ),
         parameters={
             "type": "object",
@@ -518,22 +553,29 @@ def register(reg: ToolRegistry) -> None:
                     "enum": ["PHASE1", "PHASE2", "PHASE3", "PHASE4", "ANY"],
                     "default": "ANY",
                 },
+                "has_results": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": "only trials with posted outcome results",
+                },
                 "limit": {"type": "integer", "default": 8, "minimum": 1, "maximum": 25},
             },
             "required": [],
         },
     )
     def clinicaltrials_search(
-        condition: str = "", intervention: str = "", phase: str = "ANY", limit: int = 8
+        condition: str = "", intervention: str = "", phase: str = "ANY",
+        has_results: bool = False, limit: int = 8,
     ) -> ToolResult:
         if not condition and not intervention:
             return ToolResult(ok=False, error="give at least one of condition or intervention")
         params: dict = {
             "pageSize": limit,
             "format": "json",
+            "countTotal": "true",
             "fields": (
                 "NCTId,BriefTitle,OverallStatus,Phase,Condition,InterventionName,"
-                "LeadSponsorName,StartDate,WhyStopped,EnrollmentCount"
+                "LeadSponsorName,StartDate,WhyStopped,EnrollmentCount,HasResults"
             ),
         }
         if condition:
@@ -542,6 +584,8 @@ def register(reg: ToolRegistry) -> None:
             params["query.intr"] = intervention
         if phase and phase != "ANY":
             params["filter.advanced"] = f"AREA[Phase]{phase}"
+        if has_results:
+            params["aggFilters"] = "results:with"
 
         data = http.get_json(CTGOV, params)
         studies = (data or {}).get("studies") or []
@@ -561,6 +605,7 @@ def register(reg: ToolRegistry) -> None:
                     "why_stopped": stat.get("whyStopped", ""),
                     "phase": ", ".join(des.get("phases") or []) or "N/A",
                     "enrollment": ((des.get("enrollmentInfo") or {}).get("count")),
+                    "has_results": bool(s.get("hasResults")),
                     "sponsor": spon.get("name", ""),
                     "start": (stat.get("startDateStruct") or {}).get("date", ""),
                     "interventions": [a.get("name") for a in arms][:4],
@@ -569,6 +614,7 @@ def register(reg: ToolRegistry) -> None:
             )
         listing = "\n".join(
             f"  {r['nct']} [{r['phase']}] {r['status']}"
+            f"{' · results posted' if r['has_results'] else ''}"
             f"{' — STOPPED: ' + http.trunc(r['why_stopped'], 90) if r['why_stopped'] else ''}\n"
             f"      {r['title']}\n"
             f"      sponsor: {r['sponsor']}  n={r['enrollment']}  start: {r['start'][:7]}"
@@ -580,9 +626,220 @@ def register(reg: ToolRegistry) -> None:
             empty=not rows,
             summary=(
                 f"{total if total is not None else len(rows)} matching trials "
-                f"(cond={condition or '—'}, intr={intervention or '—'}, phase={phase}); "
+                f"(cond={condition or '—'}, intr={intervention or '—'}, phase={phase}"
+                f"{', has_results=true' if has_results else ''}); "
                 f"showing {len(rows)}:\n{listing or '  (none)'}"
             ),
             data={"trials": rows, "total": total},
             source=search_url("https://clinicaltrials.gov/search", cond=condition, intr=intervention),
+        )
+
+    @reg.add(
+        "clinicaltrials_results",
+        category="evidence_retrieval",
+        roles=("clinical", "target", "literature", "redteam"),
+        description=(
+            "Fetch posted results for one ClinicalTrials.gov study by NCT id: status, why "
+            "stopped, primary/secondary outcome measures with group values and 95% CIs, and "
+            "adverse-event term counts. Use after clinicaltrials_search identifies a trial "
+            "with results. Absence of posted results is returned as empty, not as evidence."
+        ),
+        parameters={
+            "type": "object",
+            "properties": {
+                "nct_id": {"type": "string", "description": "e.g. NCT03345836"},
+                "outcome_limit": {"type": "integer", "default": 4, "minimum": 1, "maximum": 10},
+                "include_adverse_events": {"type": "boolean", "default": True},
+            },
+            "required": ["nct_id"],
+        },
+    )
+    def clinicaltrials_results(
+        nct_id: str, outcome_limit: int = 4, include_adverse_events: bool = True
+    ) -> ToolResult:
+        import re as _re
+        nct = nct_id.strip().upper()
+        if not _re.fullmatch(r"NCT\d{8}", nct):
+            return ToolResult(ok=False, error=f"{nct_id!r} is not an NCT id (expected NCT + 8 digits)")
+        rec = http.get_json(f"{CTGOV}/{nct}", {"format": "json"})
+        if not isinstance(rec, dict):
+            return ToolResult(ok=False, error=f"ClinicalTrials.gov returned no record for {nct}")
+        ps = rec.get("protocolSection") or {}
+        idm = ps.get("identificationModule") or {}
+        stat = ps.get("statusModule") or {}
+        des = ps.get("designModule") or {}
+        arm = ps.get("armsInterventionsModule") or {}
+        source = f"https://clinicaltrials.gov/study/{nct}"
+        title = idm.get("briefTitle") or idm.get("officialTitle") or nct
+        status = stat.get("overallStatus") or "UNKNOWN"
+        why = stat.get("whyStopped") or ""
+        phases = ", ".join(des.get("phases") or []) or "N/A"
+        enrollment = (des.get("enrollmentInfo") or {}).get("count")
+        interventions = [
+            a.get("name") for a in (arm.get("interventions") or [])[:5] if isinstance(a, dict) and a.get("name")
+        ]
+        rs = rec.get("resultsSection") or {}
+        om_mod = rs.get("outcomeMeasuresModule") or {}
+        measures = om_mod.get("outcomeMeasures") or []
+        has_results = bool(rec.get("hasResults")) and bool(measures)
+        base = {
+            "nct": nct, "title": http.trunc(title, 180), "status": status,
+            "why_stopped": why, "phase": phases, "enrollment": enrollment,
+            "interventions": interventions, "has_results": has_results, "url": source,
+        }
+        if not has_results:
+            return ToolResult(
+                ok=True, empty=True,
+                summary=(
+                    f"{nct} — {title}\n"
+                    f"  status: {status}  phase: {phases}  enrollment: {enrollment}\n"
+                    f"  posted results: NO (no outcome measures in the results section)\n"
+                    f"  published conclusion: call europepmc_abstracts with "
+                    f"TITLE_ABS:<drug> AND TITLE_ABS:<disease> before deciding\n"
+                    + (f"  why stopped: {http.trunc(why, 200)}\n" if why else "") +
+                    "  NOTE: absence of posted results is not evidence of efficacy or harm."
+                ),
+                data={**base, "outcomes": [], "adverse_events": None},
+                source=source,
+            )
+
+        def _group_titles(o):
+            return {
+                str(g.get("id")): http.trunc(g.get("title") or str(g.get("id")), 60)
+                for g in (o.get("groups") or []) if isinstance(g, dict) and g.get("id")
+            }
+
+        def _denoms(o):
+            out = {}
+            for d in (o.get("denoms") or [])[:1]:
+                if not isinstance(d, dict):
+                    continue
+                for c in d.get("counts") or []:
+                    if isinstance(c, dict) and c.get("groupId") is not None:
+                        out[str(c.get("groupId"))] = str(c.get("value") or "")
+            return out
+
+        outcomes = []
+        lines = []
+        for o in measures[:outcome_limit]:
+            if not isinstance(o, dict):
+                continue
+            gmap, dmap = _group_titles(o), _denoms(o)
+            rows = []
+            seen_groups = []
+            classes = [c for c in (o.get("classes") or []) if isinstance(c, dict)]
+            # If classes are repeated visits/timepoints, show the final one so a
+            # raw early timepoint is not mistaken for the primary result. For
+            # categorical classes keep the first class (its categories matter).
+            chosen = classes[:1]
+            timepoint = ""
+            if len(classes) > 1:
+                titles = [str(c.get("title") or "").lower() for c in classes]
+                time_words = ("week", "month", "year", "day", "hour", "visit", "time")
+                if sum(any(w in t for w in time_words) for t in titles) >= len(titles) - 1:
+                    chosen = classes[-1:]
+                    timepoint = str(chosen[0].get("title") or "")
+            for cls in chosen:
+                for cat in ((cls or {}).get("categories") or [])[:3]:
+                    for m in (cat or {}).get("measurements") or []:
+                        if not isinstance(m, dict):
+                            continue
+                        gid = str(m.get("groupId") or "")
+                        gtitle = gmap.get(gid, gid or "group")
+                        val = m.get("value")
+                        if val is None:
+                            continue
+                        lo, hi = m.get("lowerLimit"), m.get("upperLimit")
+                        ci = f" (95% CI {lo}–{hi})" if lo not in (None, "") and hi not in (None, "") else ""
+                        denom = f" n={dmap[gid]}" if dmap.get(gid) else ""
+                        rows.append(f"{gtitle}{denom}: {val}{ci}")
+                        if gtitle not in seen_groups:
+                            seen_groups.append(gtitle)
+            analyses = []
+            analysis_lines = []
+            for a in (o.get("analyses") or [])[:4]:
+                if not isinstance(a, dict):
+                    continue
+                gids = [str(g) for g in (a.get("groupIds") or [])]
+                label = " vs ".join(gmap.get(g, g) for g in gids)
+                bits = []
+                param = a.get("paramValue")
+                if param not in (None, ""):
+                    bits.append(f"difference {param}")
+                lo, hi = a.get("ciLowerLimit"), a.get("ciUpperLimit")
+                if lo not in (None, "") and hi not in (None, ""):
+                    pct = a.get("ciPctValue") or "95"
+                    bits.append(f"{pct}% CI {lo} to {hi}")
+                pval = a.get("pValue")
+                if pval not in (None, ""):
+                    bits.append(f"p={pval}")
+                desc = http.trunc(a.get("groupDescription"), 100)
+                if desc:
+                    bits.append(desc)
+                if label and bits:
+                    analysis_lines.append(f"{label}: " + ", ".join(bits))
+                    analyses.append({
+                        "groups": label, "parameter": param,
+                        "ci_lower": lo, "ci_upper": hi, "p_value": pval,
+                        "description": desc,
+                    })
+            unit = o.get("unitOfMeasure") or ""
+            role = o.get("type") or "OUTCOME"
+            ot = http.trunc(o.get("title") or "Untitled outcome", 150)
+            outcomes.append({
+                "type": role, "title": ot, "description": http.trunc(o.get("description"), 500),
+                "time_frame": http.trunc(o.get("timeFrame"), 160),
+                "unit": unit, "groups": gmap, "denominators": dmap, "results": rows[:8],
+                "timepoint": http.trunc(timepoint, 100), "analyses": analyses,
+            })
+            lines.append(
+                f"  [{role}] {ot}" + (f" · unit: {unit}" if unit else "")
+                + (f" · timepoint: {http.trunc(timepoint, 80)}" if timepoint else "")
+            )
+            for al in analysis_lines:
+                lines.append("      analysis: " + al)
+            if rows:
+                lines.append("      " + " vs ".join(rows[:8]))
+            else:
+                lines.append("      (no numeric group values in the returned result rows)")
+
+        ae = rs.get("adverseEventsModule") or {}
+        serious = ae.get("seriousEvents") or []
+        other = ae.get("otherEvents") or []
+        ae_data = None
+        ae_line = ""
+        if include_adverse_events:
+            ae_data = {
+                "time_frame": http.trunc(ae.get("timeFrame"), 160),
+                "frequency_threshold": http.trunc(ae.get("frequencyThreshold"), 120),
+                "serious_event_terms": len(serious),
+                "other_event_terms": len(other),
+                "note": "Counts are event terms, not participant incidence; protocol definitions differ.",
+            }
+            ae_line = (
+                f"  adverse events: {len(serious)} serious event term(s), {len(other)} other event term(s)"
+                + (f"; time frame: {http.trunc(ae.get('timeFrame'), 80)}" if ae.get("timeFrame") else "")
+                + " (event-term counts, not incidence; see record for definitions)"
+            )
+        notes = []
+        if measures and len(measures) > outcome_limit:
+            notes.append(f"{len(measures)} outcome measures posted; showing first {outcome_limit}")
+        summary = (
+            f"{nct} — {http.trunc(title, 170)}\n"
+            f"  status: {status}  phase: {phases}  enrollment: {enrollment}  has posted results: YES\n"
+            f"  interventions: {', '.join(interventions[:5]) or '—'}\n"
+            f"  published conclusion: if values below are raw counts/event terms without an "
+            f"effect estimate, call europepmc_abstracts with TITLE_ABS:<drug> AND "
+            f"TITLE_ABS:<disease> (use the drug name in interventions/title, not the gene symbol)\n"
+            f"  posted outcome results:\n" + ("\n".join(lines) if lines else "  (none parsed)")
+            + (("\n" + ae_line) if ae_line else "")
+            + (("\n  " + "; ".join(notes)) if notes else "")
+            + "\n  (Values copied from ClinicalTrials.gov v2; check the record for estimands, missing data and multiplicity.)"
+        )
+        return ToolResult(
+            ok=True,
+            summary=(summary if len(summary) <= 3000 else summary[:2999] + "…"),
+            data={**base, "outcomes": outcomes, "adverse_events": ae_data,
+                  "total_outcomes": len(measures)},
+            source=source,
         )

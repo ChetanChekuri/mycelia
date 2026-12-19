@@ -1,0 +1,328 @@
+{
+  "adjudications": [],
+  "audit_id": "9e24b5e4842c24ba",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": false,
+      "group": "bace1|alzheimer disease",
+      "id": "find-0007",
+      "job_id": "job-0002",
+      "object": "Alzheimer disease",
+      "params": {},
+      "predicate": "clinical_efficacy",
+      "quote": "12 mg (Part 1); 12 mg (Part 2) n=465: 1.6 (95% CI 1.4\u20131.9) vs Arm B. Verubecestat 40 mg (Part 1); 40 mg (Part 2) n=458: 2.0 (95% CI 1.8\u20132.3) vs Arm C. Placebo (Part 1); Verubecestat 40 mg (Part 2) n=469: 1.6 (95% CI 1.3\u20131.8)",
+      "quote_verified": false,
+      "review_reason": "no tool call produced this \u2014 model assertion, not a retrieved fact",
+      "score": 0.0,
+      "source": "",
+      "source_domains": [],
+      "sources": [],
+      "stance": "opposes",
+      "subject": "BACE1",
+      "summary": "In the terminated phase 3 trial, CDR-SB worsening at week 104 was 1.6 with verubecestat 12 mg and 1.6 with placebo, while it was 2.0 with 40 mg. The reported values do not show benefit on this cognitive and functional measure; the supplied result does not state why the trial was terminated.",
+      "title": "Verubecestat showed no cognitive benefit in prodromal Alzheimer disease",
+      "tool": "model_assertion",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.88,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": false,
+      "group": "bace1|alzheimer disease",
+      "id": "find-0008",
+      "job_id": "job-0002",
+      "object": "Alzheimer disease",
+      "params": {},
+      "predicate": "clinical_efficacy",
+      "quote": "STOPPED: An independent assessment concluded the trial was not likely to meet the primary endpoint",
+      "quote_verified": false,
+      "review_reason": "no tool call produced this \u2014 model assertion, not a retrieved fact",
+      "score": 0.0,
+      "source": "",
+      "source_domains": [],
+      "sources": [],
+      "stance": "opposes",
+      "subject": "BACE1",
+      "summary": "The lanabecestat early Alzheimer disease trial was terminated after an independent assessment concluded it was unlikely to meet its primary endpoint. The supplied search result gives no outcome values or specific cognitive results.",
+      "title": "Lanabecestat phase 2/3 trial stopped for predicted lack of efficacy",
+      "tool": "model_assertion",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.78,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": false,
+      "group": "bace1|alzheimer disease",
+      "id": "find-0011",
+      "job_id": "job-0003",
+      "object": "Alzheimer disease",
+      "params": {},
+      "predicate": "clinical_efficacy",
+      "quote": "Placebo n=723: 10.31 vs Lanabecestat 20 mg n=722: 9.38 vs Lanabecestat 50 mg n=708: 10.72",
+      "quote_verified": false,
+      "review_reason": "no tool call produced this \u2014 model assertion, not a retrieved fact",
+      "score": 0.0,
+      "source": "",
+      "source_domains": [],
+      "sources": [],
+      "stance": "opposes",
+      "subject": "BACE1",
+      "summary": "In the terminated early Alzheimer disease study, ADAS-Cog13 change was 10.31 for placebo, 9.38 for lanabecestat 20 mg, and 10.72 for 50 mg, with no consistent dose response. The result shown does not include confidence intervals, so the cognitive comparison is limited.",
+      "title": "Lanabecestat showed no consistent cognitive benefit",
+      "tool": "model_assertion",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Clinical trials",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "bace1|alzheimer disease",
+      "id": "find-0012",
+      "job_id": "job-0003",
+      "object": "Alzheimer disease",
+      "params": {
+        "condition": "Alzheimer disease",
+        "intervention": "lanabecestat",
+        "limit": 8,
+        "phase": "ANY"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "An independent assessment concluded the trial was not likely to meet the primary endpoint",
+      "quote_verified": true,
+      "review_reason": "The excerpt identifies a large early Alzheimer disease lanabecestat trial as terminated after an independent assessment found it unlikely to meet its primary endpoint, which is material evidence against BACE1 as a target.",
+      "score": 0.96,
+      "source": "https://clinicaltrials.gov/search?cond=Alzheimer+disease&intr=lanabecestat",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/search?cond=Alzheimer+disease&intr=lanabecestat"
+      ],
+      "stance": "opposes",
+      "subject": "BACE1",
+      "summary": "The large lanabecestat early Alzheimer disease study was terminated after an independent assessment judged it unlikely to meet its primary endpoint, weighing against the BACE1\u2013Alzheimer disease hypothesis.",
+      "title": "Lanabecestat program stopped for futility",
+      "tool": "clinicaltrials_search",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "8c5235ff2b082e47059bee24d3ed0a354de25fb36bf8d150f95fb28e1ca4dfae",
+    "dossier.md": "4e0bc43db5f70bbb6ccd939b6f3f74ff10a760331b752a54a6b314ecf1466c8e",
+    "report.html": "28f7f7e586a9f45d22560da3865a2bd87b2ea121d3e8d70fd8aba6bfad46b590",
+    "report.md": "eddc9b647f9fb79fc1bed7425cb598c8209c30a63548ad9445c68e2ee85cf947"
+  },
+  "generated_at": "2026-12-19T19:18:25Z",
+  "goal": "Is there clinical evidence that BACE1 is a valid drug target for Alzheimer disease?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "contradicted by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0012"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "contested",
+      "key": "bace1|alzheimer disease",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Convene an expert review to adjudicate the admitted counter-evidence or narrow the claim to what survives it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage"
+      ],
+      "object": "Alzheimer disease",
+      "oppose_count": 1,
+      "oppose_ids": [
+        "find-0012"
+      ],
+      "posture": "contested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 0,
+      "score_breakdown": {
+        "auditability": 0,
+        "evidence_breadth": 0,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 0
+      },
+      "subject": "BACE1",
+      "support_channels": [],
+      "support_count": 0,
+      "support_ids": [],
+      "title": "BACE1 \u2014 Alzheimer disease"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0001",
+      "origin": "seed",
+      "text": "Have any BACE1-targeting drugs been approved for Alzheimer disease, and what do regulatory decisions say about their efficacy and safety?"
+    },
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "What were the efficacy, cognitive outcomes, and reasons for termination or discontinuation in major Alzheimer disease trials of BACE1 inhibitors such as verubecestat, lanabecestat, and atabecestat?"
+    },
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "Do human genetic variants that alter BACE1 expression or activity support or contradict a causal role for BACE1 in Alzheimer disease risk or progression?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What evidence links BACE1 to Alzheimer disease pathology, and where and when is BACE1 expressed in the human brain and relevant disease cell types?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What structural data, binding sites, and selective chemical matter support pharmacological inhibition of BACE1, and how well do inhibitors distinguish BACE1 from related proteases such as BACE2?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "What on-target safety liabilities have been observed with BACE1 inhibition, including effects on cognition, synaptic function, myelination, or other physiological substrates?"
+    },
+    {
+      "id": "q-0010",
+      "origin": "clinical:job-0001",
+      "text": "Check regulatory decisions for other BACE1 inhibitors and Alzheimer disease trial outcomes."
+    },
+    {
+      "id": "q-0013",
+      "origin": "clinical:job-0003",
+      "text": "Retrieve posted results for atabecestat Alzheimer disease trials, including cognitive outcomes and discontinuation reasons."
+    },
+    {
+      "id": "q-0014",
+      "origin": "literature:job-0004",
+      "text": "Do rare human BACE1 loss-of-function or activity-altering variants affect Alzheimer disease risk or progression?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0012"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_search",
+      "url": "https://clinicaltrials.gov/search?cond=Alzheimer+disease&intr=lanabecestat"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 1,
+    "conflicts": 0,
+    "contested_groups": 1,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 1,
+      "qualifies": 0,
+      "supports": 0
+    },
+    "falsification_closed": 0,
+    "falsification_questions": 0,
+    "groups": 1,
+    "open_questions": 9,
+    "quotes_unverified": 0,
+    "quotes_verified": 1,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 1,
+    "stances": {
+      "context": 0,
+      "opposes": 1,
+      "qualifies": 0,
+      "supports": 0
+    },
+    "unadjudicated_challenges": 1,
+    "verdicts": {
+      "admit": 1,
+      "reject": 3
+    }
+  }
+}

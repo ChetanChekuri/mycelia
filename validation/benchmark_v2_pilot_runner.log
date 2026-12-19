@@ -1,0 +1,9 @@
+run  tidv2-001: Is there clinical evidence that IL12B is a valid drug target for Crohn disease?
+     rc=0 139s
+run  tidv2-002: Is there clinical evidence that JAK1 is a valid drug target for rheumatoid arthritis?
+     rc=0 181s
+run  tidv2-003: Is there clinical evidence that IL17A is a valid drug target for Crohn disease?
+     rc=0 171s
+run  tidv2-004: Is there clinical evidence that CETP is a valid drug target for atherosclerotic cardiovascular disease?
+     rc=0 134s
+RUNNER_RC=0

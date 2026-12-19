@@ -1,0 +1,67 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is there clinical evidence that PLA2G7 is a valid drug target for stable coronary heart disease?
+    25/33 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_frozen/v2p-006/20261219-131825-1nbih88e
+
+  seeding frontier from goal
+  ● 6 opening questions
+      - Have any PLA2G7-targeting drugs been approved to reduce cardiovascular
+      - What were the outcomes of randomized trials of darapladib or other PLA
+      - Do human genetic variants that reduce PLA2G7 activity or expression as
+      - What evidence links PLA2G7 activity or lipoprotein-associated phosphol
+      - What structural data, validated assays, and selective chemical inhibit
+      - What safety findings or on-target liabilities have emerged from human 
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Establish approval status and randomized clinical outcomes as indepe
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Determine whether any PLA2G7-targeting drug has been approved to
+  ◇ [clinical] Summarize randomized trial outcomes of darapladib or other PLA2G
+    ↳ clinical    clinicaltrials_search({"condition": "stable coronary heart d
+    ↳ clinical    clinicaltrials_search({"condition": "stable coronary heart d
+    ↳ clinical    clinicaltrials_search({"condition": "coronary artery disease
+    ↳ clinical    clinicaltrials_search({"condition": "coronary artery disease
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT00799903", "outcome_li
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT00799903", "outcome_li
+    ✓ job-0002 1 artifact  ·  3 tool calls  ·  36.7s
+    ✓ job-0001 1 artifact  ·  3 tool calls  ·  39.5s
+    ● admit  Darapladib in stable coronary heart disease  find-0007  0.88
+      The excerpt supports the posted event counts, which are numerically lower with darapladib, and provides no effect estimate or confidence interval to establish a treatment benefit.
+    ● admit  Darapladib showed numerically fewer coronary events  find-0009  0.96
+      The trial results report fewer first major coronary events with darapladib than placebo (737 vs 814), supporting the stated numerical signal while the claim appropriately avoids asserting statistical significance.
+  ⚔ falsify  1 adversarial check queued (find-0009)
+  ⎿ Cycle 1  ·  2 artifacts  ·  2 admitted  ·  7 open  ·  12 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check the admitted numerical signal for contradictory evidence and r
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [redteam] Try to refute admitted claim find-0009: "Darapladib showed numer
+  ◇ [clinical] Retrieve the hazard ratios, confidence intervals, and statistica
+    ↳ clinical    clinicaltrials_search({"condition": "stable coronary heart d
+    ↳ redteam     clinicaltrials_search({"condition": "stable coronary heart d
+    ↳ clinical    clinicaltrials_search({"condition": "coronary artery disease
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT00799903", "outcome_li
+    ↳ redteam     clinicaltrials_search({"condition": "coronary artery disease
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT00799903", "outcome_li
+    ✓ job-0004 1 artifact  ·  3 tool calls  ·  29.0s
+    ✓ job-0003 ClinicalTrials.gov trial searches and posted results for NCT00799903 showed numerically fewer major coronary events with darapladib (737 vs 814), but provided no statistical evidence that contradicts the admitted claim.  ·  3 tool calls  ·  29.6s
+    ● admit  STABILITY outcomes are descriptive only  find-0012  0.83
+      The source supports the reported event counts, and those counts alone do not establish statistical significance or conclusive efficacy.
+  ⚔ survived  Survived falsification pass: find-0009 — ClinicalTrials.gov trial searches and posted results for NCT00799903 showed numerically fewer major coronary events with darapladib (737 vs 814), but provided no statistical evidence that contradicts the admitted claim.
+  ⎿ Cycle 2  ·  1 artifact  ·  1 admitted  ·  6 open  ·  22 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_frozen/v2p-006/20261219-131825-1nbih88e/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   113.6s
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 3  admitted 3
+    usage  ChatGPT plan  over 22 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_frozen/v2p-006/20261219-131825-1nbih88e/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_frozen/v2p-006/20261219-131825-1nbih88e/events.jsonl
+

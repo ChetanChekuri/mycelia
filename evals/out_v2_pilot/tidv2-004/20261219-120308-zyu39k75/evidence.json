@@ -1,0 +1,349 @@
+{
+  "adjudications": [],
+  "audit_id": "b2f3befe91330e3c",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.8,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "cetp|atherosclerotic cardiovascular disease",
+      "id": "find-0008",
+      "job_id": "job-0001",
+      "object": "atherosclerotic cardiovascular disease",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT01252953",
+        "outcome_limit": 10
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Anacetrapib n=15225: 1640 vs Placebo Anacetrapib n=15224: 1803",
+      "quote_verified": true,
+      "review_reason": "The cited REVEAL results show fewer major coronary events with anacetrapib than placebo in similarly sized groups, providing clinical evidence relevant to CETP target validity.",
+      "score": 0.91,
+      "source": "https://clinicaltrials.gov/study/NCT01252953",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01252953"
+      ],
+      "stance": "supports",
+      "subject": "CETP",
+      "summary": "In the randomized REVEAL trial, major coronary events occurred in 1640 of 15225 participants receiving anacetrapib and 1803 of 15224 receiving placebo. Major atherosclerotic events occurred in 1383 versus 1483 participants. Mortality results were not included in the returned outcome summary, so this evidence does not establish an effect on mortality.",
+      "title": "Anacetrapib reduced major coronary events",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.7,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "cetp|atherosclerotic cardiovascular disease",
+      "id": "find-0012",
+      "job_id": "job-0004",
+      "object": "atherosclerotic cardiovascular disease",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT01252953",
+        "outcome_limit": 10
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Anacetrapib n=15225: 1640 vs Placebo Anacetrapib n=15224: 1803",
+      "quote_verified": true,
+      "review_reason": "The cited REVEAL results report fewer participants with major coronary events on anacetrapib than placebo, providing specific clinical evidence of CETP inhibition activity on atherosclerotic outcomes.",
+      "score": 0.92,
+      "source": "https://clinicaltrials.gov/study/NCT01252953",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01252953"
+      ],
+      "stance": "supports",
+      "subject": "CETP",
+      "summary": "In REVEAL, major coronary events were reported in 1,640 participants receiving anacetrapib and 1,803 receiving placebo. This supports clinical activity of CETP inhibition on a coronary outcome, but the supplied results do not give all-cause or cardiovascular mortality outcomes.",
+      "title": "REVEAL major coronary events",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0008",
+      "claimed_confidence": 0.72,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "cetp|atherosclerotic cardiovascular disease",
+      "id": "find-0014",
+      "job_id": "job-0005",
+      "object": "atherosclerotic cardiovascular disease",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT01059682",
+        "outcome_limit": 5
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Dalcetrapib n=474: 0.6 vs Placebo n=462: 0.5",
+      "quote_verified": true,
+      "review_reason": "The cited trial record reports termination and near-identical dalcetrapib and placebo changes on both plaque measures, supporting this qualifying clinical evidence.",
+      "score": 0.94,
+      "source": "https://clinicaltrials.gov/study/NCT01059682",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01059682"
+      ],
+      "stance": "qualifies",
+      "subject": "CETP",
+      "summary": "A terminated phase 3 study of another CETP inhibitor, dalcetrapib, reported coronary plaque-volume change of 0.6 versus 0.5 and identical carotid intima-media thickness change of 0.003 mm/year in both groups. This qualifies the broader CETP-target claim, though it does not directly contradict the anacetrapib event reduction in REVEAL.",
+      "title": "Dalcetrapib trial was terminated and showed little change in plaque measures",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [
+    {
+      "challenge": "Dalcetrapib trial was terminated and showed little change in plaque measures",
+      "challenge_id": "find-0014",
+      "claim": "Anacetrapib reduced major coronary events",
+      "claim_id": "find-0008",
+      "group": "cetp|atherosclerotic cardiovascular disease",
+      "kind": "qualifies",
+      "source": "https://clinicaltrials.gov/study/NCT01059682",
+      "summary": "A terminated phase 3 study of another CETP inhibitor, dalcetrapib, reported coronary plaque-volume change of 0.6 versus 0.5 and identical carotid intima-media thickness change of 0.003 mm/year in both groups. This qualifies the broader CETP-target claim, though it does not directly contradict the anacetrapib event reduction in REVEAL."
+    }
+  ],
+  "deliverables": {
+    "dossier.html": "e5d553edc7067d955eb43fb373548c12b9f8d5fdf3b0d97da468590dfd0a168f",
+    "dossier.md": "5c1dff017a86e39aac8a81d98cc836276bedbc99d50715ecdd054aa790d601f1",
+    "report.html": "0c9ecd86f40778131f1b29d6380d6c66475bbcce6eb26bf68dbc943c312ad53b",
+    "report.md": "f4afc76dfd7dd2896298a5e29b83d4bb53143504892b2f96fdc6bc28a35f5a81"
+  },
+  "generated_at": "2026-12-19T18:05:22Z",
+  "goal": "Is there clinical evidence that CETP is a valid drug target for atherosclerotic cardiovascular disease?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0008",
+        "find-0012",
+        "find-0014"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Qualified. Advance only if the admitted qualification is acceptable within the target product profile, with a named mitigation and test.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "qualified",
+      "key": "cetp|atherosclerotic cardiovascular disease",
+      "missing_channels": [
+        "human_genetics",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage"
+      ],
+      "object": "atherosclerotic cardiovascular disease",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "qualified",
+      "qualify_count": 1,
+      "qualify_ids": [
+        "find-0014"
+      ],
+      "readiness": "hypothesis",
+      "score": 36,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 5,
+        "translational": 10,
+        "triangulation": 5
+      },
+      "subject": "CETP",
+      "support_channels": [
+        "clinical"
+      ],
+      "support_count": 2,
+      "support_ids": [
+        "find-0008",
+        "find-0012"
+      ],
+      "title": "CETP \u2014 atherosclerotic cardiovascular disease"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "Did any CETP inhibitor receive regulatory approval for reducing cardiovascular events in atherosclerotic cardiovascular disease, and what evidence supported the decision?"
+    },
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "What do human genetic variants that alter CETP activity or HDL cholesterol show about their association with coronary artery disease and other atherosclerotic cardiovascular outcomes?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "How strongly is CETP associated with atherosclerotic cardiovascular disease in human genetic and disease-association datasets, and where and in which cell types is CETP expressed?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What structural information is available for CETP, and does it identify binding sites or mechanisms suitable for pharmacological inhibition?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "What CETP inhibitors or other chemical matter have demonstrated target engagement and selectivity, and how well do their pharmacological effects translate across species?"
+    },
+    {
+      "id": "q-0007",
+      "origin": "seed",
+      "text": "What material safety liabilities have emerged for CETP inhibition, including effects on blood pressure, aldosterone, liver function, or other pathways, and which liabilities appear target-related?"
+    },
+    {
+      "id": "q-0011",
+      "origin": "clinical:job-0003",
+      "text": "Check regulatory records and pivotal CETP inhibitor trial results to determine whether any inhibitor was approved to reduce cardiovascular events."
+    },
+    {
+      "id": "q-0013",
+      "origin": "clinical:job-0004",
+      "text": "Retrieve posted all-cause and cardiovascular mortality outcomes for REVEAL and randomized CETP inhibitor trials in ASCVD."
+    },
+    {
+      "id": "q-0015",
+      "origin": "redteam:job-0005",
+      "text": "Did the terminated dalcetrapib program stop for efficacy, safety, or another sponsor reason?"
+    },
+    {
+      "id": "q-0016",
+      "origin": "redteam:job-0005",
+      "text": "What were the posted REVEAL mortality outcomes and longer-term safety findings for anacetrapib?"
+    },
+    {
+      "id": "q-0017",
+      "origin": "falsify:find-0012",
+      "text": "Try to refute admitted claim find-0012: \"REVEAL major coronary events\". Claim: In REVEAL, major coronary events were reported in 1,640 participants receiving anacetrapib and 1,803 receiving placebo. This supports clinic\u2026"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0008",
+        "find-0012"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT01252953"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0014"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT01059682"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 3,
+    "conflicts": 1,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 1,
+      "supports": 2
+    },
+    "falsification_closed": 1,
+    "falsification_questions": 2,
+    "groups": 1,
+    "open_questions": 11,
+    "quotes_unverified": 0,
+    "quotes_verified": 3,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 2,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 1,
+      "supports": 2
+    },
+    "unadjudicated_challenges": 1,
+    "verdicts": {
+      "admit": 3
+    }
+  }
+}

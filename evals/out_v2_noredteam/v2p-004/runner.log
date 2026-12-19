@@ -1,0 +1,48 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is there clinical evidence that IL17A is a valid drug target for Crohn disease?
+    25/33 tools available · ChatGPT plan · up to 1 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_noredteam/v2p-004/20261219-133305-hcxvtuw1
+
+  seeding frontier from goal
+  ● 6 opening questions
+      - What efficacy and safety outcomes were reported in the Crohn disease t
+      - Has any IL-17A inhibitor been approved by a regulator for Crohn diseas
+      - Do human genetic studies link IL17A variants or genetically altered IL
+      - How does IL17A expression or IL-17A protein abundance differ between C
+      - What evidence shows that IL-17A is tractable as a drug target, includi
+      - What safety or selectivity liabilities are associated with inhibiting 
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Trial outcomes and human genetics provide independent clinical and c
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Find efficacy and safety outcomes from Crohn disease trials of s
+  ◇ [literature] Find human genetic evidence linking IL17A variants or geneticall
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ literature  gwas_catalog_associations({"gene": "IL17A", "trait": "Crohn 
+    ↳ literature  europepmc_abstracts({"query": "(IL17A OR \"IL-17A\") AND (Cr
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ literature  europepmc_abstracts({"query": "IL17A polymorphism Crohn dise
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT00584740", "outcome_li
+    ✓ job-0001 2 artifacts  ·  3 tool calls  ·  37.4s
+    ✓ job-0002 The GWAS Catalog search returned no curated IL17A–Crohn disease associations, and the Europe PMC results provided no reportable human genetic evidence or direction of effect.  ·  3 tool calls  ·  40.9s
+    ● admit  Secukinumab showed worse secondary outcomes than placebo  find-0007  0.91
+      The posted trial results directly show lower AIN457 response/remission percentages and a smaller mean CDAI reduction than placebo, providing relevant counter-evidence while appropriately avoiding a claim of statistical significance or safety conclusions.
+    ● admit  Secukinumab trial stopped early for futility  find-0008  0.98
+      The cited trial excerpt directly states that NCT00584740 was terminated prematurely after meeting a planned interim futility criterion, which is relevant negative clinical evidence for IL17A in Crohn disease.
+  ⎿ Cycle 1  ·  2 artifacts  ·  2 admitted  ·  7 open  ·  12 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_noredteam/v2p-004/20261219-133305-hcxvtuw1/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   71.7s
+    cycles 1  jobs 2 ok / 0 failed / 0 cancelled  artifacts 2  admitted 2
+    usage  ChatGPT plan  over 12 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_noredteam/v2p-004/20261219-133305-hcxvtuw1/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_noredteam/v2p-004/20261219-133305-hcxvtuw1/events.jsonl
+

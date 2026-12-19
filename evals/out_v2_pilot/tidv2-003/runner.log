@@ -1,0 +1,64 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is there clinical evidence that IL17A is a valid drug target for Crohn disease?
+    25/33 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_pilot/tidv2-003/20261219-120016-80tnxk7p
+
+  seeding frontier from goal
+  ● 6 opening questions
+      - Have any IL17A-targeting drugs been approved for Crohn disease, and wh
+      - What were the efficacy and safety outcomes of Crohn disease trials of 
+      - Do human genetic studies identify Crohn disease risk variants at or ne
+      - How strongly is IL17A associated with Crohn disease in human intestina
+      - What structural or chemical evidence supports selectively inhibiting I
+      - What material safety or selectivity liabilities have been reported for
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Prioritize clinical trial outcomes and human genetics to test whethe
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Find efficacy, safety, and termination outcomes from Crohn disea
+  ◇ [literature] Find human genetic evidence for Crohn disease risk variants at o
+    ↳ literature  gwas_catalog_associations({"gene": "IL17A", "trait": "Crohn 
+    ✓ job-0001 The requested trial tools were not available in this run, so I could not verify efficacy, safety, or termination outcomes.  ·  0 tool calls  ·  12.0s
+    ↳ literature  clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ literature  clinicaltrials_results({"nct_id": "NCT00584740", "outcome_li
+    ✓ job-0002 1 artifact  ·  3 tool calls  ·  39.1s
+    ● admit  Secukinumab phase 2 results oppose IL17A inhibition  find-0008  0.96
+      The excerpt reports worse secondary remission/response and CDAI change with secukinumab than placebo in a terminated phase 2 Crohn disease trial, directly supporting the claim that these results oppose IL17A inhibition, with the stated secondary-outcome caveat.
+  ⎿ Cycle 1  ·  1 artifact  ·  1 admitted  ·  8 open  ·  8 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Resolve regulatory precedent and seek outcomes from additional IL17A
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Determine whether any IL17A-targeting drug has been approved for
+  ◇ [clinical] Find efficacy and safety outcomes for Crohn disease trials of IL
+    ↳ clinical    openfda_label({"drug": "secukinumab", "indication": "Crohn d
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ clinical    openfda_drug_approvals({"drug": "secukinumab", "limit": 5})
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ✓ job-0003 1 artifact  ·  3 tool calls  ·  44.0s
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT01150890", "outcome_li
+    ✓ job-0004 2 artifacts  ·  3 tool calls  ·  75.9s
+    ● defer  No Crohn disease indication found for secukinumab  find-0011  0.86
+      The label excerpt supports that Crohn disease is not among the listed indications, but this absence does not establish clinical evidence bearing on IL17A target validity.
+    ● admit  Brodalumab Crohn trial stopped over worsening disease  find-0013  0.90
+      The excerpt supports early termination of the 130-participant brodalumab Crohn trial over worsening disease, a negative clinical outcome relevant to IL-17 pathway targeting, while the claim appropriately limits what it establishes about selective IL17A inhibition.
+    ● admit  Brodalumab showed no consistent remission benefit  find-0014  0.97
+      The cited results support the remission and adverse-event figures, and the non-monotonic remission rates plus terminated status materially qualify clinical evidence for IL17A in Crohn disease.
+  ⎿ Cycle 2  ·  3 artifacts  ·  2 admitted  ·  9 open  ·  20 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_pilot/tidv2-003/20261219-120016-80tnxk7p/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   171.3s
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 4  admitted 3
+    usage  ChatGPT plan  over 20 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_pilot/tidv2-003/20261219-120016-80tnxk7p/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_pilot/tidv2-003/20261219-120016-80tnxk7p/events.jsonl
+

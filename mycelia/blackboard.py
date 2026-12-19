@@ -134,6 +134,7 @@ class Blackboard:
         self.stalled_cycles = 0
         self.frontier: dict[str, Question] = {}
         self.skills: list[dict] = []
+        self.adjudications: list[dict] = []
         self.cycle = 0
         self.jobs_done = 0
         self.jobs_failed = 0
@@ -333,6 +334,53 @@ class Blackboard:
             self.skills.append(skill)
         self.write_event("skill_admit", skill)
 
+    # ------------------------------------------------------- adjudication
+
+    ADJUDICATION_RULINGS = ("uphold", "reject", "narrow")
+
+    def adjudicate(self, challenge_id: str, ruling: str, note: str,
+                   reviewer: str = "operator") -> dict:
+        """Record an explicit expert ruling on admitted counter-evidence.
+
+        Rulings are human judgements, not tool-grounded findings. They are
+        append-only events; if a challenge is ruled more than once, the latest
+        ruling is the one the ledger applies. `reject` excludes the challenge
+        from the score, `narrow` treats it as a qualification, and `uphold`
+        leaves it in force — all three remain visible in the dossier.
+        """
+        ruling = str(ruling or "").strip().lower()
+        if ruling not in self.ADJUDICATION_RULINGS:
+            raise ValueError(
+                f"ruling must be one of {', '.join(self.ADJUDICATION_RULINGS)}")
+        note = " ".join(str(note or "").split())
+        if len(note) < 10:
+            raise ValueError("an adjudication needs a rationale of at least 10 characters")
+        reviewer = " ".join(str(reviewer or "operator").split())[:80] or "operator"
+        with self._lock:
+            art = self.artifacts.get(challenge_id)
+            if art is None or art.kind != "finding":
+                raise ValueError(f"{challenge_id!r} is not a finding artifact in this run")
+            if art.verdict != "admit":
+                raise ValueError(
+                    f"{challenge_id} is {art.verdict}, not admitted; only admitted "
+                    "counter-evidence can be adjudicated")
+            stance = str(art.data.get("stance") or (
+                "opposes" if str(art.provenance.agent).lower() == "redteam" else "supports"))
+            if stance not in ("opposes", "qualifies"):
+                raise ValueError(
+                    f"{challenge_id} is not admitted counter-evidence (stance: {stance})")
+            adj = {
+                "id": _nid("adj"),
+                "challenge": challenge_id,
+                "ruling": ruling,
+                "note": note[:600],
+                "reviewer": reviewer,
+                "at": round(time.time(), 3),
+            }
+            self.adjudications.append(adj)
+        self.write_event("adjudication", adj)
+        return adj
+
     def skill_block(self, context: str = "") -> str:
         """Render skills whose applicability condition is not contradicted.
 
@@ -408,6 +456,7 @@ class Blackboard:
                 ),
                 "frontier_total": len(self.frontier),
                 "skills": len(self.skills),
+                "adjudications": len(self.adjudications),
                 "jobs_done": self.jobs_done,
                 "jobs_failed": self.jobs_failed,
                 "jobs_cancelled": self.jobs_cancelled,
@@ -422,7 +471,8 @@ class Blackboard:
         adm = self.admitted()
         cands = self.candidates()
         st = self.stats()
-        costs = ("ChatGPT plan" if provider == "codex" else
+        costs = ("Curated public-record snapshot · deterministic extraction" if provider == "public-snapshot" else
+                 "ChatGPT plan" if provider == "codex" else
                  f"Estimated spend ${budget['spent_usd']:.4f}" if budget else "")
         state_label = "Run status" if reason in ("snapshot", "in progress") else "Stop reason"
         lines = [
@@ -438,6 +488,11 @@ class Blackboard:
               if provider == "mock" else []),
             *(["> Synthetic records · AI-generated reviews for demonstration only.", ""]
               if budget and budget.get("sample") else []),
+            *(["> **Curated public-record snapshot** · Deterministic extraction from bundled "
+               "public records; no model reasoning. Re-query live sources before acting.", ""]
+              if provider == "public-snapshot" else []),
+            *([f"**Decision dossier:** [dossier.md](dossier.md) · [dossier.html](dossier.html) "
+               f"· [evidence.json](evidence.json)", ""]),
             *([f"**Provider** {provider} · {costs} "
                f"· **Model calls** {budget['calls']} · **{state_label}** {reason}", ""] if budget else []),
             *([f"> {budget['estimated']} model call(s) returned no token usage; their cost is "
@@ -467,10 +522,24 @@ class Blackboard:
                     f"- source: {src}",
                     *([f"- records: {', '.join(map(str, a.data['records'][:5]))}"]
                       if isinstance(a.data.get("records"), list) and a.data["records"] else []),
+                    *([f"- quote (verified against tool result): \"{a.data['quote']}\""]
+                      if a.data.get("quote_verified") and a.data.get("quote") else []),
+                    *([f"- quote (UNVERIFIED): \"{a.data['quote']}\""]
+                      if a.data.get("quote") and a.data.get("quote_verified") is False else []),
                     "",
                 ]
         else:
             lines += ["_None admitted._", ""]
+
+        if self.adjudications:
+            lines += ["## Expert adjudications", "",
+                      "_Latest valid ruling per challenge is applied in the dossier; earlier rulings remain in this log._", ""]
+            for adj in self.adjudications:
+                lines.append(
+                    f"- `{adj['id']}` **{adj['ruling']}** `{adj['challenge']}` — "
+                    f"{adj['note']} _(reviewer: {adj['reviewer']})_"
+                )
+            lines.append("")
 
         other = [a for state in ("defer", "reject", "pending") for a in self.by_verdict(state)]
         if other:
@@ -510,6 +579,10 @@ class Blackboard:
         self._atomic_write(path, "\n".join(lines))
         from .htmlreport import render_html
         self._atomic_write(self.run_dir / "report.html", render_html(self, provider, budget, reason))
+        # Decision dossier and machine-readable evidence ledger. Imported lazily
+        # so blackboard stays independent of presentation code during replay.
+        from .evidence import write_artifacts
+        write_artifacts(self, provider=provider, budget=budget, reason=reason)
         return path
 
     @staticmethod

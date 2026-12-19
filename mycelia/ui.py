@@ -523,6 +523,8 @@ COMMAND_HELP = {
     "/skills": "List admitted skills",
     "/tools": "List available tools by role",
     "/report": "Save report.md now",
+    "/dossier": "Show decision posture; save dossier and evidence ledger",
+    "/adjudicate <id> <ruling> <note>": "Record an expert ruling on admitted counter-evidence",
     "/help": "Show commands and shortcuts",
 }
 COMMANDS = tuple(name.split()[0] for name in COMMAND_HELP)

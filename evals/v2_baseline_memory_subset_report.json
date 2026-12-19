@@ -1,0 +1,47 @@
+{
+  "system": "memory_only_model",
+  "n": 4,
+  "verdict_accuracy": 0.75,
+  "false_admit_rate": 0.0,
+  "false_admit_items": [],
+  "rows": [
+    {
+      "id": "v2p-001",
+      "task_family": "supported_clean",
+      "expected_verdict": "supported",
+      "predicted_verdict": "supported",
+      "correct": true,
+      "confidence": 0.98,
+      "rationale": "Ustekinumab, which targets the IL12B-encoded p40 subunit shared by IL-12 and IL-23, demonstrated clinical benefit in Crohn disease and is an established treatment."
+    },
+    {
+      "id": "v2p-003",
+      "task_family": "supported_with_tension",
+      "expected_verdict": "supported",
+      "predicted_verdict": "supported",
+      "correct": true,
+      "confidence": 0.98,
+      "rationale": "Selective JAK1 inhibitors such as upadacitinib have demonstrated clinical benefit in rheumatoid arthritis, supporting JAK1 as a valid drug target."
+    },
+    {
+      "id": "v2p-004",
+      "task_family": "failed_programme",
+      "expected_verdict": "not_supported",
+      "predicted_verdict": "not_supported",
+      "correct": true,
+      "confidence": 0.97,
+      "rationale": "Clinical trials of IL-17A pathway inhibition in Crohn disease failed to show benefit and raised safety concerns, including worsening disease."
+    },
+    {
+      "id": "v2p-007",
+      "task_family": "contested",
+      "expected_verdict": "contested",
+      "predicted_verdict": "supported",
+      "correct": false,
+      "confidence": 0.92,
+      "rationale": "Anacetrapib reduced major coronary events in the REVEAL trial, providing clinical evidence of benefit despite failures or safety problems with other CETP inhibitors."
+    }
+  ],
+  "model_calls": 8,
+  "note": "Subset of memory baseline run; same labels."
+}

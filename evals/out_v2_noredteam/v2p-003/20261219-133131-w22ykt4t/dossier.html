@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia decision dossier</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f4ee;--fg:#171612;--mut:#656157;--card:#fffdf8;--line:#dcd6c8;
+--accent:#1f6f4a;--accent2:#0f4c81;--link:#155ea8;--ok:#166f3d;--okbg:#dff3e7;--warn:#855600;
+--warnbg:#fbeccb;--bad:#a3291f;--badbg:#f9dedb;--neutral:#e9e6dd;--ink:#10231a}
+@media(prefers-color-scheme:dark){:root{--bg:#11140f;--fg:#eceae1;--mut:#a09b8e;--card:#1a1f18;
+--line:#353b31;--accent:#74d6a2;--accent2:#7db9ff;--link:#83bfff;--ok:#7ad6a0;--okbg:#173222;
+--warn:#f0c36a;--warnbg:#3b2f14;--bad:#ff978d;--badbg:#3e1d19;--neutral:#2a2f27}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:64rem;margin:0 auto;padding:2.2rem 1.2rem 4rem}
+header.top{display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--fg);padding-bottom:1rem}
+.kicker{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:2rem;line-height:1.12;margin:.25rem 0 .4rem;letter-spacing:-.02em}
+h2{font-size:1.25rem;margin:2.1rem 0 .8rem;letter-spacing:-.01em}
+h3{font-size:1rem;margin:1.2rem 0 .45rem;text-transform:uppercase;letter-spacing:.07em;font-size:.78rem;color:var(--mut)}
+.goal{font-size:1.06rem;margin:.2rem 0 .3rem;max-width:48rem}.mut{color:var(--mut)}
+.meta{font-size:.8rem;color:var(--mut);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.7rem .95rem;border-radius:.5rem;margin:1.1rem 0;font-weight:650}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr));gap:.7rem;margin:1.2rem 0 1.6rem}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.8rem .9rem}
+.tile b{display:block;font-size:1.55rem;letter-spacing:-.02em}.tile span{font-size:.78rem;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;background:var(--card);border:1px solid var(--line);border-radius:.5rem;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:.55rem .65rem;text-align:left;vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);background:var(--neutral)}
+tr:last-child td{border-bottom:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.75rem;padding:1.15rem 1.2rem;margin:1rem 0 1.4rem;break-inside:avoid}
+.card-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:.7rem;border-bottom:1px solid var(--line);padding-bottom:.8rem}
+.card-head h2{margin:.1rem 0 .2rem;font-size:1.4rem}
+.badges{display:flex;flex-wrap:wrap;gap:.35rem}
+.badge{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:.2rem .55rem;border-radius:1rem;white-space:nowrap;background:var(--neutral)}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.warn{background:var(--warnbg);color:var(--warn)}.badge.bad{background:var(--badbg);color:var(--bad)}
+.decision{margin:.85rem 0 .2rem;font-size:1.02rem;font-weight:650}
+.rubric{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.45rem;margin:.9rem 0}
+.rubric div{background:var(--neutral);border-radius:.4rem;padding:.45rem .55rem;font-size:.76rem}
+.rubric b{display:block;font-size:1rem}
+.bar{height:.5rem;background:var(--neutral);border-radius:1rem;overflow:hidden;margin:.35rem 0 .9rem}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:1rem}
+.ev{border-left:3px solid var(--line);padding:.45rem .75rem;margin:.55rem 0;background:transparent}
+.ev.support{border-left-color:var(--ok)}.ev.opposes{border-left-color:var(--bad)}.ev.qualifies{border-left-color:var(--warn)}.ev.adjudication{border-left-color:var(--accent2)}
+.ev .t{font-weight:700}.ev .s{margin:.2rem 0;overflow-wrap:anywhere}.ev .p{font-size:.8rem;color:var(--mut)}
+.pill{display:inline-block;font-size:.68rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:.08rem .4rem;border-radius:.25rem;background:var(--neutral);color:var(--mut);margin-right:.3rem}
+.pill.opposes{background:var(--badbg);color:var(--bad)}.pill.qualifies{background:var(--warnbg);color:var(--warn)}
+.checklist{margin:.3rem 0 0;padding-left:1.15rem}.checklist li{margin:.22rem 0}
+.blockers{background:var(--badbg);border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);border-radius:.45rem;padding:.55rem .75rem;font-size:.88rem;margin:.7rem 0}
+a{color:var(--link);overflow-wrap:anywhere}
+code{font:0.84em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--neutral);padding:.08rem .28rem;border-radius:.25rem;overflow-wrap:anywhere}
+details{margin-top:1.3rem;background:var(--card);border:1px solid var(--line);border-radius:.55rem;padding:.7rem .9rem}
+summary{cursor:pointer;font-weight:700}
+.empty{padding:1rem 1.1rem;border:1px dashed var(--line);border-radius:.6rem;color:var(--mut)}
+.method{font-size:.88rem;color:var(--mut)}.method li{margin:.25rem 0}
+footer{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:.8rem;font-size:.8rem;color:var(--mut);display:flex;flex-wrap:wrap;gap:.6rem 1rem;justify-content:space-between}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--line:#bbb;--mut:#444;--link:#000}body{font-size:10.5pt}main{max-width:none;padding:0}.card{break-inside:avoid}details{display:none}}
+</style></head><body><main>
+<header class="top"><div><div class="kicker">Mycelia · Evidence Court · Decision Dossier</div>
+<h1>What survives the evidence?</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that JAK1 is a valid drug target for rheumatoid arthritis?</p></div>
+<div class="meta">Generated 2026-12-19T19:33:05Z<br>Audit e7a9ef1837cea8e6 · schema 1</div></header>
+<div class="tiles"><div class="tile"><b>1</b><span>Groups evaluated</span></div><div class="tile"><b>4</b><span>Admitted claims</span></div><div class="tile"><b>0</b><span>Contested groups</span></div><div class="tile"><b>0</b><span>Diligence-ready</span></div><div class="tile"><b>0/0</b><span>Falsification closed</span></div><div class="tile"><b>3</b><span>Distinct sources</span></div><div class="tile"><b>0</b><span>Expert rulings</span></div></div>
+<h2>Decision posture</h2><table><thead><tr><th>Hypothesis</th><th>Readiness</th><th>Posture</th><th>Score</th><th>Support / oppose / qualify</th><th>Decision</th></tr></thead><tbody>
+<tr><td><b>JAK1 — rheumatoid arthritis</b></td><td><span class="badge bad">Insufficient</span></td><td><span class="badge warn">Qualified</span></td><td><b>5</b>/100</td><td>0 / 0 / 4</td><td>Insufficient admitted evidence to form a view.</td></tr>
+</tbody></table>
+<section class="card" id="group-jak1-rheumatoid arthritis">
+<div class="card-head"><div><div class="kicker">evidence</div><h2>JAK1 — rheumatoid arthritis</h2><div class="bar" title="5 of 100"><i style="width:5%"></i></div></div><div class="badges"><span class="badge bad">Insufficient · 5/100</span><span class="badge warn">Qualified</span></div></div>
+<p class="decision">Insufficient admitted evidence to form a view.</p>
+<div class="rubric"><div><b>0</b>evidence breadth</div><div><b>0</b>triangulation</div><div><b>0</b>translational</div><div><b>5</b>falsification</div><div><b>0</b>auditability</div></div>
+<div class="blockers"><b>Blockers:</b> materially qualified by admitted counter-evidence; fewer than 3 independent evidence channels; fewer than 3 independent source domains</div>
+<h3>Counter-evidence &amp; qualifications</h3>
+<div class="ev qualifies"><div class="t"><span class="pill qualifies">Qualifies</span>Upadacitinib improved rheumatoid arthritis outcomes</div><div class="s">In the phase 3 trial NCT02629159, week 12 ACR20 response was 70.5% with upadacitinib, versus 36.4% with placebo and 63.0% with adalimumab. DAS28(CRP) remission was 28.7%, versus 6.1% and 18.0%, respectively. This supports clinical efficacy of upadacitinib, but the supplied label excerpt identifies it as a JAK inhibitor without specifying JAK1, so the result does not establish JAK1-specific validity.</div><div class="s"><span class="mut">Verified quote:</span> “Placebo n=651: 36.4 (95% CI 32.7–40.1) vs Adalimumab n=327: 63.0 (95% CI 57.8–68.2) vs Upadacitinib n=651: 70.5 (95% CI 67.0–74.0)”</div><div class="p"><code>find-0008</code> · Posted trial results · clinical · critic 0.90 · <a href="https://clinicaltrials.gov/study/NCT02629159" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT02629159</a></div></div>
+<div class="ev qualifies"><div class="t"><span class="pill qualifies">Qualifies</span>Rheumatoid arthritis indication carries a boxed safety warning</div><div class="s">The label excerpt lists a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This is a material safety limitation for treatment with upadacitinib; the supplied excerpt does not establish that these risks are specific to JAK1.</div><div class="s"><span class="mut">Verified quote:</span> “WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS”</div><div class="p"><code>find-0009</code> · FDA label &amp; warnings · clinical · critic 0.96 · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095</a></div></div>
+<div class="ev qualifies"><div class="t"><span class="pill qualifies">Qualifies</span>Upadacitinib is approved for a defined rheumatoid arthritis population</div><div class="s">The FDA label indicates upadacitinib for adults with moderately to severely active rheumatoid arthritis after inadequate response or intolerance to one or more TNF blockers, and describes it as a JAK inhibitor. This supports regulatory approval of a JAK inhibitor for RA, but the excerpt does not specify JAK1 selectivity or describe the clinical evidence underlying approval, so it does not establish JAK1-specific validity.</div><div class="s"><span class="mut">Verified quote:</span> “RINVOQ ® is indicated for the treatment of adults with moderately to severely active rheumatoid arthritis who have had an inadequate response or intolerance to one or more TNF blockers.”</div><div class="p"><code>find-0011</code> · FDA label &amp; warnings · clinical · critic 0.84 · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095</a></div></div>
+<div class="ev qualifies"><div class="t"><span class="pill qualifies">Qualifies</span>Baricitinib is approved for a defined rheumatoid arthritis population</div><div class="s">The Olumiant label indicates baricitinib for adults with moderately to severely active rheumatoid arthritis after inadequate response to one or more TNF blockers, and describes it as a JAK inhibitor. This supports regulatory approval of a JAK inhibitor for RA, but the excerpt does not specify JAK1 selectivity or describe the clinical evidence underlying approval, so it does not establish JAK1-specific validity.</div><div class="s"><span class="mut">Verified quote:</span> “OLUMIANT ® is indicated for the treatment of moderately to severely active rheumatoid arthritis in adults who have had an inadequate response to one or more tumor necrosis factor (TNF) blockers.”</div><div class="p"><code>find-0012</code> · FDA label &amp; warnings · clinical · critic 0.88 · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7052c055-fedf-453b-86bc-01f5465eb157" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7052c055-fedf-453b-86bc-01f5465eb157</a></div></div>
+<h3>What would change our mind / next checks</h3><ul class="checklist"><li>State the qualification in the target product profile and attach a measurable mitigation / assay to it.</li><li>Check ClinVar and GWAS Catalog for human genetic support</li><li>Check ChEMBL mechanisms and potency series for chemical matter</li><li>Check RCSB and AlphaFold for usable structural coverage</li><li>Check Human Protein Atlas for expression breadth and safety-by-expression</li></ul>
+</section>
+<h2>Open questions</h2><ul class="checklist"><li><code>q-0003</code> [seed] Have any JAK1-directed rheumatoid arthritis drug programs been terminated or failed clinical trials, and what reasons and trial outcomes were reported?</li><li><code>q-0004</code> [seed] What human genetic variants or gene-level association results link JAK1 to rheumatoid arthritis risk or disease severity, and do any findings contradict a causal role?</li><li><code>q-0005</code> [seed] How is JAK1 expressed or activated in rheumatoid arthritis synovium and relevant immune cell types, and what evidence links its activity to disease mechanisms?</li><li><code>q-0006</code> [seed] What structural, biochemical, and chemical evidence supports selective inhibition of JAK1, including available structures, potency, and selectivity over JAK2, JAK3, and TYK2?</li><li><code>q-0007</code> [seed] What material safety liabilities are associated with JAK1 inhibition in rheumatoid arthritis, including infection, cardiovascular, malignancy, hematologic, and off-target risks?</li><li><code>q-0010</code> [clinical:job-0002] Does JAK1-specific clinical or mechanistic evidence link upadacitinib&#x27;s rheumatoid arthritis benefit to JAK1 inhibition rather than broader JAK inhibition?</li><li><code>q-0013</code> [clinical:job-0001] Do the full regulatory labels or approval reviews identify these drugs as JAK1-directed and describe the clinical data supporting their rheumatoid arthritis approvals?</li></ul>
+<details><summary>Method, rubric and limits</summary><div class="method"><p>A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation.</p><ul><li><b>evidence breadth:</b> 6 points per independent evidence channel supporting the claim, max 30</li><li><b>triangulation:</b> 5 per independent source domain (max 15) + 5 if &gt;=2 tools produced support</li><li><b>translational:</b> 10 for clinical + 5 for human genetics + 5 for safety/regulatory support</li><li><b>falsification:</b> 20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run</li><li><b>auditability:</b> 10 if every admitted claim in the group is grounded with a source</li></ul><p><b>Levels.</b> insufficient: no supporting claim admitted, or score &lt; 25; hypothesis: some support, but fewer than 3 channels / 2 claims / score &lt; 50; corroborated: score &gt;= 50, &gt;=3 channels and &gt;=2 supporting claims; diligence_ready: score &gt;= 75, &gt;=4 channels, &gt;=3 domains, no blockers and falsification passed for every supporting claim</p><p><b>Caveats.</b></p><ul><li>Counts can be gamed by splitting one source into several claims; read the underlying evidence.</li><li>A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.</li><li>Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.</li><li>Database links do not confirm that the claim is true; primary-source review remains necessary.</li><li>FAERS counts are not incidence and cannot establish causation.</li></ul></div></details>
+<footer><span>Every result is a computational hypothesis for expert review and wet-lab validation.</span><span><a href="report.html">Full run report</a> · <a href="evidence.json">evidence.json</a> · <a href="report.md">report.md</a></span></footer></main></body></html>

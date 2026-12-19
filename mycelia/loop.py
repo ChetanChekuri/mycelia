@@ -136,6 +136,10 @@ class Harness:
         self.stop_reason = ""
         self._planner_misses = 0
         self._next_report = 0.0
+        # A cycle limit still allows one final falsification cycle if the last
+        # cycle admitted support claims whose adversarial checks are still open.
+        self._falsify_grace_used = False
+        self._falsify_grace_pending = False
 
     # ---------------------------------------------------------------- api
 
@@ -211,6 +215,9 @@ class Harness:
                     "elapsed": round(job.elapsed, 1) if job.started else 0}
 
         with self._lock:
+            with self.bb._lock:
+                fq = [q for q in self.bb.frontier.values()
+                      if str(q.origin).startswith("falsify:")]
             return {
                 "cycle": self.bb.cycle,
                 "phase": self._phase,
@@ -219,6 +226,11 @@ class Harness:
                 "recent": [describe(j) for j in reversed(self.history[-25:])],
                 "budget": self.budget.snapshot(),
                 "board": self.bb.stats(),
+                "falsification": {
+                    "questions": len(fq),
+                    "closed": sum(1 for q in fq if q.status == "closed"),
+                    "open": sum(1 for q in fq if q.status == "open"),
+                },
                 "steering": self.steering.snapshot(),
                 "critic": {
                     "hard_rejects": self.critic.hard_rejects,
@@ -273,8 +285,11 @@ class Harness:
                 if self._stop.is_set():
                     break
                 if self.cfg.max_cycles and self.bb.cycle >= self.cfg.max_cycles:
-                    self.stop("cycle limit reached")
-                    break
+                    if self._falsify_grace_pending:
+                        self._falsify_grace_pending = False
+                    else:
+                        self.stop("cycle limit reached")
+                        break
                 self.budget.check()
                 # Leave a readable report during long unattended runs, too.
                 if self.paused or time.monotonic() >= self._next_report:
@@ -355,6 +370,23 @@ class Harness:
             self.stop("all dispatched jobs failed")
             return
         if at_limit:
+            with self.bb._lock:
+                open_checks = [
+                    q for q in self.bb.frontier.values()
+                    if q.status == "open" and str(q.origin).startswith("falsify:")
+                ]
+            if (self.cfg.falsify and not self.cfg.demo and not self.cfg.sample
+                    and not self._falsify_grace_used and open_checks):
+                self._falsify_grace_used = True
+                self._falsify_grace_pending = True
+                self.bb.write_event("falsify_grace", {
+                    "cycle": cyc, "open_checks": [q.id for q in open_checks],
+                })
+                self._emit(
+                    "falsify_grace",
+                    f"Cycle limit reached; one final falsification cycle for "
+                    f"{_count(len(open_checks), 'open adversarial check')}",
+                )
             return
         if limit and stalled >= limit:
             self.stop(f"no new source data in {_count(stalled, 'cycle')}")
@@ -407,6 +439,11 @@ class Harness:
             if opened:
                 self._emit("questions", f"+{len(opened)} question(s) opened")
         for qid in retire:
+            q = self.bb.frontier.get(qid)
+            # The planner may retire ordinary questions, never an adversarial
+            # falsification check (otherwise an untested claim could look passed).
+            if q and str(q.origin).startswith("falsify:"):
+                continue
             self.bb.close_question(qid, "retired by planner")
 
         if not jobs:
@@ -436,6 +473,11 @@ class Harness:
                 return
         else:
             self._planner_misses = 0
+
+        # Reserve slots for the falsification backlog. The planner is told to
+        # assign redteam jobs, but the loop does not trust it to do so: a
+        # missed challenge would quietly turn into a passed falsification.
+        self._inject_falsification(jobs)
 
         # Only explicitly assigned work may resolve a question.
         for job in jobs:
@@ -516,10 +558,73 @@ class Harness:
         for job in jobs:
             if not job.question_id:
                 continue
+            q = self.bb.frontier.get(job.question_id)
+            is_falsify = bool(q and str(q.origin).startswith("falsify:"))
+            if is_falsify:
+                # A falsification question closes only after the critic has
+                # reviewed real redteam output: at least one admitted challenge,
+                # or a structured no-counter-evidence verdict after tool calls.
+                # Failed, cancelled, tool-less or malformed jobs release the
+                # question for a later retry and never count as a pass.
+                if job.status == "done":
+                    admitted_here = [self.bb.get_artifact(aid) for aid in job.artifacts]
+                    challenge_ids = []
+                    for a in admitted_here:
+                        if not a or a.verdict != "admit":
+                            continue
+                        stance = str(a.data.get("stance") or (
+                            "opposes" if str(a.provenance.agent).lower() == "redteam"
+                            else "supports"
+                        )).lower()
+                        if stance in ("opposes", "qualifies"):
+                            challenge_ids.append(a.id)
+                    if challenge_ids:
+                        self.bb.close_question(job.question_id, f"challenged by {job.id}")
+                        self.bb.write_event("falsification_challenge", {
+                            "question": job.question_id, "target": job.target_artifact,
+                            "job": job.id, "artifacts": challenge_ids,
+                        })
+                        self._emit(
+                            "falsify_challenge",
+                            f"Counter-evidence admitted against {job.target_artifact} "
+                            f"({len(challenge_ids)} claim(s))",
+                            job=job,
+                        )
+                    elif job.redteam_cleared:
+                        self.bb.close_question(job.question_id,
+                                               f"no admitted counter-evidence ({job.id})")
+                        self.bb.write_event("falsification_clear", {
+                            "question": job.question_id, "target": job.target_artifact,
+                            "job": job.id, "note": job.note,
+                        })
+                        self._emit(
+                            "falsify_clear",
+                            f"Survived falsification pass: {job.target_artifact} — {job.note}",
+                            job=job,
+                        )
+                    else:
+                        self.bb.release_question(job.question_id)
+                        self.bb.write_event("falsification_invalid", {
+                            "question": job.question_id, "target": job.target_artifact,
+                            "job": job.id, "note": job.note,
+                        })
+                        self._emit(
+                            "falsify_invalid",
+                            f"Invalid falsification check for {job.target_artifact} "
+                            f"(question reopened): {job.note}",
+                            job=job,
+                        )
+                else:
+                    self.bb.release_question(job.question_id)
+                continue
             if job.status == "done" and admitted_ids.intersection(job.artifacts):
                 self.bb.close_question(job.question_id, f"answered by {job.id}")
             else:
                 self.bb.release_question(job.question_id)
+
+        # 6. queue adversarial checks for admitted claims that lack one
+        if not self._stop.is_set():
+            self._queue_falsification(cyc)
 
         return len(produced), len(admitted_ids)
 
@@ -541,11 +646,106 @@ class Harness:
                 f"induction proposed {self.inducer.proposed} skill(s) so far, "
                 f"{self.inducer.rejected} rejected by review",
             )
+    # ---------------------------------------------------- falsification
+
+    @staticmethod
+    def _falsification_question(art) -> str:
+        title = " ".join(str(art.title or "").split())[:150]
+        summary = " ".join(str(art.data.get("summary") or "").split())[:320]
+        return (
+            f"Try to refute admitted claim {art.id}: \"{title}\". Claim: {summary} "
+            "Search for terminated or failed trials, regulatory safety warnings, contradictory "
+            "genetic or expression evidence, or chemical/structural liabilities. Submit a "
+            "finding only if a tool result materially contradicts or qualifies the claim; "
+            "otherwise return no findings and state which sources you checked."
+        )
+
+    def _queue_falsification(self, cyc: int) -> list:
+        """Queue adversarial checks for admitted support claims lacking one."""
+        if not self.cfg.falsify or self.cfg.demo or self.cfg.sample:
+            return []
+        with self.bb._lock:
+            existing = set()
+            for q in self.bb.frontier.values():
+                if not str(q.origin).startswith("falsify:"):
+                    continue
+                if q.status == "closed" and not (
+                    str(q.closed_reason).startswith("no admitted counter-evidence")
+                    or str(q.closed_reason).startswith("challenged by")
+                ):
+                    continue
+                existing.add(str(q.origin).split(":", 1)[1])
+        queued = []
+        for art in self.bb.admitted():
+            if len(queued) >= max(0, self.cfg.max_challenges_per_cycle):
+                break
+            if art.kind != "finding" or art.id in existing:
+                continue
+            if str(art.data.get("stance") or "supports") != "supports":
+                continue
+            made = self.bb.seed_questions(
+                [self._falsification_question(art)], origin=f"falsify:{art.id}"
+            )
+            for q in made:
+                q.priority = max(q.priority, 5.0)
+                existing.add(art.id)
+                queued.append((q, art))
+        if queued:
+            self._emit(
+                "falsify_queued",
+                f"{_count(len(queued), 'adversarial check')} queued "
+                f"({', '.join(a.id for _, a in queued)})",
+                data={"targets": [a.id for _, a in queued], "cycle": cyc},
+            )
+        return queued
+
+    def _inject_falsification(self, jobs: list[Job]) -> None:
+        """Guarantee open falsification questions get a redteam job this cycle."""
+        if not self.cfg.falsify or self.cfg.demo or self.cfg.sample:
+            return
+        with self.bb._lock:
+            questions = {q.id: q for q in self.bb.frontier.values()}
+        # If the planner assigned a falsification question to another role,
+        # normalise the job: the claim context and target id must not be lost.
+        for job in jobs:
+            q = questions.get(job.question_id)
+            if q and str(q.origin).startswith("falsify:"):
+                job.role = "redteam"
+                job.target_artifact = str(q.origin).split(":", 1)[1]
+                job.objective = q.text
+                job.success = ("admit grounded counter-evidence, or return no challenge "
+                               "after checking the relevant sources")
+        covered = {j.question_id for j in jobs if j.question_id}
+        cap = max(0, self.cfg.max_challenges_per_cycle)
+        opens = [q for q in self.bb.open_questions()
+                 if str(q.origin).startswith("falsify:") and q.id not in covered]
+        for q in opens[:cap]:
+            new_job = Job(
+                role="redteam",
+                objective=q.text,
+                success=("admit grounded counter-evidence, or return no challenge "
+                         "after checking the relevant sources"),
+                question_id=q.id,
+                target_artifact=str(q.origin).split(":", 1)[1],
+            )
+            if len(jobs) < self.cfg.jobs_per_cycle:
+                jobs.append(new_job)
+            else:
+                # Displace an unassigned planner job if possible; otherwise
+                # exceed the nominal batch rather than drop the check.
+                idx = next((i for i in range(len(jobs) - 1, -1, -1)
+                            if not jobs[i].question_id), None)
+                if idx is not None:
+                    jobs[idx] = new_job
+                else:
+                    jobs.append(new_job)
+
     # ------------------------------------------------------------------
 
     # Keyword → role routing for the model-free fallback path. Crude on
     # purpose: it only has to be better than making no progress.
     _ROLE_HINTS: tuple[tuple[str, tuple[str, ...]], ...] = (
+        ("redteam", ("try to refute", "falsif", "counter-evidence", "contradict")),
         ("clinical", ("trial", "phase", "clinical", "endpoint", "enrol", "fda", "approved")),
         ("structure", ("structure", "pdb", "alphafold", "pocket", "crystal", "fold", "binding site")),
         ("chem", ("compound", "molecule", "smiles", "ic50", "ki ", "potency", "chembl",
@@ -576,6 +776,17 @@ class Harness:
         focus = self.steering.focus()
         jobs: list[Job] = []
         for q in opens[:n]:
+            if str(q.origin).startswith("falsify:"):
+                jobs.append(
+                    Job(
+                        role="redteam",
+                        objective=q.text,
+                        success="admit grounded counter-evidence, or return no challenge",
+                        question_id=q.id,
+                        target_artifact=str(q.origin).split(":", 1)[1],
+                    )
+                )
+                continue
             objective = q.text
             if focus and focus.text.lower() not in objective.lower():
                 objective = f"{objective} (bias toward {focus.text})"

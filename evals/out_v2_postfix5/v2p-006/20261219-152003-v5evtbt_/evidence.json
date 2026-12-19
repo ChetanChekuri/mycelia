@@ -1,0 +1,194 @@
+{
+  "adjudications": [],
+  "audit_id": "e319150e35c24b3a",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "target",
+      "challenge_target": "",
+      "claimed_confidence": 0.87,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": false,
+      "group": "pla2g7|stable coronary heart disease",
+      "id": "find-0008",
+      "job_id": "job-0002",
+      "object": "stable coronary heart disease",
+      "params": {},
+      "predicate": "genetic_evidence",
+      "quote": "Uncertain significance NM_005084.4(PLA2G7):c.859C>T (p.Gln287Ter)",
+      "quote_verified": false,
+      "review_reason": "no tool call produced this \u2014 model assertion, not a retrieved fact",
+      "score": 0.0,
+      "source": "",
+      "source_domains": [],
+      "sources": [],
+      "stance": "qualifies",
+      "subject": "PLA2G7",
+      "summary": "ClinVar lists PLA2G7 frameshift and stop-gain variants as uncertain significance, including records tied to platelet-activating factor acetylhydrolase deficiency. These records do not establish whether loss of PLA2G7 function affects coronary artery disease or stable coronary heart disease.",
+      "title": "PLA2G7 loss-of-function variants are inconclusive for coronary disease",
+      "tool": "model_assertion",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "literature",
+      "challenge_target": "",
+      "claimed_confidence": 0.82,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": false,
+      "group": "pla2g7|stable coronary heart disease",
+      "id": "find-0011",
+      "job_id": "job-0004",
+      "object": "stable coronary heart disease",
+      "params": {},
+      "predicate": "valid_target",
+      "quote": "PLA2G7 variants associated with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or CHD.",
+      "quote_verified": false,
+      "review_reason": "no tool call produced this \u2014 model assertion, not a retrieved fact",
+      "score": 0.0,
+      "source": "",
+      "source_domains": [],
+      "sources": [],
+      "stance": "opposes",
+      "subject": "PLA2G7",
+      "summary": "In a study of European-ancestry participants, PLA2G7 variants with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or coronary heart disease. This genetic evidence weighs against PLA2G7 as a target for stable coronary heart disease, though the result does not isolate stable disease.",
+      "title": "PLA2G7 variants did not track with CHD risk",
+      "tool": "model_assertion",
+      "verdict": "reject"
+    }
+  ],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "2645fef69a9569f53be51b63c2f6091d4d2444f726376c09cdb25c0425d4cb61",
+    "dossier.md": "57731b6db29bf2ca4992b1eaf85b43572377ed7b2ba286d4a1328108aeed30b7",
+    "report.html": "b095f84ffefa91e456492392b3bcb88b15326b626cef9773fa192681cf7d1718",
+    "report.md": "0bfe495c5ab4ece36efb6647321d897c776b728067634cfd565df03540c2c2d0"
+  },
+  "generated_at": "2026-12-19T21:22:27Z",
+  "goal": "Is there clinical evidence that PLA2G7 is a valid drug target for stable coronary heart disease?",
+  "groups": [],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0001",
+      "origin": "seed",
+      "text": "Have any drugs targeting PLA2G7, including darapladib, been approved for stable coronary heart disease, and what were the regulatory outcomes?"
+    },
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "What were the efficacy and safety results of the STABILITY trial of darapladib in patients with stable coronary heart disease?"
+    },
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "What were the efficacy and safety results of the SOLID-TIMI 52 trial of darapladib in patients with recent acute coronary syndrome, and how relevant are they to stable coronary heart disease?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "Do human genetic variants in PLA2G7 support or contradict a causal role for the target in coronary artery disease or stable coronary heart disease, including evidence from loss-of-function variants?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "How is PLA2G7 expression or lipoprotein-associated phospholipase A2 activity associated with atherosclerotic lesions and stable coronary heart disease in humans?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "What structural evidence and selective chemical inhibitors are available for PLA2G7, and what do they show about the target\u2019s pharmacological tractability?"
+    },
+    {
+      "id": "q-0007",
+      "origin": "seed",
+      "text": "What material safety liabilities or selectivity concerns have been observed with PLA2G7 inhibition, including in darapladib trials?"
+    },
+    {
+      "id": "q-0009",
+      "origin": "target:job-0002",
+      "text": "Do human loss-of-function PLA2G7 carrier studies show an association with coronary artery disease or stable coronary heart disease?"
+    },
+    {
+      "id": "q-0010",
+      "origin": "clinical:job-0003",
+      "text": "What did the published STABILITY trial report about darapladib\u2019s primary endpoint and safety outcomes?"
+    },
+    {
+      "id": "q-0012",
+      "origin": "literature:job-0004",
+      "text": "Do larger-effect PLA2G7 loss-of-function variants show an association with coronary disease outcomes?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 0,
+    "conflicts": 0,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 0,
+      "supports": 0
+    },
+    "falsification_closed": 0,
+    "falsification_questions": 0,
+    "groups": 0,
+    "open_questions": 10,
+    "quotes_unverified": 0,
+    "quotes_verified": 0,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 0,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 0,
+      "supports": 0
+    },
+    "unadjudicated_challenges": 0,
+    "verdicts": {
+      "reject": 2
+    }
+  }
+}

@@ -1,0 +1,344 @@
+{
+  "adjudications": [],
+  "audit_id": "a7c933a034a3b733",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.62,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Clinical trials",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "cetp|atherosclerotic cardiovascular disease",
+      "id": "find-0008",
+      "job_id": "job-0001",
+      "object": "atherosclerotic cardiovascular disease",
+      "params": {
+        "condition": "atherosclerotic cardiovascular disease",
+        "intervention": "dalcetrapib",
+        "limit": 25,
+        "phase": "PHASE3"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "TERMINATED \u2014 STOPPED: Termination of the clinical development program by the Sponsor",
+      "quote_verified": true,
+      "review_reason": "The cited trial listing identifies a phase 3 dalcetrapib study in coronary artery disease as terminated because the sponsor ended the clinical development program, which is relevant counter-evidence while not establishing the trial\u2019s cardi\u2026",
+      "score": 0.95,
+      "source": "https://clinicaltrials.gov/search?cond=atherosclerotic+cardiovascular+disease&intr=dalcetrapib",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/search?cond=atherosclerotic+cardiovascular+disease&intr=dalcetrapib"
+      ],
+      "stance": "opposes",
+      "subject": "CETP",
+      "summary": "A phase 3 dalcetrapib study in coronary artery disease was terminated; the listing gives the sponsor\u2019s reason as termination of the clinical development program. It reports no primary cardiovascular outcome values, so this supports an opposing signal from the development failure but does not establish the outcome-trial effect.",
+      "title": "Dalcetrapib development terminated",
+      "tool": "clinicaltrials_search",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "cetp|atherosclerotic cardiovascular disease",
+      "id": "find-0010",
+      "job_id": "job-0002",
+      "object": "atherosclerotic cardiovascular disease",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT01252953",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Anacetrapib n=15225: 1640 vs Placebo Anacetrapib n=15224: 1803",
+      "quote_verified": true,
+      "review_reason": "The cited REVEAL results show fewer major coronary events with anacetrapib than placebo, providing clinical evidence relevant to CETP target validity in atherosclerotic cardiovascular disease.",
+      "score": 0.95,
+      "source": "https://clinicaltrials.gov/study/NCT01252953",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01252953"
+      ],
+      "stance": "supports",
+      "subject": "CETP",
+      "summary": "In REVEAL, major coronary events occurred in 1,640 of 15,225 participants receiving anacetrapib and 1,803 of 15,224 receiving placebo; major atherosclerotic events were 1,383 vs 1,483, and major vascular events were 2,068 vs 2,214. The record lists 25 serious and 16 other adverse event terms over a median 4.1-year follow-up, but these are event-term counts, not incidence, and the supplied results do not give individual safety-term counts. This is clinical evidence supporting CETP as a target in\u2026",
+      "title": "REVEAL showed fewer major coronary events with anacetrapib",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0010",
+      "claimed_confidence": 0.62,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Clinical trials",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "cetp|atherosclerotic cardiovascular disease",
+      "id": "find-0013",
+      "job_id": "job-0003",
+      "object": "atherosclerotic cardiovascular disease",
+      "params": {
+        "condition": "coronary heart disease",
+        "intervention": "torcetrapib OR dalcetrapib OR evacetrapib",
+        "limit": 25,
+        "phase": "ANY"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "[PHASE3] TERMINATED A Study Examining Torcetrapib/Atorvastatin And Atorvastatin Effects On Clinical CV Events In Patients With Heart Disease sponsor: Pfizer n=15067",
+      "quote_verified": true,
+      "review_reason": "The cited listing confirms that the large phase 3 torcetrapib/atorvastatin outcomes trial was terminated and enrolled 15,067 participants; the claim appropriately limits what that status alone establishes.",
+      "score": 0.9,
+      "source": "https://clinicaltrials.gov/search?cond=coronary+heart+disease&intr=torcetrapib+OR+dalcetrapib+OR+evacetrapib",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/search?cond=coronary+heart+disease&intr=torcetrapib+OR+dalcetrapib+OR+evacetrapib"
+      ],
+      "stance": "opposes",
+      "subject": "CETP",
+      "summary": "The phase 3 torcetrapib/atorvastatin cardiovascular events study in patients with heart disease was terminated; it enrolled 15,067 participants. The listing does not state why it was terminated or provide outcomes, so this is counterevidence to the CETP inhibitor class but does not establish that the mechanism or anacetrapib failed.",
+      "title": "A large CETP inhibitor outcomes trial was terminated",
+      "tool": "clinicaltrials_search",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [
+    {
+      "challenge": "A large CETP inhibitor outcomes trial was terminated",
+      "challenge_id": "find-0013",
+      "claim": "REVEAL showed fewer major coronary events with anacetrapib",
+      "claim_id": "find-0010",
+      "group": "cetp|atherosclerotic cardiovascular disease",
+      "kind": "opposes",
+      "source": "https://clinicaltrials.gov/search?cond=coronary+heart+disease&intr=torcetrapib+OR+dalcetrapib+OR+evacetrapib",
+      "summary": "The phase 3 torcetrapib/atorvastatin cardiovascular events study in patients with heart disease was terminated; it enrolled 15,067 participants. The listing does not state why it was terminated or provide outcomes, so this is counterevidence to the CETP inhibitor class but does not establish that the mechanism or anacetrapib failed."
+    }
+  ],
+  "deliverables": {
+    "dossier.html": "29851f28f4e824949c83faffb217077ef99c9631c0218ee2ef58d67f0304e202",
+    "dossier.md": "3f3459e2b4f35d2ce7533508f0c308da45bc1dc0a9e07f17bc2fefe081ddf3e2",
+    "report.html": "b5d55b476d26d293256527dfe6c992c08f008f0ed95a675f4a128e11db4ded50",
+    "report.md": "1989bfafc8b5b0760ce3518e48c71b97b939af0e7fbba6f9c2445afec78bddf8"
+  },
+  "generated_at": "2026-12-19T19:22:37Z",
+  "goal": "Is there clinical evidence that CETP is a valid drug target for atherosclerotic cardiovascular disease?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "contradicted by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0008",
+        "find-0010",
+        "find-0013"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Contested. Do not advance until the admitted counter-evidence is resolved or the claim is narrowed.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "contested",
+      "key": "cetp|atherosclerotic cardiovascular disease",
+      "missing_channels": [
+        "human_genetics",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Convene an expert review to adjudicate the admitted counter-evidence or narrow the claim to what survives it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage"
+      ],
+      "object": "atherosclerotic cardiovascular disease",
+      "oppose_count": 2,
+      "oppose_ids": [
+        "find-0008",
+        "find-0013"
+      ],
+      "posture": "contested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "hypothesis",
+      "score": 31,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 10,
+        "triangulation": 5
+      },
+      "subject": "CETP",
+      "support_channels": [
+        "clinical"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0010"
+      ],
+      "title": "CETP \u2014 atherosclerotic cardiovascular disease"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0001",
+      "origin": "seed",
+      "text": "Which CETP inhibitors have been approved or tested in clinical trials for atherosclerotic cardiovascular disease, and what cardiovascular outcomes did those trials report?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic evidence links CETP variants or CETP activity to atherosclerotic cardiovascular disease risk, and how does it compare with the effects of CETP inhibitors?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "How strongly is CETP associated with atherosclerotic cardiovascular disease in human target-disease datasets, and where is CETP expressed in relevant tissues?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "What structural, biochemical, and medicinal-chemistry evidence supports selective pharmacological inhibition of CETP, and what potency and selectivity have clinical CETP inhibitors achieved?"
+    },
+    {
+      "id": "q-0007",
+      "origin": "seed",
+      "text": "What material safety liabilities have been observed with CETP inhibitors, including torcetrapib-related blood-pressure and aldosterone effects and any adverse lipid or noncardiovascular outcomes?"
+    },
+    {
+      "id": "q-0009",
+      "origin": "clinical:job-0001",
+      "text": "Retrieve posted primary cardiovascular outcome results and reported failure reasons for the torcetrapib, dalcetrapib, and evacetrapib outcome trials."
+    },
+    {
+      "id": "q-0011",
+      "origin": "clinical:job-0002",
+      "text": "What were the detailed serious adverse-event terms and rates in REVEAL, and how did they compare between groups?"
+    },
+    {
+      "id": "q-0014",
+      "origin": "redteam:job-0003",
+      "text": "What were the reason for termination and clinical outcomes in the torcetrapib cardiovascular events trial?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0008"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_search",
+      "url": "https://clinicaltrials.gov/search?cond=atherosclerotic+cardiovascular+disease&intr=dalcetrapib"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0010"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT01252953"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0013"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_search",
+      "url": "https://clinicaltrials.gov/search?cond=coronary+heart+disease&intr=torcetrapib+OR+dalcetrapib+OR+evacetrapib"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 3,
+    "conflicts": 1,
+    "contested_groups": 1,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 2,
+      "qualifies": 0,
+      "supports": 1
+    },
+    "falsification_closed": 1,
+    "falsification_questions": 1,
+    "groups": 1,
+    "open_questions": 8,
+    "quotes_unverified": 0,
+    "quotes_verified": 3,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 3,
+    "stances": {
+      "context": 0,
+      "opposes": 2,
+      "qualifies": 0,
+      "supports": 1
+    },
+    "unadjudicated_challenges": 2,
+    "verdicts": {
+      "admit": 3
+    }
+  }
+}

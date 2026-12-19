@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that PLA2G7 is a valid drug target for stable coronary heart disease?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 5 · skills induced 0 · elapsed 122.0s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>20</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>4</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>10</b>open questions</div><div><b>1</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>0</b>cycles since new data</div></div>
+<h2>Admitted findings (1)</h2>
+<article class="finding admit" id="find-0014"><div class="head"><h3>STABILITY raw outcome counts do not establish efficacy <span class="id">find-0014</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In the STABILITY trial, the primary composite occurred in 769 participants receiving darapladib and 819 receiving placebo; a secondary major coronary events composite occurred in 737 and 814, respectively. These are raw counts without an effect estimate or statistical test, so they do not establish that darapladib improved outcomes or validate PLA2G7 for stable coronary heart disease.</div><dl><dt>Stance</dt><dd>context</dd><dt>Review</dt><dd>admit: The cited results report raw event counts without an effect estimate or statistical test, so the claim appropriately limits what they establish about efficacy.</dd><dt>Confidence</dt><dd>0.87 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT00799903&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT00799903" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT00799903</a></dd><dt>Verified quote</dt><dd><span class="quote">“Placebo n=7904: 819 vs Darapladib n=7924: 769”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:34:35 UTC</dd><dt>Result hash</dt><dd><code>e6d3e798590c9c887700cbf82fffaa30079bcbe09880c8071605e03ebb4794a8</code></dd><dt>Job</dt><dd><code>job-0003</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;stable coronary heart disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;PLA2G7&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;NCT00799903 \u2014 The Stabilization of Atherosclerotic Plaque by Initiation of Darapladib Therapy Trial\n  status: COMPLETED  phase: PHASE3  enrollment: 15828  has posted results: YES\n  interventions: Darapladib, Placebo\n  published conclusion: if values below are raw counts/event terms without an effect estimate, call europepmc_abstracts with TITLE_ABS:&lt;drug&gt; AND TITLE_ABS:&lt;disease&gt; (use the drug name in interventions/title, not the gene symbol)\n  posted outcome results:\n  [PRIMARY] Number of Participants With First Occurrence of Any Component of the Composite of Major Adverse Cardiovascular Events (Cardiovascular [CV] Death, Non\u2026 \u00b7 unit: Participants\n      Placebo n=7904: 819 vs Darapladib n=7924: 769\n  [SECONDARY] Number of Participants With First Occurrence of Any Event in the Composite of Major Coronary Events (Coronary Heart Disease [CHD] Death, Non-fatal MI\u2026 \u00b7 unit: Participants\n      Placebo n=7904: 814 vs Darapladib n=7924: 737\n  [SECONDARY] Number of Participants With First Occurrence of Any Event in the Composite of Total Coronary Events (CHD Death, Non-fatal MI, Hospitalization for Uns\u2026 \u00b7 unit: Participants\n      Placebo n=7904: 1269 vs Darapladib n=7924: 1159\n  [SECONDARY] &quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Placebo n=7904: 819 vs Darapladib n=7924: 769&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;context&quot;,
+  &quot;summary&quot;: &quot;In the STABILITY trial, the primary composite occurred in 769 participants receiving darapladib and 819 receiving placebo; a secondary major coronary events composite occurred in 737 and 814, respectively. These are raw counts without an effect estimate or statistical test, so they do not establish that darapladib improved outcomes or validate PLA2G7 for stable coronary heart disease.&quot;
+}</pre></details></article>
+<h2>Rejected (4)</h2>
+<article class="finding reject" id="find-0007"><div class="head"><h3>PLA2G7 variant and coronary event risk <span class="id">find-0007</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">The V379 allele was associated with protection from future cardiovascular events in patients with coronary artery disease, alongside a weak increase in plasma PAF-AH activity. The study says that activity increase was unlikely to explain the protection and suggests the variant may alter enzyme function toward a more anti-atherogenic form. This qualifies target validity: the reported direction is protective, but it does not establish that changing PLA2G7 activity caused the effect or that it applies to stable coronary heart disease.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.62</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“The V379 allele was also associated with a weak increase of plasma PAF-AH activity that was unlikely to explain the protective effect of the allele on risk.”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:33:43 UTC</dd><dt>Job</dt><dd><code>job-0002</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;stable coronary heart disease&quot;,
+    &quot;predicate&quot;: &quot;valid_target&quot;,
+    &quot;subject&quot;: &quot;PLA2G7&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.62,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;The V379 allele was also associated with a weak increase of plasma PAF-AH activity that was unlikely to explain the protective effect of the allele on risk.&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;The V379 allele was associated with protection from future cardiovascular events in patients with coronary artery disease, alongside a weak increase in plasma PAF-AH activity. The study says that activity increase was unlikely to explain the protection and suggests the variant may alter enzyme function toward a more anti-atherogenic form. This qualifies target validity: the reported direction is protective, but it does not establish that changing PLA2G7 activity caused the effect or that it applies to stable coronary heart disease.&quot;
+}</pre></details></article>
+<article class="finding reject" id="find-0009"><div class="head"><h3>STABILITY: no significant benefit in stable coronary heart disease <span class="id">find-0009</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">In STABILITY, darapladib did not significantly reduce the primary composite of cardiovascular death, myocardial infarction, or stroke in patients with stable coronary heart disease. This clinical result opposes PLA2G7 inhibition as a target for this indication.</div><dl><dt>Stance</dt><dd>opposes</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.94</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“darapladib did not significantly reduce the risk of the primary composite end point of cardiovascular death, myocardial infarction, or stroke.”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:33:48 UTC</dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;stable coronary heart disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;PLA2G7&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.94,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;darapladib did not significantly reduce the risk of the primary composite end point of cardiovascular death, myocardial infarction, or stroke.&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;opposes&quot;,
+  &quot;summary&quot;: &quot;In STABILITY, darapladib did not significantly reduce the primary composite of cardiovascular death, myocardial infarction, or stroke in patients with stable coronary heart disease. This clinical result opposes PLA2G7 inhibition as a target for this indication.&quot;
+}</pre></details></article>
+<article class="finding reject" id="find-0010"><div class="head"><h3>SOLID-TIMI 52: no reduction in major coronary events after ACS <span class="id">find-0010</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">In patients after an acute coronary syndrome, darapladib added to optimal medical therapy did not reduce major coronary events. This is additional negative clinical evidence for PLA2G7 inhibition, though the population differs from stable coronary heart disease.</div><dl><dt>Stance</dt><dd>opposes</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.91</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“direct inhibition of Lp-PLA2 with darapladib added to optimal medical therapy and initiated within 30 days of hospitalization did not reduce the risk of major coronary events.”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:33:48 UTC</dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;stable coronary heart disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;PLA2G7&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.91,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;direct inhibition of Lp-PLA2 with darapladib added to optimal medical therapy and initiated within 30 days of hospitalization did not reduce the risk of major coronary events.&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;opposes&quot;,
+  &quot;summary&quot;: &quot;In patients after an acute coronary syndrome, darapladib added to optimal medical therapy did not reduce major coronary events. This is additional negative clinical evidence for PLA2G7 inhibition, though the population differs from stable coronary heart disease.&quot;
+}</pre></details></article>
+<article class="finding reject" id="find-0011"><div class="head"><h3>SOLID-TIMI 52: more diarrhea reported with darapladib <span class="id">find-0011</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">The SOLID-TIMI 52 abstract reports diarrhea in 10.6% of the darapladib group versus 5.6% of the comparison group. This is a tolerability signal in the post-ACS population; the excerpt does not establish a safety liability that prevents viable dosing.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.78</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“more likely to report diarrhea (10.6% vs 5.6%).”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:33:48 UTC</dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;stable coronary heart disease&quot;,
+    &quot;predicate&quot;: &quot;safety_margin&quot;,
+    &quot;subject&quot;: &quot;PLA2G7&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.78,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;more likely to report diarrhea (10.6% vs 5.6%).&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;The SOLID-TIMI 52 abstract reports diarrhea in 10.6% of the darapladib group versus 5.6% of the comparison group. This is a tolerability signal in the post-ACS population; the excerpt does not establish a safety liability that prevents viable dosing.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

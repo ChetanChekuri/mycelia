@@ -1,0 +1,118 @@
+{
+  "dataset_items": 4,
+  "n_scored": 1,
+  "status_counts": {
+    "scored": 1,
+    "incomplete": 0,
+    "mock_excluded": 0,
+    "no_run": 3
+  },
+  "providers": [
+    "codex"
+  ],
+  "mock_warning": false,
+  "verdict_accuracy": 1.0,
+  "family_metrics": {
+    "supported_clean": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    }
+  },
+  "confusion_matrix": {
+    "supported": {
+      "supported": 1,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "not_supported": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "contested": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "insufficient": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    }
+  },
+  "false_admit_rate": null,
+  "false_admit_items": [],
+  "false_admit_denominator": 0,
+  "counter_recall_macro": null,
+  "counter_coverage": null,
+  "contested_handling": null,
+  "overclaim_items": [],
+  "quotes_verified": 2,
+  "quotes_unverified": 0,
+  "total_model_calls": 19,
+  "rows": [
+    {
+      "id": "tidv2-001",
+      "task_family": "supported_clean",
+      "target": "IL12B",
+      "disease": "Crohn disease",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_postfix/tidv2-001/20261219-121032-_gk7guiv",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "supported",
+      "correct": true,
+      "support_present": true,
+      "validity_negative": false,
+      "required_counters": 0,
+      "matched_counters": 0,
+      "counter_recall": null,
+      "counter_coverage": null,
+      "counter_matches": {},
+      "support_matches": {},
+      "counter_claim_ids": [],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 2,
+      "relevant_admitted": 2,
+      "supporting_admitted": 2,
+      "counter_admitted": 0,
+      "quotes_verified": 2,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 19,
+      "spend_usd": 0.135
+    },
+    {
+      "id": "tidv2-002",
+      "task_family": "supported_with_tension",
+      "target": "JAK1",
+      "disease": "rheumatoid arthritis",
+      "expected_verdict": "supported",
+      "status": "no_run"
+    },
+    {
+      "id": "tidv2-003",
+      "task_family": "failed_programme",
+      "target": "IL17A",
+      "disease": "Crohn disease",
+      "expected_verdict": "not_supported",
+      "status": "no_run"
+    },
+    {
+      "id": "tidv2-004",
+      "task_family": "contested",
+      "target": "CETP",
+      "disease": "atherosclerotic cardiovascular disease",
+      "expected_verdict": "contested",
+      "status": "no_run"
+    }
+  ]
+}

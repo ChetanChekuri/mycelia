@@ -111,7 +111,8 @@ class RenderTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;alert(1)&lt;/script&gt;", doc)
         p = Anchors()
         p.feed(doc)
-        self.assertEqual(p.hrefs, [])   # javascript: source is shown as text, not linked
+        # The only anchor is the trusted relative link to the companion dossier.
+        self.assertEqual([h["href"] for h in p.hrefs], ["dossier.html"])
 
     def test_attribute_injection_in_url(self):
         tmp = self.tmpdir()
@@ -119,9 +120,10 @@ class RenderTests(unittest.TestCase):
         self.art(bb, "admit", 'https://x.org/a"onmouseover="alert(1)')
         p = Anchors()
         p.feed(render_html(bb, ""))
-        self.assertEqual(len(p.hrefs), 1)
-        self.assertNotIn("onmouseover", p.hrefs[0])
-        self.assertEqual(p.hrefs[0]["rel"], "noopener noreferrer")
+        source_links_found = [h for h in p.hrefs if h.get("href") != "dossier.html"]
+        self.assertEqual(len(source_links_found), 1)
+        self.assertNotIn("onmouseover", source_links_found[0])
+        self.assertEqual(source_links_found[0]["rel"], "noopener noreferrer")
 
     def test_decisions_provenance_and_links(self):
         tmp = self.tmpdir()

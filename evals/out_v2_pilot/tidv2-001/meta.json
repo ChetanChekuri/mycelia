@@ -1,0 +1,1 @@
+{"id": "tidv2-001", "provider": "codex", "cycles": 2, "budget": 150.0, "jobs": 2, "workers": 2, "steps": 3, "stall_cycles": 0, "induce_every": 99, "returncode": 0, "seconds": 139.2}

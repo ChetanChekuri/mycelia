@@ -1,0 +1,68 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is JAK1 a valid drug target for Crohn disease?
+    24/32 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/validation/live-jak1-crohn/20261219-105159-lxti8fo7
+
+  seeding frontier from goal
+  ● 7 opening questions
+      - What evidence shows that JAK1 signaling contributes to intestinal infl
+      - Which cytokine receptors relevant to Crohn disease signal through JAK1
+      - What genetic association evidence links JAK1 variation or expression t
+      - What clinical trial results have JAK1-selective inhibitors shown in pa
+      - What clinical trial results have JAK1-inhibiting drugs that also targe
+      - What adverse effects or safety concerns have been observed with JAK1 i
+      - How does the efficacy and safety evidence for JAK1 inhibitors compare 
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Start with independent clinical and genetic evidence to test JAK1’s 
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Summarize clinical trial results for upadacitinib, a JAK1-select
+  ◇ [literature] Find genetic association evidence linking JAK1 variation or expr
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ literature  gwas_catalog_associations({"gene": "JAK1", "trait": "Crohn d
+    ↳ literature  europepmc_abstracts({"query": "JAK1 Crohn disease genetic as
+    ↳ clinical    pubmed_search({"query": "upadacitinib Crohn disease phase 3 
+    ↳ clinical    openfda_label({"drug": "upadacitinib", "indication": "Crohn 
+    ✓ job-0001 1 artifact  ·  3 tool calls  ·  25.2s
+    ↳ literature  pubmed_search({"query": "JAK1 AND (Crohn disease OR inflamma
+    ✓ job-0002 1 artifact  ·  3 tool calls  ·  26.5s
+    ● defer  openfda_label result for: Summarize clinical trial results for upadacitinib, a JAK1-selective in  find-0008  0.94
+      The excerpt identifies upadacitinib as a JAK inhibitor and reports serious warnings, but does not establish JAK1 selectivity or Crohn disease trial results.
+    ● defer  pubmed_search result for: Find genetic association evidence linking JAK1 variation or expression  find-0009  0.98
+      The search summary reports hits but provides no cited study or excerpt showing that JAK1 variation or expression is associated with Crohn disease.
+  ⎿ Cycle 1  ·  2 artifacts  ·  0 admitted  ·  7 open  ·  10 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  This batch examines Crohn disease inflammation evidence and JAK1 gen
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [literature] Summarize published evidence that JAK1 signaling contributes to 
+  ◇ [literature] Find genetic association evidence linking JAK1 variation or expr
+    ↳ literature  europepmc_abstracts({"query": "(Crohn disease OR Crohn's dis
+    ↳ literature  gwas_catalog_associations({"gene": "JAK1", "trait": "Crohn d
+    ↳ literature  pubmed_search({"query": "JAK1 AND (Crohn disease OR Crohn's 
+    ↳ literature  gwas_catalog_associations({"gene": "JAK1", "trait": "inflamm
+    ✓ job-0004 1 artifact  ·  3 tool calls  ·  19.7s
+    ↳ literature  europepmc_abstracts({"query": "Crohn disease JAK1 signaling 
+    ↳ literature  opentargets_disease_targets({"disease": "Crohn disease", "li
+    ✓ job-0003 1 artifact  ·  3 tool calls  ·  87.1s
+    ● defer  gwas_catalog_associations result for: Find genetic association evidence linking JAK1 variation or expression  find-0010  0.15
+      the tool ran but matched nothing — an empty result is informative, not a finding; re-query with different terms before claiming this
+    ● admit  opentargets_disease_targets result for: Summarize published evidence that JAK1 signaling contributes to intest  find-0011  0.91
+      The Open Targets result places JAK1 14th among Crohn disease associated targets with a score of 0.564, supporting an association signal but not establishing drug-target validity.
+  ⎿ Cycle 2  ·  2 artifacts  ·  1 admitted  ·  6 open  ·  18 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/validation/live-jak1-crohn/20261219-105159-lxti8fo7/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   163.8s
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 4  admitted 1
+    usage  ChatGPT plan  over 18 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/validation/live-jak1-crohn/20261219-105159-lxti8fo7/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/validation/live-jak1-crohn/20261219-105159-lxti8fo7/events.jsonl
+

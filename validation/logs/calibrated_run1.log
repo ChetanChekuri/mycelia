@@ -1,0 +1,61 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is JAK1 a valid drug target for Crohn disease?
+    24/32 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/validation/calibrated-jak1-crohn/20261219-113157-f9q5ymr9
+
+  seeding frontier from goal
+  ● 6 opening questions
+      - Have any JAK1-selective or JAK1-containing inhibitors been approved fo
+      - Do human genetic studies associate JAK1 variants or JAK1-pathway varia
+      - What evidence links JAK1 signaling to Crohn disease biology in patient
+      - What structural and biochemical evidence supports selective inhibition
+      - What JAK1-directed chemical matter has demonstrated target engagement 
+      - What material safety liabilities arise from inhibiting JAK1 in Crohn d
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Clinical outcomes and human genetics provide independent evidence on
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Assess clinical outcomes of upadacitinib and other JAK1-containi
+  ◇ [literature] Assess human genetic evidence linking JAK1 or JAK1-pathway varia
+    ✓ job-0002 No tool-grounded human genetic evidence was available in the enclosed messages; external tools were not accessed.  ·  0 tool calls  ·  8.3s
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ clinical    openfda_label({"drug": "upadacitinib", "indication": "Crohn 
+    ✓ job-0001 2 artifacts  ·  2 tool calls  ·  27.7s
+    ● defer  Upadacitinib is indicated for Crohn disease  find-0007  0.86
+      The excerpt confirms upadacitinib is indicated for Crohn disease but does not establish its action on JAK1, which is needed to support the target-validity claim.
+    ● admit  Serious safety warnings constrain use  find-0008  0.99
+      The cited label confirms the boxed warnings and Crohn’s disease indication, supporting the claim that serious safety concerns qualify upadacitinib’s clinical case.
+  ⎿ Cycle 1  ·  2 artifacts  ·  1 admitted  ·  6 open  ·  8 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  This batch pairs phase 3 Crohn disease outcomes for upadacitinib wit
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Report induction and maintenance efficacy and safety outcomes fr
+  ◇ [literature] Assess human genetic evidence linking JAK1 variants or JAK1-path
+    ↳ literature  gwas_catalog_associations({"gene": "JAK1", "trait": "Crohn d
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ literature  pubmed_search({"query": "JAK1 AND (Crohn disease OR inflamma
+    ↳ clinical    pubmed_search({"query": "upadacitinib Crohn disease phase 3 
+    ✓ job-0004 1 artifact  ·  2 tool calls  ·  19.4s
+    ✓ job-0003 1 artifact  ·  2 tool calls  ·  20.5s
+    ● defer  pubmed_search result for: Assess human genetic evidence linking JAK1 variants or JAK1-pathway va  find-0010  0.25
+      auto-harvested raw tool output without a worker-synthesized finding — re-run the job and return the findings JSON
+    ● defer  pubmed_search result for: Report induction and maintenance efficacy and safety outcomes from pha  find-0012  0.25
+      auto-harvested raw tool output without a worker-synthesized finding — re-run the job and return the findings JSON
+  ⎿ Cycle 2  ·  2 artifacts  ·  0 admitted  ·  8 open  ·  15 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/validation/calibrated-jak1-crohn/20261219-113157-f9q5ymr9/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   90.9s
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 4  admitted 1
+    usage  ChatGPT plan  over 15 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/validation/calibrated-jak1-crohn/20261219-113157-f9q5ymr9/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/validation/calibrated-jak1-crohn/20261219-113157-f9q5ymr9/events.jsonl
+

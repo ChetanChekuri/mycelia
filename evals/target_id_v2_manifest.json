@@ -1,0 +1,32 @@
+{
+  "dataset": "mycelia-target-validity-v2",
+  "dataset_version": "2.0",
+  "freeze_date": "2026-12-19",
+  "sha256": "0a772281a19c33c2240fb03cfbbe96c32650dfa0a69529559e095f3daaee1a7d",
+  "n_items": 8,
+  "family_counts": {
+    "supported_clean": 2,
+    "supported_with_tension": 1,
+    "failed_programme": 3,
+    "contested": 2
+  },
+  "label_counts": {
+    "supported": 3,
+    "not_supported": 3,
+    "contested": 2
+  },
+  "annotators": [
+    "Independent Annotator A (agent session)"
+  ],
+  "reviewers": [
+    "Independent Annotator B (agent session)"
+  ],
+  "adjudicator": [
+    "Independent Adjudicator Agent"
+  ],
+  "annotation_status": [
+    "adjudicated"
+  ],
+  "license": "CC-BY-4.0 for annotations; source records retain their own terms.",
+  "note": "Annotators are independent-context agent sessions, not external human domain experts. Freeze prevents silent edits; any label change requires a new dataset version."
+}

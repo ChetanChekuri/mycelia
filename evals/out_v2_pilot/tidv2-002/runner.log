@@ -1,0 +1,68 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is there clinical evidence that JAK1 is a valid drug target for rheumatoid arthritis?
+    25/33 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_pilot/tidv2-002/20261219-115716-5iex6khw
+
+  seeding frontier from goal
+  ● 6 opening questions
+      - Which JAK1-selective or JAK1-containing inhibitor drugs are approved f
+      - What rheumatoid arthritis trials of JAK1 inhibitors were terminated, f
+      - What human genetic variants in or near JAK1 are associated with rheuma
+      - What evidence links JAK1 activity to rheumatoid arthritis biology, inc
+      - What structural data, binding sites, and selective chemical matter sup
+      - What material safety liabilities have been observed with JAK1 inhibito
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Start with clinical efficacy and human genetics to assess JAK1 in rh
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] For JAK1-containing inhibitors approved for rheumatoid arthritis
+  ◇ [literature] Find human genetic variants in or near JAK1 associated with rheu
+    ↳ clinical    clinicaltrials_search({"condition": "rheumatoid arthritis", 
+    ↳ literature  gwas_catalog_associations({"gene": "JAK1", "trait": "rheumat
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT02629159", "outcome_li
+    ↳ literature  europepmc_abstracts({"query": "EXT_ID:41287581", "limit": 1}
+    ↳ clinical    openfda_label({"drug": "upadacitinib", "indication": "rheuma
+    ✓ job-0002 1 artifact  ·  2 tool calls  ·  44.1s
+    ✓ job-0001 1 artifact  ·  3 tool calls  ·  44.7s
+    ● admit  RA risk association at a JAK1-mapped locus  find-0007  0.90
+      The cited catalog supports a specific RA association at a locus mapped to JAK1 and LINC01359, while the claim appropriately qualifies that it does not establish JAK1 causality or inhibition direction.
+    ● admit  Upadacitinib showed efficacy in a pivotal RA trial  find-0009  0.84
+      The cited trial directly supports upadacitinib’s efficacy in RA, and the claim appropriately notes that these results alone do not isolate JAK1’s contribution.
+  ⚔ falsify  1 adversarial check queued (find-0009)
+  ⎿ Cycle 1  ·  2 artifacts  ·  2 admitted  ·  7 open  ·  11 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Test the admitted efficacy claim for material counter-evidence while
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [redteam] Try to refute admitted claim find-0009: "Upadacitinib showed eff
+  ◇ [clinical] Verify whether upadacitinib acts through JAK1 and assess efficac
+    ↳ redteam     clinicaltrials_search({"condition": "rheumatoid arthritis", 
+    ↳ clinical    chembl_target_mechanisms({"target_chembl_id": "CHEMBL2835", 
+    ↳ redteam     openfda_label({"drug": "upadacitinib", "indication": "rheuma
+    ↳ clinical    clinicaltrials_search({"condition": "rheumatoid arthritis", 
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT02629159", "outcome_li
+    ✓ job-0003 1 artifact  ·  3 tool calls  ·  32.7s
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT02629159", "outcome_li
+    ✓ job-0004 1 artifact  ·  3 tool calls  ·  53.8s
+    ● admit  Serious safety warnings qualify the efficacy claim  find-0012  0.92
+      The label directly supports the listed boxed safety warnings and indicates upadacitinib is used for rheumatoid arthritis, making this a material safety qualification to the clinical case.
+    ● admit  Upadacitinib improved RA outcomes, but the JAK1 link is unverified here  find-0014  0.82
+      The cited trial supports the reported RA outcomes, while its excerpt does not establish that upadacitinib acts through JAK1, making the mechanistic qualification useful and grounded in the source's scope.
+  ⚔ challenge  Counter-evidence admitted against find-0009 (1 claim(s))
+  ⎿ Cycle 2  ·  2 artifacts  ·  2 admitted  ·  7 open  ·  22 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_pilot/tidv2-002/20261219-115716-5iex6khw/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   180.9s
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 4  admitted 4
+    usage  ChatGPT plan  over 22 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_pilot/tidv2-002/20261219-115716-5iex6khw/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_pilot/tidv2-002/20261219-115716-5iex6khw/events.jsonl
+

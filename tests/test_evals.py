@@ -50,6 +50,29 @@ class ClassifyTest(unittest.TestCase):
         # word boundary: TNFSF11 is not TNF
         self.assertEqual(score.classify_finding("TNFSF11 approved for Crohn disease", it), "irrelevant")
 
+    def test_structured_stance_overrides_keyword_heuristic(self):
+        it = item("a", "supported")
+        text = "TNF in Crohn disease: a clinical trial report"
+        self.assertEqual(score.classify_finding(text, it, stance="opposes"), "contradicting")
+        self.assertEqual(score.classify_finding(text, it, stance="supports"), "supporting")
+        self.assertEqual(score.classify_finding(text, it, stance="qualifies"), "neutral")
+        self.assertEqual(score.classify_finding(text, it, stance="context"), "neutral")
+        # A structured stance does not override relevance.
+        self.assertEqual(score.classify_finding("TNF in psoriasis", it, stance="supports"), "irrelevant")
+        # Unknown/missing stance falls back to keywords.
+        self.assertEqual(
+            score.classify_finding("TNF blockade failed in Crohn disease", it, stance="unrecognised"),
+            "contradicting",
+        )
+        # Structured claim fields can establish relevance for a short summary.
+        art = {"title": "Clinical precedent", "data": {
+            "summary": "Completed phase 3 trial with posted results.",
+            "stance": "supports",
+            "claim": {"subject": "TNF", "predicate": "clinical_precedent", "object": "Crohn disease"},
+        }}
+        self.assertIn("TNF", score.claim_text(art))
+        self.assertEqual(score.classify_finding(score.claim_text(art), it, stance="supports"), "supporting")
+
 
 class ScoreTest(unittest.TestCase):
     def test_end_to_end(self):
@@ -102,6 +125,55 @@ class ScoreTest(unittest.TestCase):
             r = score.score([item("z", "supported")], Path(td))
         self.assertEqual(r["n_scored"], 0)
         self.assertIsNone(r["accuracy"])
+
+    def test_structured_stance_end_to_end(self):
+        """An admitted refutation must count as contradicting even when worded positively,
+        and a structured supporting claim with minimal prose must still be relevant."""
+        with tempfile.TemporaryDirectory() as td:
+            d = Path(td) / "s" / "20260101-000000-abc"
+            d.mkdir(parents=True)
+            ev = [
+                {"kind": "run_start", "goal": "goal s"},
+                {"kind": "configuration", "provider": "deepseek"},
+                {"kind": "artifact", "id": "find-1", "artifact_kind": "finding",
+                 "title": "Clinical precedent", "verdict": "pending",
+                 "data": {"summary": "Completed phase 3 trial with posted results.",
+                          "stance": "supports",
+                          "claim": {"subject": "TNF", "predicate": "clinical_precedent",
+                                    "object": "Crohn disease"}},
+                 "provenance": {"grounded": True}},
+                {"kind": "verdict", "id": "find-1", "verdict": "admit"},
+                {"kind": "run_stop", "budget": {"spent_usd": 0.02}},
+            ]
+            (d / "events.jsonl").write_text("\n".join(json.dumps(e) for e in ev) + "\n", encoding="utf-8")
+            r = score.score([item("s", "supported")], Path(td))
+            self.assertEqual(r["rows"][0]["verdict"], "supported")
+            self.assertEqual(r["rows"][0]["supporting"], ["find-1"])
+            self.assertEqual(r["rows"][0]["admitted_findings"], 1)
+
+            # Same artifact but structured as an admitted refutation of a positive-worded sentence.
+            ev[2]["data"] = {"summary": "TNF inhibitor was superior and approved for Crohn disease.",
+                             "stance": "opposes",
+                             "claim": {"subject": "TNF", "predicate": "safety_margin",
+                                       "object": "Crohn disease"}}
+            (d / "events.jsonl").write_text("\n".join(json.dumps(e) for e in ev) + "\n", encoding="utf-8")
+            r = score.score([item("s", "not_supported")], Path(td))
+            self.assertEqual(r["rows"][0]["verdict"], "not_supported")
+            self.assertEqual(r["rows"][0]["contradicting"], ["find-1"])
+
+            # An expert rejection of the challenge excludes it from the verdict.
+            ev_adj = ev + [{"kind": "adjudication", "id": "adj-0001", "challenge": "find-1",
+                            "ruling": "reject", "note": "expert review rejected it"}]
+            (d / "events.jsonl").write_text("\n".join(json.dumps(e) for e in ev_adj) + "\n", encoding="utf-8")
+            r = score.score([item("s", "unclear")], Path(td))
+            self.assertEqual(r["rows"][0]["verdict"], "unclear")
+            self.assertEqual(r["rows"][0]["contradicting"], [])
+            # Narrowing turns the refutation into a neutral qualification.
+            ev_adj[-1]["ruling"] = "narrow"
+            (d / "events.jsonl").write_text("\n".join(json.dumps(e) for e in ev_adj) + "\n", encoding="utf-8")
+            r = score.score([item("s", "unclear")], Path(td))
+            self.assertEqual(r["rows"][0]["verdict"], "unclear")
+            self.assertEqual(r["rows"][0]["contradicting"], [])
 
 
 class RunnerTest(unittest.TestCase):

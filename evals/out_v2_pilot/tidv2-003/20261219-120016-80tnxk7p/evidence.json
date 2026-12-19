@@ -1,0 +1,387 @@
+{
+  "adjudications": [],
+  "audit_id": "e16c89398b75cdd9",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "literature",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il17a|crohn disease",
+      "id": "find-0008",
+      "job_id": "job-0002",
+      "object": "Crohn disease",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT00584740",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "AIN457 n=39: 26 vs Placebo n=20: 65",
+      "quote_verified": true,
+      "review_reason": "The excerpt reports worse secondary remission/response and CDAI change with secukinumab than placebo in a terminated phase 2 Crohn disease trial, directly supporting the claim that these results oppose IL17A inhibition, with the stated sec\u2026",
+      "score": 0.96,
+      "source": "https://clinicaltrials.gov/study/NCT00584740",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT00584740"
+      ],
+      "stance": "opposes",
+      "subject": "IL17A",
+      "summary": "In a terminated phase 2 Crohn disease trial of AIN457 (secukinumab), the posted secondary outcome for remission and/or response was 26% with AIN457 (n=39) versus 65% with placebo (n=20). Mean CDAI change was \u221215.28 versus \u221252.85, respectively. These results oppose IL17A inhibition as a Crohn disease treatment, with the caveat that the reported outcomes are secondary.",
+      "title": "Secukinumab phase 2 results oppose IL17A inhibition",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il17a|crohn disease",
+      "id": "find-0011",
+      "job_id": "job-0003",
+      "object": "Crohn disease",
+      "params": {
+        "drug": "secukinumab",
+        "indication": "Crohn disease",
+        "limit": 1
+      },
+      "predicate": "approved_for",
+      "quote": "NOT FOUND in indications",
+      "quote_verified": true,
+      "review_reason": "The label excerpt supports that Crohn disease is not among the listed indications, but this absence does not establish clinical evidence bearing on IL17A target validity.",
+      "score": 0.86,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=77c4b13e-7df3-42d4-81db-3d0cddb7f67a",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=77c4b13e-7df3-42d4-81db-3d0cddb7f67a"
+      ],
+      "stance": "qualifies",
+      "subject": "IL17A",
+      "summary": "The FDA label identifies secukinumab as an interleukin-17A antagonist, but the Crohn disease indication lookup returned no matching indication. This does not establish whether IL17A is biologically invalid for Crohn disease.",
+      "title": "No Crohn disease indication found for secukinumab",
+      "tool": "openfda_label",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.82,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Clinical trials",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il17a|crohn disease",
+      "id": "find-0013",
+      "job_id": "job-0004",
+      "object": "Crohn disease",
+      "params": {
+        "condition": "Crohn disease",
+        "intervention": "brodalumab",
+        "limit": 10,
+        "phase": "ANY"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "The study was terminated early based on an imbalance in worsening Crohn's disease",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports early termination of the 130-participant brodalumab Crohn trial over worsening disease, a negative clinical outcome relevant to IL-17 pathway targeting, while the claim appropriately limits what it establishes about se\u2026",
+      "score": 0.9,
+      "source": "https://clinicaltrials.gov/search?cond=Crohn+disease&intr=brodalumab",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/search?cond=Crohn+disease&intr=brodalumab"
+      ],
+      "stance": "opposes",
+      "subject": "IL17A",
+      "summary": "A phase 2 trial of brodalumab in 130 adults was terminated early after an imbalance in worsening Crohn disease in active-treatment participants. This is negative clinical evidence for the tested intervention, though the result does not establish the effect of selective IL17A inhibition.",
+      "title": "Brodalumab Crohn trial stopped over worsening disease",
+      "tool": "clinicaltrials_search",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.78,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il17a|crohn disease",
+      "id": "find-0014",
+      "job_id": "job-0004",
+      "object": "Crohn disease",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT01150890",
+        "outcome_limit": 6
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Placebo n=32: 3.1 vs Brodalumab 210 mg n=32: 3.1 vs Brodalumab 350 mg n=33: 15.2 vs Brodalumab 700 mg n=33: 9.1",
+      "quote_verified": true,
+      "review_reason": "The cited results support the remission and adverse-event figures, and the non-monotonic remission rates plus terminated status materially qualify clinical evidence for IL17A in Crohn disease.",
+      "score": 0.97,
+      "source": "https://clinicaltrials.gov/study/NCT01150890",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01150890"
+      ],
+      "stance": "qualifies",
+      "subject": "IL17A",
+      "summary": "At week 6, remission was 3.1% with placebo and 3.1%, 15.2%, and 9.1% across the three brodalumab doses. Treatment-emergent adverse events were reported in 25 placebo participants and 23, 27, and 28 participants across those doses. The varying efficacy results do not show a consistent dose response; these data qualify the target assessment alongside the trial\u2019s early termination.",
+      "title": "Brodalumab showed no consistent remission benefit",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "ccb8ca0712e6676764165a1866e10166427436c1c1bb8828e6d75ff738ce4481",
+    "dossier.md": "3fff25c504bfc5ce1801f41ead7d4364be988158324b5e02deccf3fa73e34e08",
+    "report.html": "bff2b3f9eb082c9f6462bfbc9202956480eeed868d1301aa3fe9537c92ccae56",
+    "report.md": "26044f77a60fcfb6ec1600e5584de09afc1968b17672ca0555ebf49cb9393405"
+  },
+  "generated_at": "2026-12-19T18:03:08Z",
+  "goal": "Is there clinical evidence that IL17A is a valid drug target for Crohn disease?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "contradicted by admitted counter-evidence",
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0008",
+        "find-0013",
+        "find-0014"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [
+        {
+          "id": "find-0011",
+          "review_reason": "The label excerpt supports that Crohn disease is not among the listed indications, but this absence does not establish clinical evidence bearing on IL17A target validity.",
+          "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=77c4b13e-7df3-42d4-81db-3d0cddb7f67a",
+          "summary": "The FDA label identifies secukinumab as an interleukin-17A antagonist, but the Crohn disease indication lookup returned no matching indication. This does not establish whether IL17A is biologically invalid for Crohn disease.",
+          "title": "No Crohn disease indication found for secukinumab",
+          "tool": "openfda_label"
+        }
+      ],
+      "deferred_ids": [
+        "find-0011"
+      ],
+      "excluded_ids": [],
+      "falsification_status": "contested",
+      "key": "il17a|crohn disease",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Convene an expert review to adjudicate the admitted counter-evidence or narrow the claim to what survives it.",
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Resolve 1 deferred claim(s) (find-0011) before promoting the group.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability"
+      ],
+      "object": "Crohn disease",
+      "oppose_count": 2,
+      "oppose_ids": [
+        "find-0008",
+        "find-0013"
+      ],
+      "posture": "contested",
+      "qualify_count": 1,
+      "qualify_ids": [
+        "find-0014"
+      ],
+      "readiness": "insufficient",
+      "score": 0,
+      "score_breakdown": {
+        "auditability": 0,
+        "evidence_breadth": 0,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 0
+      },
+      "subject": "IL17A",
+      "support_channels": [],
+      "support_count": 0,
+      "support_ids": [],
+      "title": "IL17A \u2014 Crohn disease"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0001",
+      "origin": "seed",
+      "text": "Have any IL17A-targeting drugs been approved for Crohn disease, and what were the regulatory decisions?"
+    },
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "What were the efficacy and safety outcomes of Crohn disease trials of secukinumab or brodalumab, and were any trials terminated?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "How strongly is IL17A associated with Crohn disease in human intestinal tissue, and which cell types show increased IL17A expression?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What structural or chemical evidence supports selectively inhibiting IL17A, including the binding sites and clinical agents that engage it?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "What material safety or selectivity liabilities have been reported for IL17A inhibition, including infection risks or worsening inflammatory bowel disease?"
+    },
+    {
+      "id": "q-0007",
+      "origin": "clinical:job-0001",
+      "text": "Can a future run provide access to the listed ClinicalTrials.gov search and results tools?"
+    },
+    {
+      "id": "q-0010",
+      "origin": "literature:job-0002",
+      "text": "Does broader human genetic evidence at or near IL17A support or contradict a role in Crohn disease risk?"
+    },
+    {
+      "id": "q-0012",
+      "origin": "clinical:job-0003",
+      "text": "Were IL17A-targeting trials in Crohn disease stopped or did they report unfavorable outcomes?"
+    },
+    {
+      "id": "q-0015",
+      "origin": "clinical:job-0004",
+      "text": "Do other non-secukinumab IL17A inhibitors have Crohn disease trial results that clarify whether the brodalumab result generalizes?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0008"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT00584740"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0013"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_search",
+      "url": "https://clinicaltrials.gov/search?cond=Crohn+disease&intr=brodalumab"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0014"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT01150890"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 3,
+    "conflicts": 0,
+    "contested_groups": 1,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 2,
+      "qualifies": 1,
+      "supports": 0
+    },
+    "falsification_closed": 0,
+    "falsification_questions": 0,
+    "groups": 1,
+    "open_questions": 9,
+    "quotes_unverified": 0,
+    "quotes_verified": 3,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 3,
+    "stances": {
+      "context": 0,
+      "opposes": 2,
+      "qualifies": 1,
+      "supports": 0
+    },
+    "unadjudicated_challenges": 3,
+    "verdicts": {
+      "admit": 3,
+      "defer": 1
+    }
+  }
+}

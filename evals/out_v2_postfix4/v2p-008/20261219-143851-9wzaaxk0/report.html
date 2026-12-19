@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that VEGFA is a valid drug target for glioblastoma?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 3 · skills induced 0 · elapsed 143.7s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>24</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>6</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>9</b>open questions</div><div><b>3</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>0</b>cycles since new data</div></div>
+<h2>Admitted findings (2)</h2>
+<article class="finding admit" id="find-0009"><div class="head"><h3>Bevacizumab label covers recurrent glioblastoma <span class="id">find-0009</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The MVASI label indicates bevacizumab-aawB for recurrent glioblastoma in adults. This supports clinical and regulatory precedent for VEGF pathway targeting in that specific setting; the indication is limited to recurrent disease.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The label directly indicates MVASI, a VEGF-binding bevacizumab product, for recurrent glioblastoma in adults, providing specific clinical and regulatory evidence for VEGF pathway targeting in that setting.</dd><dt>Confidence</dt><dd>0.98 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;bevacizumab&quot;, &quot;indication&quot;: &quot;glioblastoma&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a562b4e-67ce-4bab-852c-d9ee71e55fb8" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a562b4e-67ce-4bab-852c-d9ee71e55fb8</a></dd><dt>Verified quote</dt><dd><span class="quote">“MVASI is indicated for the treatment of recurrent glioblastoma (GBM) in adults.”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 20:39:31 UTC</dd><dt>Result hash</dt><dd><code>2fcf07a1d25e600138564f0886c8496059046f717a277a9e110e94ba9b2e625b</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;glioblastoma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;VEGFA&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;bevacizumab&#x27; (1):\n  MVASI (BEVACIZUMAB-AWWB) \u00b7 Amgen, Inc \u00b7 effective 20260623\n    boxed warning: none\n    mechanism: 12.1 Mechanism of Action Bevacizumab products bind VEGF and prevent the interaction of VEGF to its receptors (Flt-1 and KDR) on the surface of endothelial cells. The interaction of VEGF with its receptors leads to endothelial cell proliferation and new blood vessel formation in in vitro models of angiogenesis. Adminis\u2026\n    indications \u2014 MATCHED in indications: \u2026 or metastatic non-squamous non-small cell lung cancer (NSCLC). 1.3 Recurrent Glioblastoma MVASI is indicated for the treatment of recurrent glioblastoma (GBM) in adults. 1.4 Metastatic Renal Cell Carcinoma MVASI, in combination with interferon-alfa, is indicated for the treatment of metastatic renal cell carcinoma (mRCC). 1.5 Persistent, Recurrent, or Metastatic Cervical Cancer MVASI, in combination with paclitaxel and cisplatin or paclitaxel and topotecan, is indicated for the treatment of patients with persist\u2026&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;MVASI is indicated for the treatment of recurrent glioblastoma (GBM) in adults.&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;The MVASI label indicates bevacizumab-aawB for recurrent glioblastoma in adults. This supports clinical and regulatory precedent for VEGF pathway targeting in that specific setting; the indication is limited to recurrent disease.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0010"><div class="head"><h3>Bevacizumab targets VEGF-A <span class="id">find-0010</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">ChEMBL records bevacizumab as an inhibitor of vascular endothelial growth factor A. Together with the label indication, this links VEGFA targeting to recurrent glioblastoma; ChEMBL’s mechanism annotation alone does not establish efficacy or the indication.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The excerpt directly records bevacizumab as an inhibitor of VEGF-A, supporting the specific target relationship; the claim appropriately says this annotation alone does not establish efficacy or indication.</dd><dt>Confidence</dt><dd>0.88 (critic score) · model-claimed 0.8</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>chembl_target_mechanisms</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;bevacizumab&quot;, &quot;limit&quot;: 12}</code></dd><dt>Source</dt><dd><a href="https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL1201583/" rel="noopener noreferrer" target="_blank">https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL1201583/</a></dd><dt>Verified quote</dt><dd><span class="quote">“INHIBITOR  target CHEMBL1783 — Vascular endothelial growth factor A inhibitor”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 20:39:31 UTC</dd><dt>Result hash</dt><dd><code>8ff38898c97c9911627142c798b1a637d6d6a4613c6e78335b8a8e8dd84d6bd2</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;glioblastoma&quot;,
+    &quot;predicate&quot;: &quot;tractability&quot;,
+    &quot;subject&quot;: &quot;VEGFA&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.8,
+  &quot;evidence&quot;: &quot;ChEMBL drug mechanism lookup for &#x27;bevacizumab&#x27; (BEVACIZUMAB (CHEMBL1201583)): 1 record(s).\n  CHEMBL1201583  phase 4  INHIBITOR  target CHEMBL1783 \u2014 Vascular endothelial growth factor A inhibitor\n  (ChEMBL mechanism/max_phase are registry annotations; verify the specific gene target and indication before claiming target validity.)&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;INHIBITOR  target CHEMBL1783 \u2014 Vascular endothelial growth factor A inhibitor&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;ChEMBL records bevacizumab as an inhibitor of vascular endothelial growth factor A. Together with the label indication, this links VEGFA targeting to recurrent glioblastoma; ChEMBL\u2019s mechanism annotation alone does not establish efficacy or the indication.&quot;
+}</pre></details></article>
+<h2>Deferred (1)</h2>
+<article class="finding defer" id="find-0014"><div class="head"><h3>Early termination does not establish VEGFA failure <span class="id">find-0014</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">The search returned a terminated Phase 1/2 study of E7050 plus E7080 in recurrent glioblastoma; the stated reason was a sponsor corporate change, and the posted outcomes shown are dose-limiting toxicity and recommended-dose measures, not an efficacy endpoint. This combination study does not isolate VEGFA, so it provides limited evidence about VEGFA as a target.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>defer: The excerpt supports early termination due to a sponsor corporate change, but it does not show the posted outcomes or establish whether the combination isolates VEGFA.</dd><dt>Confidence</dt><dd>0.92 (critic score) · model-claimed 0.55</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_search</code></dd><dt>Parameters</dt><dd><code>{&quot;condition&quot;: &quot;glioblastoma&quot;, &quot;intervention&quot;: &quot;bevacizumab&quot;, &quot;limit&quot;: 8, &quot;phase&quot;: &quot;ANY&quot;}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/search?cond=glioblastoma&amp;intr=bevacizumab" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/search?cond=glioblastoma&amp;intr=bevacizumab</a></dd><dt>Verified quote</dt><dd><span class="quote">“Study was terminated by the sponsor early at the end of Phase 1b due to a change in corpo…”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 20:40:43 UTC</dd><dt>Result hash</dt><dd><code>4fcb93f20d8082ef6673e430ea743b4bdde5263fc2fc8eac83ecd9bacc876e18</code></dd><dt>Job</dt><dd><code>job-0003</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;glioblastoma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;VEGFA&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.55,
+  &quot;evidence&quot;: &quot;8 matching trials (cond=glioblastoma, intr=bevacizumab, phase=ANY); showing 8:\n  NCT01433991 [PHASE1, PHASE2] TERMINATED \u2014 STOPPED: Study was terminated by the sponsor early at the end of Phase 1b due to a change in corpo\u2026\n      A Study of E7050 in Combination With E7080 in Participants With Advanced Solid Tumors (Dose Escalation) and in Participants With Recurrent Glioblasto\u2026\n      sponsor: Eisai Inc.  n=30  start: 2011-10\n  NCT04671459 [PHASE2] UNKNOWN\n      TTFields and Radiosurgery of Recurrent Glioblastoma +/- 18F-Fluoro-Ethyl-Thyrosine\n      sponsor: Prof. Franciszek Lukaszczyk Memorial Oncology Center  n=40  start: 2020-12\n  NCT01435395 [PHASE1] COMPLETED\n      Trial of Temozolomide, Bevacizumab Plus Bortezomib for Recurrent Glioblastoma Multiforme\n      sponsor: Emory University  n=12  start: 2011-12\n  NCT05540275 [PHASE2] NOT_YET_RECRUITING\n      Tislelizumab (One Anti-PD-1 Antibody) Plus Low-dose Bevacizumab for Bevacizumab Refractory Recurrent Glioblastoma\n      sponsor: Henan Provincial People&#x27;s Hospital  n=30  start: 2023-10\n  NCT05271240 [PHASE3] RECRUITING\n      Repeated Superselective Intraarterial Cerebral Infusion (SIACI) of Bevacizumab With Temozolomide and Radia&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Study was terminated by the sponsor early at the end of Phase 1b due to a change in corpo\u2026&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;The search returned a terminated Phase 1/2 study of E7050 plus E7080 in recurrent glioblastoma; the stated reason was a sponsor corporate change, and the posted outcomes shown are dose-limiting toxicity and recommended-dose measures, not an efficacy endpoint. This combination study does not isolate VEGFA, so it provides limited evidence about VEGFA as a target.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

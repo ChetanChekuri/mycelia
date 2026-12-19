@@ -1,0 +1,98 @@
+{
+  "dataset_items": 1,
+  "n_scored": 1,
+  "status_counts": {
+    "scored": 1,
+    "incomplete": 0,
+    "mock_excluded": 0,
+    "no_run": 0
+  },
+  "providers": [
+    "codex"
+  ],
+  "mock_warning": false,
+  "verdict_accuracy": 1.0,
+  "family_metrics": {
+    "failed_programme": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    }
+  },
+  "confusion_matrix": {
+    "supported": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "not_supported": {
+      "supported": 0,
+      "not_supported": 1,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "contested": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "insufficient": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    }
+  },
+  "false_admit_rate": 0.0,
+  "false_admit_items": [],
+  "false_admit_denominator": 1,
+  "counter_recall_macro": 1.0,
+  "counter_coverage": 1.0,
+  "contested_handling": null,
+  "overclaim_items": [],
+  "quotes_verified": 1,
+  "quotes_unverified": 0,
+  "total_model_calls": 20,
+  "rows": [
+    {
+      "id": "v2p-006",
+      "task_family": "failed_programme",
+      "target": "PLA2G7",
+      "disease": "stable coronary heart disease",
+      "expected_verdict": "not_supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_postfix7/v2p-006/20261219-154142-bvxpi3pp",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "not_supported",
+      "correct": true,
+      "support_present": false,
+      "validity_negative": true,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "pla2g7_chd_darapladib_failure": true
+      },
+      "support_matches": {},
+      "counter_claim_ids": [
+        "find-0007"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 1,
+      "relevant_admitted": 1,
+      "supporting_admitted": 0,
+      "counter_admitted": 1,
+      "quotes_verified": 1,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 20,
+      "spend_usd": 0.1417
+    }
+  ]
+}

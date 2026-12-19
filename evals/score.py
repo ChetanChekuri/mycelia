@@ -8,23 +8,25 @@ Run layout: <runs>/<item id>/<run dir>/events.jsonl (what evals/run_eval.py
 writes; --run-dir <runs>/<id>). If several run dirs exist for an item, the
 newest by name is scored.
 
-VERDICT RULE (v1, deterministic keyword heuristic, the weakest link):
-Mycelia findings carry no structured stance, so stance is read from text.
+VERDICT RULE (v2, structured stance with keyword fallback):
+Mycelia findings now carry a structured stance (supports / opposes /
+qualifies / context) and optional claim fields (subject, predicate, object).
 1. Candidate findings: artifacts of kind "finding" whose LAST verdict event is
    "admit" and whose provenance is grounded (a real tool produced it).
-2. A finding is relevant if title+summary mentions a target alias (word
-   match, case-insensitive; the gene symbol is always an alias) AND a
-   disease alias (substring, case-insensitive; the disease string is always an alias).
-3. A relevant finding is "contradicting" if it matches any NEGATIVE pattern
-   (e.g. "did not meet", "failed", "no efficacy", "withdrawn", "not approved").
-   Otherwise it is "supporting" if it matches any POSITIVE pattern (e.g.
-   "approved for", "FDA-approved", "met the primary endpoint", "indicated
-   for"). Anything else is neutral. Negative patterns win inside a finding.
+2. A finding is relevant if title+summary (+ structured claim fields when
+   present) mentions a target alias (word match, case-insensitive; the gene
+   symbol is always an alias) AND a disease alias (substring, case-insensitive;
+   the disease string is always an alias).
+3. If the finding declares stance "opposes", it is "contradicting"; "supports"
+   is "supporting"; "qualifies" or "context" is "neutral". For older logs with
+   no recognised stance, fall back to the v1 keyword heuristic: negative
+   patterns win, then positive patterns. Known fallback failure modes remain
+   negation scope, a "failed" in an unrelated clause and paraphrase misses.
 4. Run verdict: supporting>0 and contradicting==0 -> supported;
    contradicting>0 and supporting==0 -> not_supported; otherwise (nothing, or
    both kinds present) -> unclear.
-Known failure modes: negation scope, a "failed" in an unrelated clause,
-paraphrase misses. Hand-audit the per-item table before trusting a score.
+The dataset labels still require human audit: a structured stance records what
+the worker claimed, not whether the critic interpreted the source correctly.
 """
 from __future__ import annotations
 
@@ -98,13 +100,40 @@ def disease_aliases(item: dict) -> list[str]:
     return [item.get("disease", "")] + list(item.get("disease_aliases") or [])
 
 
-def classify_finding(text: str, item: dict) -> str:
-    """Return relevant stance: supporting | contradicting | neutral | irrelevant."""
+_STANCE = {
+    "supports": "supporting", "support": "supporting", "supporting": "supporting",
+    "opposes": "contradicting", "oppose": "contradicting", "contradicts": "contradicting",
+    "contradicting": "contradicting",
+    "qualifies": "neutral", "qualify": "neutral", "mixed": "neutral",
+    "context": "neutral", "neutral": "neutral",
+}
+
+
+def claim_text(artifact: dict) -> str:
+    """Searchable text for relevance: title, summary and structured claim."""
+    data = artifact.get("data") or {}
+    parts = [str(artifact.get("title") or ""), str(data.get("summary") or data.get("text") or "")]
+    claim = data.get("claim") if isinstance(data.get("claim"), dict) else {}
+    if claim:
+        parts += [str(claim.get(k) or "") for k in ("subject", "predicate", "object")]
+    return ". ".join(p for p in parts if p)
+
+
+def classify_finding(text: str, item: dict, *, stance: str | None = None) -> str:
+    """Return relevant stance: supporting | contradicting | neutral | irrelevant.
+
+    A recognised structured stance takes precedence over keyword guessing.
+    Relevance still requires both target and disease aliases somewhere in the
+    supplied text (including structured claim fields).
+    """
     if not _alias_regex(target_aliases(item)).search(text):
         return "irrelevant"
     low = text.lower()
     if not any(a.strip().lower() in low for a in disease_aliases(item) if a.strip()):
         return "irrelevant"
+    structured = _STANCE.get(str(stance or "").strip().lower())
+    if structured:
+        return structured
     if any(p.search(text) for p in _NEG):
         return "contradicting"
     if any(p.search(text) for p in _POS):
@@ -129,12 +158,18 @@ def analyse_run(events: list[dict], item: dict) -> dict:
 
     arts: dict[str, dict] = {}
     last_verdict: dict[str, str] = {}
+    adjudications: dict[str, dict] = {}
     for e in events:
         k = e.get("kind")
         if k == "artifact":
             arts[e.get("id")] = e
         elif k == "verdict":
             last_verdict[e.get("id")] = e.get("verdict")
+        elif k == "adjudication" and e.get("challenge"):
+            # Latest expert ruling wins, matching the Evidence Court ledger.
+            prev = adjudications.get(e["challenge"])
+            if prev is None or str(e.get("id", "")) >= str(prev.get("id", "")):
+                adjudications[e["challenge"]] = e
 
     supporting, contradicting, admitted_findings = [], [], 0
     for aid, a in arts.items():
@@ -144,11 +179,18 @@ def analyse_run(events: list[dict], item: dict) -> dict:
             continue
         admitted_findings += 1
         data = a.get("data") or {}
-        text = f"{a.get('title', '')}. {data.get('summary', '') or data.get('text', '')}"
-        stance = classify_finding(text, item)
-        if stance == "supporting":
+        text = claim_text(a)
+        stance = data.get("stance") if isinstance(data.get("stance"), str) else None
+        adj = adjudications.get(aid)
+        if adj:
+            if adj.get("ruling") == "reject":
+                continue  # expert excluded this counter-evidence from the decision
+            if adj.get("ruling") == "narrow":
+                stance = "qualifies"  # treated as neutral/qualified, not a refutation
+        result_stance = classify_finding(text, item, stance=stance)
+        if result_stance == "supporting":
             supporting.append(aid)
-        elif stance == "contradicting":
+        elif result_stance == "contradicting":
             contradicting.append(aid)
 
     if supporting and not contradicting:

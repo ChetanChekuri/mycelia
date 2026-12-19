@@ -1,0 +1,10 @@
+v2p-001: supported
+v2p-002: supported
+v2p-003: supported
+v2p-004: not_supported
+v2p-005: not_supported
+v2p-006: not_supported
+v2p-007: supported
+v2p-008: contested
+
+accuracy 0.875 · false-admit 0.0 · calls 8

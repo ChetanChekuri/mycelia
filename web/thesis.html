@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050a08">
+  <meta name="description" content="Mycelia is the Evidence Court for computational biology: a self-falsifying AI research harness that turns public biomedical evidence into decision-ready, auditable dossiers.">
+  <title>Mycelia — The Evidence Court for computational biology</title>
+  <link rel="icon" type="image/svg+xml" href="mark.svg">
+  <link rel="stylesheet" href="thesis.css">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mycelia — AI research that tries to prove itself wrong">
+  <meta property="og:description" content="A self-falsifying research harness for computational biology. Every claim grounded. Every conclusion attacked. Every decision auditable.">
+  <meta property="og:url" content="https://mycelia-livid.vercel.app/thesis.html">
+  <link rel="canonical" href="https://mycelia-livid.vercel.app/thesis.html">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="mark.svg" alt="">Mycelia</a>
+      <nav aria-label="Thesis sections">
+        <a href="#problem">Problem</a>
+        <a href="#product">Product</a>
+        <a href="#market">Market</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#ask">The ask</a>
+        <a href="index.html">Product site ↗</a>
+        <a class="cta" href="index.html#access">Request access</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <div class="wrap">
+        <div>
+          <div class="badges">
+            <span class="pill live">Private preview · working product</span>
+            <span class="pill">Pre-seed thesis · Dec 2026</span>
+            <span class="pill">Model-agnostic</span>
+          </div>
+          <h1>The Evidence Court for <span>computational biology.</span></h1>
+          <p class="lede">Mycelia is a self-falsifying AI research harness that turns public biomedical evidence into decision-ready, auditable dossiers. Every claim is grounded. Every conclusion is attacked. Counter-evidence is shown, not hidden.</p>
+          <div class="actions">
+            <a class="cta" href="#product">See how it works</a>
+            <a class="cta ghost" href="#ask">Read the ask</a>
+          </div>
+          <p class="footnote">Working software: 33 tools registered, 25 live keyless tools, 7 agent roles including a redteam falsifier, 284 automated tests, and a verified public-record showcase. Pre-revenue; design partners are the next milestone.</p>
+        </div>
+        <aside class="hero-card" aria-label="JAK1 Crohn disease dossier summary">
+          <div class="top"><span>Showcase dossier</span><b>Corroborated · Contested</b></div>
+          <div class="subject">JAK1 — Crohn disease</div>
+          <div class="decision"><strong>75 / 100</strong> readiness. “Contested. Do not advance until the admitted counter-evidence is resolved or the claim is narrowed.”</div>
+          <div class="meter" aria-hidden="true"><i></i></div>
+          <div class="counts">
+            <div class="count"><b class="mint">10</b><span>supporting claims</span></div>
+            <div class="count"><b class="coral">1</b><span>contradicts</span></div>
+            <div class="count"><b class="amber">2</b><span>qualifies</span></div>
+          </div>
+          <p class="signal-note">Curated public-record snapshot · retrieved 2026-12-19 · no model calls · <span class="mono">mycelia --showcase</span></p>
+        </aside>
+      </div>
+    </section>
+
+    <div class="evidence-strip" aria-label="What is built today">
+      <div class="wrap">
+        <div class="strip-item"><b>32 / 24</b><span>tools registered / live keyless tools across target, genetics, structure, chemistry, trials and FDA safety</span></div>
+        <div class="strip-item"><b>7 roles</b><span>literature, target, structure, chem, clinical, compute and a dedicated redteam falsifier</span></div>
+        <div class="strip-item"><b>284 tests</b><span>offline suite covering falsification, rubric, dossier escaping, audit, resume and tool adapters</span></div>
+        <div class="strip-item"><b>1 case file</b><span>reproducible JAK1 dossier with 13 admitted claims, 1 conflict, 4 open questions and an audit hash</span></div>
+      </div>
+    </div>
+
+    <section id="problem">
+      <div class="wrap">
+        <div class="split">
+          <div>
+            <div class="k">01 · The problem</div>
+            <h2>Drug discovery starts with a judgment call on thin, fragmented evidence.</h2>
+          </div>
+          <div>
+            <p class="lead mt0">Teams do not need another fluent answer. They need to know what survives scrutiny before committing years and millions to a target.</p>
+            <blockquote class="quote">“AI can generate a plausible target memo in minutes. It cannot yet show you why to believe it — or what should change your mind.”<small>Mycelia’s starting observation</small></blockquote>
+          </div>
+        </div>
+        <div class="stat-grid problem-stats">
+          <div class="stat"><b class="amber">40%</b><span>of expected capitalized cost per approved drug is nonclinical — $353.5M of $879.3M, on $11.8M cash and 31 months per candidate.</span><cite>HHS ASPE / JAMA Netw Open, 2024 model · 2018 $ · nonclinical extrapolated</cite></div>
+          <div class="stat"><b class="amber">8.5%</b><span>target-to-market probability in the same 2000–2018 model; attrition is the tax on every early bet.</span><cite>HHS ASPE / JAMA Netw Open, 2024</cite></div>
+          <div class="stat"><b class="amber">7.9%</b><span>likelihood of approval from Phase I for 2011–2020; only 28.9% of Phase II candidates advanced.</span><cite>BIO / Informa / QLS, 2021</cite></div>
+        </div>
+        <p class="footnote">Caveats: these are model-based and cohort estimates, not a forecast for any specific programme. Public data do not support a single reliable “preclinical failure rate”. Sources are linked at the bottom of this page.</p>
+        <div class="stat-grid four-up">
+          <div class="stat"><b>Fragmented</b><span>Target, genetics, expression, structure, chemistry, trials, labels and safety live in a dozen unconnected interfaces.</span></div>
+          <div class="stat"><b>One-sided</b><span>Most AI research tools are rewarded for finding support, not for searching for the trial failure or boxed warning that kills the thesis.</span></div>
+          <div class="stat"><b>Opaque</b><span>A paragraph with a citation is not an audit trail. Teams cannot see which tool ran, on what, or what was silently omitted.</span></div>
+          <div class="stat"><b>Unreliable</b><span>Best model solved 40.2% of 502 SMDD-Bench tasks (May 2026 preprint); top agent solved 51.6% of 82 DrugDiscoveryBench tasks at publication.</span></div>
+        </div>
+        <p class="footnote">Benchmarks and vendor estimates are cited in the sources. “Best model” and “top agent” refer to the published snapshots at those dates, not a permanent ranking.</p>
+      </div>
+    </section>
+
+    <section id="product">
+      <div class="wrap">
+        <div class="k">02 · The product</div>
+        <h2>From answer machines to an evidence court.</h2>
+        <p class="lead">Mycelia runs a research loop; a deterministic Evidence Court sits after it. The loop can be wrong. The case file makes that visible.</p>
+        <div class="cards">
+          <article class="card">
+            <div class="num">01 / PLAN &amp; RETRIEVE</div>
+            <h3>Role-scoped agents</h3>
+            <p>An orchestrator with no science tools plans parallel jobs. Each worker sees only its own 5–14 tools — never all 33 — to keep tool selection reliable. Workers ground claims in real returned records.</p>
+          </article>
+          <article class="card">
+            <div class="num">02 / GATE &amp; VERIFY</div>
+            <h3>Provenance before prose</h3>
+            <p>Free deterministic gates run first: does a tool call exist, does the SMILES parse, did the search actually match anything? Only survivors reach the critic. A model assertion with no tool behind it is rejected automatically.</p>
+          </article>
+          <article class="card cold">
+            <div class="num">03 / TRY TO REFUTE</div>
+            <h3>Guaranteed redteam pass</h3>
+            <p>Every admitted support claim queues a falsification question. A redteam agent with 11 targeted tools searches failed or terminated trials, FDA labels and FAERS signals, ClinVar/GWAS/HPA, ChEMBL and literature. The loop injects the job if the planner forgets. If no grounded counter-evidence exists, it says what it checked.</p>
+          </article>
+          <article class="card hot">
+            <div class="num">04 / DECIDE &amp; AUDIT</div>
+            <h3>Dossier, not chat log</h3>
+            <p>Claims carry structured stance and {subject, predicate, object}. A deterministic ledger groups them, links challenges, scores evidence breadth (30), triangulation (20), translational data (20), falsification (20) and auditability (10), and names the blockers. Output: dossier.md, dossier.html, evidence.json and an audit hash.</p>
+          </article>
+        </div>
+        <p class="footnote">Read the full protocol in <span class="mono">docs/EVIDENCE_COURT.md</span> in the product repository. The rubric is a transparent prioritisation aid, not a probability of truth or a clinical verdict.</p>
+      </div>
+    </section>
+
+    <section id="in-action" aria-label="JAK1 Crohn disease case study">
+      <div class="wrap">
+        <div class="k">03 · In action</div>
+        <h2>Strong biology. Contested programme. The dossier says both.</h2>
+        <p class="lead">Question: should a new small-molecule programme target JAK1 for Crohn disease? The snapshot refuses a clean yes.</p>
+        <div class="panel">
+          <div class="dossier-grid">
+            <div>
+              <div class="k">Evidence ledger · verified snapshot</div>
+              <h3 class="dossier-title">JAK1 — Crohn disease <span class="amber mono score-inline">Corroborated · Contested · 75/100</span></h3>
+              <p class="small">Admitted claims are grouped by subject and object. Support and counter-evidence are scored by the same transparent rubric.</p>
+              <div class="mt20">
+                <div class="score-row"><span>Evidence breadth <b class="mono">7 channels</b></span><b>30 / 30</b></div>
+                <div class="bar"><i class="w100"></i></div>
+              </div>
+              <div class="mt16">
+                <div class="score-row"><span>Triangulation <b class="mono">12 sources, 9 support domains</b></span><b>20 / 20</b></div>
+                <div class="bar"><i class="w100"></i></div>
+              </div>
+              <div class="mt16">
+                <div class="score-row"><span>Translational data <b class="mono">clinical + safety</b></span><b>15 / 20</b></div>
+                <div class="bar"><i class="w75"></i></div>
+              </div>
+              <div class="mt16">
+                <div class="score-row"><span>Falsification <b class="mono">contested</b></span><b>0 / 20</b></div>
+                <div class="bar coral"><i></i></div>
+              </div>
+              <div class="mt16">
+                <div class="score-row"><span>Auditability <b class="mono">all grounded</b></span><b>10 / 10</b></div>
+                <div class="bar"><i class="w100"></i></div>
+              </div>
+              <div class="verdict"><b>Decision: Contested.</b> Do not advance until the admitted counter-evidence is resolved or the claim is narrowed. Next checks: expert adjudication, a named mitigation and measurable assay for the safety qualification, and resolving the deferred human-genetics gap.</div>
+            </div>
+            <div>
+              <div class="k">What the court found</div>
+              <div class="ev-list">
+                <div class="ev support"><div class="tag">Supports · 10</div><div><p>Open Targets rank #14 of 6,355 Crohn targets; completed Phase 3 and Phase 2 upadacitinib trials with posted results; FDA label indication; phase-4 JAK1 inhibitors in ChEMBL; low-nM chemical matter; ligand-bound PDB 6DBN at 2.48 Å; AlphaFold v6; Reactome, STRING and UniProt context.</p><small>7 channels: target association, clinical, safety/regulatory, chemical, structure, systems, protein</small></div></div>
+                <div class="ev oppose"><div class="tag">Contradicts · 1</div><div><p><strong>FDA boxed warning:</strong> serious infections, mortality (another JAK inhibitor vs TNF blockers in RA patients ≥50 with cardiovascular risk), malignancies, MACE and thrombosis. Positioning is after TNF-blocker failure.</p><small>DailyMed label · RINVOQ (upadacitinib) · retrieved 2026-12-19</small></div></div>
+                <div class="ev qualify"><div class="tag">Qualifies · 2</div><div><p>Human Protein Atlas: JAK1 RNA has low tissue specificity (broad expression). FAERS: 85,284 spontaneous reports mention upadacitinib in any role; top terms are pain, arthralgia and drug ineffective — counts are not incidence and cannot establish causation.</p><small>HPA · openFDA FAERS · caveats printed in the tool output</small></div></div>
+                <div class="ev"><div class="tag faint">Deferred · 1</div><div><p>GWAS Catalog v2 returns 0 curated associations for JAK1 + Crohn disease (out of 144 general JAK1 associations); ClinVar’s 27 pathogenic/likely-pathogenic matching records include multi-gene CNVs. A gap, not proof against a downstream cytokine target.</p><small>Excluded from the score until resolved</small></div></div>
+              </div>
+              <p class="footnote">Snapshot generated by <span class="mono">mycelia --showcase</span>; verified by <span class="mono">mycelia --audit</span>. Deterministic extraction from public records, no model calls. Re-query live sources before decisions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="why-now">
+      <div class="wrap">
+        <div class="k">04 · Why now</div>
+        <h2>Cheap reasoning, abundant public data, and a new bar for proof.</h2>
+        <div class="now-grid">
+          <div class="now-item"><h3>Inference economics flipped</h3><p>Fixed-capability inference cost has fallen roughly 47% per quarter since 2023 (~13× per year). Multi-call, tool-using research loops are now economically viable; the harness, not the token bill, is the constraint.</p><cite>Epoch AI, Sep 2026 · caveat: multi-call agents can raise total spend</cite></div>
+          <div class="now-item"><h3>Public biology is API-shaped</h3><p>Open Targets 26.06: 42.4M evidence strings and 17.2M associations across 78.7k targets. ChEMBL 36: 2.8M compounds. ClinicalTrials.gov: 612,549 studies. A keyless adapter layer can compose a live evidence base without a lab.</p><cite>Open Targets Jun 2026 · ChEMBL Oct 2025 · ClinicalTrials.gov Nov 2026</cite></div>
+          <div class="now-item"><h3>Harness quality moves outcomes</h3><p>DrugHarness evolution lifted a cheap model’s affinity accuracy from 62.2% to 81.1% with no model change on its benchmark (Oct 2026 preprint). On DrugDiscoveryBench, on DrugDiscoveryBench at publication, GPT-5.5 scored 43.9% in Codex and 51.6% in mini-SWE-agent (both xhigh). Scaffolding is leverage.</p><cite>DrugHarness arXiv 2610.23791 (preprint) · Scale/Phylo DrugDiscoveryBench Jun 2026</cite></div>
+          <div class="now-item"><h3>Expectations for auditability are emerging</h3><p>FDA’s January 2025 draft guidance proposed a seven-step, risk-based credibility framework for AI in regulatory decisions (draft, nonbinding); FDA and EMA issued ten good-AI-practice principles in January 2026. Regulated buyers need evidence trails, not black boxes.</p><cite>FDA draft guidance Jan 2025 · FDA/EMA guiding principles Jan 2026</cite></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="market">
+      <div class="wrap">
+        <div class="k">05 · Market</div>
+        <h2>A large, growing category — with forecasts that disagree about the base.</h2>
+        <p class="lead">We anchor on the range, not a single vendor number, and sell into a narrower beachhead where the pain is acute and the buyer is reachable.</p>
+        <div class="market">
+          <div>
+            <div class="k mb14">AI in drug discovery · vendor forecasts</div>
+            <div class="forecast" role="img" aria-label="Forecast end-year values: Arizton 8.52 billion dollars in 2030, Grand View 13.77 billion in 2033, MarketsandMarkets 17.56 billion in 2031, Precedence 17.81 billion in 2035.">
+              <div class="frow"><span class="name">Arizton · 2030</span><div class="fbar"><i class="fw48"></i></div><span class="val">$8.52B</span></div>
+              <div class="frow"><span class="name">Grand View · 2033</span><div class="fbar"><i class="fw77"></i></div><span class="val">$13.77B</span></div>
+              <div class="frow"><span class="name">MarketsandMarkets · 2031</span><div class="fbar"><i class="fw99"></i></div><span class="val">$17.56B</span></div>
+              <div class="frow"><span class="name">Precedence · 2035</span><div class="fbar"><i class="fw100"></i></div><span class="val">$17.81B</span></div>
+            </div>
+            <div class="table-wrap mt20">
+              <table>
+                <thead><tr><th>Vendor</th><th>Base</th><th>Forecast</th><th>CAGR</th></tr></thead>
+                <tbody>
+                  <tr><td>Arizton</td><td class="muted">$1.71B (2024)</td><td>$8.52B (2030)</td><td>30.6%</td></tr>
+                  <tr><td>Grand View</td><td class="muted">$2.35B (2025)</td><td>$13.77B (2033)</td><td>24.8%</td></tr>
+                  <tr><td>MarketsandMarkets</td><td class="muted">$3.92B (2025)</td><td>$17.56B (2031)</td><td>28.1%</td></tr>
+                  <tr><td>Precedence</td><td class="muted">$6.93B (2025)</td><td>$17.81B (2035)</td><td>9.9%</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="caveat">Vendor estimates; methods and definitions differ. 2025 base estimates span roughly 3×, so treat any single figure as indicative only. Adjacent computational biology market: $10.0B in 2026 → $24.6B in 2033 (13.7% CAGR), with software platforms &gt;39% of 2025 revenue — Grand View, Oct 2026.</p>
+          </div>
+          <div class="panel mt0">
+            <div class="k">Beachhead &amp; bottoms-up · illustrative</div>
+            <h3 class="mt12">Land in target diligence for emerging biotech and translational teams.</h3>
+            <p class="small mt14">Our first buyer is a CSO, head of computational biology or translational lead who must defend a target choice to a board, a partner or an investor. They need a decision dossier in days, not a platform migration in quarters.</p>
+            <div class="stat-grid two-up">
+              <div class="stat"><b class="mint sm">2,000</b><span>discovery teams (illustrative assumption)</span></div>
+              <div class="stat"><b class="mint sm">$60k</b><span>blended ACV hypothesis</span></div>
+            </div>
+            <div class="verdict plain"><b class="mono mint">2,000 × $60k = $120M</b> annual revenue pool at full penetration. 5% penetration = <b class="mono mint">$6M ARR</b>. This is an assumption-driven illustration, not a forecast or a verified market count.</div>
+            <p class="footnote">Pricing and team counts are hypotheses to test with design partners. Top-down forecasts are vendor estimates, not independent audits.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="business">
+      <div class="wrap">
+        <div class="k">06 · Business model &amp; go-to-market</div>
+        <h2>Land with a dossier. Expand into the evidence record.</h2>
+        <div class="tiers">
+          <div class="tier"><div class="k">Pilot</div><h3>Discovery sprint</h3><div class="price">$20k / 6 weeks · hypothesis</div><p>One well-scoped target–disease question, a redteam pass, a decision-ready dossier and an expert walkthrough. The buyer gets a defensible answer and sees the protocol on their own question.</p><div class="note">Purpose: prove value and calibrate the rubric with real adjudications.</div></div>
+          <div class="tier feature"><div class="k">Land &amp; expand</div><h3>Team workspace</h3><div class="price">$30k / year · hypothesis</div><p>Three seats, ongoing dossiers, audit exports, steering and resume, model routing and shared skill library. Priced per team, not per token, so the customer can use the best model for each role.</p><div class="note">Expansion trigger: each new programme or indication becomes its own evidence record.</div></div>
+          <div class="tier"><div class="k">Enterprise</div><h3>Private evidence layer</h3><div class="price">$150k–$400k / year · hypothesis</div><p>Self-hosted or private-cloud deployment, SSO, custom tool adapters and private data connectors, retention policy, priority support and audit exports for regulated review.</p><div class="note">Sold to pharma R&amp;D innovation teams, biotech platforms and CROs.</div></div>
+        </div>
+        <p class="caveat">All prices are hypotheses. Mycelia has no paid customers yet; converting paid design partners is the use of this raise. We will publish what we learn about pricing and usage, not hide it.</p>
+        <div class="flywheel">
+          <div class="fly"><b>1 · Land</b><p>Founder-led paid target-diligence pilots with emerging biotech, translational teams and specialist CROs.</p></div>
+          <div class="fly"><b>2 · Prove</b><p>Benchmark v2 with adversarial negatives, blinded expert review and published case studies of decisions changed by counter-evidence.</p></div>
+          <div class="fly"><b>3 · Expand</b><p>Programme-wide evidence subscriptions, private deployments, custom adapters and CRO/consultancy partnerships.</p></div>
+          <div class="fly"><b>4 · Compound</b><p>Reviewed skills, challenge patterns and adjudications improve routing, rubric calibration and benchmark performance over time.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="competition">
+      <div class="wrap">
+        <div class="k">07 · Competition &amp; positioning</div>
+        <h2>Neutral, model-agnostic, falsification-first.</h2>
+        <p class="lead">The category is well funded, but most capital is going into proprietary pipelines, design models and knowledge search. Mycelia sits beside them as an evidence layer.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Category</th><th>Representative players</th><th>What they primarily sell</th><th>Where Mycelia differs</th></tr></thead>
+            <tbody>
+              <tr><td><b>Pipeline owners &amp; design platforms</b></td><td class="muted">Isomorphic Labs, Insilico Medicine, Recursion, Relay Therapeutics, Schrödinger</td><td class="muted">Proprietary drug programmes, design/co-folding models, simulation software</td><td>Vendor-neutral evidence and decision layer across public data and models; can be used alongside any design stack</td></tr>
+              <tr><td><b>Knowledge &amp; literature platforms</b></td><td class="muted">BenchSci, Causaly, Aitia</td><td class="muted">Search, causal knowledge graphs, target biology evidence aggregation</td><td>Adversarial redteam pass, explicit conflicts, readiness rubric, machine-readable ledger and audit check</td></tr>
+              <tr><td><b>Generalist science agents</b></td><td class="muted">Biomni, Mozi, DrugHarness (research systems)</td><td class="muted">Broad tool use, bioinformatics task execution, research orchestration</td><td>Falsification-first protocol, role-scoped safety, critic gates, curated decision dossier and offline reproducible case files</td></tr>
+              <tr class="us"><td><b>Mycelia</b></td><td>Working CLI + private preview</td><td><b>Evidence Court: self-falsifying target diligence and auditable dossiers</b></td><td>Try to refute every admitted claim; show both sides; score transparently; expose what is missing</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="caveat">Competitive assessment is based on public positioning as of December 2026 and is not exhaustive. We have not independently benchmarked every competitor, and absence of a direct equivalent in public materials is not proof that none exists.</p>
+      </div>
+    </section>
+
+    <section id="moat">
+      <div class="wrap">
+        <div class="k">08 · Why this compounds</div>
+        <h2>The moat is the protocol and the case files, not a single model.</h2>
+        <div class="cards">
+          <article class="card"><div class="num">PROTOCOL</div><h3>Falsification as a product</h3><p>A guaranteed redteam job, stance-aware critic, conflict linking and versioned readiness rubric. Replicable in principle; hard to retrofit credibly onto a product optimised for answer generation.</p></article>
+          <article class="card"><div class="num">FLYWHEEL</div><h3>Adjudication data</h3><p>Every design-partner challenge, review and outcome tells us which checks catch real objections and which create noise. That improves routing, skill induction and rubric calibration — independent of model vendor.</p></article>
+          <article class="card"><div class="num">WORKFLOW</div><h3>The evidence record</h3><p>Once a dossier becomes the artifact a team uses to defend a target choice, it becomes the place where later evidence and decisions accumulate. Switching costs rise with every programme.</p></article>
+          <article class="card"><div class="num">DISTRIBUTION</div><h3>Model- and tool-agnostic</h3><p>Mycelia already runs on mock, Codex, DeepSeek, OpenAI-compatible endpoints, Anthropic and local models. As models improve, harness gains stay with the customer and with Mycelia.</p></article>
+        </div>
+        <p class="footnote">Honest caveat: these are sources of advantage to earn, not proven lock-in today. A pre-seed company with no paid customers has no defensible moat until design partners and benchmark results exist.</p>
+      </div>
+    </section>
+
+    <section id="roadmap">
+      <div class="wrap">
+        <div class="k">09 · What exists today &amp; the 12-month plan</div>
+        <h2>Built, tested, and honest about what is next.</h2>
+        <div class="now-grid">
+          <div class="now-item"><h3>Working today</h3><p>Evidence Court v0.1; 33 registered / 25 live keyless tools; 7 roles including redteam; deterministic hard gates + critic; structured claims and stance; dossier.md/html + evidence.json; audit command; offline showcase and demo; steering, pause/next, resume; provider routing and budget accounting; 284 offline tests.</p><cite>Verified in the repository on 2026-12-19</cite></div>
+          <div class="now-item"><h3>Not yet claimed</h3><p>No paid customers or announced design partners. An 8-item frozen benchmark v2 pilot scored 5/8 verdicts (23/23 quotes verified, 0/3 false-admits; memory-only 7/8 shows high prior leakage), but there is no independent human-expert benchmark, regulatory qualification or wet-lab validation. The JAK1 showcase is a curated public-record snapshot, not a live LLM run. Those gaps define the raise.</p><cite>What we will not put in a pitch as if it already happened</cite></div>
+        </div>
+        <div class="timeline">
+          <div class="phase now"><div class="k">Now · Dec 2026</div><h3>Evidence Court v0.1</h3><p>Working harness, 25 keyless tools, JAK1 dossier, audit, 284 tests. Design-partner recruitment starts.</p></div>
+          <div class="phase"><div class="k">Q1 2027</div><h3>Paid proof</h3><p>5 paid design partners. Falsification benchmark v2: 100+ target–disease pairs with adversarial negatives and structured scoring. Hosted workspace alpha.</p></div>
+          <div class="phase"><div class="k">Q2–Q3 2027</div><h3>Expand the court</h3><p>10 design partners; redteam for candidate molecules/ADMET; portfolio view; methods preprint with external scientific advisors; security readiness.</p></div>
+          <div class="phase"><div class="k">Q4 2027</div><h3>Enterprise GA</h3><p>15–20 customers; $300k–$500k ARR run-rate goal; CRO/consultancy partnership; private deployment and audit exports.</p></div>
+        </div>
+        <p class="footnote">Roadmap items and targets are goals, not guarantees. We will revise them publicly when evidence changes.</p>
+      </div>
+    </section>
+
+    <section id="ask">
+      <div class="wrap">
+        <div class="k">10 · The ask</div>
+        <h2>Raising $2.5M pre-seed to turn a working Evidence Court into a validated category leader.</h2>
+        <div class="ask mt38">
+          <div class="ask-box">
+            <div class="k">Pre-seed · 18 months runway</div>
+            <div class="big">$2.5M</div>
+            <p>Fund a lean team and six paid design partners to prove three things: that redteam falsification changes real decisions, that a falsification-first benchmark can become the standard, and that buyers pay for an auditable evidence record.</p>
+            <a class="cta mt22" href="index.html#access">Request private access</a>
+          </div>
+          <div>
+            <div class="k">Use of funds · plan</div>
+            <div class="use">
+              <div class="use-row"><div class="lbl"><span>Product &amp; engineering</span><b>45%</b></div><div class="bar"><i class="w45"></i></div></div>
+              <div class="use-row"><div class="lbl"><span>Scientific validation &amp; advisors</span><b>25%</b></div><div class="bar"><i class="w25"></i></div></div>
+              <div class="use-row"><div class="lbl"><span>Go-to-market &amp; design partners</span><b>15%</b></div><div class="bar"><i class="w15"></i></div></div>
+              <div class="use-row"><div class="lbl"><span>Infrastructure, security &amp; legal</span><b>15%</b></div><div class="bar"><i class="w15"></i></div></div>
+            </div>
+            <ul class="milestones">
+              <li><strong>Team:</strong> founder plus two engineers and a computational biologist / scientific lead.</li>
+              <li><strong>Commercial:</strong> 6+ paid design partners and $300k–$500k ARR run-rate by Q4 2027.</li>
+              <li><strong>Scientific:</strong> falsification benchmark v2, external expert review and a methods preprint.</li>
+              <li><strong>Enterprise readiness:</strong> private deployment path, SSO, retention/audit controls and security preparation.</li>
+            </ul>
+            <p class="footnote">Budget and milestones are plans, not commitments or guarantees. Any securities offering would be made only through definitive documents.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="risks">
+      <div class="wrap">
+        <div class="k">11 · Risks &amp; how we think about them</div>
+        <h2>What could make this fail.</h2>
+        <div class="risk-grid">
+          <div class="risk"><b>Models misread a source</b><p>Hard gates, provenance, a separate critic and redteam challenge reduce this; they do not eliminate it. Every dossier says expert review is required. We will never market a dossier as a clinical or investment verdict.</p></div>
+          <div class="risk"><b>The rubric is wrong or gameable</b><p>It counts channels and independence and can be gamed by splitting sources. We publish the breakdown, version the rubric and are building benchmark v2 with adversarial negatives and external adjudication.</p></div>
+          <div class="risk"><b>Public APIs break or drift</b><p>Keyless adapters are resilient through caching, per-host rate limits, retries and empty-vs-error handling. A curated offline showcase keeps demos reproducible; live snapshots will be dated and re-checked.</p></div>
+          <div class="risk"><b>Large incumbents move in</b><p>Pipeline owners are potential partners as much as competitors. Our speed advantage is a neutral, falsification-first evidence layer and benchmark leadership — earned through design partners, not assumed.</p></div>
+          <div class="risk"><b>Pharma sales cycles are slow</b><p>Start with paid, fixed-scope diligence pilots for emerging biotech and specialist CROs; use those case files to enter larger R&amp;D organisations through innovation and translational teams.</p></div>
+          <div class="risk"><b>Regulatory misunderstanding</b><p>Mycelia is decision support with an audit trail, not a qualified medical device, an FDA-cleared tool or a replacement for regulatory submission. We will be explicit about intended use and evidence limits.</p></div>
+        </div>
+        <div class="disclaimer"><strong>Important limits.</strong> Mycelia does not discover drugs. It produces computational hypotheses and evidence summaries for expert review and wet-lab validation. Docking, ADMET and other predictive tools are surrogates with wide error bars. The JAK1 showcase is a curated snapshot of public records retrieved 2026-12-19, parsed deterministically with no model calls; it is not a live agent run. Market figures are third-party vendor estimates or clearly labelled illustrations; forward-looking milestones are goals, not promises.</div>
+      </div>
+    </section>
+
+    <section id="sources">
+      <div class="wrap">
+        <div class="k">12 · Sources &amp; further reading</div>
+        <h2>Show your work.</h2>
+        <p class="lead lead-small">Every number in this thesis has a source, and every source has a limitation. That is the same standard the product applies to science.</p>
+        <div class="sources">
+          <p><a href="https://aspe.hhs.gov/reports/drug-development" rel="noopener">HHS ASPE (2024): drug development costs and nonclinical share</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11214120/" rel="noopener">JAMA Netw Open analysis</a></p>
+          <p><a href="https://go.bio.org/rs/490-EHZ-999/images/ClinicalDevelopmentSuccessRates2011_2020.pdf" rel="noopener">BIO / Informa / QLS (2021): Clinical Development Success Rates 2011–2020</a></p>
+          <p><a href="https://www.deloitte.com/uk/en/about/press-room/weight-loss-drugs-boom-drives-pharma-r-and-d-returns.html" rel="noopener">Deloitte (May 2026): 2025 R&amp;D returns and cost per late-stage asset</a></p>
+          <p><a href="https://www.grandviewresearch.com/industry-analysis/artificial-intelligence-drug-discovery-market" rel="noopener">Grand View Research (2026): AI in drug discovery market</a> · <a href="https://www.marketsandmarkets.com/Market-Reports/ai-in-drug-discovery-market-151193446.html" rel="noopener">MarketsandMarkets</a> · <a href="https://www.precedenceresearch.com/artificial-intelligence-in-drug-discovery-market" rel="noopener">Precedence Research</a> · <a href="https://www.arizton.com/market-reports/ai-in-drug-discovery-market" rel="noopener">Arizton</a></p>
+          <p><a href="https://www.grandviewresearch.com/industry-analysis/computational-biology-market" rel="noopener">Grand View Research (Oct 2026): computational biology market</a></p>
+          <p><a href="https://arxiv.org/abs/2610.23791" rel="noopener">DrugHarness: An Evolvable Agent Harness for Computational Drug Discovery (arXiv 2610.23791, Oct 2026 preprint)</a></p>
+          <p><a href="https://labs.scale.com/papers/drugdiscoverybench" rel="noopener">Scale / Phylo: DrugDiscoveryBench (Jun 2026)</a> · <a href="https://arxiv.org/abs/2605.21740" rel="noopener">SMDD-Bench (May 2026 preprint)</a></p>
+          <p><a href="https://arxiv.org/abs/2603.03655" rel="noopener">Mozi: Governed Autonomy for Drug Discovery LLM Agents (Mar 2026 preprint)</a></p>
+          <p><a href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/considerations-use-artificial-intelligence-support-regulatory-decision-making-drug-and-biological" rel="noopener">FDA (Jan 2025 draft): AI for regulatory decision-making</a> · <a href="https://www.fda.gov/about-fda/artificial-intelligence-drug-development/guiding-principles-good-ai-practice-drug-development" rel="noopener">FDA/EMA guiding principles (Jan 2026)</a></p>
+          <p><a href="https://epoch.ai/publications/the-plunging-price-of-thought" rel="noopener">Epoch AI (Sep 2026): the plunging price of thought</a> · <a href="https://platform-docs.opentargets.org/release-notes" rel="noopener">Open Targets 26.06</a> · <a href="https://www.ebi.ac.uk/about/news/updates-from-data-resources/chembl-36" rel="noopener">ChEMBL 36</a> · <a href="https://clinicaltrials.gov/about-site/trends-charts" rel="noopener">ClinicalTrials.gov trends</a></p>
+          <p><a href="https://www.isomorphiclabs.com/articles/isomorphic-labs-announces-series-c-investment-round" rel="noopener">Isomorphic Labs funding</a> · <a href="https://www.chaidiscovery.com/news/series-c" rel="noopener">Chai Discovery Series C</a> · <a href="https://www.nature.com/articles/s41591-025-03743-2" rel="noopener">Insilico rentosertib Phase 2a (Nature Medicine, 2025)</a></p>
+          <p><a href="https://www.isomorphiclabs.com/articles/isomorphic-labs-kicks-off-2024-with-two-pharmaceutical-collaborations" rel="noopener">Isomorphic–Lilly/Novartis collaboration (Jan 2024)</a> · <a href="https://www.prnewswire.com/news-releases/earendil-labs-announces-strategic-collaboration-with-sanofi-to-discover-bispecific-antibodies-for-autoimmune-diseases-302652305.html" rel="noopener">Earendil–Sanofi (Jan 2026)</a> · <a href="https://www.benchsci.com/news/benchsci-announces-three-year-license-agreement-with-sanofi-to-access-and-use-benchsci-s-ascend" rel="noopener">BenchSci–Sanofi (Oct 2025)</a></p>
+        </div>
+        <p class="footnote">Date of research: 19 December 2026. Vendor forecasts are not independent audits. Preprints are not peer-reviewed. Figures are rounded and should be re-checked before any transaction or publication.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="index.html"><img src="mark.svg" alt="" width="28" height="28">Mycelia</a>
+      <p>Mycelia is private-preview decision-support software for computational biology. It does not discover drugs, provide medical advice or replace expert review, wet-lab validation or regulatory processes. © 2026 Mycelia.</p>
+      <a class="cta ghost" href="index.html">Back to the product site</a>
+    </div>
+  </footer>
+</body>
+</html>

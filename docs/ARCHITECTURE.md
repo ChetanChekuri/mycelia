@@ -248,9 +248,10 @@ steering never corrupts an in-flight tool call, and it never gets lost. Three ki
 "Strict Mode" and it is the single highest-leverage guardrail: it makes the planner's
 context small and stable, which is what cheap models need.
 
-**Workers are role-scoped and ephemeral.** A `literature` worker sees 6 tools. A `chem`
-worker sees 9. Neither sees 80. Tool-selection accuracy is inversely proportional to
-registry size, so the registry a model sees is always small.
+**Workers are role-scoped and ephemeral.** A `literature` worker sees 7 tools, a `chem`
+worker sees 11 and a `redteam` falsifier sees 12. None sees all 33. Tool-selection
+accuracy is inversely proportional to registry size, so the registry a model sees is
+always bounded.
 
 **The critic is cheap model + hard rules, in that order.** Deterministic gates run first
 and for free: does the SMILES parse, is the Tanimoto in range, did PAINS fire, is there a
@@ -278,26 +279,75 @@ Implemented and runnable, zero dependencies, stdlib only:
 
 - The full perpetual loop, steering queue, blackboard, provenance, budget accounting
 - Role-scoped tool registry with JSON-schema parameter validation
-- 14 real tools against verified keyless APIs: Europe PMC, ChEMBL, PubChem, UniProt,
-  RCSB PDB, AlphaFold DB, ClinicalTrials.gov v2, Open Targets, bioRxiv
-- Deterministic cheminformatics that need no RDKit: SMILES sanity, Lipinski, heavy-atom
-  and ring counts, Murcko-ish scaffold key, PAINS-subset alerts
+- 25 real keyless tools (of 33 registered): PubMed, Europe PMC, bioRxiv, ClinicalTrials.gov
+  v2, Open Targets, UniProt, Human Protein Atlas, STRING, Reactome, ClinVar, GWAS Catalog
+  v2, RCSB PDB, AlphaFold DB, ChEMBL (targets, activities, mechanisms), PubChem, openFDA
+  (labels, FAERS, Drugs@FDA), plus local cheminformatics
 - Critic with hard gates + model gate, skill induction, skill review
-- Claude-Code-style TUI: streaming, spinner, mid-run input, `/` commands
-- A mock model provider so the whole thing runs with no API key
+- Adversarial `redteam` falsification pass with guaranteed dispatch, structured claim
+  stances, a deterministic Evidence Court ledger, decision dossier (Markdown + HTML),
+  readiness rubric and an offline `--audit` integrity check
+- Claude-Code-style TUI: streaming, spinner, mid-run input, `/` commands and `/dossier`
+- A curated, offline public-record showcase (`mycelia --showcase`) and a mock model
+  provider so the whole thing runs with no API key
 
 Stubbed behind a clear interface, because they need a GPU or a license:
 
-- `dock_vina`, `cofold_boltz2`, `generate_diffsbdd`, `admet_ai`, `retrosynth_aizynth`
-  — each raises `ToolUnavailable` with the exact install command. Swap in real ones
-  without touching the loop.
+- `dock_vina`, `cofold_boltz2`, `generate_diffsbdd`, `admet_ai`, `retrosynth_aizynth`,
+  `pocket_detect`, `prepare_receptor` — each raises `ToolUnavailable` with the exact
+  install command. Swap in real ones without touching the loop.
 
 RDKit is detected at import and used if present; the fallbacks are honest approximations
 and label themselves as such in provenance.
 
 ---
 
-## 7. Where the engineering risk actually is
+## 7. The Evidence Court and adversarial falsification
+
+A one-sided research agent is dangerous precisely because it looks productive. The
+critic answers "is this claim grounded in the source it cites?"; it does not answer
+"what evidence would change our mind?". Mycelia adds a second, adversarial layer:
+
+- Every admitted support claim queues a falsification question (capped per cycle,
+  backlog drained over later cycles). The loop injects a `redteam` job even if the
+  planner omits it, so an untested claim cannot silently pass.
+- Redteam tries to refute the claim using a focused safety/genetics/trial/literature
+  tool registry. It returns no finding when the claim survives; raw search output is
+  never auto-harvested as a refutation. Failed redteam jobs release the question for
+  retry.
+- Counter-evidence that passes the same hard gates and critic is admitted alongside the
+  original claim with stance `opposes` or `qualifies`. It is never silently merged or
+  dropped.
+- The deterministic ledger groups claims by `{subject, object}`, links challenges,
+  counts evidence channels and source domains, and computes a transparent 0–100
+  readiness score (breadth 30, triangulation 20, translational 20, falsification 20,
+  auditability 10). Contested, qualified, un-falsified or under-evidenced groups cannot
+  be `diligence_ready`.
+- A verbatim **quote gate** checks any worker-supplied quote against the cited tool
+  result summary on token boundaries; a supplied quote that does not appear rejects
+  before the model critic. Legacy artifacts without quotes remain compatible.
+- Experts can record append-only **adjudications** (`uphold`, `reject`, `narrow`) on
+  admitted counter-evidence, in-run or with `mycelia --adjudicate`. Latest ruling
+  wins; rejected challenges are excluded from the score but stay visible, narrowed
+  ones become qualifications, and the dossier/audit update atomically.
+- The dossier (`dossier.md`, `dossier.html`, `evidence.json`) shows the decision,
+  score breakdown, supporting case, counter-evidence, unresolved conflicts, deferred
+  claims, expert adjudications, open questions and next checks. `mycelia --audit`
+  recomputes the ledger from `events.jsonl` and verifies the content hash and
+  deliverables.
+- The bundled `mycelia --showcase` applies this to JAK1 in Crohn disease using a
+  curated real public-record snapshot: 10 supporting claims across 7 channels, 1
+  admitted opposition (FDA boxed warning), 2 qualifications (broad expression, FAERS)
+  and 1 deferred genetics gap. It is corroborated but **contested at 75/100**, and
+  refuses to recommend advancing until the safety/differentiation objection is resolved.
+
+The full protocol, schema, rubric, worked example and limits are in
+[docs/EVIDENCE_COURT.md](EVIDENCE_COURT.md). The score is a prioritisation aid, not a
+probability of truth or a clinical verdict.
+
+---
+
+## 8. Where the engineering risk actually is
 
 1. **Cheap-model tool-call reliability.** Below a certain capability, models produce
    malformed tool calls faster than you can validate them. Mitigate with schema
@@ -313,7 +363,7 @@ and label themselves as such in provenance.
 
 ---
 
-## 8. Sources
+## 9. Sources
 
 - [DrugHarness: An Evolvable Agent Harness for Computational Drug Discovery](https://arxiv.org/abs/2610.23791) — arXiv 2610.23791
 - [Mozi: Governed Autonomy for Drug Discovery LLM Agents](https://arxiv.org/html/2603.03655v1) — arXiv 2603.03655

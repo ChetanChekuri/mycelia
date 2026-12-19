@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that PLA2G7 is a valid drug target for stable coronary heart disease?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 2 · skills induced 0 · elapsed 172.7s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>20</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>4</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>9</b>open questions</div><div><b>1</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>1</b>cycles since new data</div></div>
+<h2>Admitted findings (1)</h2>
+<article class="finding admit" id="find-0007"><div class="head"><h3>PLA2G7 variants did not associate with coronary risk <span class="id">find-0007</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In a study of 10,494 cases and 15,624 controls of European ancestry, PLA2G7 variants with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or coronary heart disease. This weighs against genetic support for PLA2G7 as a target, though the study notes that variants with larger effects could help clarify the role. PMID 20479152.</div><dl><dt>Stance</dt><dd>opposes</dd><dt>Review</dt><dd>admit: The cited study reports that PLA2G7 variants with modest effects on Lp-PLA2 activity were not associated with coronary heart disease or related markers, providing specific counter-evidence to genetic support for the target.</dd><dt>Confidence</dt><dd>0.98 (critic score) · model-claimed 0.82</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>europepmc_abstracts</code></dd><dt>Parameters</dt><dd><code>{&quot;limit&quot;: 3, &quot;query&quot;: &quot;TITLE_ABS:\&quot;PLA2G7 genotype\&quot; AND TITLE_ABS:\&quot;coronary heart disease\&quot;&quot;, &quot;sort&quot;: &quot;cited&quot;}</code></dd><dt>Source</dt><dd><a href="https://europepmc.org/article/MED/20479152" rel="noopener noreferrer" target="_blank">https://europepmc.org/article/MED/20479152</a></dd><dt>Verified quote</dt><dd><span class="quote">“PLA2G7 variants associated with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or CHD.”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:43:14 UTC</dd><dt>Result hash</dt><dd><code>bac70f70b84664f9d22e178655ab49f9604ca5f6baf60d2dc4c492fbb81c1cc1</code></dd><dt>Job</dt><dd><code>job-0002</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;stable coronary heart disease&quot;,
+    &quot;predicate&quot;: &quot;valid_target&quot;,
+    &quot;subject&quot;: &quot;PLA2G7&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.82,
+  &quot;evidence&quot;: &quot;1 Europe PMC records for &#x27;TITLE_ABS:\&quot;PLA2G7 genotype\&quot; AND TITLE_ABS:\&quot;coronary heart disease\&quot;&#x27; (sorted by cited):\n\n[2010] PLA2G7 genotype, lipoprotein-associated phospholipase A2 activity, and coronary heart disease risk in 10 494 cases and 15 624 controls of European Ancestry.\n   \u00b7 PMID 20479152 \u00b7 cited 97\n  Background Higher lipoprotein-associated phospholipase A(2)(Lp-PLA2) activity is associated with increased risk of coronary heart disease (CHD), making Lp-PLA2 a potential therapeutic target. PLA2G7 variants associated with Lp-PLA \u2026 PLA2 activity, PLA2G7 variants associated with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or CHD. Larger association studies, identification of single-nucleotide polymorphisms with larger effects, or randomized trials of specific Lp-PLA2 inhibitors are needed to confirm or refute a contributory role for Lp-PLA2 in CHD.&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;PLA2G7 variants associated with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or CHD.&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;opposes&quot;,
+  &quot;summary&quot;: &quot;In a study of 10,494 cases and 15,624 controls of European ancestry, PLA2G7 variants with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or coronary heart disease. This weighs against genetic support for PLA2G7 as a target, though the study notes that variants with larger effects could help clarify the role. PMID 20479152.&quot;
+}</pre></details></article>
+<h2>Rejected (1)</h2>
+<article class="finding reject" id="find-0011"><div class="head"><h3>Modest-effect PLA2G7 variants were not associated with CHD <span class="id">find-0011</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">A 2010 study of 10,494 cases and 15,624 controls reported that PLA2G7 variants with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or CHD. The excerpt says larger-effect variants are needed to confirm or refute a contributory role, so it does not establish whether larger effects associate with events relevant to stable coronary heart disease.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.72</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“PLA2G7 variants associated with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or CHD.”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:44:35 UTC</dd><dt>Job</dt><dd><code>job-0004</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;stable coronary heart disease&quot;,
+    &quot;predicate&quot;: &quot;genetic_association&quot;,
+    &quot;subject&quot;: &quot;PLA2G7&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.72,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;PLA2G7 variants associated with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or CHD.&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;A 2010 study of 10,494 cases and 15,624 controls reported that PLA2G7 variants with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or CHD. The excerpt says larger-effect variants are needed to confirm or refute a contributory role, so it does not establish whether larger effects associate with events relevant to stable coronary heart disease.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

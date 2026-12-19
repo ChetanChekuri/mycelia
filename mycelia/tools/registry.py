@@ -20,7 +20,7 @@ import traceback
 from dataclasses import dataclass, field
 from typing import Callable
 
-ROLES = ("literature", "target", "structure", "chem", "clinical", "compute")
+ROLES = ("literature", "target", "structure", "chem", "clinical", "compute", "redteam")
 
 
 class ToolUnavailable(RuntimeError):

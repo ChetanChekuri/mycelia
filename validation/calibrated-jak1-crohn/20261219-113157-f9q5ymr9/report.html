@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is JAK1 a valid drug target for Crohn disease?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 4 · skills induced 0 · elapsed 90.9s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>15</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>4</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>8</b>open questions</div><div><b>3</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>0</b>cycles since new data</div></div>
+<h2>Admitted findings (1)</h2>
+<article class="finding admit" id="find-0008"><div class="head"><h3>Serious safety warnings constrain use <span class="id">find-0008</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The upadacitinib label carries a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This qualifies the target’s clinical case with significant safety concerns; the supplied evidence does not quantify risk in Crohn disease or establish causation for individual events.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>admit: The cited label confirms the boxed warnings and Crohn’s disease indication, supporting the claim that serious safety concerns qualify upadacitinib’s clinical case.</dd><dt>Confidence</dt><dd>0.99 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;upadacitinib&quot;, &quot;indication&quot;: &quot;Crohn disease&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095</a></dd><dt>Verified quote</dt><dd><span class="quote">“WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 17:32:43 UTC</dd><dt>Result hash</dt><dd><code>0cef59bfac4106337f7280585a1f8279a1ab71d1ae701ec201dccec47a876797</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;safety_margin&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;upadacitinib&#x27; (1):\n  Rinvoq (UPADACITINIB) \u00b7 AbbVie Inc. \u00b7 effective 20261119\n    boxed warning: YES \u2014 WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS SERIOUS INFECTIONS Patients treated with RINVOQ /RINVOQ LQ are at increased risk for developing serious infections that may lead to hospitalization or death [see Warnings and Precautions ( 5.1 ),\u2026\n    indications \u2014 MATCHED in indications: \u2026 ation with other JAK inhibitors, biological therapies for UC, or with potent immunosuppressants such as azathioprine and cyclosporine. 1. 6 Crohn\u2019s Disease RINVOQ is indicated for the treatment of adult patients with moderately to severely active Crohn\u2019s disease (CD) who have had an inadequate response or intolerance to one or more TNF blockers. If TNF blockers are clinically inadvisable, patients should have received at least one approved systemic therapy prior to use of RINVOQ. Limitations of Use: RINVOQ is no\u2026&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;The upadacitinib label carries a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This qualifies the target\u2019s clinical case with significant safety concerns; the supplied evidence does not quantify risk in Crohn disease or establish causation for individual events.&quot;
+}</pre></details></article>
+<h2>Deferred (3)</h2>
+<article class="finding defer" id="find-0007"><div class="head"><h3>Upadacitinib is indicated for Crohn disease <span class="id">find-0007</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">The FDA label indicates upadacitinib for adults with moderately to severely active Crohn disease after inadequate response or intolerance to one or more TNF blockers. This supports JAK1-containing inhibition as clinically validated in a defined patient group; the supplied evidence does not report trial efficacy estimates.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>defer: The excerpt confirms upadacitinib is indicated for Crohn disease but does not establish its action on JAK1, which is needed to support the target-validity claim.</dd><dt>Confidence</dt><dd>0.86 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;upadacitinib&quot;, &quot;indication&quot;: &quot;Crohn disease&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095</a></dd><dt>Verified quote</dt><dd><span class="quote">“RINVOQ is indicated for the treatment of adult patients with moderately to severely active Crohn’s disease (CD) who have had an inadequate response or intolerance to one or more TNF blockers.”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 17:32:43 UTC</dd><dt>Result hash</dt><dd><code>0cef59bfac4106337f7280585a1f8279a1ab71d1ae701ec201dccec47a876797</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;upadacitinib&#x27; (1):\n  Rinvoq (UPADACITINIB) \u00b7 AbbVie Inc. \u00b7 effective 20261119\n    boxed warning: YES \u2014 WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS SERIOUS INFECTIONS Patients treated with RINVOQ /RINVOQ LQ are at increased risk for developing serious infections that may lead to hospitalization or death [see Warnings and Precautions ( 5.1 ),\u2026\n    indications \u2014 MATCHED in indications: \u2026 ation with other JAK inhibitors, biological therapies for UC, or with potent immunosuppressants such as azathioprine and cyclosporine. 1. 6 Crohn\u2019s Disease RINVOQ is indicated for the treatment of adult patients with moderately to severely active Crohn\u2019s disease (CD) who have had an inadequate response or intolerance to one or more TNF blockers. If TNF blockers are clinically inadvisable, patients should have received at least one approved systemic therapy prior to use of RINVOQ. Limitations of Use: RINVOQ is no\u2026&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;RINVOQ is indicated for the treatment of adult patients with moderately to severely active Crohn\u2019s disease (CD) who have had an inadequate response or intolerance to one or more TNF blockers.&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;The FDA label indicates upadacitinib for adults with moderately to severely active Crohn disease after inadequate response or intolerance to one or more TNF blockers. This supports JAK1-containing inhibition as clinically validated in a defined patient group; the supplied evidence does not report trial efficacy estimates.&quot;
+}</pre></details></article>
+<article class="finding defer" id="find-0010"><div class="head"><h3>pubmed_search result for: Assess human genetic evidence linking JAK1 variants or JAK1-pathway va <span class="id">find-0010</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">50 total PubMed hits for &#x27;JAK1 AND (Crohn disease OR inflammatory bowel disease) AND (genetic OR variant OR GWAS)&#x27;; top 8:
+  1. 2026 Nov 18 · J Pediatr Gastroenterol Nutr · Atypical inflammatory bowel disease and multi-system inflammation expand the phenotype of inhibitor of nuclear factor kappa B kinase subunit beta gain-of-function variants. (PMID 43053635)
+  2. 2026 · J Inflamm Res · Genetically Predicted Gut Microbiota and Crohn&#x27;s Disease: A Multiscale Mendelian Randomization Study Integrating Colocalization, Drug Target, and Cross-Ancestry Validation. (PMID 43042305)
+  3. 2026 Aug 11 · Genes (Basel) · Integrated Transcriptomic and Machine-Learning Analyses Identify Shared Na(+) Overload-Related Gene Signatures in Inflammatory Bowel Disease and Ankylosing Spondylitis. (PMID 42650131)
+  4. 2026 Nov · Biochem Pharmacol · Upadacitinib effectively suppresses IL13RA2 expression in primary human intestinal fibroblasts derived from Crohn&#x27;s disease tissue. (PMID 42603621)
+  5. 2026 Jul 25 · Zhen Ci Yan Jiu · [Mechanism study on electroacupuncture regulating IL-4/JAK1/STAT6 signaling pathway to promote M2 macrophage polarization and improve intestinal mucosal barrier injury in mice with</div><dl><dt>Stance</dt><dd>context</dd><dt>Review</dt><dd>defer: auto-harvested raw tool output without a worker-synthesized finding — re-run the job and return the findings JSON</dd><dt>Confidence</dt><dd>0.25 (critic score) · model-claimed 0.35</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>pubmed_search</code></dd><dt>Parameters</dt><dd><code>{&quot;limit&quot;: 8, &quot;query&quot;: &quot;JAK1 AND (Crohn disease OR inflammatory bowel disease) AND (genetic OR variant OR GWAS)&quot;}</code></dd><dt>Source</dt><dd><a href="https://pubmed.ncbi.nlm.nih.gov/?term=JAK1+AND+%28Crohn+disease+OR+inflammatory+bowel+disease%29+AND+%28genetic+OR+variant+OR+GWAS%29" rel="noopener noreferrer" target="_blank">https://pubmed.ncbi.nlm.nih.gov/?term=JAK1+AND+%28Crohn+disease+OR+inflammatory+bowel+disease%29+AND+%28genetic+OR+variant+OR+GWAS%29</a></dd><dt>Recorded</dt><dd>2026-12-19 17:33:26 UTC</dd><dt>Note</dt><dd>job job-0004: auto-harvested, worker never emitted a findings block</dd><dt>Result hash</dt><dd><code>7551ae2a1cdee2cb1ea54361c4af4ee7e7762b373f5b27d6776853f647d43026</code></dd><dt>Job</dt><dd><code>job-0004</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;auto_harvested&quot;: true,
+  &quot;claimed_confidence&quot;: 0.35,
+  &quot;from_empty_result&quot;: false,
+  &quot;stance&quot;: &quot;context&quot;,
+  &quot;summary&quot;: &quot;50 total PubMed hits for &#x27;JAK1 AND (Crohn disease OR inflammatory bowel disease) AND (genetic OR variant OR GWAS)&#x27;; top 8:\n  1. 2026 Nov 18 \u00b7 J Pediatr Gastroenterol Nutr \u00b7 Atypical inflammatory bowel disease and multi-system inflammation expand the phenotype of inhibitor of nuclear factor kappa B kinase subunit beta gain-of-function variants. (PMID 43053635)\n  2. 2026 \u00b7 J Inflamm Res \u00b7 Genetically Predicted Gut Microbiota and Crohn&#x27;s Disease: A Multiscale Mendelian Randomization Study Integrating Colocalization, Drug Target, and Cross-Ancestry Validation. (PMID 43042305)\n  3. 2026 Aug 11 \u00b7 Genes (Basel) \u00b7 Integrated Transcriptomic and Machine-Learning Analyses Identify Shared Na(+) Overload-Related Gene Signatures in Inflammatory Bowel Disease and Ankylosing Spondylitis. (PMID 42650131)\n  4. 2026 Nov \u00b7 Biochem Pharmacol \u00b7 Upadacitinib effectively suppresses IL13RA2 expression in primary human intestinal fibroblasts derived from Crohn&#x27;s disease tissue. (PMID 42603621)\n  5. 2026 Jul 25 \u00b7 Zhen Ci Yan Jiu \u00b7 [Mechanism study on electroacupuncture regulating IL-4/JAK1/STAT6 signaling pathway to promote M2 macrophage polarization and improve intestinal mucosal barrier injury in mice with&quot;
+}</pre></details></article>
+<article class="finding defer" id="find-0012"><div class="head"><h3>pubmed_search result for: Report induction and maintenance efficacy and safety outcomes from pha <span class="id">find-0012</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">10 total PubMed hits for &#x27;upadacitinib Crohn disease phase 3 induction maintenance U-EXCEL U-EXCEED U-ENDURE&#x27;; top 8:
+  1. 2026 Aug 30 · J Gastroenterol · Efficacy and safety of upadacitinib for Crohn&#x27;s disease in patients in East Asia: a post hoc analysis of randomized phase 3 studies. (PMID 42669112)
+  2. 2026 Jan 9 · J Crohns Colitis · Benefit-risk profile of upadacitinib: exploratory post hoc analysis of phase 2b/3 studies in patients with moderately to severely active ulcerative colitis or Crohn&#x27;s disease. (PMID 41264726)
+  3. 2026 Mar 1 · Inflamm Bowel Dis · Efficacy and Safety with Upadacitinib by Baseline Corticosteroid Use in Patients with Moderately to Severely Active Crohn&#x27;s Disease. (PMID 41189093)
+  4. 2026 Mar · Clin Gastroenterol Hepatol · Upadacitinib Maintenance Therapy in Crohn&#x27;s Disease: Final Results From the Randomized Phase 3 U-ENDURE Study. (PMID 40738276)
+  5. 2025 May · Clin Gastroenterol Hepatol · Efficacy and Safety of Upadacitinib for Perianal Fistulizing Crohn&#x27;s Disease: A Post Hoc Analysis of 3 Phase 3 Trials. (PMID 39326583)
+  6. 2025 Feb 6 · Inflamm Bowel Dis · Induction of Endoscopic Response, Remission, and Ulcer-Free Endoscopy With Upadacitinib Is</div><dl><dt>Stance</dt><dd>context</dd><dt>Review</dt><dd>defer: auto-harvested raw tool output without a worker-synthesized finding — re-run the job and return the findings JSON</dd><dt>Confidence</dt><dd>0.25 (critic score) · model-claimed 0.35</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>pubmed_search</code></dd><dt>Parameters</dt><dd><code>{&quot;limit&quot;: 8, &quot;query&quot;: &quot;upadacitinib Crohn disease phase 3 induction maintenance U-EXCEL U-EXCEED U-ENDURE&quot;}</code></dd><dt>Source</dt><dd><a href="https://pubmed.ncbi.nlm.nih.gov/?term=upadacitinib+Crohn+disease+phase+3+induction+maintenance+U-EXCEL+U-EXCEED+U-ENDURE" rel="noopener noreferrer" target="_blank">https://pubmed.ncbi.nlm.nih.gov/?term=upadacitinib+Crohn+disease+phase+3+induction+maintenance+U-EXCEL+U-EXCEED+U-ENDURE</a></dd><dt>Recorded</dt><dd>2026-12-19 17:33:28 UTC</dd><dt>Note</dt><dd>job job-0003: auto-harvested, worker never emitted a findings block</dd><dt>Result hash</dt><dd><code>86616a1867f050c06a8f843fa5160f01226f47921aa8d5c4898a050f5ce95332</code></dd><dt>Job</dt><dd><code>job-0003</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;auto_harvested&quot;: true,
+  &quot;claimed_confidence&quot;: 0.35,
+  &quot;from_empty_result&quot;: false,
+  &quot;stance&quot;: &quot;context&quot;,
+  &quot;summary&quot;: &quot;10 total PubMed hits for &#x27;upadacitinib Crohn disease phase 3 induction maintenance U-EXCEL U-EXCEED U-ENDURE&#x27;; top 8:\n  1. 2026 Aug 30 \u00b7 J Gastroenterol \u00b7 Efficacy and safety of upadacitinib for Crohn&#x27;s disease in patients in East Asia: a post hoc analysis of randomized phase 3 studies. (PMID 42669112)\n  2. 2026 Jan 9 \u00b7 J Crohns Colitis \u00b7 Benefit-risk profile of upadacitinib: exploratory post hoc analysis of phase 2b/3 studies in patients with moderately to severely active ulcerative colitis or Crohn&#x27;s disease. (PMID 41264726)\n  3. 2026 Mar 1 \u00b7 Inflamm Bowel Dis \u00b7 Efficacy and Safety with Upadacitinib by Baseline Corticosteroid Use in Patients with Moderately to Severely Active Crohn&#x27;s Disease. (PMID 41189093)\n  4. 2026 Mar \u00b7 Clin Gastroenterol Hepatol \u00b7 Upadacitinib Maintenance Therapy in Crohn&#x27;s Disease: Final Results From the Randomized Phase 3 U-ENDURE Study. (PMID 40738276)\n  5. 2025 May \u00b7 Clin Gastroenterol Hepatol \u00b7 Efficacy and Safety of Upadacitinib for Perianal Fistulizing Crohn&#x27;s Disease: A Post Hoc Analysis of 3 Phase 3 Trials. (PMID 39326583)\n  6. 2025 Feb 6 \u00b7 Inflamm Bowel Dis \u00b7 Induction of Endoscopic Response, Remission, and Ulcer-Free Endoscopy With Upadacitinib Is&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

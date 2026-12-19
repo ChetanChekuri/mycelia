@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that VEGFA is a valid drug target for glioblastoma?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 2 · skills induced 0 · elapsed 138.1s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>21</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>4</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>9</b>open questions</div><div><b>2</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>0</b>cycles since new data</div></div>
+<h2>Admitted findings (2)</h2>
+<article class="finding admit" id="find-0008"><div class="head"><h3>Bevacizumab improved progression-free survival, not overall survival <span class="id">find-0008</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In a completed phase 3 trial in newly diagnosed glioblastoma, median PFS was 10.7 months with bevacizumab plus temozolomide and radiation versus 7.3 months with placebo plus temozolomide and radiation. Median OS was 15.7 versus 16.1 months. This supports clinical activity on PFS, while the reported OS values do not show an improvement; the result alone does not establish the drug’s target mechanism.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The cited trial reports the stated PFS and OS results for bevacizumab, and the claim appropriately limits what those results establish about target mechanism.</dd><dt>Confidence</dt><dd>0.99 (critic score) · model-claimed 0.82</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: false, &quot;nct_id&quot;: &quot;NCT00884741&quot;, &quot;outcome_limit&quot;: 5}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT00884741" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT00884741</a></dd><dt>Verified quote</dt><dd><span class="quote">“Randomized Arm 1: TMZ+RT + Placebo n=309: 7.3 (95% CI 5.6–7.9) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 10.7 (95% CI 10.0–12.2)”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 19:24:39 UTC</dd><dt>Result hash</dt><dd><code>6e6b3db09f5c2ae3c09e80847e3dd467831fd75dc7809fc686607b377f806590</code></dd><dt>Job</dt><dd><code>job-0003</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;glioblastoma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;VEGFA&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.82,
+  &quot;evidence&quot;: &quot;NCT00884741 \u2014 Temozolomide and Radiation Therapy With or Without Bevacizumab in Treating Patients With Newly Diagnosed Glioblastoma\n  status: COMPLETED  phase: PHASE3  enrollment: 637  has posted results: YES\n  interventions: 3-Dimensional Conformal Radiation Therapy, Bevacizumab, Intensity-Modulated Radiation Therapy, Laboratory Biomarker Analysis, Placebo\n  posted outcome results:\n  [PRIMARY] Overall Survival (OS) \u00b7 unit: months\n      Randomized Arm 1: TMZ+RT + Placebo n=309: 16.1 (95% CI 14.8\u201318.7) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 15.7 (95% CI 14.2\u201316.8)\n  [PRIMARY] Progression-free Survival (PFS) \u00b7 unit: months\n      Randomized Arm 1: TMZ+RT + Placebo n=309: 7.3 (95% CI 5.6\u20137.9) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 10.7 (95% CI 10.0\u201312.2)\n  [SECONDARY] Incidence of Grade 3 and Higher Treatment-related Toxicity as Assessed by the National Cancer Institute Common Terminology Criteria for Adverse Event\u2026 \u00b7 unit: participants\n      Randomized Arm 1: TMZ+RT + Placebo n=300: 87 vs Randomized Arm 2: TMZ+RT + Bevacizumab n=303: 97\n  [OTHER_PRE_SPECIFIED] Quality of Life Measured by the M.D. Anderson Symptom Inventory Brain Tumor Module (MDASI-BT Tool) and EOR&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Randomized Arm 1: TMZ+RT + Placebo n=309: 7.3 (95% CI 5.6\u20137.9) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 10.7 (95% CI 10.0\u201312.2)&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In a completed phase 3 trial in newly diagnosed glioblastoma, median PFS was 10.7 months with bevacizumab plus temozolomide and radiation versus 7.3 months with placebo plus temozolomide and radiation. Median OS was 15.7 versus 16.1 months. This supports clinical activity on PFS, while the reported OS values do not show an improvement; the result alone does not establish the drug\u2019s target mechanism.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0010"><div class="head"><h3>Bevacizumab improved progression-free survival in newly diagnosed glioblastoma <span class="id">find-0010</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In a phase 3 trial, adding bevacizumab to temozolomide and radiotherapy was associated with longer median PFS than placebo (10.7 vs 7.3 months), while median OS was similar (15.7 vs 16.1 months). This is a positive clinical signal consistent with VEGFA targeting, but the returned trial record does not state bevacizumab’s mechanism, so it does not by itself establish target-specific causal attribution.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The cited phase 3 results support longer median PFS with bevacizumab but similar median OS, and the claim appropriately limits target-specific attribution.</dd><dt>Confidence</dt><dd>0.97 (critic score) · model-claimed 0.68</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT00884741&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT00884741" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT00884741</a></dd><dt>Verified quote</dt><dd><span class="quote">“Randomized Arm 1: TMZ+RT + Placebo n=309: 7.3 (95% CI 5.6–7.9) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 10.7 (95% CI 10.0–12.2)”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 19:24:45 UTC</dd><dt>Result hash</dt><dd><code>d74843c13dad2eb99764023742b7ec96d79a362e36bce74ea4dd1f801624fa53</code></dd><dt>Job</dt><dd><code>job-0004</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;glioblastoma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;VEGFA&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.68,
+  &quot;evidence&quot;: &quot;NCT00884741 \u2014 Temozolomide and Radiation Therapy With or Without Bevacizumab in Treating Patients With Newly Diagnosed Glioblastoma\n  status: COMPLETED  phase: PHASE3  enrollment: 637  has posted results: YES\n  interventions: 3-Dimensional Conformal Radiation Therapy, Bevacizumab, Intensity-Modulated Radiation Therapy, Laboratory Biomarker Analysis, Placebo\n  posted outcome results:\n  [PRIMARY] Overall Survival (OS) \u00b7 unit: months\n      Randomized Arm 1: TMZ+RT + Placebo n=309: 16.1 (95% CI 14.8\u201318.7) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 15.7 (95% CI 14.2\u201316.8)\n  [PRIMARY] Progression-free Survival (PFS) \u00b7 unit: months\n      Randomized Arm 1: TMZ+RT + Placebo n=309: 7.3 (95% CI 5.6\u20137.9) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 10.7 (95% CI 10.0\u201312.2)\n  [SECONDARY] Incidence of Grade 3 and Higher Treatment-related Toxicity as Assessed by the National Cancer Institute Common Terminology Criteria for Adverse Event\u2026 \u00b7 unit: participants\n      Randomized Arm 1: TMZ+RT + Placebo n=300: 87 vs Randomized Arm 2: TMZ+RT + Bevacizumab n=303: 97\n  [OTHER_PRE_SPECIFIED] Quality of Life Measured by the M.D. Anderson Symptom Inventory Brain Tumor Module (MDASI-BT Tool) and EOR&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Randomized Arm 1: TMZ+RT + Placebo n=309: 7.3 (95% CI 5.6\u20137.9) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 10.7 (95% CI 10.0\u201312.2)&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In a phase 3 trial, adding bevacizumab to temozolomide and radiotherapy was associated with longer median PFS than placebo (10.7 vs 7.3 months), while median OS was similar (15.7 vs 16.1 months). This is a positive clinical signal consistent with VEGFA targeting, but the returned trial record does not state bevacizumab\u2019s mechanism, so it does not by itself establish target-specific causal attribution.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

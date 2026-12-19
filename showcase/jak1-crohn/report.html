@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Should a new small-molecule programme target JAK1 for Crohn disease? Assess clinical validation, tractability and the safety/differentiation bar.</p>
+<div class="banner" role="note">Curated public-record snapshot. Deterministic extraction from bundled public records; no model reasoning. Re-query live sources before acting.</div>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 14 · skills induced 0 · elapsed 0.0s</p>
+<p>Provider <b>public-snapshot</b> · Curated public-record snapshot · model calls <b>0</b> · Stop reason: <b>curated public-record snapshot 2026-12-19</b></p>
+<div class="stats"><div><b>14</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>4</b>open questions</div><div><b>14</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>0</b>cycles since new data</div></div>
+<h2>Admitted findings (13)</h2>
+<article class="finding admit" id="find-0006"><div class="head"><h3>FDA label indicates RINVOQ (upadacitinib) for Crohn disease after TNF-blocker failure <span class="id">find-0006</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">FDA label for Rinvoq (UPADACITINIB; AbbVie Inc.; effective 2026-11-19) states: &quot;RINVOQ is indicated for the treatment of adult patients with moderately to severely active Crohn’s disease (CD) who have had an inadequate response or intolerance to one or more TNF blockers. If TNF blockers are clinically inadvisable, patients should have received at least one approved systemic therapy prior to use of RINVOQ.&quot;</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: Grounded in the current FDA label; the Crohn indication appears verbatim under section 1.6.</dd><dt>Confidence</dt><dd>0.95 (critic score) · model-claimed 0.95</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;upadacitinib&quot;, &quot;indication&quot;: &quot;Crohn&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-fda-indication</dd><dt>Result hash</dt><dd><code>6915a8fde843c104a174cb490056e2137dd027ca50e495ac6ade18f8289ddfe3</code></dd><dt>Job</dt><dd><code>job-jak1-fda-indication</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;regulatory_approval&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.95,
+  &quot;evidence&quot;: &quot;\u2026 ation with other JAK inhibitors, biological therapies for UC, or with potent immunosuppressants such as azathioprine and cyclosporine. 1. 6 Crohn\u2019s Disease RINVOQ is indicated for the treatment of adult patients with moderately to severely active Crohn\u2019s disease (CD) who have had an inadequate response or intolerance to one or more TNF blockers. If TNF blockers are clinically inadvisable, patients should have received at least one approved systemic therapy prior to use of RINVOQ. Limitations of Use: RINVOQ is not recommended for use in combination with other JAK inhibitors, biological therapies for CD, or with potent immunosuppressants such as azathioprine and cyclosporine. 1. 7 Ankylosing Spondylitis RINVOQ is indicated for the treatment of adults with active ankylosing spondylitis who have had an inadequate response or intolerance to one or more TNF blockers. Limitations of Use: RINV&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;FDA label for Rinvoq (UPADACITINIB; AbbVie Inc.; effective 2026-11-19) states: \&quot;RINVOQ is indicated for the treatment of adult patients with moderately to severely active Crohn\u2019s disease (CD) who have had an inadequate response or intolerance to one or more TNF blockers. If TNF blockers are clinically inadvisable, patients should have received at least one approved systemic therapy prior to use of RINVOQ.\&quot;&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0024"><div class="head"><h3>BOXED WARNING: serious infections, mortality, malignancy, MACE and thrombosis <span class="id">find-0024</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The RINVOQ label carries a boxed warning for serious infections (including TB, fungal and opportunistic infections), higher all-cause mortality including sudden cardiovascular death with another JAK inhibitor vs TNF blockers in RA patients &gt;=50 with cardiovascular risk factors, malignancies (including lymphoma and lung cancer), major adverse cardiovascular events (MACE) and thrombosis. Use is positioned after TNF-blocker failure or when TNF blockers are inadvisable, and combination with other JAK inhibitors, biologics or potent immunosuppressants is not recommended. This contests a clean safety margin for an undifferentiated new JAK1 inhibitor.</div><dl><dt>Stance</dt><dd>opposes</dd><dt>Review</dt><dd>admit: Grounded in the FDA label boxed warning; admitted as counter-evidence to a clean safety-margin claim.</dd><dt>Confidence</dt><dd>0.95 (critic score) · model-claimed 0.95</dd><dt>Agent</dt><dd>redteam</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;upadacitinib&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-fda-boxed-warning</dd><dt>Result hash</dt><dd><code>f368307fed6940da5e153aa27003d75c82851c5fdac623f7e54d93f07e953864</code></dd><dt>Job</dt><dd><code>job-jak1-fda-boxed-warning</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;challenge_target&quot;: &quot;find-0006&quot;,
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;safety_margin&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.95,
+  &quot;evidence&quot;: &quot;WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS SERIOUS INFECTIONS Patients treated with RINVOQ /RINVOQ LQ are at increased risk for developing serious infections that may lead to hospitalization or death [see Warnings and Precautions ( 5.1 ), Adverse Reactions ( 6.1 )] . Most patients who developed these infections were taking concomitant immunosuppressants suc&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;opposes&quot;,
+  &quot;summary&quot;: &quot;The RINVOQ label carries a boxed warning for serious infections (including TB, fungal and opportunistic infections), higher all-cause mortality including sudden cardiovascular death with another JAK inhibitor vs TNF blockers in RA patients &gt;=50 with cardiovascular risk factors, malignancies (including lymphoma and lung cancer), major adverse cardiovascular events (MACE) and thrombosis. Use is positioned after TNF-blocker failure or when TNF blockers are inadvisable, and combination with other JAK inhibitors, biologics or potent immunosuppressants is not recommended. This contests a clean safety margin for an undifferentiated new JAK1 inhibitor.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0005"><div class="head"><h3>Upadacitinib completed Phase 3 and Phase 2 Crohn disease trials with posted results <span class="id">find-0005</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">ClinicalTrials.gov lists NCT03345836 (Phase 3, COMPLETED, 2017, results posted) and NCT02782663 (Phase 2, COMPLETED, 2016, results posted) testing upadacitinib in Crohn disease. The Phase 3 record is &#x27;A Study of the Efficacy and Safety of Upadacitinib (ABT-494) in Participants With Moderately to Severely Active Crohn&#x27;s Disease Who Have Inadequately…&#x27;. Both records carry posted results; the snapshot does not re-analyse the endpoints.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: Grounded in ClinicalTrials.gov records for upadacitinib in Crohn disease; both trials are completed with results posted.</dd><dt>Confidence</dt><dd>0.90 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_search</code></dd><dt>Parameters</dt><dd><code>{&quot;condition&quot;: &quot;Crohn disease&quot;, &quot;intervention&quot;: &quot;upadacitinib&quot;, &quot;limit&quot;: 20}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT03345836" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT03345836</a></dd><dt>Records</dt><dd><a href="https://clinicaltrials.gov/study/NCT03345836" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT03345836</a> · <a href="https://clinicaltrials.gov/study/NCT02782663" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT02782663</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-clinical-triad</dd><dt>Result hash</dt><dd><code>7cda2f0779addc90f98b9dc9312cabc8881d29232b8f5dd900fd9e4fd8776477</code></dd><dt>Job</dt><dd><code>job-jak1-clinical-triad</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_precedent&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;NCT03345836 COMPLETED PHASE3 results=posted; NCT02782663 COMPLETED PHASE2 results=posted.&quot;,
+  &quot;records&quot;: [
+    &quot;https://clinicaltrials.gov/study/NCT03345836&quot;,
+    &quot;https://clinicaltrials.gov/study/NCT02782663&quot;
+  ],
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;ClinicalTrials.gov lists NCT03345836 (Phase 3, COMPLETED, 2017, results posted) and NCT02782663 (Phase 2, COMPLETED, 2016, results posted) testing upadacitinib in Crohn disease. The Phase 3 record is &#x27;A Study of the Efficacy and Safety of Upadacitinib (ABT-494) in Participants With Moderately to Severely Active Crohn&#x27;s Disease Who Have Inadequately\u2026&#x27;. Both records carry posted results; the snapshot does not re-analyse the endpoints.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0007"><div class="head"><h3>Nine approved-phase JAK1 inhibitor mechanism records exist in ChEMBL <span class="id">find-0007</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">ChEMBL target CHEMBL2835 (JAK1) has 17 mechanism records, 9 at max_phase 4. Upadacitinib&#x27;s parent molecule CHEMBL3622821 appears via salt/record CHEMBL5315119 as a phase-4 JAK1 inhibitor with disease_efficacy=1. ChEMBL phase is a registry annotation, not proof of approval in Crohn disease.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: Grounded in ChEMBL mechanism records for CHEMBL2835; phase annotations match the returned rows.</dd><dt>Confidence</dt><dd>0.90 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>chem</dd><dt>Tool</dt><dd><code>chembl_target_mechanisms</code></dd><dt>Parameters</dt><dd><code>{&quot;limit&quot;: 40, &quot;target_chembl_id&quot;: &quot;CHEMBL2835&quot;}</code></dd><dt>Source</dt><dd><a href="https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL2835/" rel="noopener noreferrer" target="_blank">https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL2835/</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-chembl-mechanisms</dd><dt>Result hash</dt><dd><code>b7787d214d7d5a416716d2624c0dd7a8424dcbb72b6d16874ce3b31794ac2dec</code></dd><dt>Job</dt><dd><code>job-jak1-chembl-mechanisms</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;mechanism_validation&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;17 mechanism record(s) for CHEMBL2835; 9 of the 17 shown reached phase 4 (approved). Highest phase first:\n  CHEMBL1078178  phase 4  INHIBITOR  Tyrosine-protein kinase JAK1 inhibitor\n  CHEMBL1789941  phase 4  INHIBITOR  Tyrosine-protein kinase JAK1 inhibitor\n  CHEMBL2105759  phase 4  INHIBITOR  Tyrosine-protein kinase JAK1 inhibitor\n  CHEMBL3301607  phase 4  INHIBITOR  Tyrosine-protein kinase JAK1 inhibitor\n  CHEMBL3655081  phase 4  INHIBITOR  Tyrosine-protein kinase JAK1 inhibitor\n  CHEMBL3301607  phase 4  INHIBITOR  Tyrosine-protein kinase JAK1 inhibitor\n  CHEMBL1789941  phase 4  INHIBITOR  Tyrosine-protein kinase JAK1 inhibitor\n  CHEMBL3622821  phase 4  INHIBITOR  Tyrosine-protein kinase JAK1 inhibitor\n  CHEMBL1078178  phase 4  INHIBITOR  Tyrosine-protein kinase JAK1 inhibitor\n  CHEMBL3622820  phase 3  INHIBITOR  Tyrosine-protein kinase JAK1 inhibitor\n  CHEMBL4297477  phase 3  INHIBITO&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;ChEMBL target CHEMBL2835 (JAK1) has 17 mechanism records, 9 at max_phase 4. Upadacitinib&#x27;s parent molecule CHEMBL3622821 appears via salt/record CHEMBL5315119 as a phase-4 JAK1 inhibitor with disease_efficacy=1. ChEMBL phase is a registry annotation, not proof of approval in Crohn disease.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0013"><div class="head"><h3>Reviewed UniProt entry P23458 defines human JAK1 (1,154 aa, 52 PDB cross-references) <span class="id">find-0013</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">UniProt P23458 is Tyrosine-protein kinase JAK1 (gene JAK1), 1154 amino acids, reviewed, with 52 experimental PDB cross-references. This anchors the target identity used by the other tools.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: Grounded in the reviewed UniProt entry for P23458; identity and cross-reference counts match.</dd><dt>Confidence</dt><dd>0.90 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>target</dd><dt>Tool</dt><dd><code>uniprot_entry</code></dd><dt>Parameters</dt><dd><code>{&quot;accession&quot;: &quot;P23458&quot;}</code></dd><dt>Source</dt><dd><a href="https://www.uniprot.org/uniprotkb/P23458" rel="noopener noreferrer" target="_blank">https://www.uniprot.org/uniprotkb/P23458</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-uniprot</dd><dt>Result hash</dt><dd><code>6317549174d5fffedffcafc8de5afe7653de8dfc9ad5b36d31f2133b04145862</code></dd><dt>Job</dt><dd><code>job-jak1-uniprot</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;protein_identity&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;P23458 Tyrosine-protein kinase JAK1\n  gene(s): JAK1  length: 1154 aa\n  experimental PDB structures: 52 (10PI, 3EYG, 3EYH, 4E4L, 4E4N, 4E5W, 4EHZ, 4EI4\u2026)\n  function: Non-membrane spanning protein tyrosine kinase that phosphorylates signal-transducing subunits of cytokine receptor complexes like IL2RB, IL10RA, IFNAR2, IL6ST, LIFR, OSMR and IL31RA (PubMed:11909529, PubMed:12133952, PubMed:15194700, PubMed:16239216, PubMed:28111307, PubMed:32750333, PubMed:7615558, PubMed:8232552, PubMed:9188471). Functionally, is involved in the IFN-alpha/beta/gamma signal pathway (PubMed:16239216, PubMed:28111307, PubMed:32750333, PubMed:7615558, PubMed:8232552). Mechanistically, in response to interferon-bind&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;UniProt P23458 is Tyrosine-protein kinase JAK1 (gene JAK1), 1154 amino acids, reviewed, with 52 experimental PDB cross-references. This anchors the target identity used by the other tools.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0004"><div class="head"><h3>JAK1 ranks #14 among Crohn disease targets in Open Targets <span class="id">find-0004</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">Open Targets returns 6,355 targets associated with Crohn disease (MONDO_0005011). JAK1 (ENSG00000162434) ranks #14 with an aggregate association score of 0.564; NOD2 (#1, 0.773) and TNF (#7, 0.624) are above it.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: Grounded in Open Targets Crohn disease association table; JAK1 rank and score match the returned row.</dd><dt>Confidence</dt><dd>0.85 (critic score) · model-claimed 0.85</dd><dt>Agent</dt><dd>target</dd><dt>Tool</dt><dd><code>opentargets_disease_targets</code></dd><dt>Parameters</dt><dd><code>{&quot;disease&quot;: &quot;Crohn disease&quot;, &quot;limit&quot;: 40}</code></dd><dt>Source</dt><dd><a href="https://platform.opentargets.org/disease/MONDO_0005011/associations" rel="noopener noreferrer" target="_blank">https://platform.opentargets.org/disease/MONDO_0005011/associations</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-target-association</dd><dt>Result hash</dt><dd><code>d66d1b6b8d76054fda7e77c638b6e185e000a50364995713e9c6fb1241a66fd8</code></dd><dt>Job</dt><dd><code>job-jak1-target-association</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;target_association&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.85,
+  &quot;evidence&quot;: &quot;Open Targets: JAK1 rank 14, score 0.5638; total targets 6355.&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;Open Targets returns 6,355 targets associated with Crohn disease (MONDO_0005011). JAK1 (ENSG00000162434) ranks #14 with an aggregate association score of 0.564; NOD2 (#1, 0.773) and TNF (#7, 0.624) are above it.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0008"><div class="head"><h3>Low-nanomolar JAK1 inhibitors exist in measured ChEMBL bioactivity data <span class="id">find-0008</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">ChEMBL returns 14,914 JAK1 IC50 records standardised in nM for CHEMBL2835. Among those &lt;=1000 nM, the potent examples returned include CHEMBL1789941 (IC50 3.0 nM, pChEMBL 8.52) and CHEMBL1078178 (IC50 11.0 nM, pChEMBL 7.96). Potency in biochemical assays does not establish selectivity or cellular efficacy.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: Grounded in ChEMBL IC50 records for CHEMBL2835; values match the returned row. Potency does not establish selectivity.</dd><dt>Confidence</dt><dd>0.85 (critic score) · model-claimed 0.85</dd><dt>Agent</dt><dd>chem</dd><dt>Tool</dt><dd><code>chembl_activities</code></dd><dt>Parameters</dt><dd><code>{&quot;activity_type&quot;: &quot;IC50&quot;, &quot;limit&quot;: 8, &quot;max_nm&quot;: 1000, &quot;target_chembl_id&quot;: &quot;CHEMBL2835&quot;}</code></dd><dt>Source</dt><dd><a href="https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL2835/" rel="noopener noreferrer" target="_blank">https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL2835/</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-chembl-potency</dd><dt>Result hash</dt><dd><code>796172bf3bc1a31b85f4e5592bed8f497d4c45882a4fe376bd8f8c17deb56450</code></dd><dt>Job</dt><dd><code>job-jak1-chembl-potency</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;chemical_tractability&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.85,
+  &quot;evidence&quot;: &quot;8 distinct compounds with IC50 &lt;= 1000 nM against CHEMBL2835. Best: CHEMBL1789941 at 3.00 nM.\n  CHEMBL1789941  IC50      3.00 nM  pChEMBL 8.52\n      N#CC[C@H](C1CCCC1)n1cc(-c2ncnc3[nH]ccc23)cn1\n  CHEMBL1078178  IC50     11.00 nM  pChEMBL 7.96\n      N#CCNC(=O)c1ccc(-c2ccnc(Nc3ccc(N4CCOCC4)cc3)n2)cc1\n  CHEMBL21156  IC50     15.00 nM  pChEMBL 7.82\n      CC(C)(C)c1nc2c3ccc(F)cc3c3c(=O)[nH]ccc3c2[nH]1\n  CHEMBL1287883  IC50     19.00 nM  pChEMBL 7.72\n      Nc1nc(Nc2cccc(S(N)(=O)=O)c2)nn1C(=O)c1c(F)cccc1F\n  CHEMBL1081484  IC50     22.00 nM  pChEMBL 7.66\n      COc1cc(Nc2nc3cccc(-c4ccc(C(=O)N5CCOCC5)c(F)c4)c3o2)cc(OC)c1OC\n  CHEMBL1081978  IC50     27.50 nM  pChEMBL 7.56\n      COc1cc(Nc2nc3cccc(-c4ccc(C(=O)N5CCOCC5)cc4)c3o2)cc(OC)c1OC\n  CHEMBL1089773  IC50     28.00 nM  pChEMBL 7.55\n      CN1CCN(c2ccc(-c3cnc4cccc(-c5cc(F)c(CN6CCOCC6)c(F)c5)c4n3)cc2)CC1\n  CHEMBL1076700  IC50     35.00 nM  pChEMBL 7&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;ChEMBL returns 14,914 JAK1 IC50 records standardised in nM for CHEMBL2835. Among those &lt;=1000 nM, the potent examples returned include CHEMBL1789941 (IC50 3.0 nM, pChEMBL 8.52) and CHEMBL1078178 (IC50 11.0 nM, pChEMBL 7.96). Potency in biochemical assays does not establish selectivity or cellular efficacy.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0009"><div class="head"><h3>Experimental JAK1 structure 6DBN resolves a ligand-bound kinase at 2.48 Å <span class="id">find-0009</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">RCSB PDB entry 6DBN (&#x27;Jak1 with compound 23&#x27;) is an X-ray structure at 2.48 Å with 1 polymer entity and 1 non-polymer entity. Resolution alone does not establish druggability of a specific pocket, but shows a ligand-bound JAK1 structure is available.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: Grounded in RCSB entry 6DBN metadata; resolution and ligand count match the record.</dd><dt>Confidence</dt><dd>0.85 (critic score) · model-claimed 0.85</dd><dt>Agent</dt><dd>structure</dd><dt>Tool</dt><dd><code>rcsb_entry</code></dd><dt>Parameters</dt><dd><code>{&quot;pdb_id&quot;: &quot;6DBN&quot;}</code></dd><dt>Source</dt><dd><a href="https://www.rcsb.org/structure/6DBN" rel="noopener noreferrer" target="_blank">https://www.rcsb.org/structure/6DBN</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-structure-6dbn</dd><dt>Result hash</dt><dd><code>fc99290737f67e1e4eb502f71fa3245168e044864f29894fcd591c4d3bc0dedc</code></dd><dt>Job</dt><dd><code>job-jak1-structure-6dbn</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;structural_tractability&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.85,
+  &quot;evidence&quot;: &quot;6DBN: Jak1 with compound 23\n  method: X-RAY DIFFRACTION  resolution: 2.48 A  released: 2018-08-29\n  non-polymer entities (ligands/ions): 1\n  suitable for docking on resolution alone: yes&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;RCSB PDB entry 6DBN (&#x27;Jak1 with compound 23&#x27;) is an X-ray structure at 2.48 \u00c5 with 1 polymer entity and 1 non-polymer entity. Resolution alone does not establish druggability of a specific pocket, but shows a ligand-bound JAK1 structure is available.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0011"><div class="head"><h3>JAK1 maps to interleukin and interferon signalling pathways in Reactome <span class="id">find-0011</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">Reactome maps 31 pathways to JAK1 (P23458), including IL-6-type cytokine receptor ligand interactions (R-HSA-6788467); Interferon alpha/beta signaling (R-HSA-909733); Interferon gamma signaling (R-HSA-877300); Interleukin-10 signaling (R-HSA-6783783); Interleukin-12 signaling (R-HSA-9020591). This places JAK1 directly in cytokine signalling relevant to inflammatory bowel disease.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: Grounded in Reactome pathway mapping for P23458; pathway identifiers match the response.</dd><dt>Confidence</dt><dd>0.85 (critic score) · model-claimed 0.85</dd><dt>Agent</dt><dd>target</dd><dt>Tool</dt><dd><code>reactome_pathways</code></dd><dt>Parameters</dt><dd><code>{&quot;accession&quot;: &quot;P23458&quot;, &quot;limit&quot;: 40}</code></dd><dt>Source</dt><dd><a href="https://reactome.org/content/query?q=P23458" rel="noopener noreferrer" target="_blank">https://reactome.org/content/query?q=P23458</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-reactome</dd><dt>Result hash</dt><dd><code>d56ed447221e16ad2c72f6c626e67d7b5089705b0cfe0f26c529ed5aa7c41bf0</code></dd><dt>Job</dt><dd><code>job-jak1-reactome</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;pathway_context&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.85,
+  &quot;evidence&quot;: &quot;31 Reactome pathway(s) mapped to P23458; showing 31:\n  R-HSA-9958825  Activation of STAT3 by cadherin engagement\n  R-HSA-9833109  Evasion by RSV of host interferon responses\n  R-HSA-9732724  IFNG signaling activates MAPKs\n  R-HSA-6788467  IL-6-type cytokine receptor ligand interactions\n  R-HSA-1169408  ISG15 antiviral mechanism\n  R-HSA-9705462  Inactivation of CSF3 (G-CSF) signaling\n  R-HSA-909733   Interferon alpha/beta signaling\n  R-HSA-877300   Interferon gamma signaling\n  R-HSA-912526   Interleukin receptor SHC signaling\n  R-HSA-6783783  Interleukin-10 signaling\n  R-HSA-9020591  Interleukin-12 signaling\n  R-HSA-8983432  Interleukin-15 signaling\n  R-HSA-9020558  Interleukin-2 signaling\n  R-HSA-8854691  Interleukin-20 family signaling\n  R-HSA-9020958  Interleukin-21 signaling\n  R-HSA-9020956  Interleukin-27 signaling\n  R-HSA-8984722  Interleukin-35 Signalling\n  R-HSA-6785807  Interleuk&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;Reactome maps 31 pathways to JAK1 (P23458), including IL-6-type cytokine receptor ligand interactions (R-HSA-6788467); Interferon alpha/beta signaling (R-HSA-909733); Interferon gamma signaling (R-HSA-877300); Interleukin-10 signaling (R-HSA-6783783); Interleukin-12 signaling (R-HSA-9020591). This places JAK1 directly in cytokine signalling relevant to inflammatory bowel disease.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0012"><div class="head"><h3>JAK1 sits in a high-confidence STAT/cytokine-receptor interaction network <span class="id">find-0012</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">STRING (Homo sapiens, combined score &gt;= 700/1000) places JAK1 with STAT1, STAT3, IL6ST, IL2RB and PTPN11 at combined scores of 0.999, and IFNAR1 at 0.998. These are functional/physical interaction associations; they do not prove that JAK1 is the causal node in Crohn disease.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: Grounded in STRING interaction partners for JAK1; combined scores match the response.</dd><dt>Confidence</dt><dd>0.80 (critic score) · model-claimed 0.8</dd><dt>Agent</dt><dd>target</dd><dt>Tool</dt><dd><code>string_interactions</code></dd><dt>Parameters</dt><dd><code>{&quot;gene&quot;: &quot;JAK1&quot;, &quot;limit&quot;: 10}</code></dd><dt>Source</dt><dd><a href="https://string-db.org/cgi/network?identifiers=JAK1&amp;species=9606" rel="noopener noreferrer" target="_blank">https://string-db.org/cgi/network?identifiers=JAK1&amp;species=9606</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-string</dd><dt>Result hash</dt><dd><code>f08a9fbb0ca7271d63f1e617e99c8c393dda97a36479b99207351598b1e5cc8c</code></dd><dt>Job</dt><dd><code>job-jak1-string</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;pathway_context&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.8,
+  &quot;evidence&quot;: &quot;STRING partners for JAK1 (Homo sapiens, score &gt;= 700/1000):\n  IL2RB      score 0.999  (exp 0.999, db 0.9, text 0.601)\n  STAT3      score 0.999  (exp 0.995, db 0.9, text 0.942)\n  STAT1      score 0.999  (exp 0.999, db 0.9, text 0.968)\n  IL6ST      score 0.999  (exp 0.999, db 0.9, text 0.692)\n  PTPN11     score 0.999  (exp 0.987, db 0.9, text 0.571)\n  IFNAR1     score 0.998  (exp 0.87, db 0.9, text 0.887)\n  IFNLR1     score 0.998  (exp 0.937, db 0.9, text 0.727)\n  IFNAR2     score 0.998  (exp 0.917, db 0.9, text 0.829)\n  IFNGR1     score 0.998  (exp 0.916, db 0.9, text 0.83)\n  SOCS1      score 0.998  (exp 0.955, db 0.9, text 0.784)&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;STRING (Homo sapiens, combined score &gt;= 700/1000) places JAK1 with STAT1, STAT3, IL6ST, IL2RB and PTPN11 at combined scores of 0.999, and IFNAR1 at 0.998. These are functional/physical interaction associations; they do not prove that JAK1 is the causal node in Crohn disease.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0010"><div class="head"><h3>AlphaFold DB provides a full-length predicted JAK1 model (v6, residues 1–1154) <span class="id">find-0010</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">AlphaFold DB returns model v6 for human JAK1 (P23458), covering residues 1–1154. This is a predicted model, not experimental evidence, and requires pLDDT inspection before use in docking.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: Grounded in AlphaFold DB prediction metadata; predicted model is clearly labelled as predicted.</dd><dt>Confidence</dt><dd>0.75 (critic score) · model-claimed 0.75</dd><dt>Agent</dt><dd>structure</dd><dt>Tool</dt><dd><code>alphafold_prediction</code></dd><dt>Parameters</dt><dd><code>{&quot;accession&quot;: &quot;P23458&quot;}</code></dd><dt>Source</dt><dd><a href="https://alphafold.ebi.ac.uk/entry/P23458" rel="noopener noreferrer" target="_blank">https://alphafold.ebi.ac.uk/entry/P23458</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-alphafold</dd><dt>Result hash</dt><dd><code>2471df1ae4bf73386a69271b1168c1946f2a72336029de14d31474c445817488</code></dd><dt>Job</dt><dd><code>job-jak1-alphafold</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;structural_coverage&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.75,
+  &quot;evidence&quot;: &quot;AlphaFold model for P23458 (JAK1, Homo sapiens)\n  residues 1-1154  model v6\n  PDB: https://alphafold.ebi.ac.uk/files/AF-P23458-F1-model_v6.pdb\n  NOTE: predicted, not experimental. Check per-residue pLDDT in the file before docking into any pocket.&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;AlphaFold DB returns model v6 for human JAK1 (P23458), covering residues 1\u20131154. This is a predicted model, not experimental evidence, and requires pLDDT inspection before use in docking.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0025"><div class="head"><h3>QUALIFIES: JAK1 expression has low tissue specificity in Human Protein Atlas <span class="id">find-0025</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">Human Protein Atlas classifies JAK1 RNA as &#x27;Low tissue specificity&#x27;, with no tissue-enriched nTPM values returned in the queried columns. Broad expression is a hypothesis-generating safety-by-expression flag for systemic inhibition; it is not a toxicity verdict.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>admit: Grounded in Human Protein Atlas summary; admitted as a qualification, not a toxicity verdict.</dd><dt>Confidence</dt><dd>0.70 (critic score) · model-claimed 0.7</dd><dt>Agent</dt><dd>redteam</dd><dt>Tool</dt><dd><code>human_protein_atlas</code></dd><dt>Parameters</dt><dd><code>{&quot;gene&quot;: &quot;JAK1&quot;}</code></dd><dt>Source</dt><dd><a href="https://www.proteinatlas.org/ENSG00000162434-JAK1" rel="noopener noreferrer" target="_blank">https://www.proteinatlas.org/ENSG00000162434-JAK1</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-hpa-expression</dd><dt>Result hash</dt><dd><code>99402f2ccd49a7641eb12b77babfad502cf2d4fc145ed772c86b3fd6116321b2</code></dd><dt>Job</dt><dd><code>job-jak1-hpa-expression</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;safety_by_expression&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.7,
+  &quot;evidence&quot;: &quot;JAK1 (ENSG00000162434) \u2014 Human Protein Atlas\n  RNA tissue specificity: Low tissue specificity\n  tissue-enriched nTPM: no tissue-enriched nTPM returned\n  subcellular: \u2014\n  (Expression pattern is a hypothesis-generating safety clue, not a toxicity verdict.)&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;Human Protein Atlas classifies JAK1 RNA as &#x27;Low tissue specificity&#x27;, with no tissue-enriched nTPM values returned in the queried columns. Broad expression is a hypothesis-generating safety-by-expression flag for systemic inhibition; it is not a toxicity verdict.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0026"><div class="head"><h3>QUALIFIES: FAERS holds 85k+ reports mentioning upadacitinib; counts are not incidence <span class="id">find-0026</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">FAERS via openFDA returns 85,284 spontaneous reports mentioning upadacitinib in any role. Top reported reaction terms are PAIN (5,607), ARTHRALGIA (5,049), DRUG INEFFECTIVE (4,961), RHEUMATOID ARTHRITIS (3,494), COVID-19 (3,238). Reports are voluntary, lack a denominator, may be duplicated and are confounded by indication (including rheumatoid arthritis); these counts are not incidence and do not establish causation. Treated only as an audit-triggering signal.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>admit: Grounded in FAERS aggregate counts via openFDA; admitted only as an audit-triggering signal with an explicit non-causal caveat.</dd><dt>Confidence</dt><dd>0.55 (critic score) · model-claimed 0.55</dd><dt>Agent</dt><dd>redteam</dd><dt>Tool</dt><dd><code>openfda_adverse_events</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;upadacitinib&quot;, &quot;limit&quot;: 6}</code></dd><dt>Source</dt><dd><a href="https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name%3A%22upadacitinib%22+OR+patient.drug.openfda.brand_name%3A%22upadacitinib%22+OR+patient.drug.openfda.substance_name%3A%22upadacitinib%22%29&amp;count=patient.reaction.reactionmeddrapt.exact" rel="noopener noreferrer" target="_blank">https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name%3A%22upadacitinib%22+OR+patient.drug.openfda.brand_name%3A%22upadacitinib%22+OR+patient.drug.openfda.substance_name%3A%22upadacitinib%22%29&amp;count=patient.reaction.reactionmeddrapt.exact</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-faers-signal</dd><dt>Result hash</dt><dd><code>17b7d8b9c198af789d0cb52ba79f0aeb61fbee2b34af6c3333c8a91a1b8536cc</code></dd><dt>Job</dt><dd><code>job-jak1-faers-signal</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;safety_signal&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.55,
+  &quot;evidence&quot;: &quot;FAERS (openFDA): 85,284 report(s) mention &#x27;upadacitinib&#x27;. Top reported reaction terms (a report can list several terms):\n  PAIN: 5,607\n  ARTHRALGIA: 5,049\n  DRUG INEFFECTIVE: 4,961\n  RHEUMATOID ARTHRITIS: 3,494\n  COVID-19: 3,238\n  PAIN IN EXTREMITY: 2,951\n  (Spontaneous reports: counts are not incidence, lack a denominator, and do not establish causation. Treat as a safety signal only.)&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;FAERS via openFDA returns 85,284 spontaneous reports mentioning upadacitinib in any role. Top reported reaction terms are PAIN (5,607), ARTHRALGIA (5,049), DRUG INEFFECTIVE (4,961), RHEUMATOID ARTHRITIS (3,494), COVID-19 (3,238). Reports are voluntary, lack a denominator, may be duplicated and are confounded by indication (including rheumatoid arthritis); these counts are not incidence and do not establish causation. Treated only as an audit-triggering signal.&quot;
+}</pre></details></article>
+<h2>Deferred (1)</h2>
+<article class="finding defer" id="find-0027"><div class="head"><h3>DEFERRED: no curated JAK1–Crohn GWAS association; 27 ClinVar pathogenic-matching records need review <span class="id">find-0027</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">GWAS Catalog v2 returns 0 curated associations for mapped_gene=JAK1 plus efo_trait=Crohn disease, while JAK1 has 144 curated associations overall (top examples are monocyte and eosinophil traits). ClinVar lists 27 pathogenic or likely pathogenic records matching JAK1[gene], but returned examples are multi-gene copy-number variants rather than gene-level loss-of-function evidence. Absence from GWAS is not evidence against a downstream cytokine-signalling target; this claim is deferred and excluded from the readiness score.</div><dl><dt>Stance</dt><dd>context</dd><dt>Review</dt><dd>defer: Absence of curated GWAS associations is not evidence against causality; JAK1 may act downstream of cytokine signalling. Not counted as support or contradiction.</dd><dt>Confidence</dt><dd>0.45 (critic score) · model-claimed 0.45</dd><dt>Agent</dt><dd>target</dd><dt>Tool</dt><dd><code>gwas_catalog_associations</code></dd><dt>Parameters</dt><dd><code>{&quot;gene&quot;: &quot;JAK1&quot;, &quot;limit&quot;: 3, &quot;trait&quot;: &quot;Crohn disease&quot;}</code></dd><dt>Source</dt><dd><a href="https://www.ebi.ac.uk/gwas/search?mapped_gene=JAK1&amp;efo_trait=Crohn+disease" rel="noopener noreferrer" target="_blank">https://www.ebi.ac.uk/gwas/search?mapped_gene=JAK1&amp;efo_trait=Crohn+disease</a></dd><dt>Recorded</dt><dd>2026-12-19 16:40:58 UTC</dd><dt>Note</dt><dd>snapshot job job-jak1-human-genetics-gap</dd><dt>Result hash</dt><dd><code>d2a0d69d29cf721b57d4ba57e8534b9e38fba776a34ecfb243c742bc12dff3ed</code></dd><dt>Job</dt><dd><code>job-jak1-human-genetics-gap</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;human_genetic_support&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.45,
+  &quot;evidence&quot;: &quot;GWAS Catalog v2 returned no curated associations for gene=JAK1 trait=Crohn disease.&quot;,
+  &quot;snapshot_date&quot;: &quot;2026-12-19&quot;,
+  &quot;snapshot_id&quot;: &quot;jak1-crohn-2026-12-19&quot;,
+  &quot;stance&quot;: &quot;context&quot;,
+  &quot;summary&quot;: &quot;GWAS Catalog v2 returns 0 curated associations for mapped_gene=JAK1 plus efo_trait=Crohn disease, while JAK1 has 144 curated associations overall (top examples are monocyte and eosinophil traits). ClinVar lists 27 pathogenic or likely pathogenic records matching JAK1[gene], but returned examples are multi-gene copy-number variants rather than gene-level loss-of-function evidence. Absence from GWAS is not evidence against a downstream cytokine-signalling target; this claim is deferred and excluded from the readiness score.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

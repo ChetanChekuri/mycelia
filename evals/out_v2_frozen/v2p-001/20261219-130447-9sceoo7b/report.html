@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that IL12B is a valid drug target for Crohn disease?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 6 · skills induced 0 · elapsed 172.9s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>30</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>6</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>9</b>open questions</div><div><b>5</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>0</b>cycles since new data</div></div>
+<h2>Admitted findings (4)</h2>
+<article class="finding admit" id="find-0012"><div class="head"><h3>Genetically proxied IL12B abundance and Crohn disease <span class="id">find-0012</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">A 2026 two-sample drug-target Mendelian randomization analysis using cis-pQTL instruments found that higher genetically proxied IL12B abundance was associated with increased Crohn disease risk (OR 1.357; 95% CI 1.278–1.441). This supports IL12B as a target hypothesis, with the direction suggesting that lowering IL12B could be beneficial. The result does not identify individual variant IDs or report their separate effects.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The cited abstract directly reports the Crohn disease association and effect estimate, providing relevant human genetic support for IL12B as a target hypothesis, though it is not clinical outcome evidence.</dd><dt>Confidence</dt><dd>0.95 (critic score) · model-claimed 0.75</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>europepmc_abstracts</code></dd><dt>Parameters</dt><dd><code>{&quot;limit&quot;: 1, &quot;query&quot;: &quot;\&quot;Genetic Evaluation of IL12B and ITGB7 Therapeutic Pathways\&quot;&quot;}</code></dd><dt>Source</dt><dd><a href="https://europepmc.org/search?query=%22Genetic+Evaluation+of+IL12B+and+ITGB7+Therapeutic+Pathways%22" rel="noopener noreferrer" target="_blank">https://europepmc.org/search?query=%22Genetic+Evaluation+of+IL12B+and+ITGB7+Therapeutic+Pathways%22</a></dd><dt>Verified quote</dt><dd><span class="quote">“Higher genetically proxied IL12B abundance was associated with IBD (OR, 1.341; 95% CI, 1.280–1.405), Crohn disease (OR, 1.357; 95% CI, 1.278–1.441)”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 19:05:46 UTC</dd><dt>Result hash</dt><dd><code>4f2d5e5833c11185b6450a2e18af13a4630c39c12e5b1ca4d3dbb61daeeb1160</code></dd><dt>Job</dt><dd><code>job-0002</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;valid_target&quot;,
+    &quot;subject&quot;: &quot;IL12B&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.75,
+  &quot;evidence&quot;: &quot;1 Europe PMC records for &#x27;\&quot;Genetic Evaluation of IL12B and ITGB7 Therapeutic Pathways\&quot;&#x27;:\n\n[2026] Genetic Evaluation of IL12B and ITGB7 Therapeutic Pathways in Inflammatory Bowel Disease: Implications for Childhood Bone Health\n  Genetic evaluation of therapeutic targets can clarify disease-pathway relevance and developmental compatibility in inflammatory bowel disease (IBD). We performed two-sample drug-target Mendelian randomization using cis-pQTL instruments for IL12B and ITGB7, evaluating IBD, Crohn disease, ulcerative colitis, and childhood total-body bone mineral density (BMD), with pediatric total-body-less-head BMD replication. Four IL12B and two ITGB7 instruments were retained. Higher genetically proxied IL12B abundance was associated with IBD (OR, 1.341; 95% CI, 1.280\u20131.405), Crohn disease (OR, 1.357; 95% CI, 1.278\u20131.441), and ulcerative colitis (OR, 1.339; 95% CI, 1.262\u20131.420), whereas ITGB7 showed no con\u2026&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Higher genetically proxied IL12B abundance was associated with IBD (OR, 1.341; 95% CI, 1.280\u20131.405), Crohn disease (OR, 1.357; 95% CI, 1.278\u20131.441)&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;A 2026 two-sample drug-target Mendelian randomization analysis using cis-pQTL instruments found that higher genetically proxied IL12B abundance was associated with increased Crohn disease risk (OR 1.357; 95% CI 1.278\u20131.441). This supports IL12B as a target hypothesis, with the direction suggesting that lowering IL12B could be beneficial. The result does not identify individual variant IDs or report their separate effects.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0017"><div class="head"><h3>Approved p40 blockade does not isolate IL-12’s contribution <span class="id">find-0017</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The ustekinumab label identifies Crohn disease as an indication and says the drug binds p40, a subunit shared by IL-12 and IL-23. This supports clinical relevance of shared p40 blockade, but does not establish that the benefit is specifically due to IL12B-mediated IL-12 inhibition rather than IL-23 inhibition.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>admit: The label supports Crohn disease indication and shared IL-12/IL-23 p40 binding, so it establishes clinical relevance of p40 blockade but does not isolate IL-12’s contribution.</dd><dt>Confidence</dt><dd>0.95 (critic score) · model-claimed 0.78</dd><dt>Agent</dt><dd>redteam</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;ustekinumab&quot;, &quot;indication&quot;: &quot;Crohn disease&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=052a3fb2-21c3-4c4e-a01e-afdd1accd1cd" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=052a3fb2-21c3-4c4e-a01e-afdd1accd1cd</a></dd><dt>Verified quote</dt><dd><span class="quote">“bind with specificity to the p40 protein subunit used by both the IL-12 and IL-23 cytokines”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 19:07:26 UTC</dd><dt>Result hash</dt><dd><code>36b1191c23972c7512be1faa6c2e186c1712a8b9b23f96e4e9987cf18a0b1002</code></dd><dt>Job</dt><dd><code>job-0005</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;challenge_target&quot;: &quot;find-0012&quot;,
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;IL12B&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.78,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;ustekinumab&#x27; (1):\n  Ustekinumab-aekn (USTEKINUMAB-AEKN) \u00b7 Teva Pharmaceuticals USA, Inc. \u00b7 effective 20261111\n    boxed warning: none\n    mechanism: 12.1 Mechanism of Action Ustekinumab products are human IgG1\u03ba monoclonal antibodies that bind with specificity to the p40 protein subunit used by both the IL-12 and IL-23 cytokines. IL-12 and IL-23 are naturally occurring cytokines that are involved in inflammatory and immune responses, such as natural killer cell act\u2026\n    indications \u2014 MATCHED in indications: \u2026 ekinumab-aekn is indicated for the treatment of adults and pediatric patients 6 years of age and older with active psoriatic arthritis. 1.3 Crohn\u2019s Disease (CD) Ustekinumab-aekn is indicated for the treatment of adult patients with moderately to severely active Crohn\u2019s disease. 1.4 Ulcerative Colitis Ustekinumab-aekn is indicated for the treatment of adult patients with moderately to severely active ulcerative colitis.&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;bind with specificity to the p40 protein subunit used by both the IL-12 and IL-23 cytokines&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;The ustekinumab label identifies Crohn disease as an indication and says the drug binds p40, a subunit shared by IL-12 and IL-23. This supports clinical relevance of shared p40 blockade, but does not establish that the benefit is specifically due to IL12B-mediated IL-12 inhibition rather than IL-23 inhibition.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0016"><div class="head"><h3>Terminated phase II Crohn disease trial of briakinumab <span class="id">find-0016</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">ClinicalTrials.gov lists the briakinumab (ABT-874) dose-ranging study in active Crohn disease as a terminated phase II trial with 246 participants. No outcomes were posted, so the termination is a negative clinical signal but does not establish lack of efficacy or why the trial stopped.</div><dl><dt>Stance</dt><dd>opposes</dd><dt>Review</dt><dd>admit: The excerpt directly identifies a 246-participant phase II Crohn disease study of ABT-874 as terminated, a material clinical signal, though it does not establish why it stopped or confirm that no outcomes were posted.</dd><dt>Confidence</dt><dd>0.88 (critic score) · model-claimed 0.58</dd><dt>Agent</dt><dd>redteam</dd><dt>Tool</dt><dd><code>clinicaltrials_search</code></dd><dt>Parameters</dt><dd><code>{&quot;condition&quot;: &quot;Crohn disease&quot;, &quot;intervention&quot;: &quot;briakinumab&quot;, &quot;limit&quot;: 8, &quot;phase&quot;: &quot;ANY&quot;}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/search?cond=Crohn+disease&amp;intr=briakinumab" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/search?cond=Crohn+disease&amp;intr=briakinumab</a></dd><dt>Verified quote</dt><dd><span class="quote">“NCT00562887 [PHASE2] TERMINATED”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 19:07:26 UTC</dd><dt>Result hash</dt><dd><code>9a2d5ab96f0d3142251fbc55f4ce922594f3d874f0a7728f5a74cb9e16e65b26</code></dd><dt>Job</dt><dd><code>job-0005</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;challenge_target&quot;: &quot;find-0012&quot;,
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;IL12B&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.58,
+  &quot;evidence&quot;: &quot;2 matching trials (cond=Crohn disease, intr=briakinumab, phase=ANY); showing 2:\n  NCT00562887 [PHASE2] TERMINATED\n      Dose Ranging Study Comparing the Efficacy, Safety and Pharmacokinetics of Intravenous Infusions of ABT-874 vs Placebo in Subjects With Active Crohn&#x27;s\u2026\n      sponsor: Abbott  n=246  start: 2007-11\n  NCT00007163 [PHASE1] COMPLETED\n      Monoclonal Antibody Treatment of Crohn&#x27;s Disease\n      sponsor: National Institute of Allergy and Infectious Diseases (NIAID)  n=40  start: 2000-12&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;NCT00562887 [PHASE2] TERMINATED&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;opposes&quot;,
+  &quot;summary&quot;: &quot;ClinicalTrials.gov lists the briakinumab (ABT-874) dose-ranging study in active Crohn disease as a terminated phase II trial with 246 participants. No outcomes were posted, so the termination is a negative clinical signal but does not establish lack of efficacy or why the trial stopped.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0009"><div class="head"><h3>Maintenance efficacy <span class="id">find-0009</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In the completed phase 3 maintenance study, week 44 clinical remission occurred in 63/129 participants on ustekinumab 90 mg every 12 weeks and 68/128 on 90 mg every 8 weeks, versus 47/131 on placebo. These results support sustained clinical efficacy; the reported values are participant counts.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The excerpt directly reports higher week 44 remission counts with ustekinumab maintenance than placebo, providing clinical efficacy evidence relevant to the target-validity question.</dd><dt>Confidence</dt><dd>0.85 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT01369355&quot;, &quot;outcome_limit&quot;: 6}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT01369355" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT01369355</a></dd><dt>Verified quote</dt><dd><span class="quote">“Placebo Subcutaneously (SC) n=131: 47 vs Ustekinumab 90 Milligram (mg) SC Every 12 Weeks (q12w) n=129: 63”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 19:05:43 UTC</dd><dt>Result hash</dt><dd><code>cdf052a8e9874000338f0158d1445155288c2da69665630a0a12d5ea67567722</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;IL12B&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;NCT01369355 \u2014 A Study to Evaluate the Safety and Efficacy of Ustekinumab Maintenance Therapy in Patients With Moderately to Severely Active Crohn&#x27;s Disease (IM-UNITI)\n  status: COMPLETED  phase: PHASE3  enrollment: 1282  has posted results: YES\n  interventions: Placebo SC, Placebo IV, Ustekinumab 90 mg SC q8w, Ustekinumab 130 mg IV, Ustekinumab 90 mg SC q12w\n  posted outcome results:\n  [PRIMARY] Number of Participants With Clinical Remission at Week 44 \u00b7 unit: participants\n      Placebo Subcutaneously (SC) n=131: 47 vs Ustekinumab 90 Milligram (mg) SC Every 12 Weeks (q12w) n=129: 63 vs Ustekinumab 90 mg SC q8w n=128: 68\n  [SECONDARY] Number of Participants With Clinical Response at Week 44 \u00b7 unit: participants\n      Placebo Subcutaneously (SC) n=131: 58 vs Ustekinumab 90 Milligram (mg) SC Every 12 Weeks (q12w) n=129: 75 vs Ustekinumab 90 mg SC q8w n=128: 76\n  [SECONDARY] Number of Participants in Clinical Remission at Week 44 Among Participants in Clinical Remission to Ustekinumab at Week 0 of Maintenance Study \u00b7 unit: participants\n      Placebo Subcutaneously (SC) n=79: 36 vs Ustekinumab 90 Milligram (mg) SC Every 12 Weeks (q12w) n=78: 44 vs Ustekinumab 90 mg SC q8w n=78: 52\n  [SE&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Placebo Subcutaneously (SC) n=131: 47 vs Ustekinumab 90 Milligram (mg) SC Every 12 Weeks (q12w) n=129: 63&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In the completed phase 3 maintenance study, week 44 clinical remission occurred in 63/129 participants on ustekinumab 90 mg every 12 weeks and 68/128 on 90 mg every 8 weeks, versus 47/131 on placebo. These results support sustained clinical efficacy; the reported values are participant counts.&quot;
+}</pre></details></article>
+<h2>Deferred (2)</h2>
+<article class="finding defer" id="find-0008"><div class="head"><h3>Induction efficacy <span class="id">find-0008</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">In the completed phase 3 induction study, week 6 clinical response occurred in 84/245 participants receiving ustekinumab 130 mg and 84/249 receiving approximately 6 mg/kg, compared with 53/247 on placebo. This supports clinical activity of the IL12B-encoded p40 targeting approach in Crohn disease; the reported values are participant counts.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>defer: The source supports the reported response counts, but it does not establish that ustekinumab targets IL12B-encoded p40.</dd><dt>Confidence</dt><dd>0.91 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT01369329&quot;, &quot;outcome_limit&quot;: 6}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT01369329" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT01369329</a></dd><dt>Verified quote</dt><dd><span class="quote">“Placebo n=247: 53 vs Ustekinumab 130 Milligram (mg) n=245: 84”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 19:05:43 UTC</dd><dt>Result hash</dt><dd><code>5218221ab55b0e2cc60f79b244e16398dce07ae8151dbe186c520bbbf59a2bb7</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;IL12B&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;NCT01369329 \u2014 A Study to Evaluate the Safety and Efficacy of Ustekinumab in Patients With Moderately to Severely Active Crohn&#x27;s Disease Who Have Failed or Are Intolerant to Tumor Necr\u2026\n  status: COMPLETED  phase: PHASE3  enrollment: 769  has posted results: YES\n  interventions: Group 2 ustekinumab 130 mg, Group 3: ustekinumab approximately 6 mg/kg, Group 1: Placebo\n  posted outcome results:\n  [PRIMARY] Number of Participants With Clinical Response at Week 6 \u00b7 unit: participants\n      Placebo n=247: 53 vs Ustekinumab 130 Milligram (mg) n=245: 84 vs Ustekinumab Approximately (~) 6 Milligram Per Kilogram (mg/\u2026 n=249: 84\n  [SECONDARY] Number of Participants in Clinical Remission at Week 8 \u00b7 unit: participants\n      Placebo n=247: 18 vs Ustekinumab 130 Milligram (mg) n=245: 39 vs Ustekinumab Approximately (~) 6 Milligram Per Kilogram (mg/\u2026 n=249: 52\n  [SECONDARY] Number of Participants in Clinical Response at Week 8 \u00b7 unit: participants\n      Placebo n=247: 50 vs Ustekinumab 130 Milligram (mg) n=245: 82 vs Ustekinumab Approximately (~) 6 Milligram Per Kilogram (mg/\u2026 n=249: 94\n  [SECONDARY] Number of Participants With Crohn&#x27;s Disease Activity Index (CDAI) 70-point Response at Week 6 \u00b7 un&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Placebo n=247: 53 vs Ustekinumab 130 Milligram (mg) n=245: 84&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In the completed phase 3 induction study, week 6 clinical response occurred in 84/245 participants receiving ustekinumab 130 mg and 84/249 receiving approximately 6 mg/kg, compared with 53/247 on placebo. This supports clinical activity of the IL12B-encoded p40 targeting approach in Crohn disease; the reported values are participant counts.&quot;
+}</pre></details></article>
+<article class="finding defer" id="find-0010"><div class="head"><h3>Safety reporting limitation <span class="id">find-0010</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">The induction record reports 43 serious and 8 other adverse event terms through up to week 8; the maintenance record reports 233 serious and 33 other event terms through up to week 272. The results explicitly characterize these as event-term counts, not incidence, and the summaries do not provide specific event terms or comparative safety rates. They therefore do not establish a safety margin.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>defer: The excerpt does not show the adverse-event counts or reporting limitations, so the claim needs supporting source text.</dd><dt>Confidence</dt><dd>0.95 (critic score) · model-claimed 0.82</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT01369329&quot;, &quot;outcome_limit&quot;: 6}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT01369329" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT01369329</a></dd><dt>Verified quote</dt><dd><span class="quote">“43 serious event term(s), 8 other event term(s); time frame: Up to Week 8”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 19:05:43 UTC</dd><dt>Result hash</dt><dd><code>5218221ab55b0e2cc60f79b244e16398dce07ae8151dbe186c520bbbf59a2bb7</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;Crohn disease&quot;,
+    &quot;predicate&quot;: &quot;safety_margin&quot;,
+    &quot;subject&quot;: &quot;IL12B&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.82,
+  &quot;evidence&quot;: &quot;NCT01369329 \u2014 A Study to Evaluate the Safety and Efficacy of Ustekinumab in Patients With Moderately to Severely Active Crohn&#x27;s Disease Who Have Failed or Are Intolerant to Tumor Necr\u2026\n  status: COMPLETED  phase: PHASE3  enrollment: 769  has posted results: YES\n  interventions: Group 2 ustekinumab 130 mg, Group 3: ustekinumab approximately 6 mg/kg, Group 1: Placebo\n  posted outcome results:\n  [PRIMARY] Number of Participants With Clinical Response at Week 6 \u00b7 unit: participants\n      Placebo n=247: 53 vs Ustekinumab 130 Milligram (mg) n=245: 84 vs Ustekinumab Approximately (~) 6 Milligram Per Kilogram (mg/\u2026 n=249: 84\n  [SECONDARY] Number of Participants in Clinical Remission at Week 8 \u00b7 unit: participants\n      Placebo n=247: 18 vs Ustekinumab 130 Milligram (mg) n=245: 39 vs Ustekinumab Approximately (~) 6 Milligram Per Kilogram (mg/\u2026 n=249: 52\n  [SECONDARY] Number of Participants in Clinical Response at Week 8 \u00b7 unit: participants\n      Placebo n=247: 50 vs Ustekinumab 130 Milligram (mg) n=245: 82 vs Ustekinumab Approximately (~) 6 Milligram Per Kilogram (mg/\u2026 n=249: 94\n  [SECONDARY] Number of Participants With Crohn&#x27;s Disease Activity Index (CDAI) 70-point Response at Week 6 \u00b7 un&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;43 serious event term(s), 8 other event term(s); time frame: Up to Week 8&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;The induction record reports 43 serious and 8 other adverse event terms through up to week 8; the maintenance record reports 233 serious and 33 other event terms through up to week 272. The results explicitly characterize these as event-term counts, not incidence, and the summaries do not provide specific event terms or comparative safety rates. They therefore do not establish a safety margin.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

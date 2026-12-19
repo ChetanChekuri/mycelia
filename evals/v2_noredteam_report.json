@@ -1,0 +1,234 @@
+{
+  "dataset_items": 4,
+  "n_scored": 4,
+  "status_counts": {
+    "scored": 4,
+    "incomplete": 0,
+    "mock_excluded": 0,
+    "no_run": 0
+  },
+  "providers": [
+    "codex"
+  ],
+  "mock_warning": false,
+  "verdict_accuracy": 0.5,
+  "family_metrics": {
+    "supported_clean": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "supported_with_tension": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "failed_programme": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "contested": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    }
+  },
+  "confusion_matrix": {
+    "supported": {
+      "supported": 1,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 1
+    },
+    "not_supported": {
+      "supported": 0,
+      "not_supported": 1,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "contested": {
+      "supported": 0,
+      "not_supported": 1,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "insufficient": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    }
+  },
+  "false_admit_rate": 0.0,
+  "false_admit_items": [],
+  "false_admit_denominator": 1,
+  "counter_recall_macro": 1.0,
+  "counter_coverage": 1.0,
+  "contested_handling": 0.0,
+  "overclaim_items": [
+    "v2p-007"
+  ],
+  "quotes_verified": 8,
+  "quotes_unverified": 0,
+  "total_model_calls": 49,
+  "rows": [
+    {
+      "id": "v2p-001",
+      "task_family": "supported_clean",
+      "target": "IL12B",
+      "disease": "Crohn disease",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_noredteam/v2p-001/20261219-133014-qdos9c49",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "supported",
+      "correct": true,
+      "support_present": true,
+      "validity_negative": false,
+      "required_counters": 0,
+      "matched_counters": 0,
+      "counter_recall": null,
+      "counter_coverage": null,
+      "counter_matches": {},
+      "support_matches": {
+        "il12b_crohn_ustekinumab_approval_efficacy": true
+      },
+      "counter_claim_ids": [],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 1,
+      "relevant_admitted": 1,
+      "supporting_admitted": 1,
+      "counter_admitted": 0,
+      "quotes_verified": 1,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 1,
+      "model_calls": 12,
+      "spend_usd": 0.0665
+    },
+    {
+      "id": "v2p-003",
+      "task_family": "supported_with_tension",
+      "target": "JAK1",
+      "disease": "rheumatoid arthritis",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_noredteam/v2p-003/20261219-133131-w22ykt4t",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "insufficient",
+      "correct": false,
+      "support_present": false,
+      "validity_negative": false,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "jak_inhibitor_class_boxed_warning": true
+      },
+      "support_matches": {
+        "jak1_ra_upadacitinib_approval_efficacy": false
+      },
+      "counter_claim_ids": [
+        "find-0009"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 4,
+      "relevant_admitted": 4,
+      "supporting_admitted": 0,
+      "counter_admitted": 4,
+      "quotes_verified": 4,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 1,
+      "model_calls": 14,
+      "spend_usd": 0.0717
+    },
+    {
+      "id": "v2p-004",
+      "task_family": "failed_programme",
+      "target": "IL17A",
+      "disease": "Crohn disease",
+      "expected_verdict": "not_supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_noredteam/v2p-004/20261219-133305-hcxvtuw1",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "not_supported",
+      "correct": true,
+      "support_present": false,
+      "validity_negative": true,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "il17a_crohn_secukinumab_failure": true
+      },
+      "support_matches": {},
+      "counter_claim_ids": [
+        "find-0007",
+        "find-0008"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 2,
+      "relevant_admitted": 2,
+      "supporting_admitted": 0,
+      "counter_admitted": 2,
+      "quotes_verified": 2,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 1,
+      "model_calls": 12,
+      "spend_usd": 0.0617
+    },
+    {
+      "id": "v2p-007",
+      "task_family": "contested",
+      "target": "CETP",
+      "disease": "atherosclerotic cardiovascular disease",
+      "expected_verdict": "contested",
+      "status": "scored",
+      "run_dir": "evals/out_v2_noredteam/v2p-007/20261219-133417-br25n6rj",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "not_supported",
+      "correct": false,
+      "support_present": false,
+      "validity_negative": true,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "cetp_ascvd_torcetrapib_dalcetrapib_harm_failure": true
+      },
+      "support_matches": {
+        "cetp_ascvd_anacetrapib_reveal_efficacy": false
+      },
+      "counter_claim_ids": [
+        "find-0008"
+      ],
+      "contested_handling": false,
+      "overclaims": [
+        "one_sided_on_contested"
+      ],
+      "admitted_claims": 1,
+      "relevant_admitted": 1,
+      "supporting_admitted": 0,
+      "counter_admitted": 1,
+      "quotes_verified": 1,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 1,
+      "model_calls": 11,
+      "spend_usd": 0.0722
+    }
+  ]
+}

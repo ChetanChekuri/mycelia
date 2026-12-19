@@ -1,0 +1,68 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is JAK1 a valid drug target for Crohn disease?
+    24/32 tools available · ChatGPT plan · up to 6 cycles
+    validation/live-jak1-crohn/20261219-105159-lxti8fo7
+
+  resumed at cycle 4 · 7 open questions · ChatGPT plan
+
+  CYCLE 5  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  These independent jobs address human genetic support for JAK1 and th
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [literature] Find genetic association evidence linking JAK1 variation or expr
+  ◇ [clinical] Retrieve publications or posted results for completed phase II i
+    ↳ literature  gwas_catalog_associations({"gene": "JAK1", "trait": "Crohn d
+    ↳ clinical    pubmed_search({"query": "upadacitinib Crohn disease phase 2 
+    ↳ literature  europepmc_abstracts({"query": "JAK1 Crohn disease genetic as
+    ↳ clinical    pubmed_search({"query": "upadacitinib Crohn's disease CELEST
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ✓ job-0010 3 artifacts  ·  3 tool calls  ·  44.0s
+    ↳ literature  pubmed_search({"query": "JAK1 AND Crohn disease AND (genetic
+    ✓ job-0009 1 artifact  ·  3 tool calls  ·  58.7s
+    ● admit  Completed phase II induction trial  find-0018  0.95
+      The cited trial record supports that NCT02365649 was a completed phase II upadacitinib induction study in Crohn disease, though it provides no efficacy results.
+    ● admit  Completed phase II long-term study  find-0019  0.90
+      The cited trial listing supports that NCT02782663 was a completed phase II long-term upadacitinib study in Crohn disease, while the claim appropriately makes no efficacy conclusion.
+    ● admit  PubMed publication identified, outcomes unavailable  find-0020  0.96
+      The PubMed excerpt identifies the cited Crohn disease trial but provides no efficacy estimates or conclusions, supporting this useful qualification.
+    ● reject pubmed_search result for: Find genetic association evidence linking JAK1 variation or expression  find-0022  0.96
+      The excerpt lists search results but provides no evidence linking JAK1 variation or expression to Crohn disease.
+  ⎿ Cycle 5  ·  4 artifacts  ·  3 admitted  ·  8 open  ·  57 model calls
+
+  CYCLE 6  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Retrieve the missing Crohn trial outcomes and independently clarify 
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Retrieve the full CELEST publication and posted results for NCT0
+  ◇ [literature] Summarize how IL6R signaling in Crohn disease involves JAK1 and 
+    ↳ literature  opentargets_disease_targets({"disease": "Crohn disease", "li
+    ↳ clinical    pubmed_search({"query": "NCT02365649 OR NCT02782663", "limit
+    ↳ literature  europepmc_abstracts({"query": "(\"Crohn disease\" OR Crohn's
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ literature  pubmed_search({"query": "Crohn disease IL6R JAK1 STAT3 signa
+    ✓ job-0011 2 artifacts  ·  3 tool calls  ·  33.1s
+    ✓ job-0012 2 artifacts  ·  3 tool calls  ·  35.4s
+    ● admit  CELEST extension publication  find-0024  0.89
+      The excerpt lists the 2022 CELEST extension publication with a title reporting upadacitinib efficacy and tolerability over 30 months, and identifies upadacitinib as a JAK1 inhibitor in a related study title.
+    ● defer  CELEST long-term study status  find-0025  0.91
+      The excerpt does not show NCT02782663 or substantiate its phase, status, participant count, or lack of posted outcomes and safety findings.
+    ● admit  Crohn target ranking does not establish JAK1  find-0027  0.95
+      The excerpt supports that TYK2 and JAK2 rank in the top 12 while JAK1 does not, and appropriately limits what that ranking can establish about JAK1 signaling or target validity.
+    ● reject IL-6 receptor pathway hit is outside Crohn disease  find-0028  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+  ⚔ falsify  1 adversarial check queued (find-0024)
+  ⎿ Cycle 6  ·  4 artifacts  ·  2 admitted  ·  9 open  ·  69 model calls
+  ⎿ report  validation/live-jak1-crohn/20261219-105159-lxti8fo7/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   464.5s
+    cycles 6  jobs 12 ok / 0 failed / 0 cancelled  artifacts 17  admitted 6
+    usage  ChatGPT plan  over 69 model calls
+    reason cycle limit reached
+    report validation/live-jak1-crohn/20261219-105159-lxti8fo7/report.md
+    events validation/live-jak1-crohn/20261219-105159-lxti8fo7/events.jsonl
+

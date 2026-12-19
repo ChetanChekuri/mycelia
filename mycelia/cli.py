@@ -21,7 +21,7 @@ from .config import PRESETS, Config
 from .dashboard import Dashboard, VIEWS
 from . import resume as resume_mod
 from .loop import Event, Harness
-from .tools import build_registry
+from .tools import ROLES, build_registry
 from .ui import Console, Keyboard, Theme, banner, clean, clip, help_lines, identity, width, _unicode_ok
 
 
@@ -39,6 +39,10 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     p.add_argument("goal", nargs="*", help="what to investigate")
     p.add_argument("--sample", action="store_true", help="use ChatGPT via Codex on three synthetic records")
     p.add_argument("--demo", action="store_true", help="offline walkthrough with one automatic follow-up")
+    p.add_argument("--showcase", action="store_true",
+                   help="build the bundled public-record JAK1/Crohn decision dossier and exit")
+    p.add_argument("--audit", metavar="RUN_DIR",
+                   help="verify a run's evidence ledger and files (a run directory, or 'latest')")
     p.add_argument(
         "--provider",
         default=None,
@@ -70,6 +74,15 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
     option("--cycle-pause", type=float, help="seconds between cycles")
     option("--stall-cycles", type=int, metavar="N",
            help="stop after N cycles without new source data (default 5, 0 disables)")
+    option("--no-falsify", action="store_true",
+           help="disable automatic adversarial redteam checks on admitted findings")
+    option("--adjudicate", metavar="RUN_DIR",
+           help="record an expert ruling on admitted counter-evidence in a run and rewrite its reports (or 'latest')")
+    option("--challenge", metavar="ID", help="admitted counter-evidence artifact ID (with --adjudicate)")
+    option("--ruling", choices=["uphold", "reject", "narrow"],
+           help="uphold counter-evidence, reject it, or narrow the claim (with --adjudicate)")
+    option("--note", help="rationale for the ruling, at least 10 characters (with --adjudicate)")
+    option("--reviewer", help="reviewer name or role (with --adjudicate; default: operator)")
     option("--run-dir", help="where to write runs (default ./runs)")
     option(
         "--allow-code-exec",
@@ -117,7 +130,103 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--budget must be positive")
     if args.stall_cycles is not None and args.stall_cycles < 0:
         parser.error("--stall-cycles must be nonnegative")
+    adj_flags = bool(args.challenge or args.ruling or args.note or args.reviewer)
+    if args.adjudicate:
+        if not (args.challenge and args.ruling and args.note):
+            parser.error("--adjudicate requires --challenge, --ruling and --note")
+        if (args.goal or args.demo or args.sample or args.provider not in (None, "mock")
+                or args.allow_code_exec or args.resume or args.cycles is not None
+                or args.budget is not None or args.showcase or args.audit):
+            parser.error("--adjudicate operates on an existing run and takes no goal, provider, "
+                         "resume, mode, cycles or budget flags")
+    elif adj_flags:
+        parser.error("--challenge, --ruling, --note and --reviewer require --adjudicate")
+    if args.showcase and (args.goal or args.demo or args.sample or args.provider not in (None, "mock")
+                          or args.allow_code_exec or args.resume or args.audit
+                          or args.adjudicate or adj_flags):
+        parser.error("--showcase builds the bundled public-record case and takes no goal, provider, audit or mode flags")
+    if args.audit and (args.goal or args.demo or args.sample or args.provider not in (None, "mock")
+                       or args.allow_code_exec or args.resume or args.cycles is not None
+                       or args.budget is not None or args.adjudicate or adj_flags):
+        parser.error("--audit verifies an existing run and takes no goal, provider, resume, cycles or budget flags")
     theme = Theme(enabled=not args.no_color)
+
+    if args.adjudicate:
+        from .evidence import adjudicate_run
+        try:
+            adj_dir = resume_mod.resolve(args.adjudicate, Path(args.run_dir or "runs"))
+            result = adjudicate_run(adj_dir, args.challenge.strip(), args.ruling, args.note,
+                                    args.reviewer or "operator")
+        except (resume_mod.ResumeError, RuntimeError, OSError, ValueError) as exc:
+            print(theme.warning("cannot adjudicate:"), exc, file=sys.stderr)
+            return 2
+        adj = result["adjudication"]
+        group = result["group"]
+        print(theme.verdict("admit")(f"  ✓ adjudication {adj['id']} recorded")
+              + theme.dim(f"  ·  {adj['ruling']} on {adj['challenge']}"))
+        print(theme.dim("    reviewer   ") + theme.white(adj["reviewer"]))
+        for line in _wrap(adj["note"], width() - 20)[:3]:
+            print(theme.dim("    rationale  ") + theme.grey(line))
+        if group:
+            print(theme.dim("    group      ") + theme.white(group["title"]))
+            print(theme.dim("    posture    ") + f"{group['readiness']} · {group['posture']} · "
+                  f"{group['score']}/100")
+            for line in _wrap(group["decision"], width() - 20)[:3]:
+                print(theme.gold("    decision   ") + theme.white(line))
+        s = result["ledger"]["summary"]
+        print(theme.dim("    ledger     ") + f"expert rulings {s['adjudications']} "
+              f"(uphold {s['rulings']['uphold']}, reject {s['rulings']['reject']}, "
+              f"narrow {s['rulings']['narrow']}) · {s['conflicts']} open conflict(s)")
+        print(theme.dim("    files      ") + "report.md · report.html · dossier.md · dossier.html · evidence.json rewritten\n")
+        return 0
+
+    if args.audit:
+        from .evidence import audit_run
+        try:
+            audit_dir = resume_mod.resolve(args.audit, Path(args.run_dir or "runs"))
+            report = audit_run(audit_dir)
+        except (resume_mod.ResumeError, RuntimeError, OSError) as exc:
+            print(theme.warning("cannot audit:"), exc, file=sys.stderr)
+            return 2
+        mark = theme.verdict("admit")("  ✓ verified") if report["ok"] else theme.warning("  ✗ audit failed")
+        print(mark + theme.dim("  " + report["run_dir"]))
+        print(theme.dim("    audit id   ") + theme.white(str(report["recomputed_audit_id"])))
+        print(theme.dim("    provider   ") + theme.white(str(report["provider"]) + f" · cycle {report['cycle']}"))
+        s = report["summary"]
+        print(theme.dim("    ledger     ") + f"{s['admitted_claims']} admitted · {s['groups']} groups · "
+              f"{s['conflicts']} conflicts · {s['adjudications']} expert rulings · "
+              f"{s['falsification_closed']}/{s['falsification_questions']} falsification checks closed")
+        print(theme.dim("    files      ") + " · ".join(
+            f"{name} {'ok' if present else 'MISSING'}" for name, present in report["files"].items()))
+        if report["problems"]:
+            for problem in report["problems"]:
+                print(theme.warning("    ! ") + problem)
+        print(theme.dim("    note       ") + "content-hash integrity check only; not a signature or scientific validation\n")
+        return 0 if report["ok"] else 1
+
+    if args.showcase:
+        from .showcase import build_showcase
+        try:
+            result = build_showcase(Path(args.run_dir or "runs"))
+        except Exception as exc:  # noqa: BLE001
+            print(theme.warning("showcase failed:"), f"{type(exc).__name__}: {exc}", file=sys.stderr)
+            return 1
+        ledger = result["ledger"]
+        print(theme.gold("\n  Mycelia showcase · curated public-record snapshot\n"))
+        print(theme.white("  " + result["goal"] + "\n"))
+        for g in ledger["groups"]:
+            print(theme.gold(f"  {g['title']}"))
+            print(theme.white(f"    {g['readiness']} · {g['posture']} · {g['score']}/100"))
+            print(theme.grey(f"    {g['decision']}"))
+            for check in g["next_checks"][:3]:
+                print(theme.dim(f"      - {check}"))
+        print()
+        print(theme.dim("  dossier  ") + theme.white(str(result["dossier_html"])))
+        print(theme.dim("  summary  ") + theme.white(str(result["dossier_md"])))
+        print(theme.dim("  evidence ") + theme.white(str(result["evidence_json"])))
+        print(theme.dim("  report   ") + theme.white(str(result["report_html"]) + " · " + str(result["report_md"])))
+        print(theme.dim("  snapshot ") + theme.grey(result["snapshot_date"] + " · no model calls · re-query live sources before acting\n"))
+        return 0
 
     replayed = None
     if args.resume:
@@ -148,7 +257,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.step and not (sys.stdin.isatty() and sys.stdout.isatty()):
         parser.error("--step needs an interactive terminal to receive /next or /resume")
 
-    overrides = {"sample": args.sample, "demo": args.demo, "max_cycles": args.cycles, "stall_cycles": args.stall_cycles}
+    overrides = {"sample": args.sample, "demo": args.demo, "max_cycles": args.cycles,
+                 "stall_cycles": args.stall_cycles, "falsify": False if args.no_falsify else None}
     if args.demo:
         args.provider = "mock"
         overrides["max_cycles"] = args.cycles or (replayed.cycle + 2 if replayed else 2)
@@ -257,7 +367,7 @@ def _list_tools(theme: Theme, allow_exec: bool) -> int:
         print(line)
     print()
     print(theme.dim("  roles see only their own tools, which is why the counts below are small:"))
-    for role in ("literature", "target", "structure", "chem", "clinical", "compute"):
+    for role in ROLES:
         print(theme.dim(f"    {role:<11} {len(reg.for_role(role))} tools"))
     print()
     return 0
@@ -468,6 +578,16 @@ class App:
             c.print(t.grey("      " + clean(ev.data["reason"])))
         elif k == "cycle_done":
             c.print(t.dim("  ⎿ ") + t.white(ev.text))
+        elif k == "falsify_queued":
+            c.print(t.gold("  ⚔ falsify  ") + t.grey(ev.text))
+        elif k == "falsify_clear":
+            c.print(t.verdict("admit")(f"  ⚔ survived  ") + t.grey(ev.text))
+        elif k == "falsify_challenge":
+            c.print(t.warning("  ⚔ challenge  ") + t.white(ev.text))
+        elif k == "falsify_invalid":
+            c.print(t.warning("  ⚠ falsify  ") + t.grey(ev.text))
+        elif k == "falsify_grace":
+            c.print(t.gold("  ⚔ falsify  ") + t.grey(ev.text))
         elif k == "skill":
             c.print(t.gold("  ★ skill  ") + t.white(ev.text[: width() - 14]))
         elif k == "skill_none":
@@ -678,12 +798,57 @@ class App:
 
         if cmd == "tools":
             reg = h.registry
-            for role in ("literature", "target", "structure", "chem", "clinical", "compute"):
+            for role in ROLES:
                 names = reg.names_for_role(role)
                 c.print(t.gold(f"  {role:<11}") + t.dim(f"{len(names)}  ") + t.grey(", ".join(names)))
             un = [r for r in reg.inventory() if not r["available"]]
             if un:
                 c.print(t.dim(f"  unavailable ({len(un)}): ") + t.grey(", ".join(r["name"] for r in un)))
+            return
+
+        if cmd == "adjudicate":
+            parts = rest.split(None, 2)
+            if len(parts) < 3:
+                c.print(t.warning("  usage: /adjudicate <challenge-id> <uphold|reject|narrow> <note>"))
+                return
+            try:
+                adj = h.bb.adjudicate(parts[0].lower(), parts[1], parts[2], reviewer="operator (in-run)")
+            except ValueError as exc:
+                c.print(t.warning(f"  {exc}"))
+                return
+            c.print(t.gold(f"  ⚖ adjudication {adj['id']} recorded  ")
+                    + t.white(f"{adj['ruling']} on {adj['challenge']}"))
+            c.print(t.grey("      " + adj["note"]))
+            c.print(t.dim("      dossier and report will reflect this on the next save (/dossier or /report)"))
+            return
+
+        if cmd == "dossier":
+            try:
+                h.bb.write_report(provider=self.cfg.provider,
+                                  budget=h.budget.snapshot(), reason="snapshot")
+                from .evidence import build_ledger
+                ledger = build_ledger(h.bb, provider=self.cfg.provider,
+                                      budget=h.budget.snapshot(), reason="snapshot")
+            except OSError as exc:
+                c.print(t.warning(f"  Could not build dossier: {exc}"))
+                return
+            s = ledger["summary"]
+            c.print(t.gold("  Decision dossier  ") + t.dim(f"audit {ledger['audit_id']}"))
+            c.print(t.dim("    groups ") + f"{s['groups']}   " + t.dim("admitted ") + f"{s['admitted_claims']}   "
+                    + t.dim("contested ") + f"{s['contested_groups']}   "
+                    + t.dim("falsification closed ") + f"{s['falsification_closed']}/{s['falsification_questions']}")
+            if not ledger["groups"]:
+                c.print(t.dim("    no admitted claim yet"))
+            for g in ledger["groups"][:8]:
+                paint = t.verdict("admit") if g["readiness"] == "diligence_ready" else (
+                    t.gold if g["posture"] in ("contested", "qualified") or g["readiness"] == "hypothesis"
+                    else t.white)
+                c.print(paint(f"    {g['title'][:44]:<44}") + t.white(f" {g['readiness']:<15} {g['posture']:<20} {g['score']:>3}/100"))
+                for ln in _wrap(g["decision"], width() - 12)[:3]:
+                    c.print(t.grey("        " + ln))
+                if g["oppose_ids"] or g["qualify_ids"]:
+                    c.print(t.warning("        counter-evidence: " + ", ".join(g["oppose_ids"] + g["qualify_ids"])))
+            c.print(t.dim("    files  ") + t.white("dossier.md · dossier.html · evidence.json"))
             return
 
         if cmd == "report":
@@ -693,7 +858,7 @@ class App:
             except OSError as exc:
                 c.print(t.warning(f"  Could not save snapshot: {exc}"))
                 return
-            c.print(t.dim("  wrote ") + t.white(str(path)))
+            c.print(t.dim("  wrote ") + t.white(str(path)) + t.dim("  + dossier.md / dossier.html / evidence.json"))
             return
 
         c.print(t.warning(f"  unknown command /{cmd}") + t.dim("  — /help"))
@@ -716,6 +881,12 @@ class App:
             t.dim("    critic       ")
             + f"{s['critic']['hard_rejects']} killed by hard gates, "
             + f"{s['critic']['model_calls']} needed a model call"
+        )
+        fq = s.get("falsification") or {}
+        c.print(
+            t.dim("    falsify      ")
+            + f"{fq.get('closed', 0)}/{fq.get('questions', 0)} adversarial checks closed"
+            + ("  ·  off" if not self.cfg.falsify else "")
         )
         c.print(
             t.dim("    skills       ")

@@ -1,0 +1,7 @@
+run  v2p-003: Is there clinical evidence that JAK1 is a valid drug target for rheumatoid arthritis?
+     rc=0 157s
+run  v2p-006: Is there clinical evidence that PLA2G7 is a valid drug target for stable coronary heart disease?
+     rc=0 125s
+run  v2p-008: Is there clinical evidence that VEGFA is a valid drug target for glioblastoma?
+     rc=0 150s
+RUNNER_RC=0

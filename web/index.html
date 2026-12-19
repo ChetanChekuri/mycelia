@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#03050a">
-  <meta name="description" content="Mycelia is a private research platform for computational drug discovery. Follow three agents through a simulated search and try the research console.">
-  <title>Mycelia — AI agents for drug discovery</title>
+  <meta name="description" content="Mycelia is a private research platform for computational drug discovery. Its Evidence Court grounds every claim, tries to refute it, and writes an auditable decision dossier. Try the console and read the thesis.">
+  <title>Mycelia — AI research that tries to prove itself wrong</title>
   <link rel="icon" type="image/svg+xml" href="mark.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Mycelia">
-  <meta property="og:title" content="Mycelia — AI agents for drug discovery">
-  <meta property="og:description" content="Your AI research team for drug discovery. Follow three agents through a simulated search and try the research console.">
+  <meta property="og:title" content="Mycelia — AI research that tries to prove itself wrong">
+  <meta property="og:description" content="The Evidence Court for computational biology. Every claim grounded. Every conclusion attacked. Try the console and read the thesis.">
   <!-- Absolute URLs: link previews need them. Update if the site moves to its own domain. -->
   <meta property="og:url" content="https://mycelia-livid.vercel.app/">
   <link rel="canonical" href="https://mycelia-livid.vercel.app/">
@@ -51,6 +51,7 @@
           <a class="brand" href="#top"><img src="mark.svg" alt="">Mycelia</a>
           <nav aria-label="Main">
             <a href="#console">Try console</a>
+            <a href="thesis.html">Thesis</a>
             <a href="#faq">FAQ</a>
             <button class="access" id="access-button" aria-haspopup="dialog">Private access <svg aria-hidden="true"><use href="#out"/></svg></button>
           </nav>
@@ -197,7 +198,19 @@
       <details id="access"><summary>How can I access Mycelia?</summary><p>Mycelia is in private preview. The full research environment is available by invitation. If you already have access, use your team’s setup instructions. You can <a href="#console">try the mock console</a> here without an account.</p><p><button type="button" class="request-link" data-request-access>Request access</button></p></details>
       <details><summary>Which sources can agents search?</summary><p>Agents can search PubMed and Europe PMC for papers, ClinicalTrials.gov for trials, and resources including Open Targets, UniProt, ChEMBL, PubChem and the Protein Data Bank.</p></details>
       <details><summary>Can I change direction during a run?</summary><p>Yes. Pin a topic, add a constraint or ask a question about existing evidence. The planner takes your input into account at the next cycle.</p></details>
-      <details><summary>Is the console running live research?</summary><p>This browser demo uses simulated records. Commands only affect this page, and reloading clears the session. The full harness produces computational hypotheses that require independent review.</p></details>
+      <details><summary>What is the Evidence Court?</summary><p>After a finding is admitted, Mycelia queues an adversarial redteam check that searches for failed or terminated trials, FDA warnings and safety signals, contradictory genetics or expression, and chemical liabilities. Grounded counter-evidence is admitted alongside the original claim. A deterministic ledger then groups claims, links conflicts and scores evidence breadth, triangulation, translational data, falsification and auditability in a decision dossier. The score is a transparent prioritisation aid, not a probability of truth or a clinical verdict.</p></details>
+      <details><summary>Is the console running live research?</summary><p>This browser demo uses simulated records. Commands only affect this page, and reloading clears the session. The full harness produces computational hypotheses that require independent review. <a href="thesis.html">Read the thesis and see the JAK1 case study.</a></p></details>
+    </section>
+    <section class="wrap edge" id="evidence-court">
+      <div class="kicker reveal">Beyond the mock console</div>
+      <h2 class="reveal">The Evidence Court.</h2>
+      <p class="edge-lead reveal">The console is a simulation. The real harness is built to do something most research agents avoid: try to disprove its own conclusions, then write down what survived.</p>
+      <div class="edge-grid reveal">
+        <article class="edge-card"><span class="eyebrow">01 · Ground</span><h3>Every claim has a receipt.</h3><p>Role-scoped agents call 25 live keyless tools across target association, genetics, expression, structure, chemistry, trials and FDA safety. Deterministic gates reject unsupported claims before a model critic ever sees them.</p></article>
+        <article class="edge-card edge-hot"><span class="eyebrow">02 · Falsify</span><h3>Every claim is attacked.</h3><p>Each admitted support claim queues a redteam falsification job. Counter-evidence is admitted alongside — never hidden or overwritten. A failed check cannot become a pass, and an empty search is never sold as a refutation.</p></article>
+        <article class="edge-card"><span class="eyebrow">03 · Decide</span><h3>Every decision is auditable.</h3><p>Runs produce a report, a self-contained dossier and a machine-readable evidence ledger. The JAK1 Crohn case lands at <strong>75/100: corroborated but contested</strong>, and refuses to call a contested programme ready.</p></article>
+      </div>
+      <div class="edge-cta reveal"><a href="thesis.html">Read the thesis &amp; investor overview <span aria-hidden="true">→</span></a><span class="edge-cmd">mycelia --showcase · mycelia --audit</span></div>
     </section>
   </main>
   <footer><div class="wrap"><a class="brand" href="#top"><img src="mark.svg" width="30" alt="">Mycelia</a><small>© 2026 Mycelia. All rights reserved.</small><a href="#top">Back to top ↑</a></div></footer>

@@ -76,6 +76,7 @@ class ReplayState:
     artifacts: dict = field(default_factory=dict)       # id -> Artifact
     skills: list = field(default_factory=list)
     skills_rejected: int = 0
+    adjudications: list = field(default_factory=list)
     directives: dict = field(default_factory=dict)      # id -> dict
     applied: set = field(default_factory=set)
     dropped: set = field(default_factory=set)
@@ -214,6 +215,11 @@ def load(run_dir: Path) -> ReplayState:
             state.skills.append({k: v for k, v in ev.items() if k not in ("at", "kind")})
         elif kind == "skill_rejected":
             state.skills_rejected += 1
+        elif kind == "adjudication":
+            adj = {k: v for k, v in ev.items() if k not in ("at", "kind")}
+            adj["at"] = ev.get("at")
+            state.adjudications.append(adj)
+            state.max_id = max(state.max_id, _num(adj.get("id", "")))
         elif kind == "cycle_start":
             state.cycle = max(state.cycle, int(ev.get("cycle", 0)))
         elif kind == "cycle_end":
@@ -278,6 +284,7 @@ def restore_board(bb: Blackboard, state: ReplayState) -> None:
         bb.repeats = state.repeats
         bb.stalled_cycles = state.stalled
         bb.skills = list(state.skills)
+        bb.adjudications = [dict(a) for a in state.adjudications]
         bb.cycle = state.cycle
         bb.jobs_done, bb.jobs_failed = state.jobs_done, state.jobs_failed
         bb.jobs_cancelled = state.jobs_cancelled

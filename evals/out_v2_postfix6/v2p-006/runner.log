@@ -1,0 +1,69 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is there clinical evidence that PLA2G7 is a valid drug target for stable coronary heart disease?
+    25/33 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_postfix6/v2p-006/20261219-153241-6lmvvopw
+
+  seeding frontier from goal
+  ● 6 opening questions
+      - Have any PLA2G7 inhibitors, including darapladib, been approved for st
+      - What were the efficacy and safety results of the STABILITY and SOLID-T
+      - Do human genetic variants that alter PLA2G7 activity or lipoprotein-as
+      - How strongly is PLA2G7 associated with stable coronary heart disease i
+      - What structural evidence, assay data, and selective chemical matter su
+      - What material safety liabilities or off-target effects have been obser
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Trial outcomes and human genetic evidence independently provide the 
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Assess darapladib efficacy and safety outcomes in STABILITY and 
+  ◇ [literature] Assess whether human variants that alter PLA2G7 activity or lipo
+    ↳ literature  gwas_catalog_associations({"gene": "PLA2G7", "trait": "coron
+    ↳ clinical    clinicaltrials_search({"condition": "stable coronary heart d
+    ↳ literature  europepmc_abstracts({"query": "PLA2G7 AND (coronary artery d
+    ↳ clinical    europepmc_abstracts({"query": "TITLE_ABS:darapladib AND TITL
+    ↳ literature  europepmc_abstracts({"query": "TITLE_ABS:PLA2G7 AND (TITLE_A
+    ↳ clinical    europepmc_abstracts({"query": "TITLE_ABS:darapladib AND TITL
+    ✓ job-0002 1 artifact  ·  3 tool calls  ·  44.3s
+    ✓ job-0001 3 artifacts  ·  3 tool calls  ·  49.3s
+    ● reject PLA2G7 variant and coronary event risk  find-0007  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+    ● reject STABILITY: no significant benefit in stable coronary heart disease  find-0009  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+    ● reject SOLID-TIMI 52: no reduction in major coronary events after ACS  find-0010  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+    ● reject SOLID-TIMI 52: more diarrhea reported with darapladib  find-0011  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+  ⎿ Cycle 1  ·  4 artifacts  ·  0 admitted  ·  8 open  ·  10 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Clinical trial outcomes and human loss-of-function genetics independ
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Retrieve efficacy and safety outcomes from the STABILITY trial o
+  ◇ [target] Assess whether large human genetic studies link PLA2G7 loss-of-f
+    ↳ target      gwas_catalog_associations({"gene": "PLA2G7", "trait": "coron
+    ↳ clinical    clinicaltrials_search({"condition": "stable coronary heart d
+    ↳ target      gwas_catalog_associations({"gene": "PLA2G7", "trait": "coron
+    ↳ target      pubmed_search({"query": "PLA2G7 loss-of-function variants co
+    ↳ clinical    clinicaltrials_search({"condition": "coronary artery disease
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT00799903", "outcome_li
+    ✓ job-0004 The GWAS Catalog searches returned no curated PLA2G7 associations, and the PubMed results provided titles only, so they do not establish a genetic effect direction.  ·  3 tool calls  ·  23.9s
+    ✓ job-0003 1 artifact  ·  3 tool calls  ·  36.0s
+    ● admit  STABILITY raw outcome counts do not establish efficacy  find-0014  0.87
+      The cited results report raw event counts without an effect estimate or statistical test, so the claim appropriately limits what they establish about efficacy.
+  ⎿ Cycle 2  ·  1 artifact  ·  1 admitted  ·  10 open  ·  20 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_postfix6/v2p-006/20261219-153241-6lmvvopw/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   122.1s
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 5  admitted 1
+    usage  ChatGPT plan  over 20 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_postfix6/v2p-006/20261219-153241-6lmvvopw/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_postfix6/v2p-006/20261219-153241-6lmvvopw/events.jsonl
+

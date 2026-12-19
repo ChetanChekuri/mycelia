@@ -38,6 +38,11 @@ _RATE: dict[str, float] = {
     "data.rcsb.org": 0.15,
     "alphafold.ebi.ac.uk": 0.15,
     "api.biorxiv.org": 0.3,
+    "api.fda.gov": 0.3,
+    "www.proteinatlas.org": 0.4,
+    "string-db.org": 0.3,
+    "reactome.org": 0.3,
+    "www.ncbi.nlm.nih.gov": 0.4,
 }
 _DEFAULT_RATE = 0.2
 

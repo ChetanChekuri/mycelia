@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that JAK1 is a valid drug target for rheumatoid arthritis?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 4 · skills induced 0 · elapsed 156.8s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>22</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>4</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>9</b>open questions</div><div><b>3</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>0</b>cycles since new data</div></div>
+<h2>Admitted findings (1)</h2>
+<article class="finding admit" id="find-0010"><div class="head"><h3>Serious safety warnings qualify the target case <span class="id">find-0010</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The upadacitinib label carries a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This qualifies the safety case for JAK1-targeting treatment; the available label excerpt does not provide comparative event rates or establish which risks are specific to JAK1 inhibition.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>admit: The cited label confirms boxed warnings for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis for an RA-indicated JAK inhibitor, supporting a material safety qualification while the claim appropriately limits what this excerpt establishes about JAK1-speci</dd><dt>Confidence</dt><dd>0.97 (critic score) · model-claimed 0.8</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;upadacitinib&quot;, &quot;indication&quot;: &quot;rheumatoid arthritis&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095</a></dd><dt>Verified quote</dt><dd><span class="quote">“WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 20:19:10 UTC</dd><dt>Result hash</dt><dd><code>9e8b5c69782ea4622f9a85a7c3aaaa7193e964578604501521adff0aa521c955</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;rheumatoid arthritis&quot;,
+    &quot;predicate&quot;: &quot;safety_margin&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.8,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;upadacitinib&#x27; (1):\n  Rinvoq (UPADACITINIB) \u00b7 AbbVie Inc. \u00b7 effective 20261119\n    boxed warning: YES \u2014 WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS SERIOUS INFECTIONS Patients treated with RINVOQ /RINVOQ LQ are at increased risk for developing serious infections that may lead to hospitalization or death [see Warnings and Precautions ( 5.1 ),\u2026\n    mechanism: 12.1 Mechanism of Action Upadacitinib is a Janus kinase (JAK) inhibitor. JAKs are intracellular enzymes which transmit signals arising from cytokine or growth factor-receptor interactions on the cellular membrane to influence cellular processes of hematopoiesis and immune cell function. Within the signaling pathway, J\u2026\n    indications \u2014 MATCHED in indications: \u2026 mbination with other JAK inhibitors, biologic DMARDs, or with potent immunosuppressants such as azathioprine and cyclosporine. ( 1.10 ) 1.1 Rheumatoid Arthritis RINVOQ \u00ae is indicated for the treatment of adults with moderately to severely active rheumatoid arthritis who have had an inadequate response or intolerance to one or more TNF blockers. Limitations of Use: RINVOQ is not recommende&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;The upadacitinib label carries a boxed warning for serious infections, mortality, malignancy, major adverse cardiovascular events, and thrombosis. This qualifies the safety case for JAK1-targeting treatment; the available label excerpt does not provide comparative event rates or establish which risks are specific to JAK1 inhibition.&quot;
+}</pre></details></article>
+<h2>Deferred (3)</h2>
+<article class="finding defer" id="find-0007"><div class="head"><h3>JAK1-mapped RA risk association <span class="id">find-0007</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">GWAS Catalog reports rs562854285-A associated with rheumatoid arthritis at p=2.00e-11 and maps the locus to both JAK1 and LINC01359. The result does not provide an effect estimate or indicate whether the allele increases or decreases JAK1 activity, so it does not establish the direction of effect or show that JAK1 itself is causal.</div><dl><dt>Stance</dt><dd>context</dd><dt>Review</dt><dd>defer: The association is well sourced but maps to both JAK1 and LINC01359 and provides no effect direction or evidence that JAK1 is causal, so it does not yet materially establish JAK1 target validity.</dd><dt>Confidence</dt><dd>0.88 (critic score) · model-claimed 0.5</dd><dt>Agent</dt><dd>literature</dd><dt>Tool</dt><dd><code>gwas_catalog_associations</code></dd><dt>Parameters</dt><dd><code>{&quot;gene&quot;: &quot;JAK1&quot;, &quot;limit&quot;: 12, &quot;trait&quot;: &quot;rheumatoid arthritis&quot;}</code></dd><dt>Source</dt><dd><a href="https://www.ebi.ac.uk/gwas/search?mapped_gene=JAK1&amp;efo_trait=rheumatoid+arthritis" rel="noopener noreferrer" target="_blank">https://www.ebi.ac.uk/gwas/search?mapped_gene=JAK1&amp;efo_trait=rheumatoid+arthritis</a></dd><dt>Verified quote</dt><dd><span class="quote">“p=2.00e-11  rheumatoid arthritis  [rs562854285-A]  gene(s): JAK1, LINC01359”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 20:18:49 UTC</dd><dt>Result hash</dt><dd><code>268de9bccf6adf408053dd59a5c592153692581ef5d47ed4aacc086e4a342d07</code></dd><dt>Job</dt><dd><code>job-0002</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;rheumatoid arthritis&quot;,
+    &quot;predicate&quot;: &quot;genetic_association&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.5,
+  &quot;evidence&quot;: &quot;GWAS Catalog v2: 1 curated association(s) for gene JAK1 / trait rheumatoid arthritis; showing 1:\n  p=2.00e-11  rheumatoid arthritis  [rs562854285-A]  gene(s): JAK1, LINC01359  PMID 41287581&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;p=2.00e-11  rheumatoid arthritis  [rs562854285-A]  gene(s): JAK1, LINC01359&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;context&quot;,
+  &quot;summary&quot;: &quot;GWAS Catalog reports rs562854285-A associated with rheumatoid arthritis at p=2.00e-11 and maps the locus to both JAK1 and LINC01359. The result does not provide an effect estimate or indicate whether the allele increases or decreases JAK1 activity, so it does not establish the direction of effect or show that JAK1 itself is causal.&quot;
+}</pre></details></article>
+<article class="finding defer" id="find-0009"><div class="head"><h3>Upadacitinib approval supports JAK1 in rheumatoid arthritis <span class="id">find-0009</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">The FDA label identifies upadacitinib as a treatment for adults with moderately to severely active rheumatoid arthritis after inadequate response or intolerance to TNF blockers. ChEMBL result 2 identifies upadacitinib as a JAK1 inhibitor. Together, these support JAK1 as a drug target in this indication; the available results do not provide clinical trial efficacy measurements.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>defer: The label supports upadacitinib’s rheumatoid arthritis indication, but the excerpt identifies it only as a JAK inhibitor and does not establish that it acts on JAK1.</dd><dt>Confidence</dt><dd>0.93 (critic score) · model-claimed 0.8</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;upadacitinib&quot;, &quot;indication&quot;: &quot;rheumatoid arthritis&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2966aec7-2ef0-923c-d8ff-fe1a957bf095</a></dd><dt>Verified quote</dt><dd><span class="quote">“RINVOQ ® is indicated for the treatment of adults with moderately to severely active rheumatoid arthritis”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 20:19:10 UTC</dd><dt>Result hash</dt><dd><code>9e8b5c69782ea4622f9a85a7c3aaaa7193e964578604501521adff0aa521c955</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;rheumatoid arthritis&quot;,
+    &quot;predicate&quot;: &quot;valid_target&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.8,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;upadacitinib&#x27; (1):\n  Rinvoq (UPADACITINIB) \u00b7 AbbVie Inc. \u00b7 effective 20261119\n    boxed warning: YES \u2014 WARNING: SERIOUS INFECTIONS, MORTALITY, MALIGNANCY, MAJOR ADVERSE CARDIOVASCULAR EVENTS, and THROMBOSIS SERIOUS INFECTIONS Patients treated with RINVOQ /RINVOQ LQ are at increased risk for developing serious infections that may lead to hospitalization or death [see Warnings and Precautions ( 5.1 ),\u2026\n    mechanism: 12.1 Mechanism of Action Upadacitinib is a Janus kinase (JAK) inhibitor. JAKs are intracellular enzymes which transmit signals arising from cytokine or growth factor-receptor interactions on the cellular membrane to influence cellular processes of hematopoiesis and immune cell function. Within the signaling pathway, J\u2026\n    indications \u2014 MATCHED in indications: \u2026 mbination with other JAK inhibitors, biologic DMARDs, or with potent immunosuppressants such as azathioprine and cyclosporine. ( 1.10 ) 1.1 Rheumatoid Arthritis RINVOQ \u00ae is indicated for the treatment of adults with moderately to severely active rheumatoid arthritis who have had an inadequate response or intolerance to one or more TNF blockers. Limitations of Use: RINVOQ is not recommende&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;RINVOQ \u00ae is indicated for the treatment of adults with moderately to severely active rheumatoid arthritis&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;The FDA label identifies upadacitinib as a treatment for adults with moderately to severely active rheumatoid arthritis after inadequate response or intolerance to TNF blockers. ChEMBL result 2 identifies upadacitinib as a JAK1 inhibitor. Together, these support JAK1 as a drug target in this indication; the available results do not provide clinical trial efficacy measurements.&quot;
+}</pre></details></article>
+<article class="finding defer" id="find-0012"><div class="head"><h3>Upadacitinib improved rheumatoid arthritis response in a phase 3 trial <span class="id">find-0012</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">In a completed phase 3 trial, week 12 ACR20 response was 63.8% with upadacitinib 15 mg versus 35.7% with placebo. This supports clinical efficacy of a drug annotated as inhibiting JAK1, though ChEMBL also lists JAK2, JAK3, and TYK2, so the trial does not isolate JAK1’s contribution. The posted adverse-event summary gives event-term counts, not incidence or arm-specific outcomes, so it does not establish a safety margin.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>defer: The excerpt supports upadacitinib’s phase 3 rheumatoid arthritis efficacy, but does not establish that it acts on JAK1, which is necessary to connect the outcome to target validity.</dd><dt>Confidence</dt><dd>0.91 (critic score) · model-claimed 0.78</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT02675426&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT02675426" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT02675426</a></dd><dt>Verified quote</dt><dd><span class="quote">“Placebo n=221: 35.7 (95% CI 29.4–42.1) vs Upadacitinib 15 mg n=221: 63.8 (95% CI 57.5–70.1)”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 20:20:16 UTC</dd><dt>Result hash</dt><dd><code>bf91313e806aa132380ff8d59e1b0b5e56df096ffa02534d6ed2bd002477f2ce</code></dd><dt>Job</dt><dd><code>job-0003</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;rheumatoid arthritis&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;JAK1&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.78,
+  &quot;evidence&quot;: &quot;NCT02675426 \u2014 A Study Comparing Upadacitinib (ABT-494) to Placebo in Adults With Rheumatoid Arthritis on a Stable Dose of Conventional Synthetic Disease-Modifying Antirheumatic Drugs \u2026\n  status: COMPLETED  phase: PHASE3  enrollment: 661  has posted results: YES\n  interventions: Placebo, Upadacitinib\n  posted outcome results:\n  [PRIMARY] Percentage of Participants With an American College of Rheumatology 20% (ACR20) Response at Week 12 \u00b7 unit: percentage of participants\n      Placebo n=221: 35.7 (95% CI 29.4\u201342.1) vs Upadacitinib 15 mg n=221: 63.8 (95% CI 57.5\u201370.1) vs Upadacitinib 30 mg n=219: 66.2 (95% CI 59.9\u201372.5)\n  [PRIMARY] Percentage of Participants Achieving Low Disease Activity (LDA) Based on DAS28(CRP) at Week 12 \u00b7 unit: percentage of participants\n      Placebo n=221: 17.2 (95% CI 12.2\u201322.2) vs Upadacitinib 15 mg n=221: 48.4 (95% CI 41.8\u201355.0) vs Upadacitinib 30 mg n=219: 47.9 (95% CI 41.3\u201354.6)\n  [SECONDARY] Change From Baseline in in Disease Activity Score 28 (CRP) at Week 12 \u00b7 unit: units on a scale\n      Placebo n=220: -1.02 (95% CI -1.22\u2013-0.82) vs Upadacitinib 15 mg n=217: -2.20 (95% CI -2.40\u2013-2.00) vs Upadacitinib 30 mg n=219: -2.34 (95% CI -2.54\u2013-2.14)\n  [SECONDARY]&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Placebo n=221: 35.7 (95% CI 29.4\u201342.1) vs Upadacitinib 15 mg n=221: 63.8 (95% CI 57.5\u201370.1)&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In a completed phase 3 trial, week 12 ACR20 response was 63.8% with upadacitinib 15 mg versus 35.7% with placebo. This supports clinical efficacy of a drug annotated as inhibiting JAK1, though ChEMBL also lists JAK2, JAK3, and TYK2, so the trial does not isolate JAK1\u2019s contribution. The posted adverse-event summary gives event-term counts, not incidence or arm-specific outcomes, so it does not establish a safety margin.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

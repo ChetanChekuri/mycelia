@@ -421,3 +421,29 @@ footer small,footer .wrap>a:last-child{color:var(--sub);font-size:14px}
 .lost p{margin:0;color:var(--sub)}
 .lost .home{display:inline-block;margin-top:22px;padding:11px 20px;border:1px solid var(--line);border-radius:999px;color:var(--white);text-decoration:none}
 .lost .home:hover,.lost .home:focus-visible{border-color:var(--blue)}
+
+/* Evidence Court section on the landing page */
+.edge{border-top:1px solid var(--line)}
+.edge h2{margin:18px 0 22px;font-size:clamp(42px,5vw,84px)}
+.edge-lead{max-width:760px;font-size:clamp(18px,1.6vw,24px);color:#cdd7e8}
+.edge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
+.edge-card{border:1px solid var(--line);border-radius:18px;padding:28px;background:#ffffff05;min-height:240px;display:flex;flex-direction:column}
+.edge-card .eyebrow{color:#8ec5ff;margin-bottom:auto}
+.edge-card h3{font-size:clamp(22px,2vw,30px);font-weight:400;letter-spacing:-.035em;margin-top:44px}
+.edge-card p{font-size:15.5px;line-height:1.6;color:var(--sub);margin-top:14px}
+.edge-hot{border-color:#f9bf8055;background:linear-gradient(180deg,#f9bf800d,#ffffff03)}
+.edge-hot .eyebrow{color:#f9bf80}
+.edge-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:36px;padding-top:24px;border-top:1px solid var(--line)}
+.edge-cta a{font-size:clamp(18px,1.5vw,23px);letter-spacing:-.02em;color:#eaf7ef}
+.edge-cta a span{color:#80ead0;display:inline-block;transition:transform .25s}
+.edge-cta a:hover{color:white}
+.edge-cta a:hover span{transform:translateX(5px)}
+.edge-cmd{font:12px/1.5 "SFMono-Regular",Consolas,"Liberation Mono",monospace;color:#7f8da3}
+@media(max-width:840px){
+  .edge-grid{grid-template-columns:1fr}
+  .edge-card{min-height:0}
+  .edge-card h3{margin-top:28px}
+}
+@media(max-width:540px){
+  header nav a[href="thesis.html"]{display:none}
+}

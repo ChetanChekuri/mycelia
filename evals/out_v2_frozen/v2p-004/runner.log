@@ -1,0 +1,67 @@
+
+Mycelia  v0.1.0
+GPT-6-Luna · High
+
+  > Is there clinical evidence that IL17A is a valid drug target for Crohn disease?
+    25/33 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_frozen/v2p-004/20261219-131330-cp2bmw3t
+
+  seeding frontier from goal
+  ● 7 opening questions
+      - Have any IL-17A inhibitors been approved for Crohn disease, and what e
+      - Were clinical trials of IL-17A inhibitors in Crohn disease terminated 
+      - What human genetic evidence links IL17A or its signaling pathway to Cr
+      - What evidence connects IL-17A activity to Crohn disease pathology, and
+      - What structural data, tractable binding sites, and selective chemical 
+      - What material safety liabilities have been observed with IL-17A inhibi
+      - What selectivity liabilities or differences among IL-17A, IL-17F, and 
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Clinical outcomes and human genetics independently test whether IL-1
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] For IL17A inhibition in Crohn disease, determine approval status
+  ◇ [literature] Assess human genetic evidence linking IL17A or its signaling pat
+    ↳ literature  gwas_catalog_associations({"gene": "IL17A", "trait": "Crohn 
+    ↳ clinical    clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ literature  europepmc_abstracts({"query": "secukinumab Crohn disease ran
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT00584740", "outcome_li
+    ↳ literature  europepmc_abstracts({"query": "(\"IL17A\" OR \"IL-17A\" OR \
+    ↳ clinical    openfda_label({"drug": "secukinumab", "indication": "Crohn d
+    ✓ job-0001 2 artifacts  ·  3 tool calls  ·  44.0s
+    ✓ job-0002 The GWAS Catalog search returned no curated IL17A–Crohn disease association, and the retrieved abstracts did not establish human genetic evidence for or against IL-17A inhibition.  ·  3 tool calls  ·  46.0s
+    ● admit  Secukinumab failed in Crohn disease  find-0008  0.94
+      The cited trial record reports termination and substantially poorer remission/response and CDAI outcomes with AIN457 than placebo, supporting clinical evidence against IL17A inhibition in Crohn disease.
+    ● admit  Secukinumab is not labeled for Crohn disease  find-0009  0.88
+      The label excerpt identifies secukinumab as an IL-17A antagonist and reports Crohn disease was not found among its indications, which is relevant counter-evidence about in-label use for Crohn disease.
+  ⎿ Cycle 1  ·  2 artifacts  ·  2 admitted  ·  8 open  ·  12 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check independent human genetic evidence and whether other IL-17A in
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [target] Assess human genetic evidence for IL17A or IL-17 signaling pathw
+  ◇ [redteam] Seek counter-evidence or qualifying context for the admitted cla
+    ↳ target      gwas_catalog_associations({"gene": "IL17A", "trait": "Crohn 
+    ↳ redteam     clinicaltrials_search({"condition": "Crohn disease", "interv
+    ↳ target      gwas_catalog_associations({"gene": "IL23R", "trait": "Crohn 
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT01150890", "outcome_li
+    ✓ job-0004 1 artifact  ·  2 tool calls  ·  25.3s
+    ↳ target      gwas_catalog_associations({"gene": "IL17RA", "trait": "Crohn
+    ✓ job-0003 1 artifact  ·  3 tool calls  ·  47.9s
+    ● admit  Brodalumab Crohn trial terminated over worsening disease  find-0012  0.87
+      The excerpt directly supports early termination of the phase 2 Crohn study because of worsening disease in active-treatment participants, although it does not support the remission percentages or establish brodalumab as an IL17A-specific inhibitor.
+    ● admit  Crohn genetics implicate IL23R, not directly IL17A  find-0014  0.90
+      The excerpt supports Crohn disease associations mapped to IL23R, while appropriately qualifying that this does not establish IL17A as the causal effector or show clinical benefit from IL17A inhibition.
+  ⎿ Cycle 2  ·  2 artifacts  ·  2 admitted  ·  8 open  ·  22 model calls
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_frozen/v2p-004/20261219-131330-cp2bmw3t/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   153.3s
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 4  admitted 4
+    usage  ChatGPT plan  over 22 model calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_frozen/v2p-004/20261219-131330-cp2bmw3t/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_v2_frozen/v2p-004/20261219-131330-cp2bmw3t/events.jsonl
+

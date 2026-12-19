@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that VEGFA is a valid drug target for glioblastoma?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 5 · skills induced 0 · elapsed 145.9s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>24</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>4</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>7</b>open questions</div><div><b>5</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>0</b>cycles since new data</div></div>
+<h2>Admitted findings (3)</h2>
+<article class="finding admit" id="find-0011"><div class="head"><h3>Newly diagnosed trial showed longer PFS but similar OS <span class="id">find-0011</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In a phase 3 trial of newly diagnosed glioblastoma, median PFS was 10.7 months with bevacizumab versus 7.3 months with placebo, while median OS was 15.7 versus 16.1 months. The returned results do not provide a statistical test for these comparisons, so the PFS difference alone does not establish a survival benefit.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>admit: The posted phase 3 results support the reported longer median PFS and similar median OS, qualifying the clinical evidence for bevacizumab in newly diagnosed glioblastoma.</dd><dt>Confidence</dt><dd>0.97 (critic score) · model-claimed 0.8</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: false, &quot;nct_id&quot;: &quot;NCT00884741&quot;, &quot;outcome_limit&quot;: 5}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT00884741" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT00884741</a></dd><dt>Verified quote</dt><dd><span class="quote">“15.7 (95% CI 14.2–16.8)”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:23:42 UTC</dd><dt>Result hash</dt><dd><code>6e6b3db09f5c2ae3c09e80847e3dd467831fd75dc7809fc686607b377f806590</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;glioblastoma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;VEGFA&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.8,
+  &quot;evidence&quot;: &quot;NCT00884741 \u2014 Temozolomide and Radiation Therapy With or Without Bevacizumab in Treating Patients With Newly Diagnosed Glioblastoma\n  status: COMPLETED  phase: PHASE3  enrollment: 637  has posted results: YES\n  interventions: 3-Dimensional Conformal Radiation Therapy, Bevacizumab, Intensity-Modulated Radiation Therapy, Laboratory Biomarker Analysis, Placebo\n  posted outcome results:\n  [PRIMARY] Overall Survival (OS) \u00b7 unit: months\n      Randomized Arm 1: TMZ+RT + Placebo n=309: 16.1 (95% CI 14.8\u201318.7) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 15.7 (95% CI 14.2\u201316.8)\n  [PRIMARY] Progression-free Survival (PFS) \u00b7 unit: months\n      Randomized Arm 1: TMZ+RT + Placebo n=309: 7.3 (95% CI 5.6\u20137.9) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 10.7 (95% CI 10.0\u201312.2)\n  [SECONDARY] Incidence of Grade 3 and Higher Treatment-related Toxicity as Assessed by the National Cancer Institute Common Terminology Criteria for Adverse Event\u2026 \u00b7 unit: participants\n      Randomized Arm 1: TMZ+RT + Placebo n=300: 87 vs Randomized Arm 2: TMZ+RT + Bevacizumab n=303: 97\n  [OTHER_PRE_SPECIFIED] Quality of Life Measured by the M.D. Anderson Symptom Inventory Brain Tumor Module (MDASI-BT Tool) and EOR&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;15.7 (95% CI 14.2\u201316.8)&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;In a phase 3 trial of newly diagnosed glioblastoma, median PFS was 10.7 months with bevacizumab versus 7.3 months with placebo, while median OS was 15.7 versus 16.1 months. The returned results do not provide a statistical test for these comparisons, so the PFS difference alone does not establish a survival benefit.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0014"><div class="head"><h3>More grade 3+ treatment-related toxicity <span class="id">find-0014</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In a phase 3 trial in newly diagnosed glioblastoma, grade 3 or higher treatment-related toxicity affected 97 participants receiving bevacizumab versus 87 receiving placebo. This is a broad safety signal; the supplied results do not identify specific brain-vascular, wound-healing, bleeding, or thrombosis events or establish statistical significance.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>admit: The trial results support the reported higher count of participants with grade 3+ treatment-related toxicity on bevacizumab, and the claim appropriately limits this to a broad, non-significant safety signal.</dd><dt>Confidence</dt><dd>0.91 (critic score) · model-claimed 0.76</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT00884741&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT00884741" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT00884741</a></dd><dt>Verified quote</dt><dd><span class="quote">“Randomized Arm 1: TMZ+RT + Placebo n=300: 87 vs Randomized Arm 2: TMZ+RT + Bevacizumab n=303: 97”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:24:47 UTC</dd><dt>Result hash</dt><dd><code>d74843c13dad2eb99764023742b7ec96d79a362e36bce74ea4dd1f801624fa53</code></dd><dt>Job</dt><dd><code>job-0004</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;glioblastoma&quot;,
+    &quot;predicate&quot;: &quot;safety_margin&quot;,
+    &quot;subject&quot;: &quot;VEGFA&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.76,
+  &quot;evidence&quot;: &quot;NCT00884741 \u2014 Temozolomide and Radiation Therapy With or Without Bevacizumab in Treating Patients With Newly Diagnosed Glioblastoma\n  status: COMPLETED  phase: PHASE3  enrollment: 637  has posted results: YES\n  interventions: 3-Dimensional Conformal Radiation Therapy, Bevacizumab, Intensity-Modulated Radiation Therapy, Laboratory Biomarker Analysis, Placebo\n  posted outcome results:\n  [PRIMARY] Overall Survival (OS) \u00b7 unit: months\n      Randomized Arm 1: TMZ+RT + Placebo n=309: 16.1 (95% CI 14.8\u201318.7) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 15.7 (95% CI 14.2\u201316.8)\n  [PRIMARY] Progression-free Survival (PFS) \u00b7 unit: months\n      Randomized Arm 1: TMZ+RT + Placebo n=309: 7.3 (95% CI 5.6\u20137.9) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 10.7 (95% CI 10.0\u201312.2)\n  [SECONDARY] Incidence of Grade 3 and Higher Treatment-related Toxicity as Assessed by the National Cancer Institute Common Terminology Criteria for Adverse Event\u2026 \u00b7 unit: participants\n      Randomized Arm 1: TMZ+RT + Placebo n=300: 87 vs Randomized Arm 2: TMZ+RT + Bevacizumab n=303: 97\n  [OTHER_PRE_SPECIFIED] Quality of Life Measured by the M.D. Anderson Symptom Inventory Brain Tumor Module (MDASI-BT Tool) and EOR&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Randomized Arm 1: TMZ+RT + Placebo n=300: 87 vs Randomized Arm 2: TMZ+RT + Bevacizumab n=303: 97&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;In a phase 3 trial in newly diagnosed glioblastoma, grade 3 or higher treatment-related toxicity affected 97 participants receiving bevacizumab versus 87 receiving placebo. This is a broad safety signal; the supplied results do not identify specific brain-vascular, wound-healing, bleeding, or thrombosis events or establish statistical significance.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0010"><div class="head"><h3>Bevacizumab is indicated for recurrent glioblastoma <span class="id">find-0010</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The MVASI label lists recurrent glioblastoma in adults as an indication and says bevacizumab products bind VEGF. This supports VEGFA as a drug target in recurrent glioblastoma; the label excerpt does not establish benefit in newly diagnosed disease.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The label indicates bevacizumab for recurrent glioblastoma in adults and says it binds VEGF, providing relevant clinical and target evidence while limiting the claim to recurrent disease.</dd><dt>Confidence</dt><dd>0.90 (critic score) · model-claimed 0.9</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>openfda_label</code></dd><dt>Parameters</dt><dd><code>{&quot;drug&quot;: &quot;bevacizumab&quot;, &quot;indication&quot;: &quot;glioblastoma&quot;, &quot;limit&quot;: 1}</code></dd><dt>Source</dt><dd><a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a562b4e-67ce-4bab-852c-d9ee71e55fb8" rel="noopener noreferrer" target="_blank">https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0a562b4e-67ce-4bab-852c-d9ee71e55fb8</a></dd><dt>Verified quote</dt><dd><span class="quote">“MVASI is indicated for the treatment of recurrent glioblastoma (GBM) in adults.”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:23:42 UTC</dd><dt>Result hash</dt><dd><code>2fcf07a1d25e600138564f0886c8496059046f717a277a9e110e94ba9b2e625b</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;glioblastoma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;VEGFA&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.9,
+  &quot;evidence&quot;: &quot;openFDA label match for &#x27;bevacizumab&#x27; (1):\n  MVASI (BEVACIZUMAB-AWWB) \u00b7 Amgen, Inc \u00b7 effective 20260623\n    boxed warning: none\n    mechanism: 12.1 Mechanism of Action Bevacizumab products bind VEGF and prevent the interaction of VEGF to its receptors (Flt-1 and KDR) on the surface of endothelial cells. The interaction of VEGF with its receptors leads to endothelial cell proliferation and new blood vessel formation in in vitro models of angiogenesis. Adminis\u2026\n    indications \u2014 MATCHED in indications: \u2026 or metastatic non-squamous non-small cell lung cancer (NSCLC). 1.3 Recurrent Glioblastoma MVASI is indicated for the treatment of recurrent glioblastoma (GBM) in adults. 1.4 Metastatic Renal Cell Carcinoma MVASI, in combination with interferon-alfa, is indicated for the treatment of metastatic renal cell carcinoma (mRCC). 1.5 Persistent, Recurrent, or Metastatic Cervical Cancer MVASI, in combination with paclitaxel and cisplatin or paclitaxel and topotecan, is indicated for the treatment of patients with persist\u2026&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;MVASI is indicated for the treatment of recurrent glioblastoma (GBM) in adults.&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;The MVASI label lists recurrent glioblastoma in adults as an indication and says bevacizumab products bind VEGF. This supports VEGFA as a drug target in recurrent glioblastoma; the label excerpt does not establish benefit in newly diagnosed disease.&quot;
+}</pre></details></article>
+<h2>Deferred (2)</h2>
+<article class="finding defer" id="find-0007"><div class="head"><h3>Bevacizumab improved reported PFS, but not OS <span class="id">find-0007</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">In completed phase 3 trial NCT00943826, median investigator-assessed PFS was 10.6 months with bevacizumab plus RT and temozolomide versus 6.2 months with placebo plus RT and temozolomide; median OS was similar at 16.8 versus 16.7 months. This supports an endpoint-specific efficacy signal, but the returned results do not establish statistical significance. No failure or termination reason was reported; the study was completed.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>defer: The trial reports longer median PFS but similar median OS, and the claim itself says the results do not establish statistical significance.</dd><dt>Confidence</dt><dd>0.95 (critic score) · model-claimed 0.75</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: false, &quot;nct_id&quot;: &quot;NCT00943826&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT00943826" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT00943826</a></dd><dt>Verified quote</dt><dd><span class="quote">“Bevacizumab + RT + Temozolomide n=458: 10.6 (95% CI 10.0–11.4) vs Placebo + RT + Temozolomide n=463: 6.2 (95% CI 6.0–7.5)”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:23:37 UTC</dd><dt>Result hash</dt><dd><code>b359011e472ab9fdc15b8c2fffb3d3cb1b4f7c0f072bb53f56808a5ee2da3487</code></dd><dt>Job</dt><dd><code>job-0002</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;glioblastoma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;VEGFA&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.75,
+  &quot;evidence&quot;: &quot;NCT00943826 \u2014 A Study of Bevacizumab (Avastin\u00ae) in Combination With Temozolomide and Radiotherapy in Participants With Newly Diagnosed Glioblastoma\n  status: COMPLETED  phase: PHASE3  enrollment: 921  has posted results: YES\n  interventions: Bevacizumab, Temozolomide, Radiation therapy, Placebo\n  posted outcome results:\n  [PRIMARY] Co-Primary: Progression-free Survival (PFS) as Assessed by Investigator \u00b7 unit: Months\n      Bevacizumab + RT + Temozolomide n=458: 10.6 (95% CI 10.0\u201311.4) vs Placebo + RT + Temozolomide n=463: 6.2 (95% CI 6.0\u20137.5)\n  [PRIMARY] Co-Primary: Overall Survival (OS) \u00b7 unit: Months\n      Bevacizumab + RT + Temozolomide n=458: 16.8 (95% CI 15.5\u201318.5) vs Placebo + RT + Temozolomide n=463: 16.7 (95% CI 15.4\u201318.4)\n  [SECONDARY] PFS as Assessed by an Independent Review Facility \u00b7 unit: Months\n      Bevacizumab + RT +Temozolomide n=458: 8.4 (95% CI 7.9\u20139.7) vs Placebo + RT + Temozolomide n=463: 4.3 (95% CI 4.1\u20135.1)\n  [SECONDARY] Kaplan-Meier (KM) Estimate of One Year Overall Survival \u00b7 unit: probability of being alive\n      Bevacizumab + RT + Temozolomide n=458: 0.72 (95% CI 0.68\u20130.77) vs Placebo + RT + Temozolomide n=463: 0.66 (95% CI 0.62\u20130.71)\n  7 outcome measures&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Bevacizumab + RT + Temozolomide n=458: 10.6 (95% CI 10.0\u201311.4) vs Placebo + RT + Temozolomide n=463: 6.2 (95% CI 6.0\u20137.5)&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In completed phase 3 trial NCT00943826, median investigator-assessed PFS was 10.6 months with bevacizumab plus RT and temozolomide versus 6.2 months with placebo plus RT and temozolomide; median OS was similar at 16.8 versus 16.7 months. This supports an endpoint-specific efficacy signal, but the returned results do not establish statistical significance. No failure or termination reason was reported; the study was completed.&quot;
+}</pre></details></article>
+<article class="finding defer" id="find-0008"><div class="head"><h3>Second phase 3 trial also showed a PFS signal without an OS gain <span class="id">find-0008</span></h3><span> <span class="badge defer">defer</span></span></div><div class="body">In completed phase 3 trial NCT00884741, reported PFS was 10.7 months with bevacizumab versus 7.3 months with placebo, while OS was 15.7 versus 16.1 months. This is an endpoint-specific efficacy signal, but the returned results do not establish statistical significance. No failure or termination reason was reported; the study was completed.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>defer: The trial results support the reported PFS and OS values, but the claim says they do not establish statistical significance, so the PFS difference is insufficient as supporting evidence.</dd><dt>Confidence</dt><dd>0.97 (critic score) · model-claimed 0.7</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: false, &quot;nct_id&quot;: &quot;NCT00884741&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT00884741" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT00884741</a></dd><dt>Verified quote</dt><dd><span class="quote">“Randomized Arm 1: TMZ+RT + Placebo n=309: 7.3 (95% CI 5.6–7.9) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 10.7 (95% CI 10.0–12.2)”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 21:23:37 UTC</dd><dt>Result hash</dt><dd><code>1af51a9aa1f175ea7526e59ea2200635a7414728320b7d62515c431b7fa89268</code></dd><dt>Job</dt><dd><code>job-0002</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;glioblastoma&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;VEGFA&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.7,
+  &quot;evidence&quot;: &quot;NCT00884741 \u2014 Temozolomide and Radiation Therapy With or Without Bevacizumab in Treating Patients With Newly Diagnosed Glioblastoma\n  status: COMPLETED  phase: PHASE3  enrollment: 637  has posted results: YES\n  interventions: 3-Dimensional Conformal Radiation Therapy, Bevacizumab, Intensity-Modulated Radiation Therapy, Laboratory Biomarker Analysis, Placebo\n  posted outcome results:\n  [PRIMARY] Overall Survival (OS) \u00b7 unit: months\n      Randomized Arm 1: TMZ+RT + Placebo n=309: 16.1 (95% CI 14.8\u201318.7) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 15.7 (95% CI 14.2\u201316.8)\n  [PRIMARY] Progression-free Survival (PFS) \u00b7 unit: months\n      Randomized Arm 1: TMZ+RT + Placebo n=309: 7.3 (95% CI 5.6\u20137.9) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 10.7 (95% CI 10.0\u201312.2)\n  [SECONDARY] Incidence of Grade 3 and Higher Treatment-related Toxicity as Assessed by the National Cancer Institute Common Terminology Criteria for Adverse Event\u2026 \u00b7 unit: participants\n      Randomized Arm 1: TMZ+RT + Placebo n=300: 87 vs Randomized Arm 2: TMZ+RT + Bevacizumab n=303: 97\n  [OTHER_PRE_SPECIFIED] Quality of Life Measured by the M.D. Anderson Symptom Inventory Brain Tumor Module (MDASI-BT Tool) and EOR&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Randomized Arm 1: TMZ+RT + Placebo n=309: 7.3 (95% CI 5.6\u20137.9) vs Randomized Arm 2: TMZ+RT + Bevacizumab n=312: 10.7 (95% CI 10.0\u201312.2)&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In completed phase 3 trial NCT00884741, reported PFS was 10.7 months with bevacizumab versus 7.3 months with placebo, while OS was 15.7 versus 16.1 months. This is an endpoint-specific efficacy signal, but the returned results do not establish statistical significance. No failure or termination reason was reported; the study was completed.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

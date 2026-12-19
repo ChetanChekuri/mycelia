@@ -1,0 +1,267 @@
+{
+  "adjudications": [],
+  "audit_id": "bd76ab11305638a9",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "literature",
+      "challenge_target": "",
+      "claimed_confidence": 0.82,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "pla2g7|stable coronary heart disease",
+      "id": "find-0007",
+      "job_id": "job-0002",
+      "object": "stable coronary heart disease",
+      "params": {
+        "limit": 3,
+        "query": "TITLE_ABS:\"PLA2G7 genotype\" AND TITLE_ABS:\"coronary heart disease\"",
+        "sort": "cited"
+      },
+      "predicate": "valid_target",
+      "quote": "PLA2G7 variants associated with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or CHD.",
+      "quote_verified": true,
+      "review_reason": "The cited study reports that PLA2G7 variants with modest effects on Lp-PLA2 activity were not associated with coronary heart disease or related markers, providing specific counter-evidence to genetic support for the target.",
+      "score": 0.98,
+      "source": "https://europepmc.org/article/MED/20479152",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/article/MED/20479152"
+      ],
+      "stance": "opposes",
+      "subject": "PLA2G7",
+      "summary": "In a study of 10,494 cases and 15,624 controls of European ancestry, PLA2G7 variants with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or coronary heart disease. This weighs against genetic support for PLA2G7 as a target, though the study notes that variants with larger effects could help clarify the role. PMID 20479152.",
+      "title": "PLA2G7 variants did not associate with coronary risk",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "literature",
+      "challenge_target": "",
+      "claimed_confidence": 0.72,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": false,
+      "group": "pla2g7|stable coronary heart disease",
+      "id": "find-0011",
+      "job_id": "job-0004",
+      "object": "stable coronary heart disease",
+      "params": {},
+      "predicate": "genetic_association",
+      "quote": "PLA2G7 variants associated with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or CHD.",
+      "quote_verified": false,
+      "review_reason": "no tool call produced this \u2014 model assertion, not a retrieved fact",
+      "score": 0.0,
+      "source": "",
+      "source_domains": [],
+      "sources": [],
+      "stance": "qualifies",
+      "subject": "PLA2G7",
+      "summary": "A 2010 study of 10,494 cases and 15,624 controls reported that PLA2G7 variants with modest effects on Lp-PLA2 activity were not associated with cardiovascular risk markers, coronary atheroma, or CHD. The excerpt says larger-effect variants are needed to confirm or refute a contributory role, so it does not establish whether larger effects associate with events relevant to stable coronary heart disease.",
+      "title": "Modest-effect PLA2G7 variants were not associated with CHD",
+      "tool": "model_assertion",
+      "verdict": "reject"
+    }
+  ],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "1920c4dda1d65bb5f628be1b6cf24bf03f1d8678bae760f47b861d381146efa5",
+    "dossier.md": "0bb7e935df263e48057999cfe8a8fca56c1ce2a2a50c4fed82864fc164a9c043",
+    "report.html": "08746869d32d0346dae178d243deffde47f5cbe0c509174825389e563d8e6ed8",
+    "report.md": "e2f925b1f9c573d204c4cd731c24ef88a7c77b832797b33d963da128bc0c0499"
+  },
+  "generated_at": "2026-12-19T21:44:35Z",
+  "goal": "Is there clinical evidence that PLA2G7 is a valid drug target for stable coronary heart disease?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "contradicted by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0007"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "contested",
+      "key": "pla2g7|stable coronary heart disease",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Convene an expert review to adjudicate the admitted counter-evidence or narrow the claim to what survives it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "stable coronary heart disease",
+      "oppose_count": 1,
+      "oppose_ids": [
+        "find-0007"
+      ],
+      "posture": "contested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 0,
+      "score_breakdown": {
+        "auditability": 0,
+        "evidence_breadth": 0,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 0
+      },
+      "subject": "PLA2G7",
+      "support_channels": [],
+      "support_count": 0,
+      "support_ids": [],
+      "title": "PLA2G7 \u2014 stable coronary heart disease"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0001",
+      "origin": "seed",
+      "text": "Have any PLA2G7 inhibitors been approved to prevent cardiovascular events in patients with stable coronary heart disease, and what were the approval indications?"
+    },
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "What were the outcomes and reasons for completion, termination, or failure of clinical trials testing PLA2G7 inhibition in stable coronary heart disease, including trials of darapladib?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What evidence links PLA2G7 activity or circulating lipoprotein-associated phospholipase A2 levels to disease progression or cardiovascular events in stable coronary heart disease, and where is PLA2G7 expressed in releva\u2026"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What structural data, biochemical assays, and selective chemical inhibitors are available for PLA2G7, and do they support target engagement and tractable drug development?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "What safety liabilities have been observed with PLA2G7 inhibition, and what selectivity concerns arise from its roles in lipid metabolism or similarity to other phospholipases?"
+    },
+    {
+      "id": "q-0008",
+      "origin": "literature:job-0002",
+      "text": "Do PLA2G7 variants with larger effects on enzyme activity associate with coronary events?"
+    },
+    {
+      "id": "q-0009",
+      "origin": "literature:job-0002",
+      "text": "What do randomized trials of specific Lp-PLA2 inhibitors show in stable coronary heart disease?"
+    },
+    {
+      "id": "q-0010",
+      "origin": "clinical:job-0003",
+      "text": "Retrieve the published STABILITY trial abstract to establish whether darapladib\u2019s outcome differences were statistically significant in stable coronary heart disease."
+    },
+    {
+      "id": "q-0012",
+      "origin": "literature:job-0004",
+      "text": "Do PLA2G7 variants with larger effects on enzyme activity associate with coronary events in stable coronary heart disease?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "literature",
+      "claim_ids": [
+        "find-0007"
+      ],
+      "domain": "Europe PMC",
+      "tool": "europepmc_abstracts",
+      "url": "https://europepmc.org/article/MED/20479152"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 1,
+    "conflicts": 0,
+    "contested_groups": 1,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 1,
+      "qualifies": 0,
+      "supports": 0
+    },
+    "falsification_closed": 0,
+    "falsification_questions": 0,
+    "groups": 1,
+    "open_questions": 9,
+    "quotes_unverified": 0,
+    "quotes_verified": 1,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 1,
+    "stances": {
+      "context": 0,
+      "opposes": 1,
+      "qualifies": 0,
+      "supports": 0
+    },
+    "unadjudicated_challenges": 1,
+    "verdicts": {
+      "admit": 1,
+      "reject": 1
+    }
+  }
+}

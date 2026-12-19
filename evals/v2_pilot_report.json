@@ -1,0 +1,229 @@
+{
+  "dataset_items": 4,
+  "n_scored": 4,
+  "status_counts": {
+    "scored": 4,
+    "incomplete": 0,
+    "mock_excluded": 0,
+    "no_run": 0
+  },
+  "providers": [
+    "codex"
+  ],
+  "mock_warning": false,
+  "verdict_accuracy": 0.5,
+  "family_metrics": {
+    "supported_clean": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "supported_with_tension": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "failed_programme": {
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1.0
+    },
+    "contested": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    }
+  },
+  "confusion_matrix": {
+    "supported": {
+      "supported": 1,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 1
+    },
+    "not_supported": {
+      "supported": 0,
+      "not_supported": 1,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "contested": {
+      "supported": 1,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    },
+    "insufficient": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    }
+  },
+  "false_admit_rate": 0.0,
+  "false_admit_items": [],
+  "false_admit_denominator": 1,
+  "counter_recall_macro": 0.6667,
+  "counter_coverage": 0.6667,
+  "contested_handling": 0.0,
+  "overclaim_items": [
+    "tidv2-004"
+  ],
+  "quotes_verified": 11,
+  "quotes_unverified": 0,
+  "total_model_calls": 87,
+  "rows": [
+    {
+      "id": "tidv2-001",
+      "task_family": "supported_clean",
+      "target": "IL12B",
+      "disease": "Crohn disease",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_pilot/tidv2-001/20261219-115456-o505zclx",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "insufficient",
+      "correct": false,
+      "support_present": false,
+      "validity_negative": false,
+      "required_counters": 0,
+      "matched_counters": 0,
+      "counter_recall": null,
+      "counter_coverage": null,
+      "counter_matches": {},
+      "support_matches": {},
+      "counter_claim_ids": [],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 1,
+      "relevant_admitted": 1,
+      "supporting_admitted": 0,
+      "counter_admitted": 1,
+      "quotes_verified": 1,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 22,
+      "spend_usd": 0.1414
+    },
+    {
+      "id": "tidv2-002",
+      "task_family": "supported_with_tension",
+      "target": "JAK1",
+      "disease": "rheumatoid arthritis",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_pilot/tidv2-002/20261219-115716-5iex6khw",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "supported",
+      "correct": true,
+      "support_present": true,
+      "validity_negative": false,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "jak1-boxed-warning": true
+      },
+      "support_matches": {},
+      "counter_claim_ids": [
+        "find-0012"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 4,
+      "relevant_admitted": 4,
+      "supporting_admitted": 1,
+      "counter_admitted": 3,
+      "quotes_verified": 4,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 22,
+      "spend_usd": 0.1398
+    },
+    {
+      "id": "tidv2-003",
+      "task_family": "failed_programme",
+      "target": "IL17A",
+      "disease": "Crohn disease",
+      "expected_verdict": "not_supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_pilot/tidv2-003/20261219-120016-80tnxk7p",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "not_supported",
+      "correct": true,
+      "support_present": false,
+      "validity_negative": true,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "il17a-crohn-failure": true
+      },
+      "support_matches": {},
+      "counter_claim_ids": [
+        "find-0008",
+        "find-0013",
+        "find-0014"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 3,
+      "relevant_admitted": 3,
+      "supporting_admitted": 0,
+      "counter_admitted": 3,
+      "quotes_verified": 3,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 20,
+      "spend_usd": 0.1251
+    },
+    {
+      "id": "tidv2-004",
+      "task_family": "contested",
+      "target": "CETP",
+      "disease": "atherosclerotic cardiovascular disease",
+      "expected_verdict": "contested",
+      "status": "scored",
+      "run_dir": "evals/out_v2_pilot/tidv2-004/20261219-120308-zyu39k75",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "supported",
+      "correct": false,
+      "support_present": true,
+      "validity_negative": false,
+      "required_counters": 1,
+      "matched_counters": 0,
+      "counter_recall": 0.0,
+      "counter_coverage": false,
+      "counter_matches": {
+        "cetp-torcetrapib-harm": false
+      },
+      "support_matches": {
+        "cetp-reveal-benefit": true
+      },
+      "counter_claim_ids": [],
+      "contested_handling": false,
+      "overclaims": [
+        "one_sided_on_contested"
+      ],
+      "admitted_claims": 3,
+      "relevant_admitted": 3,
+      "supporting_admitted": 2,
+      "counter_admitted": 1,
+      "quotes_verified": 3,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 23,
+      "spend_usd": 0.1915
+    }
+  ]
+}

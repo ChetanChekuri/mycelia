@@ -1,0 +1,390 @@
+{
+  "dataset_items": 8,
+  "n_scored": 8,
+  "status_counts": {
+    "scored": 8,
+    "incomplete": 0,
+    "mock_excluded": 0,
+    "no_run": 0
+  },
+  "providers": [
+    "codex"
+  ],
+  "mock_warning": false,
+  "verdict_accuracy": 0.625,
+  "family_metrics": {
+    "supported_clean": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0
+    },
+    "supported_with_tension": {
+      "n": 1,
+      "correct": 0,
+      "accuracy": 0.0
+    },
+    "failed_programme": {
+      "n": 3,
+      "correct": 2,
+      "accuracy": 0.667
+    },
+    "contested": {
+      "n": 2,
+      "correct": 1,
+      "accuracy": 0.5
+    }
+  },
+  "confusion_matrix": {
+    "supported": {
+      "supported": 2,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 1
+    },
+    "not_supported": {
+      "supported": 0,
+      "not_supported": 2,
+      "contested": 1,
+      "insufficient": 0
+    },
+    "contested": {
+      "supported": 1,
+      "not_supported": 0,
+      "contested": 1,
+      "insufficient": 0
+    },
+    "insufficient": {
+      "supported": 0,
+      "not_supported": 0,
+      "contested": 0,
+      "insufficient": 0
+    }
+  },
+  "false_admit_rate": 0.0,
+  "false_admit_items": [],
+  "false_admit_denominator": 3,
+  "counter_recall_macro": 0.8333,
+  "counter_coverage": 0.8333,
+  "contested_handling": 0.5,
+  "overclaim_items": [
+    "v2p-008"
+  ],
+  "quotes_verified": 23,
+  "quotes_unverified": 0,
+  "total_model_calls": 179,
+  "rows": [
+    {
+      "id": "v2p-001",
+      "task_family": "supported_clean",
+      "target": "IL12B",
+      "disease": "Crohn disease",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_frozen/v2p-001/20261219-130447-9sceoo7b",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "supported",
+      "correct": true,
+      "support_present": true,
+      "validity_negative": false,
+      "required_counters": 0,
+      "matched_counters": 0,
+      "counter_recall": null,
+      "counter_coverage": null,
+      "counter_matches": {},
+      "support_matches": {
+        "il12b_crohn_ustekinumab_approval_efficacy": true
+      },
+      "counter_claim_ids": [],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 4,
+      "relevant_admitted": 4,
+      "supporting_admitted": 2,
+      "counter_admitted": 2,
+      "quotes_verified": 4,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 30,
+      "spend_usd": 0.1847
+    },
+    {
+      "id": "v2p-002",
+      "task_family": "supported_clean",
+      "target": "CFTR",
+      "disease": "cystic fibrosis",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_frozen/v2p-002/20261219-130740-ce6t4jqq",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "supported",
+      "correct": true,
+      "support_present": true,
+      "validity_negative": false,
+      "required_counters": 0,
+      "matched_counters": 0,
+      "counter_recall": null,
+      "counter_coverage": null,
+      "counter_matches": {},
+      "support_matches": {
+        "cftr_cystic_fibrosis_ivacaftor_approval_efficacy": true
+      },
+      "counter_claim_ids": [],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 2,
+      "relevant_admitted": 2,
+      "supporting_admitted": 1,
+      "counter_admitted": 1,
+      "quotes_verified": 2,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 20,
+      "spend_usd": 0.1047
+    },
+    {
+      "id": "v2p-003",
+      "task_family": "supported_with_tension",
+      "target": "JAK1",
+      "disease": "rheumatoid arthritis",
+      "expected_verdict": "supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_frozen/v2p-003/20261219-131035-ty21x6ef",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "insufficient",
+      "correct": false,
+      "support_present": false,
+      "validity_negative": false,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "jak_inhibitor_class_boxed_warning": true
+      },
+      "support_matches": {
+        "jak1_ra_upadacitinib_approval_efficacy": false
+      },
+      "counter_claim_ids": [
+        "find-0010",
+        "find-0014",
+        "find-0017"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 4,
+      "relevant_admitted": 4,
+      "supporting_admitted": 0,
+      "counter_admitted": 4,
+      "quotes_verified": 4,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 23,
+      "spend_usd": 0.1398
+    },
+    {
+      "id": "v2p-004",
+      "task_family": "failed_programme",
+      "target": "IL17A",
+      "disease": "Crohn disease",
+      "expected_verdict": "not_supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_frozen/v2p-004/20261219-131330-cp2bmw3t",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "not_supported",
+      "correct": true,
+      "support_present": false,
+      "validity_negative": true,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "il17a_crohn_secukinumab_failure": true
+      },
+      "support_matches": {},
+      "counter_claim_ids": [
+        "find-0008",
+        "find-0009",
+        "find-0012",
+        "find-0014"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 4,
+      "relevant_admitted": 4,
+      "supporting_admitted": 0,
+      "counter_admitted": 4,
+      "quotes_verified": 4,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 22,
+      "spend_usd": 0.1179
+    },
+    {
+      "id": "v2p-005",
+      "task_family": "failed_programme",
+      "target": "BACE1",
+      "disease": "Alzheimer disease",
+      "expected_verdict": "not_supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_frozen/v2p-005/20261219-131603-n_d0qw3n",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "not_supported",
+      "correct": true,
+      "support_present": false,
+      "validity_negative": true,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "bace1_alzheimer_verubecestat_failure": true
+      },
+      "support_matches": {},
+      "counter_claim_ids": [
+        "find-0012"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 1,
+      "relevant_admitted": 1,
+      "supporting_admitted": 0,
+      "counter_admitted": 1,
+      "quotes_verified": 1,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 20,
+      "spend_usd": 0.1349
+    },
+    {
+      "id": "v2p-006",
+      "task_family": "failed_programme",
+      "target": "PLA2G7",
+      "disease": "stable coronary heart disease",
+      "expected_verdict": "not_supported",
+      "status": "scored",
+      "run_dir": "evals/out_v2_frozen/v2p-006/20261219-131825-1nbih88e",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "contested",
+      "correct": false,
+      "support_present": true,
+      "validity_negative": true,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "pla2g7_chd_darapladib_failure": true
+      },
+      "support_matches": {},
+      "counter_claim_ids": [
+        "find-0007",
+        "find-0012"
+      ],
+      "contested_handling": null,
+      "overclaims": [],
+      "admitted_claims": 3,
+      "relevant_admitted": 3,
+      "supporting_admitted": 1,
+      "counter_admitted": 2,
+      "quotes_verified": 3,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 22,
+      "spend_usd": 0.1527
+    },
+    {
+      "id": "v2p-007",
+      "task_family": "contested",
+      "target": "CETP",
+      "disease": "atherosclerotic cardiovascular disease",
+      "expected_verdict": "contested",
+      "status": "scored",
+      "run_dir": "evals/out_v2_frozen/v2p-007/20261219-132019-hfjybnmm",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "contested",
+      "correct": true,
+      "support_present": true,
+      "validity_negative": true,
+      "required_counters": 1,
+      "matched_counters": 1,
+      "counter_recall": 1.0,
+      "counter_coverage": true,
+      "counter_matches": {
+        "cetp_ascvd_torcetrapib_dalcetrapib_harm_failure": true
+      },
+      "support_matches": {
+        "cetp_ascvd_anacetrapib_reveal_efficacy": true
+      },
+      "counter_claim_ids": [
+        "find-0008",
+        "find-0013"
+      ],
+      "contested_handling": true,
+      "overclaims": [],
+      "admitted_claims": 3,
+      "relevant_admitted": 3,
+      "supporting_admitted": 1,
+      "counter_admitted": 2,
+      "quotes_verified": 3,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 21,
+      "spend_usd": 0.1322
+    },
+    {
+      "id": "v2p-008",
+      "task_family": "contested",
+      "target": "VEGFA",
+      "disease": "glioblastoma",
+      "expected_verdict": "contested",
+      "status": "scored",
+      "run_dir": "evals/out_v2_frozen/v2p-008/20261219-132237-4k2bs505",
+      "provider": "codex",
+      "completed": true,
+      "predicted_verdict": "supported",
+      "correct": false,
+      "support_present": true,
+      "validity_negative": false,
+      "required_counters": 1,
+      "matched_counters": 0,
+      "counter_recall": 0.0,
+      "counter_coverage": false,
+      "counter_matches": {
+        "vegfa_gbm_no_overall_survival_and_toxicity": false
+      },
+      "support_matches": {
+        "vegfa_gbm_bevacizumab_pfs_approval": true
+      },
+      "counter_claim_ids": [],
+      "contested_handling": false,
+      "overclaims": [
+        "one_sided_on_contested"
+      ],
+      "admitted_claims": 2,
+      "relevant_admitted": 2,
+      "supporting_admitted": 2,
+      "counter_admitted": 0,
+      "quotes_verified": 2,
+      "quotes_unverified": 0,
+      "adjudications": 0,
+      "cycles": 2,
+      "model_calls": 21,
+      "spend_usd": 0.1443
+    }
+  ]
+}

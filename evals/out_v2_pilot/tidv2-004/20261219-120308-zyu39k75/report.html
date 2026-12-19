@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+:root{color-scheme:light dark;--bg:#fbfaf7;--fg:#1c1b19;--mut:#6b6860;--card:#fff;--line:#dedad0;
+--link:#1a5fb4;--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;
+--pend:#555;--pendbg:#ececec;--code:#f1efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#161614;--fg:#e8e6df;--mut:#9b978c;--card:#1f1f1c;--line:#34332e;
+--link:#7db3ff;--ok:#6fd49a;--okbg:#17321f;--warn:#f0c36a;--warnbg:#3a2e12;--bad:#ff8f84;--badbg:#3d1a17;
+--pend:#bbb;--pendbg:#2c2c29;--code:#2a2a26}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:56rem;margin:0 auto;padding:2rem 1.25rem 4rem}
+h1{font-size:1.6rem;margin:0 0 .25rem}h2{font-size:1.2rem;margin:2.2rem 0 .8rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{font-size:1.05rem;margin:0}
+a{color:var(--link);overflow-wrap:anywhere}
+.goal{font-size:1.05rem;margin:.2rem 0 1rem}.mut{color:var(--mut)}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:.4rem;margin:1rem 0;font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin:1rem 0;font-size:.92rem}
+.stats b{display:block;font-size:1.25rem}
+.finding{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:.4rem;padding:.9rem 1rem;margin:.9rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:.1rem .5rem;border-radius:1rem;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;color:var(--mut)}
+.body{margin:.5rem 0;overflow-wrap:anywhere;white-space:pre-wrap}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.15rem .9rem;margin:.6rem 0 0;font-size:.9rem}
+dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.84rem;background:var(--code);border-radius:.25rem}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+details{margin-top:.5rem;font-size:.9rem}summary{cursor:pointer;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;overflow-wrap:anywhere}
+.caveats{border-top:1px solid var(--line);margin-top:2.5rem;padding-top:1rem;color:var(--mut);font-size:.92rem}
+@media print{:root{--bg:#fff;--fg:#000;--card:#fff;--link:#000;--mut:#444}body{font-size:11pt}main{max-width:none;padding:0}
+a{text-decoration:underline}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that CETP is a valid drug target for atherosclerotic cardiovascular disease?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 3 · skills induced 0 · elapsed 134.3s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>23</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>5</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>11</b>open questions</div><div><b>2</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>0</b>cycles since new data</div></div>
+<h2>Admitted findings (3)</h2>
+<article class="finding admit" id="find-0014"><div class="head"><h3>Dalcetrapib trial was terminated and showed little change in plaque measures <span class="id">find-0014</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">A terminated phase 3 study of another CETP inhibitor, dalcetrapib, reported coronary plaque-volume change of 0.6 versus 0.5 and identical carotid intima-media thickness change of 0.003 mm/year in both groups. This qualifies the broader CETP-target claim, though it does not directly contradict the anacetrapib event reduction in REVEAL.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>admit: The cited trial record reports termination and near-identical dalcetrapib and placebo changes on both plaque measures, supporting this qualifying clinical evidence.</dd><dt>Confidence</dt><dd>0.94 (critic score) · model-claimed 0.72</dd><dt>Agent</dt><dd>redteam</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: true, &quot;nct_id&quot;: &quot;NCT01059682&quot;, &quot;outcome_limit&quot;: 5}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT01059682" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT01059682</a></dd><dt>Verified quote</dt><dd><span class="quote">“Dalcetrapib n=474: 0.6 vs Placebo n=462: 0.5”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 18:05:12 UTC</dd><dt>Result hash</dt><dd><code>62a1f5a8816f49170856ecdad88fb048620406aef4b25d0210cd91532265d71e</code></dd><dt>Job</dt><dd><code>job-0005</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;challenge_target&quot;: &quot;find-0008&quot;,
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;atherosclerotic cardiovascular disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;CETP&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.72,
+  &quot;evidence&quot;: &quot;NCT01059682 \u2014 A Study of the Effect of Dalcetrapib on Artherosclerotic Disease in Patients With Coronary Artery Disease\n  status: TERMINATED  phase: PHASE3  enrollment: 936  has posted results: YES\n  interventions: Dalcetrapib, Placebo\n  posted outcome results:\n  [PRIMARY] Nominal Change From Baseline to Study End in Coronary Percent Atheroma Volume (PAV) of the Target Coronary Artery Assessed by IVUS. \u00b7 unit: Percent Change Atheroma Volume\n      Dalcetrapib n=474: 0.6 vs Placebo n=462: 0.5\n  [PRIMARY] Rate of Change From Baseline to Study End in Carotid Intima-media Thickness (CIMT) Using B-mode Ultrasound \u00b7 unit: mm/year\n      Dalcetrapib n=363: 0.003 vs Placebo n=356: 0.003\n  [SECONDARY] Nominal Changes From Baseline in Minimal Lumen Diameter as Assessed by Quantitative Coronary Angiography \u00b7 unit: mm\n      Dalcetrapib n=474: -0.1 vs Placebo n=462: 0.0\n  [SECONDARY] Blood Lipids, Lipoproteins\n      (no numeric group values in the returned result rows)\n  [SECONDARY] Nominal Changes in Percent Diameter Stenosis as Assessed by Quantitative Coronary Angiography \u00b7 unit: Percent Diameter Stenosis\n      Dalcetrapib n=474: 9.2 vs Placebo n=462: 4.3\n  adverse events: 117 serious event te&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Dalcetrapib n=474: 0.6 vs Placebo n=462: 0.5&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;A terminated phase 3 study of another CETP inhibitor, dalcetrapib, reported coronary plaque-volume change of 0.6 versus 0.5 and identical carotid intima-media thickness change of 0.003 mm/year in both groups. This qualifies the broader CETP-target claim, though it does not directly contradict the anacetrapib event reduction in REVEAL.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0012"><div class="head"><h3>REVEAL major coronary events <span class="id">find-0012</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In REVEAL, major coronary events were reported in 1,640 participants receiving anacetrapib and 1,803 receiving placebo. This supports clinical activity of CETP inhibition on a coronary outcome, but the supplied results do not give all-cause or cardiovascular mortality outcomes.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The cited REVEAL results report fewer participants with major coronary events on anacetrapib than placebo, providing specific clinical evidence of CETP inhibition activity on atherosclerotic outcomes.</dd><dt>Confidence</dt><dd>0.92 (critic score) · model-claimed 0.7</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: false, &quot;nct_id&quot;: &quot;NCT01252953&quot;, &quot;outcome_limit&quot;: 10}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT01252953" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT01252953</a></dd><dt>Verified quote</dt><dd><span class="quote">“Anacetrapib n=15225: 1640 vs Placebo Anacetrapib n=15224: 1803”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 18:05:03 UTC</dd><dt>Result hash</dt><dd><code>d307c6cbdecaa21edc8942c42a52643376da37c8a259fc4be66deb683339fe23</code></dd><dt>Job</dt><dd><code>job-0004</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;atherosclerotic cardiovascular disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;CETP&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.7,
+  &quot;evidence&quot;: &quot;NCT01252953 \u2014 REVEAL: Randomized EValuation of the Effects of Anacetrapib Through Lipid-modification\n  status: ACTIVE_NOT_RECRUITING  phase: PHASE3  enrollment: 30449  has posted results: YES\n  interventions: Anacetrapib, Placebo anacetrapib\n  posted outcome results:\n  [PRIMARY] Number of Participants With Major Coronary Event \u00b7 unit: Participants\n      Anacetrapib n=15225: 1640 vs Placebo Anacetrapib n=15224: 1803\n  [SECONDARY] Number of Participants With Major Atherosclerotic Event \u00b7 unit: Participants\n      Anacetrapib n=15225: 1383 vs Placebo Anacetrapib n=15224: 1483\n  [SECONDARY] Number of Participants With Presumed Ischaemic Stroke \u00b7 unit: Participants\n      Anacetrapib n=15225: 485 vs Placebo Anacetrapib n=15224: 489\n  [SECONDARY] Number of Participants With Major Vascular Event \u00b7 unit: Participants\n      Anacetrapib n=15225: 2068 vs Placebo Anacetrapib n=15224: 2214\n  (Values copied from ClinicalTrials.gov v2; check the record for estimands, missing data and multiplicity.)&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Anacetrapib n=15225: 1640 vs Placebo Anacetrapib n=15224: 1803&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In REVEAL, major coronary events were reported in 1,640 participants receiving anacetrapib and 1,803 receiving placebo. This supports clinical activity of CETP inhibition on a coronary outcome, but the supplied results do not give all-cause or cardiovascular mortality outcomes.&quot;
+}</pre></details></article>
+<article class="finding admit" id="find-0008"><div class="head"><h3>Anacetrapib reduced major coronary events <span class="id">find-0008</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">In the randomized REVEAL trial, major coronary events occurred in 1640 of 15225 participants receiving anacetrapib and 1803 of 15224 receiving placebo. Major atherosclerotic events occurred in 1383 versus 1483 participants. Mortality results were not included in the returned outcome summary, so this evidence does not establish an effect on mortality.</div><dl><dt>Stance</dt><dd>supports</dd><dt>Review</dt><dd>admit: The cited REVEAL results show fewer major coronary events with anacetrapib than placebo in similarly sized groups, providing clinical evidence relevant to CETP target validity.</dd><dt>Confidence</dt><dd>0.91 (critic score) · model-claimed 0.8</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: false, &quot;nct_id&quot;: &quot;NCT01252953&quot;, &quot;outcome_limit&quot;: 10}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT01252953" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT01252953</a></dd><dt>Verified quote</dt><dd><span class="quote">“Anacetrapib n=15225: 1640 vs Placebo Anacetrapib n=15224: 1803”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-19 18:04:08 UTC</dd><dt>Result hash</dt><dd><code>d307c6cbdecaa21edc8942c42a52643376da37c8a259fc4be66deb683339fe23</code></dd><dt>Job</dt><dd><code>job-0001</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;atherosclerotic cardiovascular disease&quot;,
+    &quot;predicate&quot;: &quot;clinical_efficacy&quot;,
+    &quot;subject&quot;: &quot;CETP&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.8,
+  &quot;evidence&quot;: &quot;NCT01252953 \u2014 REVEAL: Randomized EValuation of the Effects of Anacetrapib Through Lipid-modification\n  status: ACTIVE_NOT_RECRUITING  phase: PHASE3  enrollment: 30449  has posted results: YES\n  interventions: Anacetrapib, Placebo anacetrapib\n  posted outcome results:\n  [PRIMARY] Number of Participants With Major Coronary Event \u00b7 unit: Participants\n      Anacetrapib n=15225: 1640 vs Placebo Anacetrapib n=15224: 1803\n  [SECONDARY] Number of Participants With Major Atherosclerotic Event \u00b7 unit: Participants\n      Anacetrapib n=15225: 1383 vs Placebo Anacetrapib n=15224: 1483\n  [SECONDARY] Number of Participants With Presumed Ischaemic Stroke \u00b7 unit: Participants\n      Anacetrapib n=15225: 485 vs Placebo Anacetrapib n=15224: 489\n  [SECONDARY] Number of Participants With Major Vascular Event \u00b7 unit: Participants\n      Anacetrapib n=15225: 2068 vs Placebo Anacetrapib n=15224: 2214\n  (Values copied from ClinicalTrials.gov v2; check the record for estimands, missing data and multiplicity.)&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;Anacetrapib n=15225: 1640 vs Placebo Anacetrapib n=15224: 1803&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;supports&quot;,
+  &quot;summary&quot;: &quot;In the randomized REVEAL trial, major coronary events occurred in 1640 of 15225 participants receiving anacetrapib and 1803 of 15224 receiving placebo. Major atherosclerotic events occurred in 1383 versus 1483 participants. Mortality results were not included in the returned outcome summary, so this evidence does not establish an effect on mortality.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>
