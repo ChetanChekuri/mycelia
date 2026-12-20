@@ -8,6 +8,7 @@ keyboard, drains the queue, redraws the bottom line, sleeps ~80 ms, repeats.
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import os
 import queue
@@ -555,6 +556,8 @@ class App:
                     self.harness.join()
                 while not self.q.empty():
                     self.drain()
+                if self.dashboard:
+                    self.console.draw_bottom(tick=True)
             finally:
                 self.console.finish()
             self.epilogue()
@@ -865,15 +868,38 @@ class App:
             c.print(paint(f"  ● {item.verdict}  ") + t.white(item.title) + t.dim(f"   {item.id}"))
             summary = str(item.data.get("summary") or item.data.get("why") or item.data.get("text") or "")
             evidence = str(item.data.get("evidence") or "")
+            data = item.data or {}
+            stance = str(data.get("stance") or (
+                "opposes" if str(item.provenance.agent).lower() == "redteam" else "supports")).lower()
+            claim = data.get("claim") if isinstance(data.get("claim"), dict) else {}
+            claim_line = " · ".join(str(claim.get(k)) for k in ("subject", "predicate", "object") if claim.get(k))
+            quote = data.get("quote")
+            quote_line = ""
+            if quote:
+                verified = data.get("quote_verified")
+                quote_line = (("✓ verified " if verified is True else "✗ unverified " if verified is False else "")
+                              + f'"{clean(quote)}"')
+            rulings = [x for x in h.bb.adjudications if x.get("challenge") == item.id]
+            ruling_line = ""
+            if rulings:
+                last = rulings[-1]
+                ruling_line = f"{last.get('ruling', '')} · {last.get('note', '')} ({last.get('reviewer', '')})"
             for label, body in [
-                ("Finding", summary), ("Worker", item.data.get("assessment")), ("Review", item.verdict_reason or "Awaiting review"),
+                ("Finding", summary), ("Stance", stance), ("Claim", claim_line),
+                ("Challenges", data.get("challenge_target")),
+                ("Quote", quote_line), ("Ruling", ruling_line),
+                ("Worker", data.get("assessment")), ("Review", item.verdict_reason or "Awaiting review"),
                 ("Score", f"{item.score:.2f}" if item.verdict != "pending" else ""),
                 ("Source", item.provenance.source or "Unspecified"),
                 ("Tool", item.provenance.tool), ("Job", item.job_id),
                 ("Excerpt", evidence if evidence != summary else ""),
             ]:
                 if body:
-                    c.print(t.dim(f"    {label:<10}") + t.white(body))
+                    for i, part in enumerate(_wrap(clean(str(body)), max(24, width() - 20)) or [""]):
+                        if i == 0:
+                            c.print(t.dim(f"    {label:<10}") + t.white(part))
+                        else:
+                            c.print(t.dim(" " * 15) + t.white(part))
             return
 
         if cmd == "review":
@@ -1107,6 +1133,38 @@ class App:
                     for part in _wrap(clean(a.verdict_reason), width() - 8):
                         print(t.grey("      " + part))
             print()
+        # Evidence Court final state: conclusion, dossier/audit and open conflicts
+        # stay visible in scrollback after the alternate screen closes.
+        from .blackboard import conclusion_view
+        view = conclusion_view(getattr(self.harness.bb, "conclusion", None))
+        ledger = None
+        ev_path = self.harness.run_dir / "evidence.json"
+        try:
+            if ev_path.is_file():
+                ledger = json.loads(ev_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            ledger = None
+        if view or ledger:
+            print()
+            if view:
+                print(t.dim("    conclusion ") + t.bold(t.white(view["label"])))
+                body = view.get("statement") or view.get("note") or ""
+                for part in _wrap(clean(body), max(24, width() - 8)):
+                    print(t.white("      " + part))
+            if ledger:
+                s = ledger.get("summary") or {}
+                dossier = self.harness.run_dir / "dossier.html"
+                print(t.dim("    dossier    ") + t.white(str(dossier))
+                      + t.dim("  ·  audit ") + t.white(str(ledger.get("audit_id") or "")))
+                line = (f"{s.get('admitted_claims', 0)} admitted · {s.get('groups', 0)} group(s) · "
+                        f"{s.get('conflicts', 0)} conflict(s) · "
+                        f"falsification {s.get('falsification_closed', 0)}/{s.get('falsification_questions', 0)} closed")
+                if s.get("adjudications"):
+                    line += f" · {s['adjudications']} ruling(s)"
+                print(t.dim("    evidence   ") + t.grey(line))
+                if s.get("conflicts"):
+                    print(t.warning("    review     ") + t.grey(
+                        f"{s['conflicts']} unresolved conflict(s) — open dossier.html or /adjudicate"))
         print(
             t.dim("    cycles ")
             + f"{board['cycle']}"

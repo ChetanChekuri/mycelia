@@ -126,6 +126,107 @@ def edit_window(text: str, cursor: int, room: int) -> tuple[str, int]:
     return left + clip(text[cursor:], room - cells(left), ""), cells(left)
 
 
+def _styled_chars(text: str) -> list[tuple[str, tuple[str, ...]]]:
+    """Characters with the SGR codes active at each one."""
+    chars: list[tuple[str, tuple[str, ...]]] = []
+    active: list[str] = []
+    pos = 0
+    for match in SGR.finditer(text):
+        for ch in text[pos:match.start()]:
+            chars.append((ch, tuple(active)))
+        code = match.group()
+        if code == "\033[0m":
+            active = []
+        else:
+            active.append(code)
+        pos = match.end()
+    for ch in text[pos:]:
+        chars.append((ch, tuple(active)))
+    return chars
+
+
+def _render_styled(chars: list[tuple[str, tuple[str, ...]]]) -> str:
+    out: list[str] = []
+    current: tuple[str, ...] = ()
+    for ch, codes in chars:
+        if codes != current:
+            if current:
+                out.append("\033[0m")
+            out.extend(codes)
+            current = codes
+        out.append(ch)
+    if current:
+        out.append("\033[0m")
+    return "".join(out)
+
+
+def wrap_styled(text: str, limit: int, prefix: str = "") -> list[str]:
+    """Wrap styled text to terminal cells, preserving SGR colour and style.
+
+    Word boundaries are preferred; a single overlong token is hard-wrapped.
+    Continuation lines start with ``prefix`` (which counts toward ``limit``).
+    """
+    text = str(text)
+    limit = max(1, int(limit))
+    prefix = str(prefix)
+    if "\n" not in text and cells(text) <= limit:
+        return [text]
+
+    prefix_w = min(cells(prefix), max(0, limit - 1))
+    lines: list[str] = []
+
+    def emit(chars: list[tuple[str, tuple[str, ...]]]) -> None:
+        lead = "" if not lines else prefix
+        lines.append(lead + _render_styled(chars))
+
+    for part in text.split("\n"):
+        items = _styled_chars(part)
+        if not items:
+            emit([])
+            continue
+        cur: list[tuple[str, tuple[str, ...]]] = []
+        cur_w = 0
+        last_space = -1
+
+        def room() -> int:
+            return limit if not lines else max(1, limit - prefix_w)
+
+        for ch, codes in items:
+            w = cells(ch)
+            if ch == " ":
+                if cur and cur_w + w > room():
+                    emit(cur)
+                    cur, cur_w, last_space = [], 0, -1
+                    continue
+                cur.append((ch, codes))
+                cur_w += w
+                last_space = len(cur) - 1
+                continue
+            if cur and cur_w + w > room():
+                if last_space > 0:
+                    head, tail = cur[:last_space], cur[last_space + 1:]
+                    while head and head[-1][0] == " ":
+                        head.pop()
+                    while tail and tail[0][0] == " ":
+                        tail.pop(0)
+                    emit(head)
+                    cur = tail
+                    cur_w = sum(cells(c) for c, _ in cur)
+                    last_space = next((i for i in range(len(cur) - 1, -1, -1)
+                                       if cur[i][0] == " "), -1)
+                    if cur and cur_w + w > room():
+                        emit(cur)
+                        cur, cur_w, last_space = [], 0, -1
+                else:
+                    emit(cur)
+                    cur, cur_w, last_space = [], 0, -1
+            cur.append((ch, codes))
+            cur_w += w
+        if cur or not lines:
+            emit(cur)
+    return lines
+
+
 # --------------------------------------------------------------------------
 # console with a sticky bottom prompt
 # --------------------------------------------------------------------------

@@ -7,11 +7,33 @@ import textwrap
 import time
 from collections import deque
 
-from .ui import COMMAND_HELP, SGR, Console, cells, clean, clip, edit_window, identity, main_commands
+from .ui import COMMAND_HELP, SGR, Console, cells, clean, clip, edit_window, identity, main_commands, wrap_styled
 
 VIEWS = ("activity", "workers", "findings", "questions")
 # Keep the alternate screen readable on light as well as dark terminal themes.
 CANVAS = "\033[38;5;255;48;5;232m"
+
+
+def wrap_row(text, width, prefix=None):
+    """Wrap a styled row to cells, keeping its leading indent on continuation lines."""
+    plain = SGR.sub("", str(text))
+    if prefix is None:
+        lead = len(plain) - len(plain.lstrip(" "))
+        prefix = " " * min(lead, max(0, width // 3))
+    return wrap_styled(str(text), width, prefix=prefix)
+
+
+def artifact_stance(art):
+    data = art.data or {}
+    stance = str(data.get("stance") or (
+        "opposes" if str(getattr(art.provenance, "agent", "")).lower() == "redteam" else "supports"
+    )).lower()
+    return stance if stance in ("supports", "opposes", "qualifies", "context") else "context"
+
+
+def claim_text(data):
+    claim = data.get("claim") if isinstance(data.get("claim"), dict) else {}
+    return " · ".join(clean(claim.get(k)) for k in ("subject", "predicate", "object") if claim.get(k))
 
 
 def pair(left, right, width):
@@ -184,6 +206,30 @@ class Dashboard(Console):
         elif k == "cycle_done":
             self.append("")
             self.append(t.dim("✦  " + text))
+        elif k == "plan":
+            self.append(t.dim("  ⎿ plan  ") + t.grey(text))
+        elif k == "questions":
+            self.append(t.dim("  ⎿ ") + t.grey(text))
+        elif k == "focus":
+            self.append(t.gold("  ↳ focus  ") + t.grey(text))
+        elif k == "steer_applied":
+            self.append(t.gold("  ↯ steering  ") + t.white(text))
+        elif k == "job_strike":
+            self.append(t.gold("      ⚠ ") + t.grey(text))
+        elif k == "falsify_queued":
+            self.append(t.gold("  ⚔ falsify  ") + t.grey(text))
+        elif k == "falsify_clear":
+            self.append(t.verdict("admit")("  ⚔ survived  ") + t.grey(text))
+        elif k == "falsify_challenge":
+            self.append(t.warning("  ⚔ challenge  ") + t.white(text))
+        elif k == "falsify_invalid":
+            self.append(t.warning("  ⚠ falsify  ") + t.grey(text))
+        elif k == "falsify_grace":
+            self.append(t.gold("  ⚔ falsify  ") + t.grey(text))
+        elif k == "adjudication":
+            d = data or {}
+            self.append(t.gold("  ⚖ ruling  ") + t.white(
+                f"{d.get('ruling', '')} on {d.get('challenge', '')}") + t.grey("  " + str(d.get("note", ""))))
         else:
             self.append(t.grey("   " + text))
 
@@ -216,15 +262,17 @@ class Dashboard(Console):
             return []
         primary = [(cmd, COMMAND_HELP[cmd]) for cmd in main_commands(self.h.paused)
                    if cmd.startswith(query)]
-        if primary:
-            return primary
         if query.startswith("/inspect "):
             options = [(f"/inspect {a.id}", clean(a.title)) for a in self.h.bb.recent_artifacts(60)]
         elif query.startswith("/review "):
             options = [("/review " + v, "Show matching records")
                        for v in ("admit", "defer", "reject", "pending")]
         else:
-            options = list(COMMAND_HELP.items())
+            primary_names = {name for name, _ in primary}
+            inactive = {"/resume", "/next"} if not self.h.paused else {"/pause"}
+            options = primary + [(name, desc) for name, desc in COMMAND_HELP.items()
+                                 if name.lower().startswith(query) and name not in primary_names
+                                 and name not in inactive]
         return [(name, desc) for name, desc in options if name.lower().startswith(query)]
 
     def menu_key(self, key):
@@ -289,6 +337,8 @@ class Dashboard(Console):
         status = t.gold(icon + " " + phase.capitalize())
         if self.h.stop_reason:
             status = t.gold("Stopping…")
+        elif any(j.get("role") == "redteam" for j in snap.get("active") or []):
+            status = t.gold("⚔ Redteaming")
         elif snap["paused"] and phase != "paused":
             status += t.dim(" · pausing after cycle")
         header[0] = pair(header[0], status, w)
@@ -329,6 +379,13 @@ class Dashboard(Console):
             right = f"{v.get('admit', 0)} admitted · {s['board']['frontier_open']} open"
         if w >= 60:
             right = "Cycle " + cycle + "  ·  " + right
+        if w >= 76:
+            f = s.get("falsification") or {}
+            if f.get("questions"):
+                right += f"  ·  ⚔ {f.get('closed', 0)}/{f['questions']} closed"
+        if w >= 98 and s["board"].get("adjudications"):
+            n = s["board"]["adjudications"]
+            right += f"  ·  ⚖ {n} ruling" + ("s" if n != 1 else "")
         if w >= 84:
             right += f"  ·  {s['budget']['tokens_in'] + s['budget']['tokens_out']:,} tokens"
         return pair(left, t.grey(right), w)
@@ -338,10 +395,7 @@ class Dashboard(Console):
         if self.panel:
             result = []
             for row in self.panel:
-                if cells(row) <= w:
-                    result.append(row)
-                else:
-                    result.extend(t.grey(p) for p in textwrap.wrap(SGR.sub("", row), w))
+                result.extend(wrap_row(row, w))
             return result
         if self.view == "workers":
             rows = [t.dim("   ROLE          STATUS     TIME    TASK" if w >= 54 else "   ROLE          STATUS     TIME")]
@@ -375,8 +429,24 @@ class Dashboard(Console):
                 else:
                     title = paint(f"   {a.verdict:<9}") + t.white(clean(a.title))
                     rows.append(pair(title, t.dim(a.id + " "), w))
-                rows.append(t.grey("   " + clean(a.verdict_reason or "Awaiting review")))
-                rows.append(t.dim("   " + clean(a.provenance.source or "Unspecified")))
+                data = a.data or {}
+                stance = artifact_stance(a)
+                stance_paint = {"supports": t.white, "opposes": t.warning,
+                                "qualifies": t.gold, "context": t.dim}.get(stance, t.dim)
+                meta = [stance_paint(stance)]
+                if "quote_verified" in data:
+                    meta.append(t.verdict("admit")("✓ quote verified") if data.get("quote_verified")
+                                else t.warning("✗ quote unverified"))
+                elif data.get("quote"):
+                    meta.append(t.dim("quote present"))
+                claim = claim_text(data)
+                if claim:
+                    meta.append(t.grey(claim))
+                if data.get("challenge_target"):
+                    meta.append(t.gold("challenge → " + clean(data["challenge_target"])))
+                rows.extend(wrap_row("   " + " · ".join(meta), w))
+                rows.extend(wrap_row(t.grey("   " + clean(a.verdict_reason or "Awaiting review")), w))
+                rows.extend(wrap_row(t.dim("   " + clean(a.provenance.source or "Unspecified")), w))
                 if selected:
                     self.record_range = (start, len(rows))
                 rows.append("")
@@ -401,15 +471,18 @@ class Dashboard(Console):
         self.record_range = None
         data = self._content(snap, w)
         moving = not self.panel and self.view == "activity"
+        if moving:
+            flat = []
+            for row in data:
+                text = row[0] if isinstance(row, list) else str(row)
+                flat.extend(wrap_row(text, w))
+            data = flat
         if self.record_range:
             first, end = self.record_range
             self.offset = min(first, max(self.offset, end - height))
         self.offset = min(self.offset, max(0, len(data) - height))
         start = max(0, len(data) - height - self.offset) if moving else self.offset
-        if moving:
-            shown = [data[i][0] for i in range(start, min(start + height, len(data)))]
-        else:
-            shown = data[start:start + height]
+        shown = data[start:start + height]
         head.extend(shown)
         head.extend([""] * (height - len(shown)))
         prompt, caret = edit_window(self.buffer, self.cursor, w - 2)

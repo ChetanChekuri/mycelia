@@ -259,12 +259,13 @@ The terminal accepts plain text. A direction applies to the next cycle if
 one remains. In the offline demo, try `citations` to change the follow-up.
 Leave the prompt empty to keep working automatically.
 
-Type `/` to open the menu. Select with the arrow keys and press Enter.
-Tab completes a command. Esc goes back.
+Type `/` to open the menu. Primary actions come first, followed by every
+other command (`/dossier`, `/adjudicate`, `/focus`, `/ask`, …); select with
+the arrow keys and press Enter. Tab completes a command. Esc goes back.
 
 | Control | Action |
 |---|---|
-| `/findings` | Select a record with ↑ or ↓. Press Enter for the source and review. |
+| `/findings` | Select a record with ↑ or ↓; stance, quote-check and claim metadata are shown inline. Press Enter for the source, structured claim, verified quote and expert rulings. |
 | `/dossier` | Print decision posture and save `dossier.md`, `dossier.html`, `evidence.json`. |
 | `/adjudicate <id> <ruling> <note>` | Record an expert ruling (`uphold`, `reject`, `narrow`) on admitted counter-evidence. |
 | `/status` | View progress, worker counts, falsification checks and estimated spend. |
@@ -281,9 +282,13 @@ workers, findings and questions. **PgUp** and **PgDn** scroll. While paused,
 `/next` runs one cycle. Use `/help all` for advanced commands and
 `mycelia --help-all` for all startup options.
 
-The dashboard needs an interactive UTF-8 color terminal. Use `--plain` for a
-scrolling transcript. Redirecting output or setting `NO_COLOR` also switches
-to a transcript. Manual stepping requires interactive input and output.
+The dashboard needs an interactive UTF-8 color terminal. Long review reasons,
+briefs and evidence rows wrap instead of clipping, falsification events
+(`⚔ falsify`, `⚔ survived`, `⚔ challenge`) are first-class in the live feed and
+status strip, and the final panel shows the conclusion, dossier path, audit id
+and unresolved conflicts. Use `--plain` for a scrolling transcript.
+Redirecting output or setting `NO_COLOR` also switches to a transcript.
+Manual stepping requires interactive input and output.
 
 ---
 

@@ -13,7 +13,7 @@ from mycelia.cli import App, main
 from mycelia.config import Config
 from mycelia.dashboard import Dashboard, VIEWS
 from mycelia.loop import Event
-from mycelia.ui import SGR, Keyboard, Theme, cells, clip, edit_window, identity
+from mycelia.ui import SGR, Keyboard, Theme, cells, clip, edit_window, identity, wrap_styled
 
 
 class DashboardTests(unittest.TestCase):
@@ -63,16 +63,24 @@ class DashboardTests(unittest.TestCase):
             self.assertIn("\033[48;5;221m", logo[0])
             self.assertIn("\033[48;5;255m", logo[-1])
 
-    def test_picker_has_four_actions_and_preserves_aliases_and_history(self):
+    def test_picker_primary_actions_then_more_commands(self):
         kb = Keyboard(self.d)
         kb._feed("/")
         self.assertIsNone(kb.poll())
         def actions():
             return [name for name, desc in self.d._matches()]
 
-        self.assertEqual(actions(), ["/findings", "/status", "/pause", "/quit"])
+        names = actions()
+        self.assertEqual(names[:4], ["/findings", "/status", "/pause", "/quit"])
+        self.assertIn("/dossier", names)
+        self.assertIn("/adjudicate <id> <ruling> <note>", names)
+        self.assertIn("/focus <subject>", names)
+        self.assertNotIn("/resume", names)
         self.h.pause()
-        self.assertEqual(actions(), ["/findings", "/status", "/resume", "/quit"])
+        names = actions()
+        self.assertEqual(names[:4], ["/findings", "/status", "/resume", "/quit"])
+        self.assertIn("/next", names)
+        self.assertNotIn("/pause", names)
         kb._feed("\x1b[B\r/qui\r")
         self.assertEqual(kb.poll(), "/status")
         self.assertIsNone(kb.poll())
@@ -146,6 +154,71 @@ class DashboardTests(unittest.TestCase):
         self.d.navigate("escape")
         self.assertIn("Continuing in background", self.screen())
 
+    def test_wrap_styled_preserves_colour_and_width(self):
+        self.assertTrue(self.d.t.on)
+        style = self.d.t.gold("alpha beta gamma")
+        lines = wrap_styled(style, 9, prefix="  ")
+        self.assertEqual([SGR.sub("", x) for x in lines], ["alpha", "  beta", "  gamma"])
+        self.assertTrue(all("\033[38;5;221m" in line for line in lines))
+        self.assertTrue(all(cells(line) <= 9 for line in lines))
+
+    def test_dashboard_renders_redteam_events_and_counts(self):
+        records = [
+            Event("falsify_queued", "find-0001 queued for adversarial check"),
+            Event("falsify_challenge", "Counter-evidence admitted against find-0001 (1 claim(s))"),
+            Event("falsify_clear", "Survived falsification pass: find-0002 — no counter-evidence"),
+            Event("falsify_invalid", "Invalid falsification check for find-0003"),
+        ]
+        for ev in records:
+            self.d.event(ev)
+        screen = self.screen(118, 32)
+        for expected in ["⚔ falsify", "⚔ challenge", "⚔ survived", "⚠ falsify"]:
+            self.assertIn(expected, screen)
+        snap = self.h.snapshot()
+        snap["falsification"] = {"questions": 2, "closed": 1, "open": 1}
+        snap["active"] = [{"id": "job-9", "role": "redteam", "objective": "refute", "steps": 0,
+                           "status": "running", "note": "", "elapsed": 1.0}]
+        frame = SGR.sub("", "\n".join(self.d.frame(snap, 118, 32)[0]))
+        self.assertIn("⚔ Redteaming", frame)
+        self.assertIn("⚔ 1/2 closed", frame)
+
+    def test_dashboard_wraps_long_finding_reason_instead_of_clipping(self):
+        reason = ("Grounded evidence supports the claim, but the cited excerpt does not "
+                  "establish a mechanism or a statistically significant clinical benefit, "
+                  "so the finding is deferred until a fuller record is retrieved.")
+        record = self.h.bb.add(Artifact("finding", "A finding with a long review reason", {
+            "summary": "Test summary", "stance": "supports",
+            "claim": {"subject": "JAK1", "predicate": "valid_target", "object": "Crohn disease"},
+        }, Provenance("literature", tool="sample_literature", source="demo://sample")))
+        self.h.bb.set_verdict(record.id, "defer", reason, .4)
+        self.d.navigate("findings")
+        screen = self.screen(72, 34)
+        self.assertIn("so the finding is deferred", screen)
+        self.assertIn("supports", screen)
+        self.assertIn("JAK1 · valid_target · Crohn disease", screen)
+
+    def test_findings_and_inspect_expose_stance_quote_claim_and_rulings(self):
+        record = self.h.bb.add(Artifact("finding", "Structured evidence", {
+            "summary": "Test summary",
+            "evidence": "The quoted source excerpt.",
+            "stance": "qualifies",
+            "claim": {"subject": "JAK1", "predicate": "safety_margin", "object": "Crohn disease"},
+            "quote": "verbatim quote from tool summary",
+            "quote_verified": True,
+        }, Provenance("redteam", tool="openfda_label", source="demo://label")))
+        self.h.bb.set_verdict(record.id, "admit", "Boxed warning qualifies use", .8)
+        self.d.navigate("findings")
+        screen = self.screen(110, 32)
+        for expected in ["qualifies", "✓ quote verified", "JAK1 · safety_margin · Crohn disease"]:
+            self.assertIn(expected, screen)
+        command = "/inspect " + record.id
+        self.d.begin_command(command)
+        self.app.handle(command)
+        panel = self.screen(110, 32)
+        for expected in ["Stance", "qualifies", "Claim", "safety_margin", "Quote",
+                         "✓ verified", "verbatim quote from tool summary"]:
+            self.assertIn(expected, panel)
+
     def test_redraw_updates_only_changed_rows_and_restores_screen(self):
         out = io.StringIO()
         with redirect_stdout(out), patch("mycelia.dashboard.shutil.get_terminal_size",
@@ -208,3 +281,6 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("Run finished", stream.getvalue())
         self.assertIn("Sample unchanged", stream.getvalue())
         self.assertIn("cycles 2", stream.getvalue())
+        self.assertIn("conclusion", stream.getvalue())
+        self.assertIn("dossier", stream.getvalue())
+        self.assertIn("audit", stream.getvalue())
