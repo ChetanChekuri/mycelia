@@ -327,6 +327,8 @@ def diff(old: dict, new: dict) -> dict:
 
 
 def change_lines(ch: dict) -> list[str]:
+    if ch.get("alerts"):
+        return [a["text"] for a in ch["alerts"]]
     out = []
     if ch.get("answer"):
         out.append(f"Answer changed from {ch['answer']['from']} to {ch['answer']['to']}")
@@ -336,3 +338,72 @@ def change_lines(ch: dict) -> list[str]:
         out.append("No longer found: " + ", ".join(ch["removed"]))
     out += [f"{c['id']} changed: {', '.join(c['fields'])}" for c in ch.get("changed") or []]
     return out or ["No evidence changed."]
+
+
+def enrich_changes(old: dict, new: dict, d: dict | None = None) -> dict:
+    """Attach deterministic, severity-ranked change alerts to an evidence diff.
+
+    Keeps the raw diff keys (added/removed/changed/answer) for compatibility and
+    adds ``alerts``, ``counts`` and a one-line ``summary`` for watchlists and briefs.
+    """
+    d = dict(d if d is not None else diff(old, new))
+    old_items = {e.get("id"): e for e in (old.get("appendix") or []) if isinstance(e, dict)}
+    new_items = {e.get("id"): e for e in (new.get("appendix") or []) if isinstance(e, dict)}
+    alerts: list[dict] = []
+
+    def alert(kind: str, severity: str, text: str, ids: list[str] | None = None) -> None:
+        alerts.append({"kind": kind, "severity": severity, "text": text, "ids": list(ids or [])})
+
+    if d.get("answer"):
+        alert("decision_changed", "high",
+              f"Decision changed from {d['answer'].get('from') or 'none'} to {d['answer'].get('to') or 'none'}")
+    for iid in d.get("added") or []:
+        e = new_items.get(iid, {})
+        typ = str(e.get("source_type") or "").lower()
+        stance = str(e.get("stance") or "").lower()
+        title = str(e.get("title") or e.get("citation") or iid)
+        text = (title + " " + str(e.get("excerpt") or "")).lower()
+        if typ in ("safety_label", "label") and any(w in text for w in (
+                "boxed", "warning", "adverse", "toxicit", "serious", "safety")):
+            alert("new_safety_signal", "high", f"New safety / label warning: {title} ({iid})", [iid])
+        elif "approval" in typ:
+            alert("new_approval", "high", f"New approval record: {title} ({iid})", [iid])
+        elif stance in ("against", "opposes"):
+            alert("new_counter_evidence", "high", f"New counter-evidence: {title} ({iid})", [iid])
+        elif "trial" in typ:
+            alert("new_trial_result", "medium", f"New trial record: {title} ({iid})", [iid])
+        elif stance in ("for", "supports"):
+            alert("new_supporting_evidence", "medium", f"New supporting evidence: {title} ({iid})", [iid])
+        else:
+            alert("new_evidence", "low", f"New evidence: {title} ({iid})", [iid])
+    for iid in d.get("removed") or []:
+        e = old_items.get(iid, {})
+        title = str(e.get("title") or e.get("citation") or iid)
+        alert("evidence_removed", "medium", f"No longer found: {title} ({iid})", [iid])
+    for ch in d.get("changed") or []:
+        iid = ch.get("id")
+        e = new_items.get(iid) or old_items.get(iid) or {}
+        fields = list(ch.get("fields") or [])
+        title = str(e.get("title") or e.get("citation") or iid)
+        if "stance" in fields:
+            alert("stance_changed", "high", f"Stance changed: {title} ({iid})", [iid])
+        if any(f in fields for f in ("excerpt", "date", "scope_flags")):
+            source = (str(e.get("source_type") or "") + " " + title).lower()
+            if any(w in source for w in ("label", "safety")):
+                alert("safety_signal_changed", "high",
+                      f"Safety / label record updated ({', '.join(fields)}): {title} ({iid})", [iid])
+            else:
+                alert("record_updated", "medium",
+                      f"Record updated ({', '.join(fields)}): {title} ({iid})", [iid])
+        if "cited" in fields and "stance" not in fields and not any(
+                f in fields for f in ("excerpt", "date", "scope_flags")):
+            alert("citation_changed", "low",
+                  f"Cited usage changed ({', '.join(fields)}): {title} ({iid})", [iid])
+    order = {"high": 0, "medium": 1, "low": 2}
+    alerts.sort(key=lambda a: order.get(a.get("severity"), 3))
+    d["alerts"] = alerts
+    d["counts"] = {"added": len(d.get("added") or []), "removed": len(d.get("removed") or []),
+                   "changed": len(d.get("changed") or []), "alerts": len(alerts)}
+    d["summary"] = ("; ".join(a["text"] for a in alerts[:3])
+                    + (f" (+{len(alerts) - 3} more)" if len(alerts) > 3 else "")) if alerts else "No evidence changed."
+    return d

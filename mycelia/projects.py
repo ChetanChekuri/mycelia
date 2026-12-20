@@ -16,6 +16,7 @@ import os
 import re
 import threading
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import evidence_brief
@@ -37,6 +38,56 @@ def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
+DEFAULT_INTERVAL_DAYS = 7
+
+
+def _parse_ts(value) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.strptime(str(value), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def _fmt_ts(dt: datetime) -> str:
+    return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _add_days(value: str, days: int) -> str:
+    dt = _parse_ts(value)
+    return _fmt_ts(dt + timedelta(days=int(days))) if dt else ""
+
+
+def _watch(p: dict) -> dict:
+    """Normalized watch metadata for a project (defaults for older projects)."""
+    raw = p.get("watch") if isinstance(p.get("watch"), dict) else {}
+    try:
+        interval = max(1, min(365, int(raw.get("interval_days", DEFAULT_INTERVAL_DAYS))))
+    except (TypeError, ValueError):
+        interval = DEFAULT_INTERVAL_DAYS
+    enabled = bool(raw.get("enabled", True))
+    versions = p.get("versions") or []
+    last = str(raw.get("last_checked") or (versions[-1].get("made_at", "") if versions else "") or "")
+    next_due = str(raw.get("next_due") or "")
+    if not next_due:
+        next_due = _add_days(last, interval) if last else str(p.get("created") or "")
+    return {"enabled": enabled, "interval_days": interval,
+            "last_checked": last, "next_due": next_due}
+
+
+def _is_due(watch: dict, now: datetime, *, due_days: int | None = None) -> bool:
+    if not watch.get("enabled"):
+        return False
+    base = _parse_ts(watch.get("last_checked")) or _parse_ts(watch.get("next_due"))
+    if due_days is not None:
+        if base is None:
+            return True
+        return now >= base + timedelta(days=int(due_days))
+    due = _parse_ts(watch.get("next_due"))
+    return True if due is None else now >= due
+
+
 def _write(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
@@ -54,23 +105,85 @@ def load(base: Path, pid: str) -> dict:
     path = _dir(base, pid) / "project.json"
     if not path.is_file():
         raise ValueError("unknown project")
-    return json.loads(path.read_text(encoding="utf-8"))
+    p = json.loads(path.read_text(encoding="utf-8"))
+    p["watch"] = _watch(p)
+    return p
+
+
+def _row(p: dict, now: datetime | None = None, due_days: int | None = None) -> dict:
+    now = now or datetime.now(timezone.utc)
+    watch = _watch(p)
+    versions = p.get("versions") or []
+    last = versions[-1] if versions else {}
+    changes = last.get("changes") if isinstance(last.get("changes"), dict) else None
+    alerts = (changes or {}).get("alerts") or []
+    row = {
+        "id": p.get("id", ""), "title": p.get("title", ""), "goal": p.get("goal", ""),
+        "target": p.get("target", ""), "disease": p.get("disease", ""),
+        "versions": len(versions), "updated": p.get("updated", ""),
+        "answer": last.get("answer", ""), "reviewed": last.get("review_status", "not reviewed"),
+        "last_checked": watch["last_checked"], "next_due": watch["next_due"],
+        "interval_days": watch["interval_days"], "enabled": watch["enabled"],
+        "watch": dict(watch),
+        "due": _is_due(watch, now, due_days=due_days),
+        "changes": changes, "alerts": alerts, "alert_count": len(alerts),
+        "change_summary": (changes or {}).get("summary") or "",
+    }
+    return row
 
 
 def list_all(base: Path) -> list[dict]:
     if not base.is_dir():
         return []
     out = []
+    now = datetime.now(timezone.utc)
     for d in base.iterdir():
         try:
             p = json.loads((d / "project.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        last = (p.get("versions") or [{}])[-1]
-        out.append({"id": p["id"], "title": p.get("title", ""), "goal": p.get("goal", ""),
-                    "versions": len(p.get("versions") or []), "updated": p.get("updated", ""),
-                    "answer": last.get("answer", ""), "reviewed": last.get("review_status", "not reviewed")})
+        out.append(_row(p, now))
     return sorted(out, key=lambda p: p["updated"], reverse=True)
+
+
+def watchlist(base: Path, *, now: datetime | None = None, due_days: int | None = None,
+              limit: int | None = None) -> list[dict]:
+    """All projects with watch status, due items first and newest change first."""
+    now = now or datetime.now(timezone.utc)
+    rows = list_all(base)
+    rows = [_row(load(base, r["id"]), now, due_days=due_days) for r in rows]
+    due = [r for r in rows if r["due"]]
+    rest = [r for r in rows if not r["due"]]
+    due.sort(key=lambda r: r.get("last_checked") or "", reverse=False)
+    rest.sort(key=lambda r: r.get("updated") or "", reverse=True)
+    out = due + rest
+    return out[:limit] if limit else out
+
+
+def due_projects(base: Path, *, now: datetime | None = None, due_days: int | None = None,
+                 limit: int | None = None) -> list[dict]:
+    now = now or datetime.now(timezone.utc)
+    rows = [r for r in watchlist(base, now=now, due_days=due_days) if r["due"]]
+    return rows[:limit] if limit else rows
+
+
+def set_watch(base: Path, pid: str, *, interval_days: int | None = None,
+              enabled: bool | None = None) -> dict:
+    if interval_days is not None:
+        if isinstance(interval_days, bool) or not isinstance(interval_days, int) or not 1 <= interval_days <= 365:
+            raise ValueError("watch interval must be a whole number of days from 1 to 365")
+    with _lock:
+        p = load(base, pid)
+        w = _watch(p)
+        if interval_days is not None:
+            w["interval_days"] = interval_days
+        if enabled is not None:
+            w["enabled"] = bool(enabled)
+        w["next_due"] = (_add_days(w["last_checked"], w["interval_days"])
+                         if w["last_checked"] else str(p.get("created") or _now()))
+        p["watch"] = w
+        _write(_dir(base, pid) / "project.json", p)
+        return load(base, pid)
 
 
 def create(base: Path, goal: str, *, target: str = "", disease: str = "", title: str = "") -> dict:
@@ -85,12 +198,16 @@ def create(base: Path, goal: str, *, target: str = "", disease: str = "", title:
         if path.is_file():
             p = json.loads(path.read_text(encoding="utf-8"))
             if p.get("goal") == goal:
+                p["watch"] = _watch(p)
                 return p
             pid = f"{pid[:52]}-{int(time.time()) % 100000}"
+        created = _now()
         p = {"id": pid, "title": title, "goal": goal, "target": target, "disease": disease,
-             "created": _now(), "updated": _now(), "versions": [], "notes": []}
+             "created": created, "updated": created, "versions": [], "notes": [],
+             "watch": {"enabled": True, "interval_days": DEFAULT_INTERVAL_DAYS,
+                       "last_checked": "", "next_due": created}}
         _write(base / pid / "project.json", p)
-        return p
+        return load(base, pid)
 
 
 def save_version(base: Path, pid: str, run_dir: Path) -> dict:
@@ -107,11 +224,15 @@ def save_version(base: Path, pid: str, run_dir: Path) -> dict:
         brief["version"] = n
         brief["project"] = pid
         if prev is not None:
-            brief["changes"] = evidence_brief.diff(prev, brief)
+            brief["changes"] = evidence_brief.enrich_changes(prev, brief, evidence_brief.diff(prev, brief))
         _write(_dir(base, pid) / "briefs" / f"v{n}.json", brief)
         p["versions"].append({"v": n, "run": brief["run"], "made_at": brief["made_at"], "mode": brief["mode"],
                               "answer": brief["decision"]["answer"], "review_status": "not reviewed",
                               "changes": brief.get("changes")})
+        watch = _watch(p)
+        watch["last_checked"] = brief.get("made_at") or _now()
+        watch["next_due"] = _add_days(watch["last_checked"], watch["interval_days"])
+        p["watch"] = watch
         p["updated"] = _now()
         _write(_dir(base, pid) / "project.json", p)
         return p["versions"][-1]
@@ -164,3 +285,60 @@ def add_note(base: Path, pid: str, text: str, *, version: int | None = None, evi
         p["updated"] = _now()
         _write(_dir(base, pid) / "project.json", p)
         return note
+
+
+# ------------------------------------------------------------ refresh lock
+
+from contextlib import contextmanager
+
+
+def _pid_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
+
+
+@contextmanager
+def refresh_lock(base: Path, *, stale_seconds: int = 6 * 3600):
+    """One project refresh at a time per projects folder. Writes are atomic."""
+    base.mkdir(parents=True, exist_ok=True)
+    path = base / ".refresh.lock"
+    for _ in range(3):
+        try:
+            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            try:
+                held = json.loads(path.read_text(encoding="utf-8"))
+                pid = int(held.get("pid"))
+            except (OSError, ValueError, TypeError):
+                pid, held = None, {}
+            started = _parse_ts(held.get("started"))
+            stale = (pid is None or not _pid_alive(pid)
+                     or (started is not None and (datetime.now(timezone.utc) - started).total_seconds() > stale_seconds))
+            if not stale:
+                raise ValueError("another project refresh is already in progress")
+            try:
+                path.unlink()
+            except FileNotFoundError:
+                pass
+            continue
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump({"pid": os.getpid(), "started": _now()}, fh)
+        break
+    else:
+        raise ValueError("could not acquire the project refresh lock")
+    try:
+        yield path
+    finally:
+        try:
+            held = json.loads(path.read_text(encoding="utf-8"))
+            if held.get("pid") == os.getpid():
+                path.unlink()
+        except (OSError, ValueError):
+            pass

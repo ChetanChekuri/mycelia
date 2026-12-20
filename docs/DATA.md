@@ -3,7 +3,7 @@
 Mycelia runs on your computer. This page lists everything it sends elsewhere, so you can decide what to ask it.
 
 ## Never sent anywhere
-- **Project history and reviewer notes.** The `projects/` folder holds them. Override it with `MYCELIA_PROJECTS`.
+- **Project history, watch schedules and reviewer notes.** The `projects/` folder holds them. Override it with `MYCELIA_PROJECTS`.
 - **Saved briefs and exports.** HTML, Markdown, CSV and JSON files.
 - **Run logs.** The `runs/` folder holds them.
 - **API keys.** They are read from your own environment or `.env` and sent only to the provider they belong to. The local web page never receives them.

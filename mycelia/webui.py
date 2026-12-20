@@ -505,6 +505,19 @@ class Handler(BaseHTTPRequestHandler):
             return projects.add_note(base, str(body.get("id") or ""), str(body.get("text") or ""),
                                      version=int(v) if v else None, evidence_id=str(body.get("evidence_id") or ""),
                                      author=str(body.get("author") or ""), status=str(body.get("status") or ""))
+        if path == "/api/project/watch":
+            raw_days = body.get("interval_days")
+            days = None
+            if raw_days not in (None, ""):
+                try:
+                    days = int(raw_days)
+                except (TypeError, ValueError):
+                    raise ValueError("interval_days must be a whole number from 1 to 365") from None
+            enabled = body.get("enabled")
+            if enabled is not None and not isinstance(enabled, bool):
+                raise ValueError("enabled must be true or false")
+            updated = projects.set_watch(base, str(body.get("id") or ""), interval_days=days, enabled=enabled)
+            return {"project": updated["id"], "watch": updated["watch"]}
         raise ValueError("not found")
 
     def do_HEAD(self) -> None:

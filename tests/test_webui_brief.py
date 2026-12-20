@@ -143,6 +143,16 @@ class BriefUITest(unittest.TestCase):
         self.assertEqual((row["versions"], row["reviewed"]), (1, "in review"))
         _, detail = self.jget(f"/api/project?id={p['id']}")
         self.assertEqual(detail["versions"][0]["run"], self.run_name)
+        status, w = self.jpost("/api/project/watch", {"id": p["id"], "interval_days": 14})
+        self.assertEqual(status, 200, w)
+        self.assertEqual(w["watch"]["interval_days"], 14)
+        self.assertEqual(self.jpost("/api/project/watch", {"id": p["id"], "interval_days": 0})[0], 400)
+        _, detail = self.jget(f"/api/project?id={p['id']}")
+        self.assertEqual(detail["watch"]["interval_days"], 14)
+        _, listing = self.jget("/api/projects")
+        row = next(x for x in listing["projects"] if x["id"] == p["id"])
+        self.assertEqual(row["watch"]["interval_days"], 14)
+        self.assertIn("next_due", row)
 
         status, headers, raw = self.request("GET", f"/projects/{p['id']}/v1.html", token=False)
         self.assertEqual(status, 200)
@@ -165,7 +175,8 @@ class BriefUITest(unittest.TestCase):
 
     def test_app_js_uses_brief_api_safely(self):
         js = (STATIC / "app.js").read_text(encoding="utf-8")
-        for needle in ("/api/brief/export", "/api/brief?", "/api/project/save", "/api/project/note", "/api/projects"):
+        for needle in ("/api/brief/export", "/api/brief?", "/api/project/save", "/api/project/note",
+                        "/api/project/watch", "/api/projects"):
             self.assertIn(needle, js)
         self.assertIn("noopener noreferrer", js)
         # innerHTML is only ever used to clear a fixed string, never with server data.

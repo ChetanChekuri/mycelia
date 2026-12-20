@@ -62,6 +62,20 @@ def build_parser(*, detailed: bool = True) -> argparse.ArgumentParser:
                    "(a run directory, or 'latest'). --cycles is then a total; spend carries over")
     p.add_argument("--mcp", action="store_true", help="serve Mycelia to an MCP client (Claude Code, Claude Desktop, "
                    "Codex) on stdin/stdout; see docs/MCP.md")
+    p.add_argument("--watchlist", action="store_true",
+                   help="list saved projects with watch status and recent change alerts, then exit")
+    p.add_argument("--refresh-project", metavar="ID",
+                   help="run a live refresh for one saved project, save the next brief version and show what changed")
+    p.add_argument("--monitor", action="store_true",
+                   help="refresh every saved project that is due (safe to call from cron/launchd/Task Scheduler)")
+    p.add_argument("--watch-interval", type=int, metavar="DAYS",
+                   help="with --refresh-project/--monitor, set the project's watch interval in days (1-365)")
+    p.add_argument("--due-days", type=int, metavar="N",
+                   help="with --watchlist/--monitor, treat projects not checked in N days as due")
+    p.add_argument("--limit", type=int, metavar="N",
+                   help="with --watchlist/--monitor, cap the number of projects")
+    p.add_argument("--dry-run", action="store_true",
+                   help="with --monitor/--refresh-project, print what would run without making model calls")
     p.add_argument("--ui", action="store_true", help="open the browser interface instead of the terminal")
     p.add_argument("--help-all", action="help", help="show every option")
     group = p.add_argument_group("advanced options")
@@ -145,11 +159,105 @@ def _export_brief(args, parser) -> int:
     return 0
 
 
+def _projects_cli(args, parser) -> int:
+    """Handle --watchlist / --refresh-project / --monitor."""
+    from . import projects, watchlist
+    if args.goal:
+        parser.error("watchlist options take no goal; they operate on saved projects")
+    if (args.export or args.demo or args.sample or args.showcase or args.audit or args.ui
+            or args.mcp or args.adjudicate or args.resume or args.challenge or args.ruling
+            or args.note or args.reviewer):
+        parser.error("watchlist options cannot be combined with run, export, audit, UI or MCP modes")
+    if sum(bool(x) for x in (args.watchlist, args.refresh_project, args.monitor)) > 1:
+        parser.error("choose only one of --watchlist, --refresh-project or --monitor")
+    if args.watch_interval is not None and not 1 <= args.watch_interval <= 365:
+        parser.error("--watch-interval must be from 1 to 365 days")
+    if args.due_days is not None and args.due_days < 1:
+        parser.error("--due-days must be positive")
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be positive")
+    run_root = Path(args.run_dir) if args.run_dir else Path("runs")
+    base = projects.root(run_root)
+
+    if args.watchlist:
+        rows = projects.watchlist(base, due_days=args.due_days, limit=args.limit)
+        if not rows:
+            print(f"No saved projects in {base}. Create one from the browser UI or MCP save_to_project.")
+            return 0
+        print(f"{'ID':<30} {'ANSWER':<14} {'STATUS':<8} {'LAST CHECKED':<20} {'NEXT DUE':<20} {'REVIEW':<14} CHANGES")
+        for r in rows:
+            status = "due" if r["due"] else ("off" if not r["enabled"] else "ok")
+            changes = r.get("change_summary") or ""
+            print(f"{r['id'][:30]:<30} {str(r.get('answer') or '-')[:14]:<14} {status:<8} "
+                  f"{str(r.get('last_checked') or '-')[:20]:<20} {str(r.get('next_due') or '-')[:20]:<20} "
+                  f"{str(r.get('reviewed') or '')[:14]:<14} {changes}")
+        return 0
+
+    provider = args.provider or os.environ.get("MYCELIA_PROVIDER") or "codex"
+    common = dict(provider=provider, model=args.model, effort=args.effort,
+                  workers=args.workers, cycles=args.cycles, budget=args.budget,
+                  no_followup=args.no_followup)
+
+    if args.monitor:
+        res = watchlist.monitor(base, run_root, due_days=args.due_days, limit=args.limit,
+                                dry_run=args.dry_run, interval_days=args.watch_interval, **common)
+        due = res["due"]
+        if args.dry_run:
+            if not due:
+                print("No projects are due.")
+            else:
+                print(f"Would refresh {len(due)} project(s) with {provider}:")
+                for r in due:
+                    print(f"  {r['id']} - {r.get('title') or r.get('goal','')}")
+            return 0
+        if not due:
+            print("No projects are due.")
+            return 0
+        failed = 0
+        for item in res["results"]:
+            if item["ok"]:
+                v = item["version"]
+                print(f"Refreshed {item['project']} -> v{v['v']} ({item.get('answer') or 'no answer'})")
+                for line in item.get("lines") or []:
+                    print("  - " + line)
+            else:
+                failed += 1
+                print(f"Refresh failed for {item['project']}: {item['error']}", file=sys.stderr)
+        return 1 if failed else 0
+
+    if args.refresh_project:
+        try:
+            project = projects.load(base, args.refresh_project)
+        except ValueError as exc:
+            print(f"cannot refresh project: {exc}", file=sys.stderr)
+            return 2
+        if args.dry_run:
+            print(f"Would refresh {project['id']} - {project.get('goal','')} with {provider} "
+                  f"(interval {args.watch_interval or project['watch']['interval_days']} days; "
+                  f"next due {project['watch']['next_due'] or 'now'})")
+            return 0
+        print(f"Refreshing {project['id']} - {project.get('goal','')} with {provider} ...")
+        try:
+            res = watchlist.refresh_project(base, run_root, project["id"],
+                                            interval_days=args.watch_interval, **common)
+        except (ValueError, OSError) as exc:
+            print(f"refresh failed: {exc}", file=sys.stderr)
+            return 1
+        v = res["version"]
+        print(f"Saved version v{v['v']} ({res['brief']['decision']['answer']}) - {res['run']}")
+        for line in res.get("lines") or []:
+            print("  - " + line)
+        return 0
+    return 2
+
+
 def main(argv: list[str] | None = None) -> int:
     _utf8_streams()
     argv = sys.argv[1:] if argv is None else argv
     parser = build_parser(detailed="--help-all" in argv)
     args = parser.parse_args(argv)
+    if args.watchlist or args.refresh_project or args.monitor:
+        return _projects_cli(args, parser)
     if args.export:
         return _export_brief(args, parser)
     if args.workers is not None:

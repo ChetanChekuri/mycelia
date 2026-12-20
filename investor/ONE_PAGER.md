@@ -13,7 +13,7 @@
 
 *Caveats: cost and attrition figures are model-based or cohort estimates, not forecasts for any programme; preprints are not peer-reviewed; no reliable public preclinical failure rate exists.*
 
-**What is built (verified 19 Dec 2026).** Working CLI with **38 registered / 30 live keyless tools**, **7 agent roles** including a dedicated redteam falsifier, deterministic hard gates plus critic, a transparent 0–100 readiness rubric, conflict linking, `dossier.md`/`dossier.html`, `evidence.json`, `--audit`, `--resume`, steering, offline demo and **542 offline tests passing**. Model-agnostic across nine providers.
+**What is built (verified 19 Dec 2026).** Working CLI with **38 registered / 30 live keyless tools**, **7 agent roles** including a dedicated redteam falsifier, deterministic hard gates plus critic, a transparent 0–100 readiness rubric, conflict linking, `dossier.md`/`dossier.html`, `evidence.json`, `--audit`, `--resume`, steering, offline demo, **evidence watchlist** (versioned project refresh with decision/safety/counter-evidence change alerts) and **546 offline tests passing**. Model-agnostic across nine providers.
 
 **Proof point — JAK1 / Crohn disease.** `mycelia --showcase` is a **curated public-record snapshot retrieved 2026-12-19, deterministically extracted with no model calls — not a live LLM run**. **13 admitted claims, 12 sources: 10 support across 7 channels, 1 contradicts, 2 qualify; 1 deferred; 10/10 falsification checks closed; audit id `75d19183aee545d3`.** Verdict: **Corroborated · Contested · 75/100** — strong biology and the FDA boxed warning shown side by side. Decision: *"Contested. Do not advance until the admitted counter-evidence is resolved or the claim is narrowed."*
 

@@ -18,6 +18,9 @@ The client starts Mycelia as a child process and talks to it through pipes (stdi
 | `list_runs` | `limit` (default 10). Name, goal, mode, answer and date, newest first. |
 | `list_projects` | The local projects and their saved versions. |
 | `save_to_project` | `run`, plus `project` (an id) or `goal` (creates a project). With neither, a project is created from the run's own question. |
+| `list_watchlist` | Projects with watch status, last/next check dates, answer and latest change alerts. Optional `due_only`. |
+| `get_project_diff` | `project`, optional `version` (default latest). Explains what changed versus the previous version. |
+| `refresh_project` | `project`, optional `provider`/`effort`/`workers`/`max_calls`/`cycles`/`interval_days`. Starts a live refresh run; when `run_status` sees it finished, the run is saved as the next project version and the change summary is returned. |
 
 Failures come back as a normal result with `isError: true` and a plain message. Run names are plain folder names from `list_runs`; paths are refused.
 

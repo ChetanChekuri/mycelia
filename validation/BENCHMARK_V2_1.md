@@ -89,4 +89,4 @@ python3 evals/score_v2.py \
   --runs evals/out_v2_1_ext --json evals/v2_1_ext_report.json
 ```
 
-Current offline suite after the merge with `origin/main`: **542 tests OK**; `node --test tests/console.test.cjs`: 3 pass.
+Current offline suite after the merge with `origin/main`: **546 tests OK**; `node --test tests/console.test.cjs`: 3 pass.

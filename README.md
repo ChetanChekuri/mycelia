@@ -340,6 +340,30 @@ real run. Rebuild it with
 
 ---
 
+## Evidence Watchlist
+
+Saved projects become living dossiers: refresh the same question on a schedule,
+keep every brief version, and see exactly what changed.
+
+```sh
+mycelia --watchlist                         # projects, answers, due dates, latest change
+mycelia --monitor --dry-run                 # what is due; no model calls
+mycelia --monitor --provider codex          # refresh due projects, save new versions
+mycelia --refresh-project <project-id> --provider codex
+mycelia --refresh-project <project-id> --watch-interval 14 --dry-run
+```
+
+Each refresh runs the same live question, saves the finished run as the next
+version and classifies the diff into deterministic alerts: decision changed, new
+counter-evidence, new safety/label warning, new approval or trial result, changed
+records, removed evidence. Projects default to a 7-day interval and can be
+scheduled with cron, launchd or Task Scheduler; a local lock prevents overlapping
+refreshes. The browser Projects view shows watch status and a **Save watch**
+control, and MCP adds `list_watchlist`, `get_project_diff` and `refresh_project`.
+See [docs/WATCHLIST.md](docs/WATCHLIST.md).
+
+---
+
 ## What it is made of
 
 ```
@@ -353,6 +377,7 @@ mycelia/
   blackboard.py   artifacts, provenance, the question frontier, reporting
   evidence.py     evidence ledger/dossier + compact evidence records
   evidence_brief.py  reviewer brief exports (HTML/MD/CSV/JSON) and diff
+  watchlist.py    evidence watchlist refresh and monitoring orchestration
   workers.py      worker sizing and call accounting
   brief.py        research-brief templates
   webui.py        local browser interface
@@ -372,6 +397,7 @@ mycelia/
     http.py       caching, retry, per-host rate limiting
 showcase/jak1-crohn/  prebuilt verified snapshot run (dossier, report, ledger, events)
 docs/EVIDENCE_COURT.md  falsification protocol, rubric, worked example, limits
+docs/WATCHLIST.md      watchlist schedules, change alerts, CLI/cron and MCP usage
 docs/ARCHITECTURE.md   the research: what a harness needs, and why this shape
 docs/INVESTOR_THESIS.md investor narrative, market context, roadmap and ask
 investor/              one-pager, FAQ, demo script, deck (PPTX/PDF) and financial model

@@ -1293,10 +1293,14 @@
 
     if (b.changes) {
       const c = b.changes, items = [];
-      if (c.answer) items.push(h("li", { text: `Answer changed from ${ANSWER_LABEL[c.answer.from] || c.answer.from} to ${ANSWER_LABEL[c.answer.to] || c.answer.to}.` }));
-      if (c.added.length) items.push(h("li", null, "New evidence: ", idLinks(c.added, link)));
-      if (c.removed.length) items.push(h("li", { text: `No longer found: ${c.removed.join(", ")}` }));
-      for (const x of c.changed) items.push(h("li", null, link(x.id), ` changed: ${x.fields.join(", ")}`));
+      if (c.alerts && c.alerts.length) {
+        for (const a of c.alerts) items.push(h("li", { text: `${a.severity === "high" ? "Important: " : ""}${a.text}` }));
+      } else {
+        if (c.answer) items.push(h("li", { text: `Answer changed from ${ANSWER_LABEL[c.answer.from] || c.answer.from} to ${ANSWER_LABEL[c.answer.to] || c.answer.to}.` }));
+        if (c.added.length) items.push(h("li", null, "New evidence: ", idLinks(c.added, link)));
+        if (c.removed.length) items.push(h("li", { text: `No longer found: ${c.removed.join(", ")}` }));
+        for (const x of c.changed) items.push(h("li", null, link(x.id), ` changed: ${x.fields.join(", ")}`));
+      }
       body.append(sec("Changes since the last version", h("ul", { class: "b-list" }, items.length ? items : h("li", { text: "No evidence changed." }))));
     }
 
@@ -1412,6 +1416,7 @@
   const answerText = (a) => ANSWER_LABEL[a] || a || "";
   const changeSummary = (c) => {
     if (!c) return "First version";
+    if (c.summary) return c.summary.length > 180 ? c.summary.slice(0, 177) + "..." : c.summary;
     const bits = [];
     if (c.answer) bits.push(`answer ${answerText(c.answer.from)} to ${answerText(c.answer.to)}`);
     if (c.added.length) bits.push(`${c.added.length} new`);
@@ -1446,10 +1451,19 @@
     box.textContent = "";
     if (!data.projects.length) box.append(h("p", { class: "empty", text: "No projects yet. Ask by target and disease, or open a past run's brief and save it to a project." }));
     else box.append(h("div", { class: "tablewrap", role: "region", "aria-label": "Projects", tabindex: "0" }, h("table", { class: "b-table" },
-      h("thead", null, h("tr", null, ["Project", "Versions", "Answer", "Review", "Updated"].map((t) => h("th", { scope: "col", text: t })))),
-      h("tbody", null, data.projects.map((p) => h("tr", null,
-        h("td", null, h("button", { type: "button", class: "link", text: p.title || p.id, onclick: () => openProject(p.id) }), p.goal && p.goal !== p.title ? h("div", { class: "b-muted", text: p.goal }) : null),
-        h("td", { text: String(p.versions) }), h("td", { text: answerText(p.answer) }), h("td", { text: p.reviewed }), h("td", { text: fmtDate(p.updated) })))))));
+      h("thead", null, h("tr", null, ["Project", "Versions", "Answer", "Watch", "Review", "Updated"].map((t) => h("th", { scope: "col", text: t })))),
+      h("tbody", null, data.projects.map((p) => {
+        const w = p.watch || {};
+        const watchText = w.enabled === false ? "off" : (p.due ? "due now" : (w.next_due ? `next ${fmtDate(w.next_due)}` : "not checked"));
+        return h("tr", null,
+          h("td", null, h("button", { type: "button", class: "link", text: p.title || p.id, onclick: () => openProject(p.id) }),
+            p.goal && p.goal !== p.title ? h("div", { class: "b-muted", text: p.goal }) : null,
+            p.change_summary ? h("div", { class: "b-muted", text: `Latest change: ${p.change_summary}` }) : null),
+          h("td", { text: String(p.versions) }), h("td", { text: answerText(p.answer) }),
+          h("td", null, h("span", { class: "b-tag", text: watchText }),
+            w.interval_days ? h("div", { class: "b-muted", text: `every ${w.interval_days}d` }) : null),
+          h("td", { text: p.reviewed }), h("td", { text: fmtDate(p.updated) }));
+      })))));
     box.append(h("h3", { class: "past-title", id: "pr-title", text: "Past runs" }));
     const ul = h("ul", { class: "runlist", "aria-labelledby": "pr-title" });
     runList(ul, pastRuns.slice(0, 15));
@@ -1480,7 +1494,23 @@
       } }), msg));
     box.append(h("p", { class: "b-muted", text: `Refresh uses the model and workers chosen on the Ask page (now ${nice(provName())}${provName() === "mock" ? ": a mock model gives simulated results" : ""}).` }));
     if (p.target || p.disease) box.append(h("p", { class: "b-muted", text: `Target: ${p.target || "n/a"} · Disease: ${p.disease || "n/a"}` }));
+    const w = p.watch || {};
+    const watchMsg = h("span", { class: "b-muted", role: "status", "aria-live": "polite" });
+    const daysInput = h("input", { type: "number", min: "1", max: "365", value: String(w.interval_days || 7), "aria-label": "Watch interval in days", style: "width:5.5em" });
+    box.append(h("div", { class: "b-actions" },
+      h("span", { class: "b-muted", text: "Watch every " }), daysInput, h("span", { class: "b-muted", text: " days" }),
+      h("button", { type: "button", class: "btn", text: "Save watch", onclick: async () => {
+        try {
+          const r = await api("/api/project/watch", { id: p.id, interval_days: Number(daysInput.value), enabled: true });
+          watchMsg.textContent = `Watch saved: every ${r.watch.interval_days} days, next due ${fmtDate(r.watch.next_due)}.`;
+        } catch (e) { watchMsg.textContent = e.message; }
+      } }), watchMsg));
+    box.append(h("p", { class: "b-muted", text: `Watch: ${w.enabled === false ? "off" : `every ${w.interval_days || 7} days`} · last checked ${w.last_checked ? fmtDate(w.last_checked) : "never"} · ${p.due ? "due now" : `next due ${w.next_due ? fmtDate(w.next_due) : "not scheduled"}`}` }));
     const vs = [...p.versions].reverse();
+    if (p.versions && p.versions.length) {
+      const latest = p.versions[p.versions.length - 1];
+      if (latest.changes && latest.changes.summary) box.append(h("p", { class: "b-muted", role: "status", text: `Latest change: ${latest.changes.summary}` }));
+    }
     box.append(h("h3", { class: "past-title", id: "v-title", text: "Versions" }));
     box.append(vs.length ? h("div", { class: "tablewrap", role: "region", "aria-label": "Versions", tabindex: "0" }, h("table", { class: "b-table" },
       h("thead", null, h("tr", null, ["Version", "Made", "Kind", "Answer", "Review", "Changes", ""].map((t) => h("th", { scope: "col", text: t })))),

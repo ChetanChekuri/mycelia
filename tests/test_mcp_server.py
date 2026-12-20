@@ -83,7 +83,8 @@ class McpTest(unittest.TestCase):
         self.assertEqual(self.c.send("ping")["result"], {})
         tools = {t["name"]: t for t in self.c.send("tools/list")["result"]["tools"]}
         self.assertEqual(set(tools), {"start_research", "start_demo", "run_status", "stop_run", "get_brief",
-                                      "list_runs", "list_projects", "save_to_project"})
+                                      "list_runs", "list_projects", "save_to_project",
+                                      "list_watchlist", "get_project_diff", "refresh_project"})
         for t in tools.values():
             self.assertEqual(t["inputSchema"]["type"], "object")
             self.assertTrue(t["description"])
@@ -118,6 +119,10 @@ class McpTest(unittest.TestCase):
         self.assertTrue(self.c.tool("stop_run")["isError"])
         self.assertEqual(self.c.tool("list_runs")["structuredContent"], {"runs": []})
         self.assertEqual(self.c.tool("list_projects")["structuredContent"], {"projects": []})
+        self.assertEqual(self.c.tool("list_watchlist")["structuredContent"],
+                         {"projects": [], "due_count": 0})
+        self.assertTrue(self.c.tool("get_project_diff", project="missing")["isError"])
+        self.assertTrue(self.c.tool("refresh_project", project="missing")["isError"])
 
     def test_04_demo_run_end_to_end(self):
         res = self.c.tool("start_demo")
@@ -167,6 +172,14 @@ class McpTest(unittest.TestCase):
         again = self.c.tool("save_to_project", run=run, project=pid)
         self.assertTrue(again["isError"])
         self.assertTrue(self.c.tool("save_to_project", run=run, project="missing")["isError"])
+        watch = self.c.tool("list_watchlist")
+        self.assertFalse(watch["isError"], watch)
+        row = watch["structuredContent"]["projects"][0]
+        self.assertEqual((row["id"], row["versions"], row["due"]), (pid, 1, False))
+        self.assertTrue(row["next_due"])
+        first = self.c.tool("get_project_diff", project=pid)
+        self.assertFalse(first["isError"], first)
+        self.assertIn("first version", self.text(first))
 
     def test_05_stdout_pure_and_stderr_separate(self):
         # Every line the server wrote to stdout so far parsed as JSON-RPC (Client.raw would have raised),

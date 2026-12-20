@@ -97,6 +97,31 @@ TOOLS = [
          "project": {"type": "string", "description": "Existing project id."},
          "goal": {"type": "string", "description": "Question for a new project."}},
          "required": ["run"], "additionalProperties": False}},
+    {"name": "list_watchlist",
+     "description": ("Saved projects with watch status, last/next check dates, answer and latest change alerts. "
+                     "Use due_only=true to show only projects due for refresh."),
+     "inputSchema": {"type": "object", "properties": {
+         "due_only": {"type": "boolean", "description": "Only projects due for refresh."}},
+         "additionalProperties": False}},
+    {"name": "get_project_diff",
+     "description": "Explain what changed in a saved project version versus the previous version.",
+     "inputSchema": {"type": "object", "properties": {
+         "project": {"type": "string", "description": "Project id from list_projects/list_watchlist."},
+         "version": {"type": "integer", "minimum": 1, "description": "Version number (default: latest)."}},
+         "required": ["project"], "additionalProperties": False}},
+    {"name": "refresh_project",
+     "description": ("Start a live refresh of a saved project: runs the same question, then saves the finished run "
+                     "as the project's next version and reports the diff when run_status sees it finished."),
+     "inputSchema": {"type": "object", "properties": {
+         "project": {"type": "string", "description": "Project id from list_projects/list_watchlist."},
+         "provider": {"type": "string", "description": "Model provider (default: codex or MYCELIA_PROVIDER)."},
+         "effort": {"type": "string", "description": "Reasoning effort."},
+         "workers": {"type": ["string", "integer"], "description": "Worker setting."},
+         "max_calls": {"type": "integer", "minimum": 1, "description": "Cap on model calls."},
+         "cycles": {"type": "integer", "minimum": 1, "description": "Limit on research cycles."},
+         "interval_days": {"type": "integer", "minimum": 1, "maximum": 365,
+                           "description": "Optional new watch interval in days."}},
+         "required": ["project"], "additionalProperties": False}},
 ]
 
 
@@ -109,6 +134,7 @@ class Server:
         from .webui import RunSession
         self.run_root = Path(run_root)
         self.session = RunSession(self.run_root)
+        self._refresh_pending: dict | None = None
 
     # ------------------------------------------------------------ protocol
     def handle(self, msg) -> dict | None:
@@ -266,7 +292,23 @@ class Server:
                 data["usage"] = b.get("usage")
             if b["decision"]["answer"] != "none":
                 data["conclusion"] = b["decision"]
+        saved = None if running else self._finish_pending_refresh(d.name)
+        if saved:
+            data["refresh"] = saved
+            if saved.get("error"):
+                lines_err = f"Refresh finished but could not be saved: {saved['error']}"
+            else:
+                lines_err = None
+        else:
+            lines_err = None
         lines = [f"Run {d.name}: {data['state']}" + (f" (mode: {data.get('mode')})" if data.get("mode") else "")]
+        if lines_err:
+            lines.append(lines_err)
+        elif saved and not saved.get("error"):
+            v = saved["version"]
+            lines.append(f"Saved as version {v['v']} of project {saved['project']} ({saved.get('answer') or 'no answer'}).")
+            for line in saved.get("lines") or []:
+                lines.append("- " + line)
         if running:
             lines.append(f"Cycle {data.get('cycle')} of {data.get('max_cycles') or 'unbounded'}, phase {data.get('phase')}.")
         elif data.get("stop_reason"):
@@ -359,6 +401,105 @@ class Server:
             raise ToolError(str(exc)) from None
         return (f"Saved run {d.name} as version {version['v']} of project {pid}.",
                 {"project": pid, "version": version})
+
+    def tool_list_watchlist(self, a: dict):
+        from . import projects
+        due_only = bool(a.get("due_only"))
+        rows = projects.watchlist(projects.root(self.run_root))
+        if due_only:
+            rows = [r for r in rows if r["due"]]
+        due_count = sum(1 for r in rows if r["due"])
+        if not rows:
+            return "No projects in the watchlist.", {"projects": [], "due_count": 0}
+        lines = []
+        for r in rows:
+            status = "DUE" if r["due"] else ("off" if not r["enabled"] else "ok")
+            lines.append(f"{r['id']} | {status} | {r['versions']} version(s) | {r['answer'] or 'no answer'} | "
+                         f"last {r['last_checked'] or '-'} | next {r['next_due'] or '-'} | "
+                         f"{r.get('change_summary') or ''} | {r['title']}")
+        return ("id | watch | versions | answer | last_checked | next_due | latest_change | title\n"
+                + "\n".join(lines), {"projects": rows, "due_count": due_count})
+
+    def tool_get_project_diff(self, a: dict):
+        from . import projects
+        from .evidence_brief import change_lines
+        pid = str(a.get("project") or "").strip()
+        p = projects.load(projects.root(self.run_root), pid)
+        raw_v = a.get("version")
+        versions = p.get("versions") or []
+        if not versions:
+            return f"Project {pid} has no saved versions yet.", {"project": pid, "changes": None}
+        if raw_v in (None, ""):
+            v = versions[-1]["v"]
+        else:
+            if isinstance(raw_v, bool) or not isinstance(raw_v, int):
+                raise ToolError("version must be a whole number from 1 to the latest version.")
+            v = raw_v
+        entry = next((x for x in versions if x["v"] == v), None)
+        if entry is None:
+            raise ToolError(f"no version {v} in project {pid}")
+        changes = entry.get("changes")
+        if not changes:
+            return f"Version {v} of {pid} is the first version; no previous diff.", {
+                "project": pid, "version": v, "changes": None, "lines": []}
+        lines = change_lines(changes)
+        text = f"Changes in {pid} v{v}:\n" + "\n".join("- " + line for line in lines)
+        return text, {"project": pid, "version": v, "changes": changes, "lines": lines}
+
+    def tool_refresh_project(self, a: dict):
+        from . import projects
+        pid = str(a.get("project") or "").strip()
+        if self._active():
+            raise ToolError("A run is already in progress. Poll it with run_status, or stop it with stop_run.")
+        base = projects.root(self.run_root)
+        p = projects.load(base, pid)
+        raw_days = a.get("interval_days")
+        if raw_days not in (None, ""):
+            if isinstance(raw_days, bool) or not isinstance(raw_days, int):
+                raise ToolError("interval_days must be a whole number from 1 to 365.")
+            projects.set_watch(base, pid, interval_days=raw_days)
+            p = projects.load(base, pid)
+        body = {"mode": "live", "goal": p["goal"],
+                "provider": str(a.get("provider") or os.environ.get("MYCELIA_PROVIDER") or "codex").lower()}
+        for key in ("effort", "workers", "max_calls", "cycles"):
+            if a.get(key) not in (None, ""):
+                body[key] = a[key]
+        started = self._start(body)
+        self._refresh_pending = {"project": pid, "run": started["run"]}
+        text = (f"Refresh run started for project {pid}. Run name: {started['run']}\n"
+                "Poll with run_status; when the run finishes it is saved automatically as the project's next "
+                "version and the change summary is returned.")
+        return text, {"project": pid, "run": started["run"], "goal": p["goal"], "state": "running"}
+
+    def _finish_pending_refresh(self, run_name: str | None = None):
+        pending = self._refresh_pending
+        if not pending or self._active():
+            return None
+        if run_name is not None and pending.get("run") != run_name:
+            return None
+        from . import projects
+        from .evidence_brief import change_lines
+        d = self.run_root / pending["run"]
+        if not (d / "events.jsonl").is_file():
+            return None
+        try:
+            lines = (d / "events.jsonl").read_text(encoding="utf-8").splitlines()
+        except OSError:
+            return None
+        if not any('"run_stop"' in line for line in lines):
+            return None
+        base = projects.root(self.run_root)
+        try:
+            version = projects.save_version(base, pending["project"], d)
+            brief = projects.brief(base, pending["project"], version["v"])
+        except (ValueError, OSError) as exc:
+            self._refresh_pending = None
+            return {"project": pending["project"], "run": pending["run"], "error": str(exc)}
+        self._refresh_pending = None
+        changes = version.get("changes") or {}
+        return {"project": pending["project"], "run": pending["run"], "version": version,
+                "answer": brief["decision"]["answer"], "changes": changes,
+                "lines": change_lines(changes) if changes else []}
 
     # ------------------------------------------------------------------ loop
     def serve(self, fin, fout) -> None:
