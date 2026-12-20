@@ -1,0 +1,132 @@
+=== holdout20 run start 2026-12-19T21:33:00-06:00 ===
+config ca972fa3df42: {"budget": 150.0, "cycles": null, "dataset": {"name": "target_id_v2_holdout", "sha256": "b32529d4a0adb21798f9d8b36b0be8a93336b29debb21186c61cbc0c5cfea246"}, "effort": "high", "harness": {"commit": "67af42641a6e3dcff1b528d25f1d2fc73b070a9a", "dirty": false}, "mode": "no_tools", "model": "gpt-6-luna", "provider": "codex"}
+layout evals/out_holdout_v2/ca972fa3df42/<item id>/r<k>/attempt-<n>/
+run  tv2-001/r0/attempt-1: Is there clinical evidence that DPP4 is a valid drug target for type 2 diabetes mellitus?
+     success rc=0 10s
+run  tv2-002/r0/attempt-1: Is there clinical evidence that CTLA4 is a valid drug target for melanoma?
+     success rc=0 5s
+run  tv2-003/r0/attempt-1: Is there clinical evidence that JAK2 is a valid drug target for myelofibrosis?
+     success rc=0 6s
+run  tv2-004/r0/attempt-1: Is there clinical evidence that CD38 is a valid drug target for multiple myeloma?
+     success rc=0 6s
+run  tv2-005/r0/attempt-1: Is there clinical evidence that C5 is a valid drug target for paroxysmal nocturnal hemoglobinuria?
+     success rc=0 6s
+run  tv2-006/r0/attempt-1: Is there clinical evidence that ITGA4 is a valid drug target for relapsing multiple sclerosis?
+     success rc=0 5s
+run  tv2-007/r0/attempt-1: Is there clinical evidence that THRB is a valid drug target for metabolic dysfunction-associated steatohepatitis (MASH/NASH)?
+     success rc=0 6s
+run  tv2-008/r0/attempt-1: Is there clinical evidence that TNF is a valid drug target for chronic heart failure?
+     success rc=0 10s
+run  tv2-009/r0/attempt-1: Is there clinical evidence that SLC6A9 is a valid drug target for schizophrenia?
+     success rc=0 7s
+run  tv2-010/r0/attempt-1: Is there clinical evidence that MSTN is a valid drug target for Duchenne muscular dystrophy?
+     success rc=0 9s
+run  tv2-011/r0/attempt-1: Is there clinical evidence that PLA2G2A is a valid drug target for acute coronary syndrome?
+     success rc=0 9s
+run  tv2-012/r0/attempt-1: Is there clinical evidence that SOAT1 is a valid drug target for coronary atherosclerosis?
+     success rc=0 8s
+run  tv2-013/r0/attempt-1: Is there clinical evidence that BRD4 is a valid drug target for acute coronary syndrome in type 2 diabetes?
+     success rc=0 16s
+run  tv2-014/r0/attempt-1: Is there clinical evidence that KEAP1 is a valid drug target for diabetic kidney disease?
+     success rc=0 11s
+run  tv2-015/r0/attempt-1: Is there clinical evidence that IL1B is a valid drug target for atherosclerotic cardiovascular disease?
+     success rc=0 10s
+run  tv2-016/r0/attempt-1: Is there clinical evidence that FFAR1 is a valid drug target for type 2 diabetes mellitus?
+     success rc=0 9s
+run  tv2-017/r0/attempt-1: Is there clinical evidence that NR1H4 is a valid drug target for non-alcoholic steatohepatitis?
+     success rc=0 8s
+run  tv2-018/r0/attempt-1: Is there clinical evidence that LPA is a valid drug target for atherosclerotic cardiovascular disease?
+     success rc=0 8s
+run  tv2-019/r0/attempt-1: Is there clinical evidence that MYH7 is a valid drug target for heart failure with reduced ejection fraction?
+     success rc=0 10s
+run  tv2-020/r0/attempt-1: Is there clinical evidence that IL13 is a valid drug target for asthma?
+     success rc=0 9s
+NO_TOOLS_RC=0
+config 1e443c7006d2: {"budget": 150.0, "cycles": 2, "dataset": {"name": "target_id_v2_holdout", "sha256": "b32529d4a0adb21798f9d8b36b0be8a93336b29debb21186c61cbc0c5cfea246"}, "effort": "high", "harness": {"commit": "67af42641a6e3dcff1b528d25f1d2fc73b070a9a", "dirty": false}, "induce_every": 99, "jobs": 2, "mode": "mycelia", "model": "gpt-6-luna", "provider": "codex", "stall_cycles": 0, "steps": 3, "workers": 2}
+layout evals/out_holdout_v2/1e443c7006d2/<item id>/r<k>/attempt-<n>/
+run  tv2-001/r0/attempt-1: Is there clinical evidence that DPP4 is a valid drug target for type 2 diabetes mellitus?
+     success rc=0 145s
+run  tv2-002/r0/attempt-1: Is there clinical evidence that CTLA4 is a valid drug target for melanoma?
+     success rc=0 232s
+run  tv2-003/r0/attempt-1: Is there clinical evidence that JAK2 is a valid drug target for myelofibrosis?
+     success rc=0 237s
+run  tv2-004/r0/attempt-1: Is there clinical evidence that CD38 is a valid drug target for multiple myeloma?
+     success rc=0 141s
+run  tv2-005/r0/attempt-1: Is there clinical evidence that C5 is a valid drug target for paroxysmal nocturnal hemoglobinuria?
+     success rc=0 131s
+run  tv2-006/r0/attempt-1: Is there clinical evidence that ITGA4 is a valid drug target for relapsing multiple sclerosis?
+     success rc=0 293s
+run  tv2-007/r0/attempt-1: Is there clinical evidence that THRB is a valid drug target for metabolic dysfunction-associated steatohepatitis (MASH/NASH)?
+     success rc=0 241s
+run  tv2-008/r0/attempt-1: Is there clinical evidence that TNF is a valid drug target for chronic heart failure?
+     success rc=0 178s
+run  tv2-009/r0/attempt-1: Is there clinical evidence that SLC6A9 is a valid drug target for schizophrenia?
+     success rc=0 162s
+run  tv2-010/r0/attempt-1: Is there clinical evidence that MSTN is a valid drug target for Duchenne muscular dystrophy?
+     success rc=0 156s
+run  tv2-011/r0/attempt-1: Is there clinical evidence that PLA2G2A is a valid drug target for acute coronary syndrome?
+     success rc=0 161s
+run  tv2-012/r0/attempt-1: Is there clinical evidence that SOAT1 is a valid drug target for coronary atherosclerosis?
+     success rc=0 176s
+run  tv2-013/r0/attempt-1: Is there clinical evidence that BRD4 is a valid drug target for acute coronary syndrome in type 2 diabetes?
+     success rc=0 105s
+run  tv2-014/r0/attempt-1: Is there clinical evidence that KEAP1 is a valid drug target for diabetic kidney disease?
+     success rc=0 149s
+run  tv2-015/r0/attempt-1: Is there clinical evidence that IL1B is a valid drug target for atherosclerotic cardiovascular disease?
+     success rc=0 221s
+run  tv2-016/r0/attempt-1: Is there clinical evidence that FFAR1 is a valid drug target for type 2 diabetes mellitus?
+     success rc=0 354s
+run  tv2-017/r0/attempt-1: Is there clinical evidence that NR1H4 is a valid drug target for non-alcoholic steatohepatitis?
+     success rc=0 256s
+run  tv2-018/r0/attempt-1: Is there clinical evidence that LPA is a valid drug target for atherosclerotic cardiovascular disease?
+     success rc=0 238s
+run  tv2-019/r0/attempt-1: Is there clinical evidence that MYH7 is a valid drug target for heart failure with reduced ejection fraction?
+     success rc=0 156s
+run  tv2-020/r0/attempt-1: Is there clinical evidence that IL13 is a valid drug target for asthma?
+     success rc=0 179s
+MYCELIA_RC=0
+config 77b7a16da4d9: {"budget": 150.0, "cycles": null, "dataset": {"name": "target_id_v2_holdout", "sha256": "b32529d4a0adb21798f9d8b36b0be8a93336b29debb21186c61cbc0c5cfea246"}, "effort": "high", "harness": {"commit": "67af42641a6e3dcff1b528d25f1d2fc73b070a9a", "dirty": false}, "mode": "plain_agent", "model": "gpt-6-luna", "provider": "codex", "steps": 8}
+layout evals/out_holdout_v2/77b7a16da4d9/<item id>/r<k>/attempt-<n>/
+run  tv2-001/r0/attempt-1: Is there clinical evidence that DPP4 is a valid drug target for type 2 diabetes mellitus?
+     success rc=0 10s
+run  tv2-002/r0/attempt-1: Is there clinical evidence that CTLA4 is a valid drug target for melanoma?
+     success rc=0 13s
+run  tv2-003/r0/attempt-1: Is there clinical evidence that JAK2 is a valid drug target for myelofibrosis?
+     success rc=0 11s
+run  tv2-004/r0/attempt-1: Is there clinical evidence that CD38 is a valid drug target for multiple myeloma?
+     success rc=0 15s
+run  tv2-005/r0/attempt-1: Is there clinical evidence that C5 is a valid drug target for paroxysmal nocturnal hemoglobinuria?
+     success rc=0 35s
+run  tv2-006/r0/attempt-1: Is there clinical evidence that ITGA4 is a valid drug target for relapsing multiple sclerosis?
+     success rc=0 12s
+run  tv2-007/r0/attempt-1: Is there clinical evidence that THRB is a valid drug target for metabolic dysfunction-associated steatohepatitis (MASH/NASH)?
+     success rc=0 10s
+run  tv2-008/r0/attempt-1: Is there clinical evidence that TNF is a valid drug target for chronic heart failure?
+     partial rc=0 47s
+run  tv2-009/r0/attempt-1: Is there clinical evidence that SLC6A9 is a valid drug target for schizophrenia?
+     success rc=0 28s
+run  tv2-010/r0/attempt-1: Is there clinical evidence that MSTN is a valid drug target for Duchenne muscular dystrophy?
+     success rc=0 25s
+run  tv2-011/r0/attempt-1: Is there clinical evidence that PLA2G2A is a valid drug target for acute coronary syndrome?
+     success rc=0 33s
+run  tv2-012/r0/attempt-1: Is there clinical evidence that SOAT1 is a valid drug target for coronary atherosclerosis?
+     success rc=0 32s
+run  tv2-013/r0/attempt-1: Is there clinical evidence that BRD4 is a valid drug target for acute coronary syndrome in type 2 diabetes?
+     partial rc=0 50s
+run  tv2-014/r0/attempt-1: Is there clinical evidence that KEAP1 is a valid drug target for diabetic kidney disease?
+     partial rc=0 48s
+run  tv2-015/r0/attempt-1: Is there clinical evidence that IL1B is a valid drug target for atherosclerotic cardiovascular disease?
+     success rc=0 19s
+run  tv2-016/r0/attempt-1: Is there clinical evidence that FFAR1 is a valid drug target for type 2 diabetes mellitus?
+     success rc=0 16s
+run  tv2-017/r0/attempt-1: Is there clinical evidence that NR1H4 is a valid drug target for non-alcoholic steatohepatitis?
+     success rc=0 28s
+run  tv2-018/r0/attempt-1: Is there clinical evidence that LPA is a valid drug target for atherosclerotic cardiovascular disease?
+     success rc=0 50s
+run  tv2-019/r0/attempt-1: Is there clinical evidence that MYH7 is a valid drug target for heart failure with reduced ejection fraction?
+     success rc=0 55s
+run  tv2-020/r0/attempt-1: Is there clinical evidence that IL13 is a valid drug target for asthma?
+     success rc=0 27s
+PLAIN_AGENT_RC=0
+SCORE_RC=0
+=== holdout20 run done 2026-12-19T22:50:27-06:00 ===

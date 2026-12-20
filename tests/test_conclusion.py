@@ -100,6 +100,31 @@ class ConcluderTest(unittest.TestCase):
         self.assertEqual((out["answer"], out["status"]), ("unclear", "downgraded"))
         self.assertIn("citation alone", out["reason"])
 
+    def test_review_rejection_gets_one_revision_before_downgrade(self):
+        a = self.add("Single citation")
+        out, client = self.conclude(
+            {"answer": "supported", "statement": "TNF is validated.", "for": [a], "against": []},
+            {"verdict": "reject", "reason": "Statement is broader than the cited finding."},
+            {"answer": "supported", "statement": "The cited finding supports TNF in Crohn disease.",
+             "for": [a], "against": []},
+            {"verdict": "admit", "reason": "Revised statement follows from the cited finding."})
+        self.assertEqual((out["answer"], out["status"]), ("supported", "accepted"))
+        self.assertTrue(out.get("revised"))
+        self.assertEqual(len(client.sent), 4)
+        self.assertIn("reviewer rejected", client.sent[2][-1]["content"])
+        self.assertIn("must be cited", client.sent[2][-1]["content"])
+
+    def test_review_rejection_still_downgrades_if_revision_rejected(self):
+        a = self.add("Single citation")
+        out, client = self.conclude(
+            {"answer": "supported", "statement": "TNF is validated.", "for": [a], "against": []},
+            {"verdict": "reject", "reason": "Citation alone does not show efficacy."},
+            {"answer": "supported", "statement": "TNF still validated.", "for": [a], "against": []},
+            {"verdict": "reject", "reason": "Still overstates the citation."})
+        self.assertEqual((out["answer"], out["status"]), ("unclear", "downgraded"))
+        self.assertIn("Still overstates", out["reason"])
+        self.assertEqual(len(client.sent), 4)
+
     def test_benefit_with_blocking_problem_is_unclear(self):
         eff = self.add("Tanezumab phase 3 pain improvement")
         hold = self.add("FDA clinical hold for joint safety")

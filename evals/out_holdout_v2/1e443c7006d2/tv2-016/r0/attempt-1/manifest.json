@@ -1,0 +1,13 @@
+{
+  "config_key": "1e443c7006d2",
+  "item_id": "tv2-016",
+  "question": "Is there clinical evidence that FFAR1 is a valid drug target for type 2 diabetes mellitus?",
+  "attempt": 1,
+  "repeat": 0,
+  "started_at": "2026-12-20T04:21:18+00:00",
+  "status": "success",
+  "returncode": 0,
+  "seconds": 353.8,
+  "finished_at": "2026-12-20T04:27:12+00:00",
+  "mycelia_run_dir": "evals/out_holdout_v2/1e443c7006d2/tv2-016/r0/attempt-1/20261219-222119-iiwmzshz"
+}

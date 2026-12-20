@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+.conclusion{border:1px solid var(--line);border-left:4px solid var(--pend);border-radius:8px;padding:2px 16px;margin:18px 0;background:var(--card)}
+.conclusion.supported{border-left-color:var(--ok)}.conclusion.not_supported{border-left-color:var(--bad)}
+:root{color-scheme:dark;--bg:#0b0c09;--fg:#e7e4d8;--mut:#8d8c82;--card:#12130f;--line:#2b2c24;--sun:#d9b44a;
+--link:#e3c36a;--ok:#7fbf96;--okbg:#16261b;--warn:#d9b44a;--warnbg:#2a2412;--bad:#cf6a60;--badbg:#2e1815;
+--pend:#a9a79c;--pendbg:#22231d;--code:#1b1c16;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans)}
+main{max-width:58rem;margin:0 auto;padding:2.2rem 1.25rem 4rem}
+h1{font:600 1.05rem/1.3 var(--mono);color:var(--sun);margin:0 0 1rem;letter-spacing:.02em}
+h1::before{content:"● ";color:var(--sun)}
+h2{font:600 .95rem/1.3 var(--mono);color:var(--sun);margin:2.4rem 0 .9rem;padding-bottom:.4rem;border-bottom:1px solid var(--line);text-transform:lowercase;letter-spacing:.03em}
+h3{font-size:1.02rem;margin:0;color:#fff}
+a{color:var(--link);overflow-wrap:anywhere;text-decoration-color:#6b5a2a}
+a:hover{color:#fff}
+.goal{position:relative;border:1px solid var(--sun);border-radius:6px;padding:1.1rem 1rem .9rem;margin:1.4rem 0 1rem;font-size:1.08rem;color:#fff}
+.goal b{position:absolute;top:-.75rem;left:.8rem;background:var(--bg);padding:0 .45rem;font:600 .8rem var(--mono);color:var(--sun)}
+.mut{color:var(--mut)}
+p.mut,p{font-size:.92rem}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:6px;margin:1rem 0;font:600 .88rem var(--mono)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.5rem;margin:1.2rem 0;font:.8rem var(--mono);color:var(--mut)}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.55rem .7rem}
+.stats b{display:block;font-size:1.35rem;color:var(--fg);font-weight:600}
+.finding{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:6px;padding:.9rem 1rem;margin:.8rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:.12rem .5rem;border-radius:4px;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:var(--mono);font-size:.78rem;color:var(--mut)}
+.body{margin:.55rem 0;overflow-wrap:anywhere;white-space:pre-wrap;color:#d8d5c8}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.2rem .9rem;margin:.7rem 0 0;font-size:.84rem;padding-top:.6rem;border-top:1px dashed var(--line)}
+dt{color:var(--mut);font-family:var(--mono);font-size:.78rem;padding-top:.1rem}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:var(--mono);font-size:.8rem;background:var(--code);border-radius:4px;color:#d8d5c8}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line)}
+details{margin-top:.5rem;font-size:.85rem}summary{cursor:pointer;color:var(--mut);font-family:var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{border:1px solid var(--line);padding:.35rem .55rem;text-align:left;overflow-wrap:anywhere}
+th{color:var(--sun);font:600 .78rem var(--mono);background:var(--card)}
+ul{padding-left:1.2rem}
+.caveats{border-top:1px solid var(--line);margin-top:2.6rem;padding-top:1rem;color:var(--mut);font-size:.88rem}
+.caveats h2{border:0;margin-top:0}
+@media print{:root{color-scheme:light;--bg:#fff;--fg:#000;--card:#fff;--line:#ccc;--link:#000;--mut:#444;--sun:#7a5c00;
+--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;--code:#f3f1ea}
+body{font-size:10.5pt}main{max-width:none;padding:0}h3,.body,.goal,code,pre{color:#000}a{text-decoration:underline}
+.goal b{background:#fff}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that BRD4 is a valid drug target for acute coronary syndrome in type 2 diabetes?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 0 · skills induced 0 · elapsed 105.0s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>18</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>4</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>6</b>open questions</div><div><b>0</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>2</b>cycles since new data</div></div>
+<section class="brief"><h2>Research brief</h2><blockquote>Is there clinical evidence that BRD4 is a valid drug target for acute coronary syndrome in type 2 diabetes?</blockquote><p class="mut">read by the target validity template (no planner call) · brief-v1</p><table><thead><tr><th>Field</th><th>Value</th><th>From</th></tr></thead><tbody><tr><td>Decision</td><td>Is BRD4 a valid drug target for acute coronary syndrome in type 2 diabetes: supported, not supported or unclear?</td><td class="mut">question</td></tr><tr><td>Target</td><td>BRD4</td><td class="mut">question</td></tr><tr><td>Disease</td><td>acute coronary syndrome in type 2 diabetes</td><td class="mut">question</td></tr><tr><td>Population</td><td>people with the disease, any age, unless a source says otherwise</td><td class="mut">assumption</td></tr><tr><td>Mechanism</td><td>drugs acting on BRD4, or on a complex that contains it</td><td class="mut">assumption</td></tr><tr><td>Comparison</td><td>standard of care or placebo, as each trial defines it</td><td class="mut">assumption</td></tr><tr><td>Region</td><td>any region; approvals from FDA or EMA count</td><td class="mut">assumption</td></tr><tr><td>Evidence up to</td><td>2026-12-19</td><td class="mut">assumption</td></tr></tbody></table><h3>Assumptions</h3><ul><li>No population was named, so evidence in any patient group counts.</li><li>No region was named, so an FDA or EMA approval counts.</li><li>Evidence published up to the run date (2026-12-19) counts.</li><li>&quot;BRD4&quot; is read as an HGNC gene symbol for a human protein.</li></ul><h3>Required checks</h3><ul><li>Approved drugs acting on BRD4 for acute coronary syndrome in type 2 diabetes (ChEMBL mechanisms and indications)</li><li>Phase 2 and 3 trials of drugs on BRD4 in acute coronary syndrome in type 2 diabetes: outcome and whether results were posted</li><li>Failed or stopped programmes, and why they stopped (efficacy, safety or business)</li><li>Safety or regulatory problems that block an otherwise working drug</li></ul></section>
+<section class="conclusion unclear"><h2>Conclusion</h2><p><b>Unclear.</b> No grounded finding was admitted, so the run cannot answer its goal.</p><p class="mut">Strongest evidence for: none found</p><p class="mut">Strongest evidence against: none found</p><p class="mut">Evidence status: No evidence record was found.</p><p class="mut">no admitted grounded findings</p></section>
+<h2>Admitted findings (0)</h2>
+<p class="mut">None admitted.</p>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

@@ -1,0 +1,13 @@
+{
+  "config_key": "1e443c7006d2",
+  "item_id": "tv2-013",
+  "question": "Is there clinical evidence that BRD4 is a valid drug target for acute coronary syndrome in type 2 diabetes?",
+  "attempt": 1,
+  "repeat": 0,
+  "started_at": "2026-12-20T04:13:24+00:00",
+  "status": "success",
+  "returncode": 0,
+  "seconds": 105.3,
+  "finished_at": "2026-12-20T04:15:09+00:00",
+  "mycelia_run_dir": "evals/out_holdout_v2/1e443c7006d2/tv2-013/r0/attempt-1/20261219-221324-dits7652"
+}

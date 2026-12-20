@@ -1,0 +1,13 @@
+{
+  "config_key": "77b7a16da4d9",
+  "item_id": "tv2-010",
+  "question": "Is there clinical evidence that MSTN is a valid drug target for Duchenne muscular dystrophy?",
+  "attempt": 1,
+  "repeat": 0,
+  "started_at": "2026-12-20T04:44:03+00:00",
+  "status": "success",
+  "returncode": 0,
+  "seconds": 25.3,
+  "finished_at": "2026-12-20T04:44:28+00:00",
+  "mycelia_run_dir": "evals/out_holdout_v2/77b7a16da4d9/tv2-010/r0/attempt-1"
+}

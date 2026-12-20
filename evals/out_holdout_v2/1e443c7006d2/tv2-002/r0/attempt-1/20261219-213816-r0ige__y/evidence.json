@@ -1,0 +1,622 @@
+{
+  "adjudications": [],
+  "audit_id": "81e8538608f8136f",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "ctla4|melanoma",
+      "id": "find-0006",
+      "job_id": "job-0001",
+      "object": "melanoma",
+      "params": {
+        "disease": "melanoma",
+        "target": "CTLA4"
+      },
+      "predicate": "valid_target",
+      "quote": "IPILIMUMAB (CHEMBL1789844): Cytotoxic T-lymphocyte protein 4 inhibitor; highest phase 4 (approved); for melanoma: 4 (approved)",
+      "quote_verified": true,
+      "review_reason": "The cited ChEMBL excerpt identifies ipilimumab as a CTLA4 inhibitor approved for melanoma, directly supporting clinical validity of CTLA4 as a melanoma drug target.",
+      "score": 0.95,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364164",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364164"
+      ],
+      "stance": "supports",
+      "subject": "CTLA4",
+      "summary": "ChEMBL lists ipilimumab as a CTLA4 inhibitor, with highest phase 4 and phase 4 approval for melanoma. This supports CTLA4 as a melanoma drug target.",
+      "title": "CTLA4 has an approved melanoma drug",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.92,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "ctla4|melanoma",
+      "id": "find-0007",
+      "job_id": "job-0002",
+      "object": "melanoma",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT00094653",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Ipilimumab Plus gp100 vs gp100: difference 0.68, 95% CI 0.55 to 0.85, p=0.0004",
+      "quote_verified": true,
+      "review_reason": "The cited phase 3 results identify ipilimumab as an anti-CTLA4 intervention and report improved overall survival versus gp100, with statistically significant analyses for combination therapy and monotherapy.",
+      "score": 0.98,
+      "source": "https://clinicaltrials.gov/study/NCT00094653",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT00094653"
+      ],
+      "stance": "supports",
+      "subject": "CTLA4",
+      "summary": "In the completed phase 3 NCT00094653 trial, results were posted. Ipilimumab plus gp100 improved overall survival versus gp100: 9.95 vs 6.44 months; the reported analysis was difference 0.68 (95% CI 0.55 to 0.85, p=0.0004). Ipilimumab monotherapy also improved overall survival versus gp100, with a reported difference of 0.66 (95% CI 0.51 to 0.87, p=0.0026). This clinical efficacy supports CTLA4 as a drug target in melanoma.",
+      "title": "Phase 3 ipilimumab improved overall survival",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "ctla4|melanoma",
+      "id": "find-0011",
+      "job_id": "job-0003",
+      "object": "melanoma",
+      "params": {
+        "disease": "melanoma",
+        "target": "CTLA4"
+      },
+      "predicate": "valid_target",
+      "quote": "IPILIMUMAB (CHEMBL1789844): Cytotoxic T-lymphocyte protein 4 inhibitor; highest phase 4 (approved); for melanoma: 4 (approved)",
+      "quote_verified": true,
+      "review_reason": "The excerpt records ipilimumab as a CTLA4 inhibitor approved for melanoma, directly supporting clinical target precedent.",
+      "score": 0.99,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364164",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364164"
+      ],
+      "stance": "supports",
+      "subject": "CTLA4",
+      "summary": "ChEMBL links ipilimumab to CTLA4 inhibition and records it as approved for melanoma, supporting CTLA4 as a clinically validated target in this disease.",
+      "title": "CTLA4 has approved melanoma precedent",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.84,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ctla4|melanoma",
+      "id": "find-0012",
+      "job_id": "job-0003",
+      "object": "melanoma",
+      "params": {
+        "nct": "NCT05529316"
+      },
+      "predicate": "program_outcome",
+      "quote": "code stance: neutral (stopped for a reason other than efficacy)",
+      "quote_verified": true,
+      "review_reason": "The cited trial record supports that the phase 2 advanced melanoma study was terminated for a sponsor decision, while the claim appropriately avoids inferring the reason or verifying CTLA4 mechanism.",
+      "score": 0.92,
+      "source": "https://clinicaltrials.gov/study/NCT05529316",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT05529316"
+      ],
+      "stance": "context",
+      "subject": "CTLA4",
+      "summary": "The phase 2 advanced melanoma study was terminated before completion, with the stated reason \u201cSponsor decision.\u201d The record codes the stop as for a reason other than efficacy; it does not establish whether the decision was driven by safety or business factors, and this result does not independently verify botensilimab's CTLA4 mechanism.",
+      "title": "Botensilimab melanoma study stopped by sponsor decision",
+      "tool": "clinicaltrials_study",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0011",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ctla4|melanoma",
+      "id": "find-0016",
+      "job_id": "job-0008",
+      "object": "melanoma",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT01866319",
+        "outcome_limit": 5
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Ipilimumab n=278: 2.8 (95% CI 2.8\u20132.9) vs Pembrolizumab Q2W n=279: 5.5 (95% CI 3.4\u20136.9)",
+      "quote_verified": true,
+      "review_reason": "The completed phase 3 results directly report worse PFS and 12-month OS with ipilimumab than pembrolizumab, providing specific counter-evidence about CTLA4\u2019s relative clinical efficacy in advanced melanoma.",
+      "score": 0.99,
+      "source": "https://clinicaltrials.gov/study/NCT01866319",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01866319"
+      ],
+      "stance": "qualifies",
+      "subject": "CTLA4",
+      "summary": "In a completed phase 3 trial, median PFS was 2.8 months with ipilimumab versus 5.5 months with pembrolizumab Q2W; 12-month OS was 58.2% versus 74.1%. This qualifies CTLA4\u2019s relative clinical efficacy in advanced melanoma, though it does not negate the approved melanoma precedent.",
+      "title": "Ipilimumab underperformed pembrolizumab in advanced melanoma",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.78,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ctla4|melanoma",
+      "id": "find-0018",
+      "job_id": "job-0007",
+      "object": "melanoma",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT03033576",
+        "outcome_limit": 10
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "difference 0.63, 90% CI 0.41 to 0.97, p=0.04",
+      "quote_verified": true,
+      "review_reason": "The trial results support the reported PFS comparison and show clinical activity for ipilimumab in melanoma, while the claim appropriately notes that the combination result does not isolate ipilimumab\u2019s contribution.",
+      "score": 0.87,
+      "source": "https://clinicaltrials.gov/study/NCT03033576",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT03033576"
+      ],
+      "stance": "supports",
+      "subject": "CTLA4",
+      "summary": "NCT03033576 was a completed phase 2 trial with results posted. Ipilimumab alone had median PFS of 2.7 months and an objective response rate of 9%; nivolumab plus ipilimumab had median PFS of 3.1 months and an objective response rate of 28%. The PFS comparison favored the combination (reported difference 0.63, 90% CI 0.41 to 0.97, p=0.04). This supports clinical precedent for CTLA4-directed treatment in melanoma, though the combination comparison does not isolate ipilimumab's contribution. Grade\u2026",
+      "title": "Ipilimumab-containing regimen showed a PFS signal",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.83,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ctla4|melanoma",
+      "id": "find-0019",
+      "job_id": "job-0007",
+      "object": "melanoma",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT01950390",
+        "outcome_limit": 10
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Arm A (Ipilimumab) n=85: 20.4 (95% CI 13.2\u201331.6) vs Arm B (Ipilimumab and Bevacizumab) n=84: 20.1 (95% CI 13.3\u201327.6)",
+      "quote_verified": true,
+      "review_reason": "The trial supports the neutral add-on comparison, but it does not establish whether ipilimumab or CTLA4 targeting is effective for melanoma.",
+      "score": 0.84,
+      "source": "https://clinicaltrials.gov/study/NCT01950390",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01950390"
+      ],
+      "stance": "context",
+      "subject": "CTLA4",
+      "summary": "NCT01950390 was a completed phase 2 trial with results posted. Overall survival was 20.4 months with ipilimumab and 20.1 months with ipilimumab plus bevacizumab (p=0.383); PFS and response-rate comparisons were also not statistically significant. This is a neutral comparison of an add-on to ipilimumab and does not establish failure of CTLA4 targeting. Adverse-event incidence was 39% with ipilimumab and 58% with the combination; this comparison concerns adding bevacizumab and does not establish \u2026",
+      "title": "Bevacizumab addition did not significantly improve ipilimumab outcomes",
+      "tool": "clinicaltrials_results",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "evidence_check",
+      "challenge_target": "",
+      "claimed_confidence": null,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "unscoped|",
+      "id": "find-0022",
+      "job_id": "",
+      "object": "",
+      "params": {
+        "disease": "melanoma",
+        "target": "CTLA4"
+      },
+      "predicate": "finding",
+      "quote": "",
+      "quote_verified": null,
+      "review_reason": "direct lookup: the finding is the tool output itself",
+      "score": 1.0,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364164",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364164"
+      ],
+      "stance": "supports",
+      "subject": "Unscoped",
+      "summary": "ChEMBL: 6 drugs with a recorded mechanism on Cytotoxic T-lymphocyte protein 4 (CHEMBL2364164). Approved for an indication matching 'melanoma': IPILIMUMAB (melanoma). IPILIMUMAB (CHEMBL1789844): Cytotoxic T-lymphocyte protein 4 inhibitor; highest phase 4 (approved); for melanoma: 4 (approved) TREMELIMUMAB (CHEMBL2108658): Cytotoxic T-lymphocyte protein 4 inhibitor; highest phase 4 (approved); for melanoma: 3 CADONILIMAB (CHEMBL4594456): Cytotoxic T-lymphocyte protein 4 inhibitor; highest phase 3\u2026",
+      "title": "ChEMBL: drugs on CTLA4 and approval for melanoma",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [
+    {
+      "challenge": "Ipilimumab underperformed pembrolizumab in advanced melanoma",
+      "challenge_id": "find-0016",
+      "claim": "CTLA4 has approved melanoma precedent",
+      "claim_id": "find-0011",
+      "group": "ctla4|melanoma",
+      "kind": "qualifies",
+      "source": "https://clinicaltrials.gov/study/NCT01866319",
+      "summary": "In a completed phase 3 trial, median PFS was 2.8 months with ipilimumab versus 5.5 months with pembrolizumab Q2W; 12-month OS was 58.2% versus 74.1%. This qualifies CTLA4\u2019s relative clinical efficacy in advanced melanoma, though it does not negate the approved melanoma precedent."
+    }
+  ],
+  "deliverables": {
+    "dossier.html": "5df545e792bbcf8c85aad4ea541e5d601ed54c651b04694bcc4156e9f07e481e",
+    "dossier.md": "04830b7040c11a3583ef36f5e54b887395caff78824529d9e4fe136c8feff48a",
+    "report.html": "f8de95d4344958a53299ef5f2aee656598fbdddd9f4c5980def47c6125d82648",
+    "report.md": "da31e216ec363d3a202bdb8fb1044865b746d4602699317ed8267b5495e1a70c"
+  },
+  "generated_at": "2026-12-20T03:42:07Z",
+  "goal": "Is there clinical evidence that CTLA4 is a valid drug target for melanoma?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0006",
+        "find-0007",
+        "find-0011",
+        "find-0012",
+        "find-0016",
+        "find-0018"
+      ],
+      "context_count": 1,
+      "context_ids": [
+        "find-0012"
+      ],
+      "decision": "Qualified. Advance only if the admitted qualification is acceptable within the target product profile, with a named mitigation and test.",
+      "deferred": [
+        {
+          "id": "find-0019",
+          "review_reason": "The trial supports the neutral add-on comparison, but it does not establish whether ipilimumab or CTLA4 targeting is effective for melanoma.",
+          "source": "https://clinicaltrials.gov/study/NCT01950390",
+          "summary": "NCT01950390 was a completed phase 2 trial with results posted. Overall survival was 20.4 months with ipilimumab and 20.1 months with ipilimumab plus bevacizumab (p=0.383); PFS and response-rate comparisons were also not statistically significant. This is a neutral comparison of an add-on to ipilimumab and does not establish failure of CTLA4 targeting. Adverse-event incidence was 39% with ipilimumab and 58% with the combination; this comparison concerns adding bevacizumab and does not establish \u2026",
+          "title": "Bevacizumab addition did not significantly improve ipilimumab outcomes",
+          "tool": "clinicaltrials_results"
+        }
+      ],
+      "deferred_ids": [
+        "find-0019"
+      ],
+      "excluded_ids": [],
+      "falsification_status": "qualified",
+      "key": "ctla4|melanoma",
+      "missing_channels": [
+        "human_genetics",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Resolve 1 deferred claim(s) (find-0019) before promoting the group.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "melanoma",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "qualified",
+      "qualify_count": 1,
+      "qualify_ids": [
+        "find-0016"
+      ],
+      "readiness": "hypothesis",
+      "score": 52,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 12,
+        "falsification": 5,
+        "translational": 10,
+        "triangulation": 15
+      },
+      "subject": "CTLA4",
+      "support_channels": [
+        "clinical",
+        "other"
+      ],
+      "support_count": 4,
+      "support_ids": [
+        "find-0006",
+        "find-0007",
+        "find-0011",
+        "find-0018"
+      ],
+      "title": "CTLA4 \u2014 melanoma"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0022"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "unscoped|",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 21,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 5
+      },
+      "subject": "Unscoped",
+      "support_channels": [
+        "other"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0022"
+      ],
+      "title": "Unscoped"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links CTLA4 to melanoma?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What safety problems have drugs acting on CTLA4 shown?"
+    },
+    {
+      "id": "q-0013",
+      "origin": "clinical:job-0003",
+      "text": "Was the botensilimab program's sponsor decision driven by safety, business priorities, or another factor?"
+    },
+    {
+      "id": "q-0014",
+      "origin": "clinical:job-0003",
+      "text": "What published efficacy and safety outcomes are available for CTLA4-directed melanoma programs that stopped or failed?"
+    },
+    {
+      "id": "q-0017",
+      "origin": "redteam:job-0008",
+      "text": "Check posted adverse events and FDA label warnings for ipilimumab to assess whether toxicity further limits CTLA4 targeting in melanoma."
+    },
+    {
+      "id": "q-0020",
+      "origin": "clinical:job-0007",
+      "text": "Review posted phase 2 results for the other CTLA4-directed melanoma trials in the search results, prioritizing ipilimumab monotherapy studies and trials with interpretable efficacy endpoints."
+    },
+    {
+      "id": "q-0021",
+      "origin": "falsify:find-0018",
+      "text": "Try to refute admitted claim find-0018: \"Ipilimumab-containing regimen showed a PFS signal\". Claim: NCT03033576 was a completed phase 2 trial with results posted. Ipilimumab alone had median PFS of 2.7 months and an obj\u2026"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0006",
+        "find-0011",
+        "find-0022"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_drug_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2364164"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0007"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT00094653"
+    },
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0012"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_study",
+      "url": "https://clinicaltrials.gov/study/NCT05529316"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0016"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT01866319"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0018"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT03033576"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 7,
+    "conflicts": 1,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 1,
+      "opposes": 0,
+      "qualifies": 1,
+      "supports": 5
+    },
+    "falsification_closed": 3,
+    "falsification_questions": 4,
+    "groups": 2,
+    "open_questions": 7,
+    "quotes_unverified": 0,
+    "quotes_verified": 6,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 5,
+    "stances": {
+      "context": 1,
+      "opposes": 0,
+      "qualifies": 1,
+      "supports": 5
+    },
+    "unadjudicated_challenges": 1,
+    "verdicts": {
+      "admit": 7,
+      "defer": 1
+    }
+  }
+}

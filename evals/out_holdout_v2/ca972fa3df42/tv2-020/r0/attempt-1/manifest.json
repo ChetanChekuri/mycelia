@@ -1,0 +1,13 @@
+{
+  "config_key": "ca972fa3df42",
+  "item_id": "tv2-020",
+  "question": "Is there clinical evidence that IL13 is a valid drug target for asthma?",
+  "attempt": 1,
+  "repeat": 0,
+  "started_at": "2026-12-20T03:35:42+00:00",
+  "status": "success",
+  "returncode": 0,
+  "seconds": 8.7,
+  "finished_at": "2026-12-20T03:35:51+00:00",
+  "mycelia_run_dir": "evals/out_holdout_v2/ca972fa3df42/tv2-020/r0/attempt-1"
+}

@@ -1,0 +1,617 @@
+{
+  "adjudications": [],
+  "audit_id": "a29d2d0de0b8dd5b",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "jak2|myelofibrosis",
+      "id": "find-0006",
+      "job_id": "job-0001",
+      "object": "myelofibrosis",
+      "params": {
+        "disease": "myelofibrosis",
+        "target": "JAK2"
+      },
+      "predicate": "valid_target",
+      "quote": "Approved for an indication matching 'myelofibrosis': FEDRATINIB HYDROCHLORIDE (primary myelofibrosis), PACRITINIB CITRATE (primary myelofibrosis), RUXOLITINIB PHOSPHATE (primary myelofibrosis).",
+      "quote_verified": true,
+      "review_reason": "The excerpt identifies fedratinib, pacritinib, and ruxolitinib as JAK2 inhibitors approved for primary myelofibrosis, directly supporting the claim.",
+      "score": 0.96,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2971",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2971"
+      ],
+      "stance": "supports",
+      "subject": "JAK2",
+      "summary": "ChEMBL records fedratinib, pacritinib, and ruxolitinib as JAK2 inhibitors approved for primary myelofibrosis, supporting JAK2 as a drug target for the disease.",
+      "title": "Approved JAK2 inhibitors for primary myelofibrosis",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "jak2|myelofibrosis",
+      "id": "find-0007",
+      "job_id": "job-0002",
+      "object": "myelofibrosis",
+      "params": {
+        "disease": "myelofibrosis",
+        "target": "JAK2"
+      },
+      "predicate": "valid_target",
+      "quote": "Approved for an indication matching 'myelofibrosis': FEDRATINIB HYDROCHLORIDE (primary myelofibrosis), PACRITINIB CITRATE (primary myelofibrosis), RUXOLITINIB PHOSPHATE (primary myelofibrosis).",
+      "quote_verified": true,
+      "review_reason": "The excerpt identifies fedratinib, pacritinib, and ruxolitinib as JAK2 inhibitors approved for primary myelofibrosis, directly supporting clinical tractability of JAK2 in the disease.",
+      "score": 0.99,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2971",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2971"
+      ],
+      "stance": "supports",
+      "subject": "JAK2",
+      "summary": "ChEMBL lists fedratinib, pacritinib, and ruxolitinib as JAK2 inhibitors approved for primary myelofibrosis, supporting clinical tractability of JAK2 in this disease.",
+      "title": "JAK2 inhibitors have approved myelofibrosis indications",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "jak2|myelofibrosis",
+      "id": "find-0008",
+      "job_id": "job-0002",
+      "object": "myelofibrosis",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT00934544",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "difference 28.1, 95% CI 21.3 to 36.6, p=<0.0001",
+      "quote_verified": true,
+      "review_reason": "The excerpt reports a statistically significant improvement in the primary spleen-volume endpoint for ruxolitinib versus best available therapy in the myelofibrosis trial, providing specific positive clinical evidence.",
+      "score": 0.92,
+      "source": "https://clinicaltrials.gov/study/NCT00934544",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT00934544"
+      ],
+      "stance": "supports",
+      "subject": "JAK2",
+      "summary": "The completed phase 3 COMFORT-II trial of ruxolitinib versus best available therapy posted results. At week 48, the primary endpoint difference in participants with at least 35% spleen-volume reduction was 28.1 percentage points (95% CI 21.3 to 36.6; p<0.0001; 28.5% vs 0%). This supports JAK2 target validity; the reported endpoint is spleen-volume reduction.",
+      "title": "COMFORT-II phase 3 posted positive results",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "",
+      "claimed_confidence": 0.68,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "jak2|myelofibrosis",
+      "id": "find-0012",
+      "job_id": "job-0003",
+      "object": "myelofibrosis",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT01236352",
+        "outcome_limit": 6
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "5 mg Phase I n=4: 0 vs 10 mg Phase I n=4: 0",
+      "quote_verified": true,
+      "review_reason": "The posted results show zero participants with best overall response in every displayed Phase I dose group, while the excerpt says termination was for portfolio/business reasons and does not establish failure across the full study.",
+      "score": 0.96,
+      "source": "https://clinicaltrials.gov/study/NCT01236352",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01236352"
+      ],
+      "stance": "qualifies",
+      "subject": "JAK2",
+      "summary": "The JAK2-inhibitor study was terminated for portfolio/business reasons, so the stop itself does not establish clinical failure. However, its posted results report zero participants with best overall response in each of the displayed Phase I dose groups. These small early-phase cohorts qualify the clinical case; the returned results do not establish an efficacy conclusion for the full study.",
+      "title": "BMS-911543 stopped with no responses in reported Phase I cohorts",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0007",
+      "claimed_confidence": 0.83,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "jak2|myelofibrosis",
+      "id": "find-0014",
+      "job_id": "job-0005",
+      "object": "myelofibrosis",
+      "params": {
+        "drug": "pacritinib",
+        "indication": "myelofibrosis",
+        "limit": 1
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "This indication is approved under accelerated approval based on spleen volume reduction. Continued approval for this indication may be contingent upon verification and description of clinical benefit in a confirmatory trial(s).",
+      "quote_verified": true,
+      "review_reason": "The label directly states that pacritinib\u2019s myelofibrosis indication received accelerated approval based on spleen volume reduction and that continued approval may depend on confirmatory clinical benefit, materially qualifying the clinical\u2026",
+      "score": 0.94,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5ab444-0e1a-4984-99db-76ad11a298ee",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5ab444-0e1a-4984-99db-76ad11a298ee"
+      ],
+      "stance": "qualifies",
+      "subject": "JAK2",
+      "summary": "The label describes pacritinib\u2019s myelofibrosis indication as accelerated approval based on spleen volume reduction, with continued approval potentially contingent on verification and description of clinical benefit. This qualifies the clinical support for JAK2 in myelofibrosis.",
+      "title": "Pacritinib approval is contingent on confirmatory benefit",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.75,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "jak2|myelofibrosis",
+      "id": "find-0017",
+      "job_id": "job-0007",
+      "object": "myelofibrosis",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT02055781",
+        "outcome_limit": 8
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Pacritinib, Twice Daily vs Best Available Therapy: p=0.0106",
+      "quote_verified": true,
+      "review_reason": "The posted results report greater TSS reduction with twice-daily pacritinib than best available therapy (24/74 vs 10/72; p=0.0106), supporting a dosing-arm-specific clinical symptom benefit while the claim accurately notes the nonsignifica\u2026",
+      "score": 0.91,
+      "source": "https://clinicaltrials.gov/study/NCT02055781",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT02055781"
+      ],
+      "stance": "supports",
+      "subject": "JAK2",
+      "summary": "In the posted phase 3 results, twice-daily pacritinib had more participants with Total Symptom Score reduction than best available therapy (24/74 vs 10/72; p=0.0106). The once-daily comparison was not significant, and the pooled comparison was also not significant (p=0.0791). This is clinical evidence beyond spleen-volume reduction, with the benefit limited to the twice-daily comparison.",
+      "title": "Pacritinib showed a symptom benefit in one dosing arm",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.7,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "jak2|myelofibrosis",
+      "id": "find-0018",
+      "job_id": "job-0007",
+      "object": "myelofibrosis",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:pacritinib AND TITLE_ABS:myelofibrosis",
+        "sort": "cited"
+      },
+      "predicate": "valid_target",
+      "quote": "Pacritinib, which inhibits both JAK2 and FLT3",
+      "quote_verified": true,
+      "review_reason": "The excerpt reports significant, sustained clinical benefit with pacritinib and identifies it as a dual JAK2/FLT3 inhibitor, supporting relevance to JAK2 while leaving the benefit unattributed to JAK2 inhibition alone.",
+      "score": 0.95,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Apacritinib+AND+TITLE_ABS%3Amyelofibrosis",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Apacritinib+AND+TITLE_ABS%3Amyelofibrosis"
+      ],
+      "stance": "qualifies",
+      "subject": "JAK2",
+      "summary": "The abstract reports significant, sustained spleen-volume and symptom reduction with pacritinib, and identifies it as an inhibitor of both JAK2 and FLT3. The clinical activity supports JAK2 as a plausible myelofibrosis target, but this multi-target drug does not establish that JAK2 inhibition alone caused the benefit.",
+      "title": "Pacritinib provides clinical evidence relevant to JAK2, with target attribution limited",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "evidence_check",
+      "challenge_target": "",
+      "claimed_confidence": null,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "unscoped|",
+      "id": "find-0021",
+      "job_id": "",
+      "object": "",
+      "params": {
+        "disease": "myelofibrosis",
+        "target": "JAK2"
+      },
+      "predicate": "finding",
+      "quote": "",
+      "quote_verified": null,
+      "review_reason": "direct lookup: the finding is the tool output itself",
+      "score": 1.0,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2971",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2971"
+      ],
+      "stance": "supports",
+      "subject": "Unscoped",
+      "summary": "ChEMBL: 23 drugs with a recorded mechanism on Tyrosine-protein kinase JAK2 (CHEMBL2971). Approved for an indication matching 'myelofibrosis': FEDRATINIB HYDROCHLORIDE (primary myelofibrosis), PACRITINIB CITRATE (primary myelofibrosis), RUXOLITINIB PHOSPHATE (primary myelofibrosis). FEDRATINIB HYDROCHLORIDE (CHEMBL4297216): Tyrosine-protein kinase JAK2 inhibitor; highest phase 4 (approved); for primary myelofibrosis: 4 (approved) PACRITINIB CITRATE (CHEMBL5095049): Tyrosine-protein kinase JAK2 i\u2026",
+      "title": "ChEMBL: drugs on JAK2 and approval for myelofibrosis",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [
+    {
+      "challenge": "Pacritinib approval is contingent on confirmatory benefit",
+      "challenge_id": "find-0014",
+      "claim": "JAK2 inhibitors have approved myelofibrosis indications",
+      "claim_id": "find-0007",
+      "group": "jak2|myelofibrosis",
+      "kind": "qualifies",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5ab444-0e1a-4984-99db-76ad11a298ee",
+      "summary": "The label describes pacritinib\u2019s myelofibrosis indication as accelerated approval based on spleen volume reduction, with continued approval potentially contingent on verification and description of clinical benefit. This qualifies the clinical support for JAK2 in myelofibrosis."
+    }
+  ],
+  "deliverables": {
+    "dossier.html": "c2661fc60169d0d34d1c4d19dd434770b46050fd6398c930a4d6f3f28610961b",
+    "dossier.md": "886fe179cf9ef40db830f2fec49cd3a2ebc2bdf995ecf0fae3eaf3179e78d8c6",
+    "report.html": "92ef1e1ce5c72b909153c2bacb2cf838c1376213f448c486e728d4b1b03773d1",
+    "report.md": "82e965ca2ffa14c01bdeb281c2c8884f3a5e9461f47a24ebea3ca50ae0f4e7e9"
+  },
+  "generated_at": "2026-12-20T03:46:04Z",
+  "goal": "Is there clinical evidence that JAK2 is a valid drug target for myelofibrosis?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0006",
+        "find-0007",
+        "find-0008",
+        "find-0012",
+        "find-0014",
+        "find-0017",
+        "find-0018"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Qualified. Advance only if the admitted qualification is acceptable within the target product profile, with a named mitigation and test.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "qualified",
+      "key": "jak2|myelofibrosis",
+      "missing_channels": [
+        "human_genetics",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage",
+        "Check Human Protein Atlas for expression breadth and safety-by-expression"
+      ],
+      "object": "myelofibrosis",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "qualified",
+      "qualify_count": 3,
+      "qualify_ids": [
+        "find-0012",
+        "find-0014",
+        "find-0018"
+      ],
+      "readiness": "hypothesis",
+      "score": 52,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 12,
+        "falsification": 5,
+        "translational": 10,
+        "triangulation": 15
+      },
+      "subject": "JAK2",
+      "support_channels": [
+        "clinical",
+        "other"
+      ],
+      "support_count": 4,
+      "support_ids": [
+        "find-0006",
+        "find-0007",
+        "find-0008",
+        "find-0017"
+      ],
+      "title": "JAK2 \u2014 myelofibrosis"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0021"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "unscoped|",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 21,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 5
+      },
+      "subject": "Unscoped",
+      "support_channels": [
+        "other"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0021"
+      ],
+      "title": "Unscoped"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links JAK2 to myelofibrosis?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What safety problems have drugs acting on JAK2 shown?"
+    },
+    {
+      "id": "q-0009",
+      "origin": "clinical:job-0002",
+      "text": "Retrieve phase 2 JAK2 inhibitor trial records and posted outcomes to characterize their results and whether any were stopped."
+    },
+    {
+      "id": "q-0013",
+      "origin": "redteam:job-0003",
+      "text": "Review the full posted NCT01236352 results and published BMS-911543 study report for outcomes beyond the displayed Phase I dose groups."
+    },
+    {
+      "id": "q-0019",
+      "origin": "clinical:job-0007",
+      "text": "Does a selective JAK2 inhibitor show symptom benefit in a confirmatory myelofibrosis trial?"
+    },
+    {
+      "id": "q-0020",
+      "origin": "falsify:find-0017",
+      "text": "Try to refute admitted claim find-0017: \"Pacritinib showed a symptom benefit in one dosing arm\". Claim: In the posted phase 3 results, twice-daily pacritinib had more participants with Total Symptom Score reduction than\u2026"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0006",
+        "find-0007",
+        "find-0021"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_drug_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2971"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0008"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT00934544"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0012"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT01236352"
+    },
+    {
+      "channel": "safety",
+      "claim_ids": [
+        "find-0014"
+      ],
+      "domain": "DailyMed",
+      "tool": "openfda_label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4b5ab444-0e1a-4984-99db-76ad11a298ee"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0017"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT02055781"
+    },
+    {
+      "channel": "literature",
+      "claim_ids": [
+        "find-0018"
+      ],
+      "domain": "Europe PMC",
+      "tool": "europepmc_abstracts",
+      "url": "https://europepmc.org/search?query=TITLE_ABS%3Apacritinib+AND+TITLE_ABS%3Amyelofibrosis"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 8,
+    "conflicts": 1,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 3,
+      "supports": 5
+    },
+    "falsification_closed": 3,
+    "falsification_questions": 4,
+    "groups": 2,
+    "open_questions": 6,
+    "quotes_unverified": 0,
+    "quotes_verified": 7,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 6,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 3,
+      "supports": 5
+    },
+    "unadjudicated_challenges": 3,
+    "verdicts": {
+      "admit": 8
+    }
+  }
+}

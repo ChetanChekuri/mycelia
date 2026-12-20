@@ -1,0 +1,1031 @@
+{
+  "adjudications": [],
+  "audit_id": "85da51d4ddc8c61c",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0007",
+      "job_id": "job-0001",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "disease": "relapsing multiple sclerosis",
+        "target": "ITGA4"
+      },
+      "predicate": "valid_target",
+      "quote": "Approved for an indication matching 'relapsing multiple sclerosis': NATALIZUMAB (relapsing-remitting multiple sclerosis).",
+      "quote_verified": true,
+      "review_reason": "ChEMBL identifies natalizumab as approved for relapsing-remitting multiple sclerosis and as inhibiting the ITGA4-containing alpha-4/beta-1 complex, supporting clinical validity of the complex without claiming ITGA4-alone action.",
+      "score": 0.99,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL278",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL278"
+      ],
+      "stance": "supports",
+      "subject": "ITGA4",
+      "summary": "ChEMBL reports natalizumab as approved for relapsing-remitting multiple sclerosis and acting on the integrin alpha-4/beta-1 complex, which contains ITGA4. This supports ITGA4-containing integrin biology as a drug target in this indication; it does not establish action on ITGA4 alone.",
+      "title": "Natalizumab is approved for relapsing-remitting MS",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "chemical",
+      "evidence_channel_label": "Mechanism & clinical phase",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0008",
+      "job_id": "job-0001",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "drug": "natalizumab",
+        "limit": 12
+      },
+      "predicate": "mechanism_link",
+      "quote": "target CHEMBL1907599 \u2014 Integrin alpha-4/beta-1 inhibitor",
+      "quote_verified": true,
+      "review_reason": "The excerpt directly records natalizumab as a phase 4 inhibitor of the alpha-4/beta-1 complex, supporting the qualified claim that it acts on an ITGA4-containing complex.",
+      "score": 0.85,
+      "source": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL1201607/",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL1201607/"
+      ],
+      "stance": "supports",
+      "subject": "ITGA4",
+      "summary": "ChEMBL records natalizumab as a phase 4 inhibitor of integrin alpha-4/beta-1. This confirms action on an ITGA4-containing complex, rather than demonstrating selective action on ITGA4 by itself.",
+      "title": "Natalizumab acts on the alpha-4/beta-1 complex",
+      "tool": "chembl_target_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "chemical",
+      "evidence_channel_label": "Mechanism & clinical phase",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0009",
+      "job_id": "job-0001",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "limit": 12,
+        "target_chembl_id": "CHEMBL278"
+      },
+      "predicate": "approval_status",
+      "quote": "0 of the 1 shown reached phase 4 (approved).",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports that the shown direct ITGA4 inhibitor record is phase 2 with no phase 4 record, qualifying the evidence for standalone ITGA4 inhibition while appropriately limiting the claim to the retrieved record.",
+      "score": 0.87,
+      "source": "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL278/",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL278/"
+      ],
+      "stance": "qualifies",
+      "subject": "ITGA4",
+      "summary": "The direct Integrin alpha-4 inhibitor record is phase 2, and ChEMBL reports that none of the shown CHEMBL278 mechanism records reached phase 4. This qualifies the evidence: the approved MS example acts on the alpha-4/beta-1 complex, while the retrieved direct ITGA4 record is not approved.",
+      "title": "Standalone ITGA4 inhibition lacks approval in the retrieved record",
+      "tool": "chembl_target_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0011",
+      "job_id": "job-0002",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "disease": "relapsing multiple sclerosis",
+        "target": "ITGA4"
+      },
+      "predicate": "tractability",
+      "quote": "Integrin alpha-4/beta-1 inhibitor (acts on the complex Integrin alpha-4/beta-1)",
+      "quote_verified": true,
+      "review_reason": "The excerpt identifies natalizumab as an inhibitor of the ITGA4-containing alpha-4/beta-1 complex and records its approval for relapsing-remitting multiple sclerosis, while the claim appropriately avoids asserting action on ITGA4 alone.",
+      "score": 0.98,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL278",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL278"
+      ],
+      "stance": "supports",
+      "subject": "ITGA4",
+      "summary": "ChEMBL records natalizumab as an integrin alpha-4/beta-1 inhibitor and reports phase 4 approval for relapsing-remitting multiple sclerosis. This is direct evidence involving an ITGA4-containing complex; it does not establish that natalizumab acts on ITGA4 alone.",
+      "title": "Natalizumab acts on an ITGA4-containing complex",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0012",
+      "job_id": "job-0002",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT01440101",
+        "outcome_limit": 5
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Double-Blind Placebo n=47: 0.352 vs Double-Blind Natalizumab n=47: 0.058",
+      "quote_verified": true,
+      "review_reason": "The posted outcomes support natalizumab efficacy, but the excerpt does not establish that its effect is mediated by the ITGA4-containing complex.",
+      "score": 0.87,
+      "source": "https://clinicaltrials.gov/study/NCT01440101",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01440101"
+      ],
+      "stance": "supports",
+      "subject": "ITGA4",
+      "summary": "The completed Japanese RRMS study is listed as phase 2 and phase 3, with results posted. In its 24-week double-blind comparison, the primary rate of new active lesions was 0.352 with placebo and 0.058 with natalizumab (p<0.001). This supports clinical activity of the ITGA4-containing alpha-4/beta-1 complex, though the result does not isolate ITGA4 from its partner.",
+      "title": "Posted natalizumab trial outcomes support efficacy",
+      "tool": "clinicaltrials_results",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0007",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0016",
+      "job_id": "job-0004",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "drug": "natalizumab",
+        "indication": "relapsing multiple sclerosis",
+        "limit": 1
+      },
+      "predicate": "safety_margin",
+      "quote": "TYSABRI increases the risk of progressive multifocal leukoencephalopathy (PML), an opportunistic viral infection of the brain that usually leads to death or severe disability.",
+      "quote_verified": true,
+      "review_reason": "The cited label directly reports a boxed warning that natalizumab increases PML risk, usually causing death or severe disability, and identifies natalizumab as an \u03b14-integrin binder used for relapsing MS, making this a material safety qual\u2026",
+      "score": 0.98,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962"
+      ],
+      "stance": "qualifies",
+      "subject": "ITGA4",
+      "summary": "The natalizumab label carries a boxed warning that treatment increases the risk of progressive multifocal leukoencephalopathy, which usually leads to death or severe disability. This materially qualifies the safety margin for targeting \u03b14 integrins in relapsing MS.",
+      "title": "PML boxed warning limits the safety case",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0018",
+      "job_id": "job-0003",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "disease": "relapsing multiple sclerosis",
+        "target": "ITGA4"
+      },
+      "predicate": "valid_target",
+      "quote": "NATALIZUMAB (CHEMBL1201607): Integrin alpha-4/beta-1 inhibitor (acts on the complex Integrin alpha-4/beta-1); highest phase 4 (approved); for relapsing-remitting multiple sclerosis: 4 (approved)",
+      "quote_verified": true,
+      "review_reason": "ChEMBL records natalizumab as approved for relapsing-remitting multiple sclerosis and as an inhibitor of the ITGA4-containing alpha-4/beta-1 complex, supporting clinical validity for that complex without establishing ITGA4 alone as the tar\u2026",
+      "score": 0.98,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL278",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL278"
+      ],
+      "stance": "supports",
+      "subject": "ITGA4",
+      "summary": "ChEMBL records natalizumab as approved for relapsing-remitting multiple sclerosis and acting as an integrin alpha-4/beta-1 inhibitor. This supports clinical validity for an ITGA4-containing complex; the record does not establish that natalizumab acts on ITGA4 alone.",
+      "title": "Natalizumab supports ITGA4-containing complex as a target",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0019",
+      "job_id": "job-0003",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "nct": "NCT02241785"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "why stopped: \"Business Decision\"",
+      "quote_verified": true,
+      "review_reason": "The cited trial record confirms termination for a business decision, so this study does not establish failure of the mechanism.",
+      "score": 0.9,
+      "source": "https://clinicaltrials.gov/study/NCT02241785",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT02241785"
+      ],
+      "stance": "qualifies",
+      "subject": "ITGA4",
+      "summary": "The phase 4 natalizumab efficacy-switch study NCT02241785 was terminated before completion; the reported reason was a business decision, which does not establish failure of the ITGA4-containing mechanism.",
+      "title": "Natalizumab switch study stopped for business reasons",
+      "tool": "clinicaltrials_study",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0011",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0022",
+      "job_id": "job-0005",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "drug": "natalizumab",
+        "indication": "relapsing multiple sclerosis",
+        "limit": 1
+      },
+      "predicate": "safety_margin",
+      "quote": "increases the risk of progressive multifocal leukoencephalopathy (PML), an opportunistic viral infection of the brain that usually leads to death or severe disability.",
+      "quote_verified": true,
+      "review_reason": "The cited label directly states that natalizumab carries a boxed warning for PML, a serious safety liability that materially qualifies ITGA4 targeting in relapsing multiple sclerosis.",
+      "score": 0.99,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962"
+      ],
+      "stance": "qualifies",
+      "subject": "ITGA4",
+      "summary": "The FDA label warns that natalizumab increases the risk of progressive multifocal leukoencephalopathy, an opportunistic brain infection that usually leads to death or severe disability. This materially qualifies the safety margin for targeting ITGA4 in relapsing multiple sclerosis; it does not refute the drug\u2019s mechanism.",
+      "title": "Natalizumab carries a boxed PML warning",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0026",
+      "job_id": "job-0007",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "disease": "relapsing multiple sclerosis",
+        "target": "ITGA4"
+      },
+      "predicate": "valid_target",
+      "quote": "NATALIZUMAB (CHEMBL1201607): Integrin alpha-4/beta-1 inhibitor (acts on the complex Integrin alpha-4/beta-1); highest phase 4 (approved); for relapsing-remitting multiple sclerosis: 4 (approved)",
+      "quote_verified": true,
+      "review_reason": "The cited ChEMBL excerpt identifies natalizumab as an approved integrin alpha-4/beta-1 inhibitor for relapsing-remitting multiple sclerosis, supporting clinical validity of the ITGA4-containing complex.",
+      "score": 0.98,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL278",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL278"
+      ],
+      "stance": "supports",
+      "subject": "ITGA4",
+      "summary": "ChEMBL records natalizumab as an integrin alpha-4/beta-1 inhibitor approved for relapsing-remitting multiple sclerosis, supporting clinical validity of the ITGA4-containing complex.",
+      "title": "ITGA4 pathway has an approved MS precedent",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.8,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0027",
+      "job_id": "job-0007",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:firategrast AND TITLE_ABS:multiple sclerosis",
+        "sort": "cited"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "This study showed efficacy on imaging endpoints for firategrast at the highest dose tested",
+      "quote_verified": true,
+      "review_reason": "The cited phase 2 abstract reports efficacy on imaging endpoints at the highest tested dose, providing specific clinical evidence relevant to \u03b14-integrin blockade in relapsing MS.",
+      "score": 0.9,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Afirategrast+AND+TITLE_ABS%3Amultiple+sclerosis",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Afirategrast+AND+TITLE_ABS%3Amultiple+sclerosis"
+      ],
+      "stance": "supports",
+      "subject": "ITGA4",
+      "summary": "The phase 2 abstract reports efficacy on imaging endpoints at the highest tested dose and recommends further investigation. This supports the pathway, but does not establish a clinical relapse benefit or explain any later programme discontinuation.",
+      "title": "Firategrast showed imaging endpoint efficacy",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0018",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0033",
+      "job_id": "job-0008",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "drug": "natalizumab",
+        "indication": "multiple sclerosis",
+        "limit": 1
+      },
+      "predicate": "safety_margin",
+      "quote": "TYSABRI increases the risk of progressive multifocal leukoencephalopathy (PML), an opportunistic viral infection of the brain that usually leads to death or severe disability.",
+      "quote_verified": true,
+      "review_reason": "The cited FDA label directly identifies a boxed PML warning, describes potentially severe outcomes, and links natalizumab to the \u03b14 integrin subunit, supporting this material safety qualification.",
+      "score": 0.98,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962"
+      ],
+      "stance": "qualifies",
+      "subject": "ITGA4",
+      "summary": "The FDA label warns that natalizumab increases the risk of PML, an opportunistic brain infection that usually leads to death or severe disability. This materially qualifies clinical viability of ITGA4-containing integrin targeting, though it does not negate target validity for relapsing MS.",
+      "title": "PML boxed warning limits use",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0008",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "itga4|relapsing multiple sclerosis",
+      "id": "find-0035",
+      "job_id": "job-0009",
+      "object": "relapsing multiple sclerosis",
+      "params": {
+        "drug": "natalizumab",
+        "indication": "relapsing multiple sclerosis",
+        "limit": 1
+      },
+      "predicate": "safety_margin",
+      "quote": "increases the risk of progressive multifocal leukoencephalopathy (PML), an opportunistic viral infection of the brain that usually leads to death or severe disability",
+      "quote_verified": true,
+      "review_reason": "The cited FDA label directly states that natalizumab increases the risk of PML, which usually causes death or severe disability, establishing a material safety liability for ITGA4-targeting treatment.",
+      "score": 0.99,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962"
+      ],
+      "stance": "qualifies",
+      "subject": "ITGA4",
+      "summary": "The FDA label warns that natalizumab increases the risk of progressive multifocal leukoencephalopathy, which usually leads to death or severe disability. This materially qualifies the safety case for targeting ITGA4 in relapsing multiple sclerosis, though it does not contradict natalizumab binding the \u03b14\u03b21 complex.",
+      "title": "PML boxed warning limits viable use",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "natalizumab|relapsing remitting multiple sclerosis",
+      "id": "find-0030",
+      "job_id": "job-0006",
+      "object": "relapsing-remitting multiple sclerosis",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT01440101",
+        "outcome_limit": 5
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Double-Blind Placebo n=47: 0.352 vs Double-Blind Natalizumab n=47: 0.058",
+      "quote_verified": true,
+      "review_reason": "The posted trial reports a significantly lower rate of new active lesions with natalizumab than placebo in RRMS, providing specific clinical efficacy evidence while appropriately leaving the integrin mechanism unresolved.",
+      "score": 0.95,
+      "source": "https://clinicaltrials.gov/study/NCT01440101",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01440101"
+      ],
+      "stance": "supports",
+      "subject": "natalizumab",
+      "summary": "The completed Japanese RRMS study had posted results. Over 24 weeks, the rate of new active lesions was 0.352 per week with placebo versus 0.058 with natalizumab (p<0.001). This is clinical efficacy evidence for natalizumab in RRMS; these trial results alone do not establish direct ITGA4 action or distinguish which alpha-4-containing integrin complex mediates the effect.",
+      "title": "Natalizumab reduced new active lesions in a posted RRMS trial",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "evidence_check",
+      "challenge_target": "",
+      "claimed_confidence": null,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "unscoped|",
+      "id": "find-0039",
+      "job_id": "",
+      "object": "",
+      "params": {
+        "disease": "relapsing multiple sclerosis",
+        "target": "ITGA4"
+      },
+      "predicate": "finding",
+      "quote": "",
+      "quote_verified": null,
+      "review_reason": "direct lookup: the finding is the tool output itself",
+      "score": 1.0,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL278",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL278"
+      ],
+      "stance": "supports",
+      "subject": "Unscoped",
+      "summary": "ChEMBL: 5 drugs with a recorded mechanism on Integrin alpha-4 (CHEMBL278) or a complex containing it (Integrin alpha-4/beta-1; Integrin alpha-4/beta-7). Approved for an indication matching 'relapsing multiple sclerosis': NATALIZUMAB (relapsing-remitting multiple sclerosis). NATALIZUMAB (CHEMBL1201607): Integrin alpha-4/beta-1 inhibitor (acts on the complex Integrin alpha-4/beta-1); highest phase 4 (approved); for relapsing-remitting multiple sclerosis: 4 (approved) FIRATEGRAST (CHEMBL2104967): \u2026",
+      "title": "ChEMBL: drugs on ITGA4 and approval for relapsing multiple sclerosis",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [
+    {
+      "challenge": "PML boxed warning limits the safety case",
+      "challenge_id": "find-0016",
+      "claim": "Natalizumab is approved for relapsing-remitting MS",
+      "claim_id": "find-0007",
+      "group": "itga4|relapsing multiple sclerosis",
+      "kind": "qualifies",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962",
+      "summary": "The natalizumab label carries a boxed warning that treatment increases the risk of progressive multifocal leukoencephalopathy, which usually leads to death or severe disability. This materially qualifies the safety margin for targeting \u03b14 integrins in relapsing MS."
+    },
+    {
+      "challenge": "PML boxed warning limits viable use",
+      "challenge_id": "find-0035",
+      "claim": "Natalizumab acts on the alpha-4/beta-1 complex",
+      "claim_id": "find-0008",
+      "group": "itga4|relapsing multiple sclerosis",
+      "kind": "qualifies",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962",
+      "summary": "The FDA label warns that natalizumab increases the risk of progressive multifocal leukoencephalopathy, which usually leads to death or severe disability. This materially qualifies the safety case for targeting ITGA4 in relapsing multiple sclerosis, though it does not contradict natalizumab binding the \u03b14\u03b21 complex."
+    },
+    {
+      "challenge": "Natalizumab carries a boxed PML warning",
+      "challenge_id": "find-0022",
+      "claim": "Natalizumab acts on an ITGA4-containing complex",
+      "claim_id": "find-0011",
+      "group": "itga4|relapsing multiple sclerosis",
+      "kind": "qualifies",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962",
+      "summary": "The FDA label warns that natalizumab increases the risk of progressive multifocal leukoencephalopathy, an opportunistic brain infection that usually leads to death or severe disability. This materially qualifies the safety margin for targeting ITGA4 in relapsing multiple sclerosis; it does not refute the drug\u2019s mechanism."
+    },
+    {
+      "challenge": "PML boxed warning limits use",
+      "challenge_id": "find-0033",
+      "claim": "Natalizumab supports ITGA4-containing complex as a target",
+      "claim_id": "find-0018",
+      "group": "itga4|relapsing multiple sclerosis",
+      "kind": "qualifies",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962",
+      "summary": "The FDA label warns that natalizumab increases the risk of PML, an opportunistic brain infection that usually leads to death or severe disability. This materially qualifies clinical viability of ITGA4-containing integrin targeting, though it does not negate target validity for relapsing MS."
+    }
+  ],
+  "deliverables": {
+    "dossier.html": "037ad6a0543844b2b79ae6e08bbc6c185ebfcb2c8b16aef2d3f2e9cafc1adee2",
+    "dossier.md": "58c0e4fe725b2dce9d57122089a9b06b9c4e662250f1c366062d03d8f484c9f1",
+    "report.html": "681971b1c92a8ec366f37e30f2655f698e0a8a66c28852547ed475c86bfff1ff",
+    "report.md": "53d17f540eb06857a4ea4aaccdaa48da5821ed1911552baff6eb71fadb35e704"
+  },
+  "generated_at": "2026-12-20T03:55:30Z",
+  "goal": "Is there clinical evidence that ITGA4 is a valid drug target for relapsing multiple sclerosis?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0007",
+        "find-0008",
+        "find-0009",
+        "find-0011",
+        "find-0016",
+        "find-0018",
+        "find-0019",
+        "find-0022",
+        "find-0026",
+        "find-0027",
+        "find-0033",
+        "find-0035"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Qualified. Advance only if the admitted qualification is acceptable within the target product profile, with a named mitigation and test.",
+      "deferred": [
+        {
+          "id": "find-0012",
+          "review_reason": "The posted outcomes support natalizumab efficacy, but the excerpt does not establish that its effect is mediated by the ITGA4-containing complex.",
+          "source": "https://clinicaltrials.gov/study/NCT01440101",
+          "summary": "The completed Japanese RRMS study is listed as phase 2 and phase 3, with results posted. In its 24-week double-blind comparison, the primary rate of new active lesions was 0.352 with placebo and 0.058 with natalizumab (p<0.001). This supports clinical activity of the ITGA4-containing alpha-4/beta-1 complex, though the result does not isolate ITGA4 from its partner.",
+          "title": "Posted natalizumab trial outcomes support efficacy",
+          "tool": "clinicaltrials_results"
+        }
+      ],
+      "deferred_ids": [
+        "find-0012"
+      ],
+      "excluded_ids": [],
+      "falsification_status": "qualified",
+      "key": "itga4|relapsing multiple sclerosis",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "structure",
+        "expression",
+        "systems"
+      ],
+      "next_checks": [
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Resolve 1 deferred claim(s) (find-0012) before promoting the group.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check RCSB and AlphaFold for usable structural coverage"
+      ],
+      "object": "relapsing multiple sclerosis",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "qualified",
+      "qualify_count": 6,
+      "qualify_ids": [
+        "find-0009",
+        "find-0016",
+        "find-0019",
+        "find-0022",
+        "find-0033",
+        "find-0035"
+      ],
+      "readiness": "hypothesis",
+      "score": 48,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 18,
+        "falsification": 5,
+        "translational": 0,
+        "triangulation": 15
+      },
+      "subject": "ITGA4",
+      "support_channels": [
+        "chemical",
+        "literature",
+        "other"
+      ],
+      "support_count": 6,
+      "support_ids": [
+        "find-0007",
+        "find-0008",
+        "find-0011",
+        "find-0018",
+        "find-0026",
+        "find-0027"
+      ],
+      "title": "ITGA4 \u2014 relapsing multiple sclerosis"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "falsification checks are still open",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0030"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Early hypothesis. Gather independent evidence and run a falsification pass.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "running",
+      "key": "natalizumab|relapsing remitting multiple sclerosis",
+      "missing_channels": [
+        "human_genetics",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage"
+      ],
+      "object": "relapsing-remitting multiple sclerosis",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "falsification_running",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "hypothesis",
+      "score": 31,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 10,
+        "triangulation": 5
+      },
+      "subject": "natalizumab",
+      "support_channels": [
+        "clinical"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0030"
+      ],
+      "title": "natalizumab \u2014 relapsing-remitting multiple sclerosis"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0039"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "unscoped|",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 21,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 5
+      },
+      "subject": "Unscoped",
+      "support_channels": [
+        "other"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0039"
+      ],
+      "title": "Unscoped"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links ITGA4 to relapsing multiple sclerosis?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What safety problems have drugs acting on ITGA4 shown?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "seed",
+      "text": "Which clinical results in relapsing multiple sclerosis come from drugs on ITGA4's pathway (integrins alpha-4/beta-1 and alpha-4/beta-7) rather than on ITGA4 itself?"
+    },
+    {
+      "id": "q-0010",
+      "origin": "chem:job-0001",
+      "text": "Does natalizumab\u2019s approved relapsing-remitting MS label explicitly identify integrin alpha-4 as its mechanism?"
+    },
+    {
+      "id": "q-0017",
+      "origin": "redteam:job-0004",
+      "text": "Can PML risk be reduced enough through patient selection and monitoring to preserve a useful therapeutic window for ITGA4-containing integrin inhibition?"
+    },
+    {
+      "id": "q-0021",
+      "origin": "clinical:job-0003",
+      "text": "What published outcomes are available for firategrast in relapsing-remitting multiple sclerosis?"
+    },
+    {
+      "id": "q-0023",
+      "origin": "redteam:job-0005",
+      "text": "How does natalizumab\u2019s PML risk vary with JC virus antibody status, treatment duration, and prior immunosuppressant use?"
+    },
+    {
+      "id": "q-0028",
+      "origin": "clinical:job-0007",
+      "text": "What reason did GlaxoSmithKline give for discontinuing or not advancing firategrast, and was it a business decision or an efficacy or safety stop?"
+    },
+    {
+      "id": "q-0029",
+      "origin": "clinical:job-0007",
+      "text": "Did any ITGA4-directed relapsing MS programme stop explicitly for efficacy or safety reasons?"
+    },
+    {
+      "id": "q-0031",
+      "origin": "clinical:job-0006",
+      "text": "Retrieve pharmacology evidence linking natalizumab and firategrast to specific ITGA4-containing complexes, distinguishing direct ITGA4 action."
+    },
+    {
+      "id": "q-0032",
+      "origin": "clinical:job-0006",
+      "text": "Find the firategrast phase 2 RRMS record and determine whether results were posted."
+    },
+    {
+      "id": "q-0034",
+      "origin": "redteam:job-0008",
+      "text": "How do PML risk factors and monitoring affect the benefit-risk profile of natalizumab in relapsing multiple sclerosis?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0007",
+        "find-0011",
+        "find-0018",
+        "find-0026",
+        "find-0039"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_drug_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL278"
+    },
+    {
+      "channel": "chemical",
+      "claim_ids": [
+        "find-0008"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_target_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL1201607/"
+    },
+    {
+      "channel": "chemical",
+      "claim_ids": [
+        "find-0009"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_target_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/target_report_card/CHEMBL278/"
+    },
+    {
+      "channel": "safety",
+      "claim_ids": [
+        "find-0016",
+        "find-0022",
+        "find-0033",
+        "find-0035"
+      ],
+      "domain": "DailyMed",
+      "tool": "openfda_label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=c5fdde91-1989-4dd2-9129-4f3323ea2962"
+    },
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0019"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_study",
+      "url": "https://clinicaltrials.gov/study/NCT02241785"
+    },
+    {
+      "channel": "literature",
+      "claim_ids": [
+        "find-0027"
+      ],
+      "domain": "Europe PMC",
+      "tool": "europepmc_abstracts",
+      "url": "https://europepmc.org/search?query=TITLE_ABS%3Afirategrast+AND+TITLE_ABS%3Amultiple+sclerosis"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0030"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT01440101"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 14,
+    "conflicts": 4,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 6,
+      "supports": 8
+    },
+    "falsification_closed": 4,
+    "falsification_questions": 6,
+    "groups": 3,
+    "open_questions": 12,
+    "quotes_unverified": 0,
+    "quotes_verified": 13,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 7,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 6,
+      "supports": 8
+    },
+    "unadjudicated_challenges": 6,
+    "verdicts": {
+      "admit": 14,
+      "defer": 1
+    }
+  }
+}

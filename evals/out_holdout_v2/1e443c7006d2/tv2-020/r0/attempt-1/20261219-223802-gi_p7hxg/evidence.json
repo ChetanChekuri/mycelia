@@ -1,0 +1,577 @@
+{
+  "adjudications": [],
+  "audit_id": "58a65b6bea3181fc",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.65,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Clinical trials",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il13|asthma",
+      "id": "find-0006",
+      "job_id": "job-0002",
+      "object": "asthma",
+      "params": {
+        "condition": "asthma",
+        "has_results": true,
+        "intervention": "lebrikizumab",
+        "limit": 10,
+        "phase": "PHASE2"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "TERMINATED \u00b7 results posted \u2014 STOPPED: Sponsor decision to discontinue lebrikizumab development for the treatment of asthma.",
+      "quote_verified": true,
+      "review_reason": "The trial listing directly confirms termination after the sponsor discontinued lebrikizumab asthma development, a relevant negative development signal, while the claim appropriately avoids inferring an efficacy failure.",
+      "score": 0.96,
+      "source": "https://clinicaltrials.gov/search?cond=asthma&intr=lebrikizumab",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/search?cond=asthma&intr=lebrikizumab"
+      ],
+      "stance": "opposes",
+      "subject": "IL13",
+      "summary": "A phase 2 lebrikizumab trial in severe, oral corticosteroid dependent asthma was terminated after the sponsor decided to discontinue asthma development; results were posted. The listing does not give the trial\u2019s outcome values or establish that lack of efficacy caused the decision, so this is a negative development signal rather than a demonstrated efficacy failure.",
+      "title": "Lebrikizumab asthma development was discontinued in a phase 2 trial",
+      "tool": "clinicaltrials_search",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.65,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Clinical trials",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il13|asthma",
+      "id": "find-0007",
+      "job_id": "job-0002",
+      "object": "asthma",
+      "params": {
+        "condition": "asthma",
+        "has_results": true,
+        "intervention": "lebrikizumab",
+        "limit": 10,
+        "phase": "PHASE3"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "TERMINATED \u00b7 results posted \u2014 STOPPED: Sponsor decision to discontinue lebrikizumab development for the treatment of asthma.",
+      "quote_verified": true,
+      "review_reason": "The excerpt directly reports that the phase 3 adolescent asthma trial was terminated after the sponsor discontinued lebrikizumab development for asthma, a material negative development signal.",
+      "score": 0.98,
+      "source": "https://clinicaltrials.gov/search?cond=asthma&intr=lebrikizumab",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/search?cond=asthma&intr=lebrikizumab"
+      ],
+      "stance": "opposes",
+      "subject": "IL13",
+      "summary": "A phase 3 trial in adolescents with uncontrolled asthma was terminated after the sponsor decided to discontinue lebrikizumab development for asthma; results were posted. The listing does not report outcome values or say the termination was due to lack of efficacy, so it is a negative development signal, not proof of an efficacy failure.",
+      "title": "Lebrikizumab asthma development was discontinued in a phase 3 trial",
+      "tool": "clinicaltrials_search",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.7,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il13|asthma",
+      "id": "find-0009",
+      "job_id": "job-0001",
+      "object": "asthma",
+      "params": {
+        "disease": "asthma",
+        "target": "IL13"
+      },
+      "predicate": "valid_target",
+      "quote": "None is recorded as approved for an indication matching 'asthma'.",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports asthma development phases and no recorded asthma approval, but the claim mainly reports development status and does not provide clinical outcomes bearing on IL13 target validity.",
+      "score": 0.88,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3580486",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3580486"
+      ],
+      "stance": "qualifies",
+      "subject": "IL13",
+      "summary": "ChEMBL lists IL13 inhibitors lebrikizumab and tralokinumab at phase 4 and cendakimab at phase 3; asthma is recorded for these drugs at phases 3, 3, and 1, respectively. However, ChEMBL reports no approval matching asthma, so these records show clinical development rather than establishing efficacy or approval for asthma.",
+      "title": "IL13 has clinical development in asthma, but no recorded asthma approval",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.78,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il13|asthma",
+      "id": "find-0011",
+      "job_id": "job-0003",
+      "object": "asthma",
+      "params": {
+        "disease": "asthma",
+        "target": "IL13"
+      },
+      "predicate": "valid_target",
+      "quote": "None is recorded as approved for an indication matching 'asthma'.",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports asthma clinical development and no recorded asthma approval, but trial records alone do not establish clinical efficacy or target validity.",
+      "score": 0.91,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3580486",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3580486"
+      ],
+      "stance": "qualifies",
+      "subject": "IL13",
+      "summary": "ChEMBL identifies lebrikizumab and tralokinumab as IL13 inhibitors with phase 4 annotations and asthma phase 3 records, but reports no approved indication matching asthma. This supports clinical investigation of IL13 in asthma, while the available evidence does not establish an asthma approval or clinical efficacy.",
+      "title": "IL13 has clinical development in asthma, without a recorded asthma approval",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.65,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Clinical trials",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il13|asthma",
+      "id": "find-0013",
+      "job_id": "job-0004",
+      "object": "asthma",
+      "params": {
+        "condition": "asthma",
+        "has_results": true,
+        "intervention": "lebrikizumab",
+        "limit": 10,
+        "phase": "PHASE3"
+      },
+      "predicate": "valid_target",
+      "quote": "TERMINATED \u00b7 results posted \u2014 STOPPED: Sponsor decision to discontinue lebrikizumab development for the treatment of asthma.",
+      "quote_verified": true,
+      "review_reason": "The cited trial record explicitly says the sponsor discontinued lebrikizumab development for asthma, a material counterpoint to target validity, while the claim correctly avoids inferring efficacy failure.",
+      "score": 0.98,
+      "source": "https://clinicaltrials.gov/study/NCT01875003",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01875003"
+      ],
+      "stance": "opposes",
+      "subject": "IL13",
+      "summary": "The phase 3 adolescent asthma trial NCT01875003 was terminated, with results posted. The record says the sponsor discontinued lebrikizumab development for asthma; the supplied result does not include efficacy outcomes, so this does not establish that the trial failed on efficacy.",
+      "title": "Lebrikizumab asthma development was discontinued",
+      "tool": "clinicaltrials_search",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.86,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "il13|asthma",
+      "id": "find-0016",
+      "job_id": "job-0005",
+      "object": "asthma",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:lebrikizumab AND TITLE_ABS:asthma",
+        "sort": "cited"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Lebrikizumab did not consistently show significant reduction in asthma exacerbations in biomarker-high patients.",
+      "quote_verified": true,
+      "review_reason": "The LAVOLTA excerpt directly reports that lebrikizumab did not consistently significantly reduce exacerbations in biomarker-high patients despite IL-13 blockade, providing relevant counter-evidence on clinical efficacy while not establishi\u2026",
+      "score": 0.96,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Alebrikizumab+AND+TITLE_ABS%3Aasthma",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Alebrikizumab+AND+TITLE_ABS%3Aasthma"
+      ],
+      "stance": "opposes",
+      "subject": "IL13",
+      "summary": "In the replicate LAVOLTA phase 3 trials, lebrikizumab did not consistently reduce asthma exacerbations in biomarker-high patients, despite evidence that it blocked IL-13. This supports an efficacy-based reason to discontinue development; the retrieved excerpt does not report the safety results or state the sponsor\u2019s discontinuation rationale.",
+      "title": "Inconsistent phase 3 efficacy",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "evidence_check",
+      "challenge_target": "",
+      "claimed_confidence": null,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "unscoped|",
+      "id": "find-0015",
+      "job_id": "",
+      "object": "",
+      "params": {
+        "disease": "asthma",
+        "target": "IL13"
+      },
+      "predicate": "finding",
+      "quote": "",
+      "quote_verified": null,
+      "review_reason": "direct lookup: the finding is the tool output itself",
+      "score": 1.0,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3580486",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3580486"
+      ],
+      "stance": "supports",
+      "subject": "Unscoped",
+      "summary": "ChEMBL: 7 drugs with a recorded mechanism on Interleukin-13 (CHEMBL3580486). None is recorded as approved for an indication matching 'asthma'. LEBRIKIZUMAB (CHEMBL1743035): Interleukin-13 inhibitor; highest phase 4 (approved); for asthma: 3 TRALOKINUMAB (CHEMBL1743081): Interleukin-13 inhibitor; highest phase 4 (approved); for asthma: 3 ANRUKINZUMAB (CHEMBL1742985): Interleukin-13 inhibitor; highest phase 2; for asthma: 2 QAX-576 (CHEMBL2109465): Interleukin-13 inhibitor; highest phase 2; for a\u2026",
+      "title": "ChEMBL: drugs on IL13 and approval for asthma",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "10ff9c82d592ba36702b3694e14f68fb30afed3c7d6c199e3106464e246164bc",
+    "dossier.md": "76a6f605af16f71d6518798aa48e8f8083ae09200d71cc863d131aaa898d7af1",
+    "report.html": "4d6fd0e8545b4384c652aa19b6c53a8c5adc8618edde85fa04145cb7ba1111b7",
+    "report.md": "83ed0451ea5d002043a4e776213ab205b6d61eef7fae0b4b2d8d77550945d9df"
+  },
+  "generated_at": "2026-12-20T04:41:02Z",
+  "goal": "Is there clinical evidence that IL13 is a valid drug target for asthma?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0015"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "unscoped|",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 21,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 5
+      },
+      "subject": "Unscoped",
+      "support_channels": [
+        "other"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0015"
+      ],
+      "title": "Unscoped"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "contradicted by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0006",
+        "find-0007",
+        "find-0013",
+        "find-0016"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [
+        {
+          "id": "find-0009",
+          "review_reason": "The excerpt supports asthma development phases and no recorded asthma approval, but the claim mainly reports development status and does not provide clinical outcomes bearing on IL13 target validity.",
+          "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3580486",
+          "summary": "ChEMBL lists IL13 inhibitors lebrikizumab and tralokinumab at phase 4 and cendakimab at phase 3; asthma is recorded for these drugs at phases 3, 3, and 1, respectively. However, ChEMBL reports no approval matching asthma, so these records show clinical development rather than establishing efficacy or approval for asthma.",
+          "title": "IL13 has clinical development in asthma, but no recorded asthma approval",
+          "tool": "chembl_drug_mechanisms"
+        },
+        {
+          "id": "find-0011",
+          "review_reason": "The excerpt supports asthma clinical development and no recorded asthma approval, but trial records alone do not establish clinical efficacy or target validity.",
+          "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3580486",
+          "summary": "ChEMBL identifies lebrikizumab and tralokinumab as IL13 inhibitors with phase 4 annotations and asthma phase 3 records, but reports no approved indication matching asthma. This supports clinical investigation of IL13 in asthma, while the available evidence does not establish an asthma approval or clinical efficacy.",
+          "title": "IL13 has clinical development in asthma, without a recorded asthma approval",
+          "tool": "chembl_drug_mechanisms"
+        }
+      ],
+      "deferred_ids": [
+        "find-0009",
+        "find-0011"
+      ],
+      "excluded_ids": [],
+      "falsification_status": "contested",
+      "key": "il13|asthma",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Convene an expert review to adjudicate the admitted counter-evidence or narrow the claim to what survives it.",
+        "Resolve 2 deferred claim(s) (find-0009, find-0011) before promoting the group.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "asthma",
+      "oppose_count": 4,
+      "oppose_ids": [
+        "find-0006",
+        "find-0007",
+        "find-0013",
+        "find-0016"
+      ],
+      "posture": "contested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 0,
+      "score_breakdown": {
+        "auditability": 0,
+        "evidence_breadth": 0,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 0
+      },
+      "subject": "IL13",
+      "support_channels": [],
+      "support_count": 0,
+      "support_ids": [],
+      "title": "IL13 \u2014 asthma"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0001",
+      "origin": "seed",
+      "text": "Which drugs act directly on IL13, and is any approved for asthma?"
+    },
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "Have any IL13-directed programmes in asthma failed or stopped, and why?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links IL13 to asthma?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What safety problems have drugs acting on IL13 shown?"
+    },
+    {
+      "id": "q-0008",
+      "origin": "clinical:job-0002",
+      "text": "What outcome measures and results were posted for the completed and terminated lebrikizumab phase 2 and phase 3 asthma trials?"
+    },
+    {
+      "id": "q-0012",
+      "origin": "chem:job-0003",
+      "text": "Did published asthma trial results for IL13 inhibitors show clinical benefit?"
+    },
+    {
+      "id": "q-0014",
+      "origin": "clinical:job-0004",
+      "text": "What efficacy outcomes were reported in the posted phase 3 lebrikizumab asthma trial results?"
+    },
+    {
+      "id": "q-0017",
+      "origin": "clinical:job-0005",
+      "text": "What safety findings did the sponsor cite when discontinuing lebrikizumab asthma development?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0006",
+        "find-0007"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_search",
+      "url": "https://clinicaltrials.gov/search?cond=asthma&intr=lebrikizumab"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0013"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_search",
+      "url": "https://clinicaltrials.gov/study/NCT01875003"
+    },
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0015"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_drug_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL3580486"
+    },
+    {
+      "channel": "literature",
+      "claim_ids": [
+        "find-0016"
+      ],
+      "domain": "Europe PMC",
+      "tool": "europepmc_abstracts",
+      "url": "https://europepmc.org/search?query=TITLE_ABS%3Alebrikizumab+AND+TITLE_ABS%3Aasthma"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 5,
+    "conflicts": 0,
+    "contested_groups": 1,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 4,
+      "qualifies": 0,
+      "supports": 1
+    },
+    "falsification_closed": 0,
+    "falsification_questions": 0,
+    "groups": 2,
+    "open_questions": 8,
+    "quotes_unverified": 0,
+    "quotes_verified": 4,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 4,
+    "stances": {
+      "context": 0,
+      "opposes": 4,
+      "qualifies": 0,
+      "supports": 1
+    },
+    "unadjudicated_challenges": 4,
+    "verdicts": {
+      "admit": 5,
+      "defer": 2
+    }
+  }
+}

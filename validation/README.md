@@ -8,7 +8,7 @@
 
 This is the first validation of the Evidence Court on a **live model provider with live public tools** rather than mocks or the curated snapshot. It used the user's ChatGPT plan through Codex; no API key was configured or copied into the repo.
 
-Follow-up after this run: prompt/claim calibration and a posted-results tool were validated in [`CALIBRATION.md`](CALIBRATION.md), and the four-question benchmark v2 pilot is recorded in [`BENCHMARK_V2_PILOT.md`](BENCHMARK_V2_PILOT.md). The frozen 8-item benchmark v2 with dual independent-context annotation, real-provider results, memory-only baseline, no-redteam ablation and post-fix diagnostic reruns is documented in [`BENCHMARK_V2_FROZEN.md`](BENCHMARK_V2_FROZEN.md) (comparison table: [`BENCHMARK_V2_COMPARISON.md`](BENCHMARK_V2_COMPARISON.md)). The 6-item less prior-leakage v2.1 extension (combined 14-item dataset) is in [`BENCHMARK_V2_1.md`](BENCHMARK_V2_1.md): single real-Codex run 6/6 with 18/18 quotes verified vs memory-only 5/6.
+Follow-up after this run: prompt/claim calibration and a posted-results tool were validated in [`CALIBRATION.md`](CALIBRATION.md), and the four-question benchmark v2 pilot is recorded in [`BENCHMARK_V2_PILOT.md`](BENCHMARK_V2_PILOT.md). The frozen 8-item benchmark v2 with dual independent-context annotation, real-provider results, memory-only baseline, no-redteam ablation and post-fix diagnostic reruns is documented in [`BENCHMARK_V2_FROZEN.md`](BENCHMARK_V2_FROZEN.md) (comparison table: [`BENCHMARK_V2_COMPARISON.md`](BENCHMARK_V2_COMPARISON.md)). The 6-item less prior-leakage v2.1 extension (combined 14-item dataset) is in [`BENCHMARK_V2_1.md`](BENCHMARK_V2_1.md): single real-Codex run 6/6 with 18/18 quotes verified vs memory-only 5/6. The 20-item held-out 3-way comparison (`no_tools`, `plain_agent`, full harness) is in [`BENCHMARK_HOLDOUT_20.md`](BENCHMARK_HOLDOUT_20.md): Mycelia 14/20 vs plain_agent 14/17 scored (3 partial) vs no_tools 19/20, with failure analysis and post-run fixes.
 
 ## What was exercised
 
@@ -95,7 +95,7 @@ Logs: [`logs/live_run.log`](logs/live_run.log), [`logs/live_resume.log`](logs/li
 ## Verification after fixes
 
 ```text
-python3 -m unittest discover -s tests  -> Ran 540 tests ... OK
+python3 -m unittest discover -s tests  -> Ran 542 tests ... OK
 node --test tests/console.test.cjs     -> 3 pass, 0 fail
 python3 -m mycelia --audit validation/live-jak1-crohn/20261219-105159-lxti8fo7 --no-color
   ✓ verified

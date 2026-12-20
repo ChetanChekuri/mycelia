@@ -1,0 +1,125 @@
+
+Mycelia  v0.1.0
+gpt-6-luna · high
+
+  > Is there clinical evidence that CD38 is a valid drug target for multiple myeloma?
+    30/38 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-004/r0/attempt-1/20261219-214604-v3garzsf
+
+  seeding frontier from goal
+  ● How the question was read  read by the target validity template (no planner call)
+      Decision: Is CD38 a valid drug target for multiple myeloma: supported,
+        not supported or unclear?
+      Target: CD38
+      Disease: multiple myeloma
+      Population: people with the disease, any age, unless a source says
+        otherwise (assumption)
+      Mechanism: drugs acting on CD38, or on a complex that contains it
+        (assumption)
+      Comparison: standard of care or placebo, as each trial defines it
+        (assumption)
+      Region: any region; approvals from FDA or EMA count (assumption)
+      Evidence up to: 2026-12-19 (assumption)
+      check: Approved drugs acting on CD38 for multiple myeloma (ChEMBL
+        mechanisms and indications)
+      check: Phase 2 and 3 trials of drugs on CD38 in multiple myeloma:
+        outcome and whether results were posted
+      check: Failed or stopped programmes, and why they stopped (efficacy,
+        safety or business)
+      check: Safety or regulatory problems that block an otherwise working
+        drug
+
+  ● 5 opening questions
+      - Which drugs act directly on CD38, and is any approved for multiple mye
+      - What phase 2 and phase 3 trials have tested drugs acting on CD38 in mu
+      - Have any CD38-directed programmes in multiple myeloma failed or stoppe
+      - What human genetic or biomarker evidence links CD38 to multiple myelom
+      - What safety problems have drugs acting on CD38 shown?
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Start with the required approval and clinical-outcome checks, which 
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] Identify drugs acting directly on CD38 and determine whether any
+  ◇ [clinical] Find phase 2 and phase 3 trials of CD38-directed drugs in multip
+    ↳ clinical    clinicaltrials_search({"condition": "multiple myeloma", "int
+    ↳ chem        chembl_drug_mechanisms({"target": "CD38", "disease": "multip
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT02252172", "outcome_li
+    ↳ clinical    clinicaltrials_search({"condition": "multiple myeloma", "int
+    ✓ job-0001 1 artifact  ·  1 tool call  ·  16.8s
+    ✓ job-0002 1 artifact  ·  3 tool calls  ·  29.4s
+    ● admit  CD38 drugs approved for multiple myeloma  find-0006  0.99
+      ChEMBL identifies daratumumab and isatuximab as CD38 inhibitors approved for multiple myeloma, directly supporting clinical validation of CD38 as a target for the disease.
+    ● admit  Phase 3 daratumumab combination improved progression-free survival  find-0007  0.95
+      The posted primary PFS analysis reports a significant advantage for the daratumumab combination over the control in a phase 3 multiple myeloma trial, providing direct clinical evidence relevant to CD38 targeting.
+  ⚔ falsify  2 adversarial checks queued (find-0006, find-0007)
+  ⎿ Cycle 1  ·  2 artifacts  ·  2 admitted  ·  6 open  ·  9 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  The admitted findings cover approvals and one positive phase 3 trial
+  ├─ 4 jobs  ·  2 workers assigned
+  ◇ [clinical] Find failed or stopped CD38-directed drug programmes in multiple
+  ◇ [clinical] Find safety or regulatory problems reported for CD38-directed dr
+    ↳ clinical    openfda_label({"drug": "daratumumab", "indication": "multipl
+    ↳ clinical    clinicaltrials_search({"condition": "multiple myeloma", "int
+    ↳ clinical    openfda_label({"drug": "isatuximab", "indication": "multiple
+    ↳ clinical    clinicaltrials_study({"nct": "NCT03622775"})
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT03622775", "outcome_li
+    ↳ clinical    openfda_label({"drug": "daratumumab", "indication": "multipl
+  ◇ [redteam] Try to refute admitted claim find-0006: "CD38 drugs approved for
+    ✓ job-0004 The returned FDA label excerpts for daratumumab and isatuximab report no boxed warnings; they provide no other safety signal or regulatory action to assess.  ·  3 tool calls  ·  28.6s
+    ↳ redteam     clinicaltrials_search({"condition": "multiple myeloma", "int
+  ◇ [redteam] Try to refute admitted claim find-0007: "Phase 3 daratumumab com
+    ✓ job-0003 1 artifact  ·  3 tool calls  ·  36.4s
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT03622775", "outcome_li
+    ↳ redteam     clinicaltrials_search({"condition": "multiple myeloma", "int
+    ↳ redteam     europepmc_abstracts({"query": "TITLE_ABS:daratumumab AND TIT
+    ↳ redteam     clinicaltrials_search({"condition": "multiple myeloma", "int
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT03622775", "outcome_li
+    ✓ job-0005 1 artifact  ·  3 tool calls  ·  31.2s
+    ✓ job-0006 ClinicalTrials.gov search and posted results showed a 13-participant phase 2 study terminated for insufficient participation; its results provide no comparative efficacy estimate, and adverse-event term counts alone do not materially challenge the phase 3 PFS claim.  ·  3 tool calls  ·  25.5s
+    ● reject Daratumumab programme stopped for participation  find-0011  0.00
+      the quoted text does not appear in the cited tool result — the summary is not grounded in that excerpt
+    ● admit  Daratumumab combination safety signals  find-0013  0.98
+      The cited trial abstracts directly report infusion-related reactions and increased thrombocytopenia or neutropenia with daratumumab combinations, supporting a specific safety qualification.
+  ⚔ challenge  Counter-evidence admitted against find-0006 (1 claim(s))
+  ⚔ survived  Survived falsification pass: find-0007 — ClinicalTrials.gov search and posted results showed a 13-participant phase 2 study terminated for insufficient participation; its results provide no comparative efficacy estimate, and adverse-event term counts alone do not materially challenge the phase 3 PFS claim.
+  ⎿ Cycle 2  ·  2 artifacts  ·  1 admitted  ·  6 open  ·  27 model calls
+  ⎿ writing the conclusion from admitted findings
+  ⎿ direct lookups added 16 findings: find-0015, ev-CHEMBL-CHEMBL1743007-CHEMBL4660, ev-CHEMBL-CHEMBL3545131-CHEMBL4660, ev-CHEMBL-CHEMBL4594579-CHEMBL4660, ev-FDA-BLA761145, ev-FDA-BLA761036, ev-LABEL-4bb241af-4299-4373-8762-2d6709515db0, ev-FDA-BLA761445, ev-FDA-BLA761113, ev-LABEL-07730e8c-1340-4d30-8d71-e20f850db8da, ev-NCT03651128, ev-NCT07728188, ev-NCT05455320, ev-NCT04483739, ev-NCT05675319, ev-NCT06182774
+
+● conclusion  Supported
+    Daratumumab is an approved CD38-directed treatment for multiple myeloma,
+    and a phase 3 combination trial reported improved progression-free
+    survival. Infusion reactions and increased thrombocytopenia and
+    neutropenia were reported, but the findings say these safety signals do
+    not by themselves negate efficacy or target validity.
+    evidence for: find-0006, find-0007, ev-FDA-BLA761036, ev-LABEL-4bb241af-4299-4373-8762-2d6709515db0
+    evidence against: find-0013
+    Review: The findings report CD38-directed daratumumab approval for
+    multiple myeloma and improved progression-free survival in a phase 3
+    combination trial, with safety signals but no cited blocking development
+    or regulatory problem.
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-004/r0/attempt-1/20261219-214604-v3garzsf/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   141.0s
+
+    conclusion Supported
+      Daratumumab is an approved CD38-directed treatment for multiple myeloma,
+      and a phase 3 combination trial reported improved progression-free
+      survival. Infusion reactions and increased thrombocytopenia and
+      neutropenia were reported, but the findings say these safety signals do
+      not by themselves negate efficacy or target validity.
+    dossier    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-004/r0/attempt-1/20261219-214604-v3garzsf/dossier.html  ·  audit 026b8d30ad387580
+    evidence   4 admitted · 2 group(s) · 1 conflict(s) · falsification 2/2 closed
+    review     1 unresolved conflict(s) — open dossier.html or /adjudicate
+    cycles 2  jobs 6 ok / 0 failed / 0 cancelled  artifacts 5  admitted 4
+    usage  ChatGPT plan  over 29 model calls
+    calls  work 22 · review 3 · plan 2 · conclude 2  ·  30 source calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-004/r0/attempt-1/20261219-214604-v3garzsf/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-004/r0/attempt-1/20261219-214604-v3garzsf/events.jsonl
+

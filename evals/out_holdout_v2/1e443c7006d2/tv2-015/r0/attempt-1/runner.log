@@ -1,0 +1,139 @@
+
+Mycelia  v0.1.0
+gpt-6-luna · high
+
+  > Is there clinical evidence that IL1B is a valid drug target for atherosclerotic cardiovascular disease?
+    30/38 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-015/r0/attempt-1/20261219-221738-di7w9khb
+
+  seeding frontier from goal
+  ● How the question was read  read by the target validity template (no planner call)
+      Decision: Is IL1B a valid drug target for atherosclerotic
+        cardiovascular disease: supported, not supported or unclear?
+      Target: IL1B
+      Disease: atherosclerotic cardiovascular disease
+      Population: people with the disease, any age, unless a source says
+        otherwise (assumption)
+      Mechanism: drugs acting on IL1B, or on a complex that contains it
+        (assumption)
+      Comparison: standard of care or placebo, as each trial defines it
+        (assumption)
+      Region: any region; approvals from FDA or EMA count (assumption)
+      Evidence up to: 2026-12-19 (assumption)
+      check: Approved drugs acting on IL1B for atherosclerotic
+        cardiovascular disease (ChEMBL mechanisms and indications)
+      check: Phase 2 and 3 trials of drugs on IL1B in atherosclerotic
+        cardiovascular disease: outcome and whether results were posted
+      check: Failed or stopped programmes, and why they stopped (efficacy,
+        safety or business)
+      check: Safety or regulatory problems that block an otherwise working
+        drug
+
+  ● 5 opening questions
+      - Which drugs act directly on IL1B, and is any approved for atherosclero
+      - What phase 2 and phase 3 trials have tested drugs acting on IL1B in at
+      - Have any IL1B-directed programmes in atherosclerotic cardiovascular di
+      - What human genetic or biomarker evidence links IL1B to atherosclerotic
+      - What safety problems have drugs acting on IL1B shown?
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check approved IL1B-directed treatments and clinical trial outcomes 
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] Identify drugs acting directly on IL1B and whether any are appro
+  ◇ [clinical] Find phase 2 and phase 3 trials of IL1B-directed drugs in athero
+    ↳ chem        chembl_drug_mechanisms({"target": "IL1B", "disease": "athero
+    ↳ clinical    clinicaltrials_search({"condition": "atherosclerotic cardiov
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT01327846", "outcome_li
+    ↳ chem        chembl_target_mechanisms({"drug": "canakinumab", "limit": 12
+    ↳ clinical    clinicaltrials_search({"condition": "atherosclerotic cardiov
+    ✓ job-0001 2 artifacts  ·  2 tool calls  ·  34.4s
+    ✓ job-0002 2 artifacts  ·  3 tool calls  ·  48.2s
+    ● defer  Canakinumab reached phase 3 for atherosclerosis, with no matching approval recorded  find-0006  0.95
+      The source supports that canakinumab reached phase 3 for atherosclerosis, but this establishes clinical investigation rather than efficacy or disease-specific target validity.
+    ● admit  Canakinumab acts directly on IL1B  find-0007  0.90
+      The cited ChEMBL record identifies canakinumab as an IL1B inhibitor, supporting the claim of direct target action.
+    ● defer  Phase 3 canakinumab showed a positive MACE result at 150 mg  find-0009  0.90
+      The excerpt supports a positive 150 mg MACE result, but does not establish that canakinumab acts through IL1B.
+    ● defer  A phase 2 peripheral artery disease study was terminated after primary endpoint analysis  find-0010  0.91
+      The excerpt supports that the study was terminated after primary endpoint analysis, but it does not establish that the endpoint was negative.
+  ⎿ Cycle 1  ·  4 artifacts  ·  1 admitted  ·  6 open  ·  12 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check whether programme failures and safety findings qualify the cli
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] For IL1B-directed drugs in atherosclerotic cardiovascular diseas
+  ◇ [clinical] For drugs acting on IL1B in atherosclerotic cardiovascular disea
+    ↳ clinical    chembl_drug_mechanisms({"target": "IL1B", "disease": "athero
+    ↳ clinical    chembl_drug_mechanisms({"target": "IL1B", "disease": "athero
+    ↳ clinical    openfda_label({"drug": "canakinumab", "indication": "atheros
+    ↳ clinical    clinicaltrials_search({"condition": "atherosclerotic cardiov
+    ↳ clinical    clinicaltrials_search({"condition": "atherosclerotic cardiov
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT01327846", "outcome_li
+    ✓ job-0004 1 artifact  ·  3 tool calls  ·  33.0s
+    ✓ job-0003 1 artifact  ·  3 tool calls  ·  38.3s
+    ● admit  No matching approved indication recorded  find-0012  0.84
+      The excerpt directly supports that ChEMBL records no approved indication matching atherosclerotic cardiovascular disease, a useful regulatory-status qualification that does not claim clinical failure or a safety problem.
+    ● admit  Canakinumab showed a positive MACE result in one dose group  find-0014  0.95
+      The cited trial results report a significant reduction in primary MACE for the 150 mg canakinumab group versus placebo (difference 0.85, 95% CI 0.74–0.98; p=0.0241), supporting clinical activity of IL1B inhibition.
+  ⚔ falsify  1 adversarial check queued (find-0014)
+  ⎿ Cycle 2  ·  2 artifacts  ·  2 admitted  ·  7 open  ·  23 model calls
+  ⚔ falsify  Cycle limit reached; one final falsification cycle for 1 open adversarial check
+
+  CYCLE 3  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check the pivotal canakinumab trial’s posted outcomes and safety whi
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Review completed canakinumab cardiovascular risk reduction trial
+  ◇ [redteam] Try to refute admitted claim find-0014: "Canakinumab showed a po
+    ↳ redteam     clinicaltrials_search({"condition": "atherosclerotic cardiov
+    ↳ clinical    clinicaltrials_study({"nct": "NCT01327846"})
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT01327846", "outcome_li
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT01327846", "outcome_li
+    ↳ redteam     openfda_label({"drug": "canakinumab", "indication": "atheros
+    ✓ job-0006 No admitted counter-evidence found in the ClinicalTrials.gov search and posted results or the queried openFDA label excerpt.  ·  3 tool calls  ·  24.6s
+    ✓ job-0005 1 artifact  ·  2 tool calls  ·  34.7s
+    ● admit  Canakinumab reduced MACE at the 150 mg dose  find-0017  0.98
+      The posted phase 3 results report lower MACE hazard with canakinumab 150 mg versus placebo (0.85; 95% CI 0.74–0.98; p=0.0241), supporting clinical activity of IL-1β blockade in atherosclerosis.
+  ⚔ survived  Survived falsification pass: find-0014 — No admitted counter-evidence found in the ClinicalTrials.gov search and posted results or the queried openFDA label excerpt.
+  ⚔ falsify  1 adversarial check queued (find-0017)
+  ⎿ Cycle 3  ·  1 artifact  ·  1 admitted  ·  7 open  ·  32 model calls
+  ⎿ writing the conclusion from admitted findings
+  ⎿ direct lookups added 7 findings: find-0020, ev-CHEMBL-CHEMBL1201834-CHEMBL1909490, ev-FDA-BLA125319, ev-LABEL-0fd0dcef-79c6-4489-a533-996aa5331d9c, ev-FDA-BLA125249, ev-LABEL-ad965f38-dd22-4607-a673-2fb92f3b527a, ev-NCT01327846
+
+● conclusion  Supported
+    Canakinumab showed a statistically significant reduction in MACE at the
+    150 mg dose in a completed phase 3 trial, supporting clinical activity
+    of IL1B inhibition in atherosclerotic cardiovascular disease. ChEMBL
+    records no approved indication matching this disease, but that
+    regulatory limitation does not negate the positive trial result; the
+    findings report no blocking problem for the drug that showed benefit.
+    evidence for: find-0017, find-0014
+    evidence against: find-0020, find-0012
+    Review: The findings report a significant MACE reduction for canakinumab
+    at 150 mg and no blocking development or regulatory problem, while
+    noting that the available safety summary is insufficient to assess
+    safety.
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-015/r0/attempt-1/20261219-221738-di7w9khb/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   220.5s
+
+    conclusion Supported
+      Canakinumab showed a statistically significant reduction in MACE at the
+      150 mg dose in a completed phase 3 trial, supporting clinical activity
+      of IL1B inhibition in atherosclerotic cardiovascular disease. ChEMBL
+      records no approved indication matching this disease, but that
+      regulatory limitation does not negate the positive trial result; the
+      findings report no blocking problem for the drug that showed benefit.
+    dossier    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-015/r0/attempt-1/20261219-221738-di7w9khb/dossier.html  ·  audit 39d35e9a0c6769c8
+    evidence   5 admitted · 2 group(s) · 2 conflict(s) · falsification 1/2 closed
+    review     2 unresolved conflict(s) — open dossier.html or /adjudicate
+    cycles 3  jobs 6 ok / 0 failed / 0 cancelled  artifacts 8  admitted 5
+    usage  ChatGPT plan  over 34 model calls
+    calls  work 22 · review 7 · plan 3 · conclude 2  ·  23 source calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-015/r0/attempt-1/20261219-221738-di7w9khb/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-015/r0/attempt-1/20261219-221738-di7w9khb/events.jsonl
+

@@ -1,0 +1,110 @@
+
+Mycelia  v0.1.0
+gpt-6-luna · high
+
+  > Is there clinical evidence that SLC6A9 is a valid drug target for schizophrenia?
+    30/38 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-009/r0/attempt-1/20261219-220230-gs1w9ira
+
+  seeding frontier from goal
+  ● How the question was read  read by the target validity template (no planner call)
+      Decision: Is SLC6A9 a valid drug target for schizophrenia: supported,
+        not supported or unclear?
+      Target: SLC6A9
+      Disease: schizophrenia
+      Population: people with the disease, any age, unless a source says
+        otherwise (assumption)
+      Mechanism: drugs acting on SLC6A9, or on a complex that contains it
+        (assumption)
+      Comparison: standard of care or placebo, as each trial defines it
+        (assumption)
+      Region: any region; approvals from FDA or EMA count (assumption)
+      Evidence up to: 2026-12-19 (assumption)
+      check: Approved drugs acting on SLC6A9 for schizophrenia (ChEMBL
+        mechanisms and indications)
+      check: Phase 2 and 3 trials of drugs on SLC6A9 in schizophrenia:
+        outcome and whether results were posted
+      check: Failed or stopped programmes, and why they stopped (efficacy,
+        safety or business)
+      check: Safety or regulatory problems that block an otherwise working
+        drug
+
+  ● 5 opening questions
+      - Which drugs act directly on SLC6A9, and is any approved for schizophre
+      - What phase 2 and phase 3 trials have tested drugs acting on SLC6A9 in 
+      - Have any SLC6A9-directed programmes in schizophrenia failed or stopped
+      - What human genetic or biomarker evidence links SLC6A9 to schizophrenia
+      - What safety problems have drugs acting on SLC6A9 shown?
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check approved SLC6A9 drug indications and schizophrenia trial outco
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] Identify drugs acting directly on SLC6A9 and determine whether a
+  ◇ [clinical] Find phase 2 and phase 3 schizophrenia trials of drugs acting on
+    ↳ chem        chembl_drug_mechanisms({"target": "SLC6A9", "disease": "schi
+    ↳ clinical    chembl_drug_mechanisms({"target": "SLC6A9", "disease": "schi
+    ✓ job-0001 1 artifact  ·  1 tool call  ·  19.7s
+    ✓ job-0002 The available ChEMBL record identifies SLC6A9 inhibitors that reached phase 2 or phase 3 in schizophrenia, but it does not provide trial outcomes or say whether results were posted.  ·  1 tool call  ·  22.5s
+    ● defer  Clinical development without recorded approval  find-0006  0.94
+      The excerpt supports the development phases and lack of recorded approval, but this mainly documents clinical investigation and does not provide efficacy evidence bearing on target validity.
+  ⎿ Cycle 1  ·  1 artifact  ·  0 admitted  ·  7 open  ·  6 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check approval status and posted trial outcomes in parallel to cover
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] Identify drugs acting directly on SLC6A9 and check whether any i
+  ◇ [clinical] Check ClinicalTrials.gov phase 2 and phase 3 schizophrenia trial
+    ↳ chem        chembl_drug_mechanisms({"target": "SLC6A9", "disease": "schi
+    ↳ clinical    clinicaltrials_search({"condition": "schizophrenia", "interv
+    ✓ job-0003 1 artifact  ·  1 tool call  ·  19.2s
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT01911676", "outcome_li
+    ↳ clinical    clinicaltrials_search({"condition": "schizophrenia", "interv
+    ✓ job-0004 1 artifact  ·  3 tool calls  ·  45.6s
+    ● defer  Clinical development without approval  find-0009  0.90
+      The excerpt supports the development phases and lack of approval, but this is evidence of clinical investigation rather than evidence bearing on target validity or efficacy.
+    ● admit  PF-03463275 phase 2 outcomes are inconclusive  find-0011  0.88
+      The trial record lists dose-group outcome scores but no effect estimate or efficacy conclusion, supporting the claim that these outcomes are inconclusive for target validity.
+  ⎿ Cycle 2  ·  2 artifacts  ·  1 admitted  ·  9 open  ·  15 model calls
+  ⎿ writing the conclusion from admitted findings
+  ⎿ direct lookups added 7 findings: find-0014, ev-CHEMBL-CHEMBL1171829-CHEMBL2337, ev-CHEMBL-CHEMBL4228124-CHEMBL2337, ev-CHEMBL-CHEMBL563251-CHEMBL2337, ev-NCT01235559, ev-NCT01235585, ev-NCT01192880
+  ⎿ one targeted follow-up: What were the efficacy results of the completed bitopertin phase 3 schizophrenia trial NCT01235559?
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT01235559", "outcome_li
+    ↳ clinical    europepmc_abstracts({"query": "TITLE_ABS:bitopertin AND TITL
+
+● conclusion  Not supported
+    Bitopertin, an SLC6A9 inhibitor, showed no superior efficacy over
+    placebo in a Phase III report for schizophrenia (find-0015). ChEMBL
+    records no SLC6A9 drug as approved for schizophrenia (find-0014), and
+    the inconclusive PF-03463275 Phase II results do not establish benefit
+    (find-0011).
+    evidence against: find-0015, find-0014, find-0011
+    Review: The findings report no superior efficacy for bitopertin in a
+    Phase III schizophrenia study, no SLC6A9 drug approved for
+    schizophrenia, and inconclusive PF-03463275 results, supporting the
+    conclusion that clinical evidence does not establish SLC6A9 as a valid
+    target. Follow-up on "What were the efficacy results of the completed
+    bitopertin phase 3 schizophrenia trial NCT01235559?" ran (1 admitted);
+    first answer was Unclear.
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-009/r0/attempt-1/20261219-220230-gs1w9ira/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   161.6s
+
+    conclusion Not supported
+      Bitopertin, an SLC6A9 inhibitor, showed no superior efficacy over
+      placebo in a Phase III report for schizophrenia (find-0015). ChEMBL
+      records no SLC6A9 drug as approved for schizophrenia (find-0014), and
+      the inconclusive PF-03463275 Phase II results do not establish benefit
+      (find-0011).
+    dossier    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-009/r0/attempt-1/20261219-220230-gs1w9ira/dossier.html  ·  audit 41f1cb52b87cac5b
+    evidence   3 admitted · 2 group(s) · 0 conflict(s) · falsification 0/0 closed
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 5  admitted 3
+    usage  ChatGPT plan  over 22 model calls
+    calls  work 10 · followup 4 · review 3 · conclude 3 · plan 2  ·  15 source calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-009/r0/attempt-1/20261219-220230-gs1w9ira/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-009/r0/attempt-1/20261219-220230-gs1w9ira/events.jsonl
+

@@ -1,0 +1,969 @@
+{
+  "adjudications": [],
+  "audit_id": "7de1a110be5749ef",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.75,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0006",
+      "job_id": "job-0001",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "disease": "type 2 diabetes mellitus",
+        "target": "FFAR1"
+      },
+      "predicate": "valid_target",
+      "quote": "FASIGLIFAM (CHEMBL1829174): Free fatty acid receptor 1 positive allosteric modulator; highest phase 3; for type 2 diabetes mellitus: 3",
+      "quote_verified": true,
+      "review_reason": "ChEMBL records fasiglifam as an FFAR1 modulator that reached phase 3 for type 2 diabetes, providing specific evidence of late-stage clinical development while appropriately making no efficacy claim.",
+      "score": 0.83,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4422",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4422"
+      ],
+      "stance": "supports",
+      "subject": "FFAR1",
+      "summary": "ChEMBL records fasiglifam as an FFAR1 positive allosteric modulator with highest phase 3 for type 2 diabetes mellitus, supporting clinical interest in the target. ChEMBL records no drug as approved for an indication matching type 2 diabetes mellitus, so this does not establish an approved treatment or clinical efficacy.",
+      "title": "FFAR1 has reached late-stage clinical development",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.78,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Clinical trials",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0008",
+      "job_id": "job-0002",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "condition": "type 2 diabetes mellitus",
+        "has_results": true,
+        "intervention": "TAK-875",
+        "limit": 10,
+        "phase": "PHASE3"
+      },
+      "predicate": "valid_target",
+      "quote": "TERMINATED \u00b7 results posted \u2014 STOPPED: Due to potential concerns about liver safety",
+      "quote_verified": true,
+      "review_reason": "The excerpt directly records multiple phase 3 type 2 diabetes trials terminated over potential liver safety concerns, a material liability for target validity, though it does not support the claim about MACE values being NA.",
+      "score": 0.88,
+      "source": "https://clinicaltrials.gov/search?cond=type+2+diabetes+mellitus&intr=TAK-875",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/search?cond=type+2+diabetes+mellitus&intr=TAK-875"
+      ],
+      "stance": "opposes",
+      "subject": "FFAR1",
+      "summary": "Multiple phase 3 TAK-875 (fasiglifam) trials in type 2 diabetes were terminated over potential liver safety concerns. One large terminated trial had posted results, but its reported primary MACE values were NA, so this record does not establish an efficacy outcome. The safety-related termination opposes FFAR1 target validity in this indication, while leaving efficacy unresolved.",
+      "title": "Fasiglifam phase 3 program stopped over liver safety",
+      "tool": "clinicaltrials_search",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "literature",
+      "challenge_target": "",
+      "claimed_confidence": 0.58,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "PubMed literature",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0011",
+      "job_id": "job-0004",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "limit": 8,
+        "query": "FFAR1 AND (type 2 diabetes OR type 2 diabetes mellitus) AND (genetic OR polymorphism OR biomarker)"
+      },
+      "predicate": "biomarker_association",
+      "quote": "Several DMRs were located near the transcriptional start site of genes with established roles in metabolic disease and associated with altered serum metabolites",
+      "quote_verified": true,
+      "review_reason": "The excerpt does not mention the adolescent methylation study or support its reported findings.",
+      "score": 0.98,
+      "source": "https://pubmed.ncbi.nlm.nih.gov/?term=FFAR1+AND+%28type+2+diabetes+OR+type+2+diabetes+mellitus%29+AND+%28genetic+OR+polymorphism+OR+biomarker%29",
+      "source_domains": [
+        "PubMed"
+      ],
+      "sources": [
+        "https://pubmed.ncbi.nlm.nih.gov/?term=FFAR1+AND+%28type+2+diabetes+OR+type+2+diabetes+mellitus%29+AND+%28genetic+OR+polymorphism+OR+biomarker%29"
+      ],
+      "stance": "qualifies",
+      "subject": "FFAR1",
+      "summary": "A cross-sectional adolescent study reported 36 differentially methylated regions and 43 serum metabolites associated with T2D; several regions were near genes including FFAR1 and associated with altered serum metabolites. The authors said these findings merit further investigation, so this is preliminary biomarker evidence and does not establish causality or target validity.",
+      "title": "Exploratory FFAR1 methylation association in adolescents with T2D",
+      "tool": "pubmed_search",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0013",
+      "job_id": "job-0003",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT01456195",
+        "outcome_limit": 10
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "difference -0.48, 95% CI -0.72 to -0.24, p=<0.001",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports fasiglifam\u2019s HbA1c benefit, but does not establish that fasiglifam acts on FFAR1 as the claim asserts.",
+      "score": 0.96,
+      "source": "https://clinicaltrials.gov/study/NCT01456195",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01456195"
+      ],
+      "stance": "supports",
+      "subject": "FFAR1",
+      "summary": "In NCT01456195, fasiglifam lowered HbA1c versus placebo: the between-group differences were \u22120.48 percentage points with 25 mg and \u22120.76 with 50 mg; both comparisons had p<0.001. This supports clinical efficacy for the FFAR1 agonist, though this outcome record does not itself identify the drug\u2019s target.",
+      "title": "Fasiglifam improved HbA1c in a phase 3 trial",
+      "tool": "clinicaltrials_results",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0014",
+      "job_id": "job-0003",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:fasiglifam AND TITLE_ABS:type 2 diabetes",
+        "sort": "cited"
+      },
+      "predicate": "tractability",
+      "quote": "Selective free fatty acid receptor 1 (FFAR1)/GPR40 agonist fasiglifam",
+      "quote_verified": true,
+      "review_reason": "The excerpt identifies TAK-875 (fasiglifam) as a GPR40 agonist and identifies GPR40 as FFAR1.",
+      "score": 0.96,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Atype+2+diabetes",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Atype+2+diabetes"
+      ],
+      "stance": "supports",
+      "subject": "FFAR1",
+      "summary": "The retrieved abstract describes fasiglifam as a selective FFAR1/GPR40 agonist, linking the drug with the target used in the phase 3 outcome evidence.",
+      "title": "Fasiglifam is an FFAR1 agonist",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": false,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0015",
+      "job_id": "job-0003",
+      "object": "type 2 diabetes mellitus",
+      "params": {},
+      "predicate": "safety_margin",
+      "quote": "STOPPED: Due to potential concerns about liver safety",
+      "quote_verified": false,
+      "review_reason": "no tool call produced this \u2014 model assertion, not a retrieved fact",
+      "score": 0.0,
+      "source": "",
+      "source_domains": [],
+      "sources": [],
+      "stance": "qualifies",
+      "subject": "FFAR1",
+      "summary": "NCT01982253 was a terminated phase 2 trial with results posted and enrollment of 10. The listing says it stopped because of potential liver safety concerns. It does not provide phase 2 efficacy or safety outcome values, so those results cannot be characterized from the available evidence here.",
+      "title": "Liver safety concern stopped a phase 2 fasiglifam trial",
+      "tool": "model_assertion",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0016",
+      "job_id": "job-0003",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:fasiglifam AND TITLE_ABS:type 2 diabetes",
+        "sort": "cited"
+      },
+      "predicate": "safety_margin",
+      "quote": "clinical development of fasiglifam was terminated after this trial was completed",
+      "quote_verified": true,
+      "review_reason": "The cited 2015 abstract reports liver safety concerns and termination of fasiglifam development after the phase III trial, materially qualifying the clinical case while not attributing the liability to FFAR1 activation itself.",
+      "score": 0.96,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Atype+2+diabetes",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Atype+2+diabetes"
+      ],
+      "stance": "qualifies",
+      "subject": "FFAR1",
+      "summary": "A retrieved 2015 abstract reports that fasiglifam development was terminated after phase III because of liver safety concerns. This qualifies the target\u2019s clinical case by indicating a safety limitation for this drug; the excerpt does not establish that the liability is caused by FFAR1 activation itself.",
+      "title": "Liver safety concerns ended fasiglifam development",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0006",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0018",
+      "job_id": "job-0005",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:fasiglifam AND TITLE_ABS:diabetes",
+        "sort": "cited"
+      },
+      "predicate": "clinical_development",
+      "quote": "concerns about liver safety arose and the clinical development of fasiglifam was terminated after this trial was completed.",
+      "quote_verified": true,
+      "review_reason": "The cited phase III study excerpt directly states that global clinical development of fasiglifam was terminated after liver safety concerns arose, materially qualifying FFAR1\u2019s clinical viability.",
+      "score": 0.98,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes"
+      ],
+      "stance": "opposes",
+      "subject": "FFAR1",
+      "summary": "Fasiglifam reached phase 3 in type 2 diabetes, but its clinical development was terminated after liver safety concerns arose. This materially weakens the case for FFAR1 as a viable clinical target, though it does not by itself disprove efficacy or target biology.",
+      "title": "Fasiglifam development ended over liver safety",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0014",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Clinical trials",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0020",
+      "job_id": "job-0006",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "condition": "type 2 diabetes mellitus",
+        "has_results": false,
+        "intervention": "fasiglifam",
+        "limit": 10,
+        "phase": "ANY"
+      },
+      "predicate": "clinical_viability",
+      "quote": "PHASE3] TERMINATED \u00b7 results posted \u2014 STOPPED: Due to potential concerns about liver safety",
+      "quote_verified": true,
+      "review_reason": "The excerpt directly shows multiple type 2 diabetes fasiglifam trials, including phase 3 studies, were terminated over potential liver-safety concerns, materially qualifying clinical viability.",
+      "score": 0.98,
+      "source": "https://clinicaltrials.gov/search?cond=type+2+diabetes+mellitus&intr=fasiglifam",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/search?cond=type+2+diabetes+mellitus&intr=fasiglifam"
+      ],
+      "stance": "qualifies",
+      "subject": "FFAR1",
+      "summary": "Multiple fasiglifam trials in type 2 diabetes were terminated over potential liver-safety concerns, including a phase 3 study. This qualifies the clinical viability of the FFAR1 approach; it does not refute fasiglifam\u2019s agonist mechanism.",
+      "title": "Fasiglifam development stopped over liver safety",
+      "tool": "clinicaltrials_search",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0014",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0021",
+      "job_id": "job-0006",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:fasiglifam AND TITLE_ABS:diabetes",
+        "sort": "cited"
+      },
+      "predicate": "clinical_viability",
+      "quote": "development was terminated in phase III clinical trials because of liver safety concerns",
+      "quote_verified": false,
+      "review_reason": "the quoted text does not appear in the cited tool result \u2014 the summary is not grounded in that excerpt",
+      "score": 0.0,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes"
+      ],
+      "stance": "qualifies",
+      "subject": "FFAR1",
+      "summary": "A paper reports that fasiglifam development was terminated in phase III because of liver-safety concerns and describes inhibition of hepatobiliary transporters as a possible contributor to liver injury. This is a material safety limitation on the clinical case for FFAR1 agonism in type 2 diabetes.",
+      "title": "Transporter effects may contribute to liver injury",
+      "tool": "europepmc_abstracts",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0023",
+      "job_id": "job-0007",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT01456195",
+        "outcome_limit": 6
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Placebo vs Fasiglifam 25 mg: difference -0.48, 95% CI -0.72 to -0.24, p=<0.001",
+      "quote_verified": true,
+      "review_reason": "The posted Phase 3 results directly support the stated HbA1c reductions versus placebo, with confidence intervals excluding zero and p<0.001.",
+      "score": 0.95,
+      "source": "https://clinicaltrials.gov/study/NCT01456195",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01456195"
+      ],
+      "stance": "supports",
+      "subject": "FFAR1",
+      "summary": "The completed Phase 3 NCT01456195 trial had posted results. Compared with placebo, fasiglifam 25 mg reduced HbA1c by 0.48 percentage points (95% CI -0.72 to -0.24, p<0.001), and 50 mg reduced it by 0.76 points (95% CI -1.00 to -0.52, p<0.001). This supports clinically meaningful glycemic efficacy, though the result does not establish long-term benefit or safety.",
+      "title": "Fasiglifam reduced HbA1c versus placebo in a Phase 3 trial",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 1,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0024",
+      "job_id": "job-0007",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:fasiglifam AND TITLE_ABS:diabetes",
+        "sort": "cited"
+      },
+      "predicate": "tractability",
+      "quote": "Selective free fatty acid receptor 1 (FFAR1)/GPR40 agonist fasiglifam (TAK-875)",
+      "quote_verified": true,
+      "review_reason": "The excerpt identifies GPR40 as FFAR1 and describes fasiglifam as a GPR40 agonist, supporting the claim that it acts as an FFAR1 agonist.",
+      "score": 0.91,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes"
+      ],
+      "stance": "supports",
+      "subject": "FFAR1",
+      "summary": "The cited abstract identifies fasiglifam as a selective FFAR1/GPR40 agonist, linking its Phase 3 glycemic results to the target. This is pharmacologic evidence for FFAR1 tractability, not by itself proof that all effects are target-mediated.",
+      "title": "Fasiglifam acts as an FFAR1 agonist",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0025",
+      "job_id": "job-0007",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:fasiglifam AND TITLE_ABS:diabetes",
+        "sort": "cited"
+      },
+      "predicate": "safety_margin",
+      "quote": "concerns about liver safety arose and the clinical development of fasiglifam was terminated after this trial was completed.",
+      "quote_verified": true,
+      "review_reason": "The excerpt directly states that liver safety concerns arose in global trials and fasiglifam development was terminated, a material limitation on FFAR1\u2019s clinical case.",
+      "score": 0.95,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes"
+      ],
+      "stance": "opposes",
+      "subject": "FFAR1",
+      "summary": "The Phase 3 search lists multiple fasiglifam trials as terminated with results posted because of potential liver safety concerns. The abstract also reports that global clinical development was terminated after a completed trial. This is a material safety limitation on the target's clinical case, despite the positive HbA1c result.",
+      "title": "Liver safety concerns stopped fasiglifam development",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0030",
+      "job_id": "job-0008",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "disease": "type 2 diabetes mellitus",
+        "target": "FFAR1"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "LY2881835 (CHEMBL3915620): Free fatty acid receptor 1 agonist; highest phase 1; for type 2 diabetes mellitus: 1 SETOGEPRAM (CHEMBL4297635): Free fatty acid receptor 1 agonist; highest phase 2",
+      "quote_verified": true,
+      "review_reason": "The phase records support the claim, but it is a bookkeeping summary of drug development stages and does not materially establish FFAR1\u2019s validity for type 2 diabetes.",
+      "score": 0.91,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4422",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4422"
+      ],
+      "stance": "context",
+      "subject": "FFAR1",
+      "summary": "ChEMBL lists fasiglifam at phase 3, while the other recorded FFAR1 drugs, LY2881835 and setogepram, reached only phases 1 and 2. The records therefore show no other late-phase FFAR1 drug for type 2 diabetes.",
+      "title": "No other recorded FFAR1 drug reached late phase",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "ffar1|type 2 diabetes mellitus",
+      "id": "find-0031",
+      "job_id": "job-0008",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:fasiglifam AND TITLE_ABS:diabetes",
+        "sort": "cited"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "significantly improved glycaemic control and was well tolerated, with a low risk of hypoglycaemia",
+      "quote_verified": false,
+      "review_reason": "the quoted text does not appear in the cited tool result \u2014 the summary is not grounded in that excerpt",
+      "score": 0.0,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes"
+      ],
+      "stance": "opposes",
+      "subject": "FFAR1",
+      "summary": "The abstract reports improved glycaemic control in a phase III study, but says global liver-safety concerns led to termination of fasiglifam development after the study. This is not evidence of another drug meeting the question\u2019s criteria.",
+      "title": "Fasiglifam had positive phase 3 results but a liver-safety stop",
+      "tool": "europepmc_abstracts",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "evidence_check",
+      "challenge_target": "",
+      "claimed_confidence": null,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "unscoped|",
+      "id": "find-0029",
+      "job_id": "",
+      "object": "",
+      "params": {
+        "disease": "type 2 diabetes mellitus",
+        "target": "FFAR1"
+      },
+      "predicate": "finding",
+      "quote": "",
+      "quote_verified": null,
+      "review_reason": "direct lookup: the finding is the tool output itself",
+      "score": 1.0,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4422",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4422"
+      ],
+      "stance": "supports",
+      "subject": "Unscoped",
+      "summary": "ChEMBL: 3 drugs with a recorded mechanism on Free fatty acid receptor 1 (CHEMBL4422). None is recorded as approved for an indication matching 'type 2 diabetes mellitus'. FASIGLIFAM (CHEMBL1829174): Free fatty acid receptor 1 positive allosteric modulator; highest phase 3; for type 2 diabetes mellitus: 3 LY2881835 (CHEMBL3915620): Free fatty acid receptor 1 agonist; highest phase 1; for type 2 diabetes mellitus: 1 SETOGEPRAM (CHEMBL4297635): Free fatty acid receptor 1 agonist; highest phase 2",
+      "title": "ChEMBL: drugs on FFAR1 and approval for type 2 diabetes mellitus",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [
+    {
+      "challenge": "Fasiglifam development ended over liver safety",
+      "challenge_id": "find-0018",
+      "claim": "FFAR1 has reached late-stage clinical development",
+      "claim_id": "find-0006",
+      "group": "ffar1|type 2 diabetes mellitus",
+      "kind": "opposes",
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes",
+      "summary": "Fasiglifam reached phase 3 in type 2 diabetes, but its clinical development was terminated after liver safety concerns arose. This materially weakens the case for FFAR1 as a viable clinical target, though it does not by itself disprove efficacy or target biology."
+    },
+    {
+      "challenge": "Fasiglifam development stopped over liver safety",
+      "challenge_id": "find-0020",
+      "claim": "Fasiglifam is an FFAR1 agonist",
+      "claim_id": "find-0014",
+      "group": "ffar1|type 2 diabetes mellitus",
+      "kind": "qualifies",
+      "source": "https://clinicaltrials.gov/search?cond=type+2+diabetes+mellitus&intr=fasiglifam",
+      "summary": "Multiple fasiglifam trials in type 2 diabetes were terminated over potential liver-safety concerns, including a phase 3 study. This qualifies the clinical viability of the FFAR1 approach; it does not refute fasiglifam\u2019s agonist mechanism."
+    }
+  ],
+  "deliverables": {
+    "dossier.html": "a371b19483c49c0de62845b1e2c7b32584342d0cf65a44764ce12a75ea0ec7b6",
+    "dossier.md": "51ea148ed1a024c2ddd72536ed7e89a0bf3a6b278081b1b6d99d922f6e687bc5",
+    "report.html": "351a5da5afc8dd7e5c97c82329fb914c1bd17fb3080058852b2435015ade778d",
+    "report.md": "69237e0ad53987d80700e7ed91b2cba8bf320044c96b4262b364cc3fedd8e42e"
+  },
+  "generated_at": "2026-12-20T04:27:12Z",
+  "goal": "Is there clinical evidence that FFAR1 is a valid drug target for type 2 diabetes mellitus?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "contradicted by admitted counter-evidence",
+        "materially qualified by admitted counter-evidence"
+      ],
+      "claim_ids": [
+        "find-0006",
+        "find-0008",
+        "find-0014",
+        "find-0016",
+        "find-0018",
+        "find-0020",
+        "find-0023",
+        "find-0024",
+        "find-0025"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Contested. Do not advance until the admitted counter-evidence is resolved or the claim is narrowed.",
+      "deferred": [
+        {
+          "id": "find-0013",
+          "review_reason": "The excerpt supports fasiglifam\u2019s HbA1c benefit, but does not establish that fasiglifam acts on FFAR1 as the claim asserts.",
+          "source": "https://clinicaltrials.gov/study/NCT01456195",
+          "summary": "In NCT01456195, fasiglifam lowered HbA1c versus placebo: the between-group differences were \u22120.48 percentage points with 25 mg and \u22120.76 with 50 mg; both comparisons had p<0.001. This supports clinical efficacy for the FFAR1 agonist, though this outcome record does not itself identify the drug\u2019s target.",
+          "title": "Fasiglifam improved HbA1c in a phase 3 trial",
+          "tool": "clinicaltrials_results"
+        },
+        {
+          "id": "find-0030",
+          "review_reason": "The phase records support the claim, but it is a bookkeeping summary of drug development stages and does not materially establish FFAR1\u2019s validity for type 2 diabetes.",
+          "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4422",
+          "summary": "ChEMBL lists fasiglifam at phase 3, while the other recorded FFAR1 drugs, LY2881835 and setogepram, reached only phases 1 and 2. The records therefore show no other late-phase FFAR1 drug for type 2 diabetes.",
+          "title": "No other recorded FFAR1 drug reached late phase",
+          "tool": "chembl_drug_mechanisms"
+        }
+      ],
+      "deferred_ids": [
+        "find-0013",
+        "find-0030"
+      ],
+      "excluded_ids": [],
+      "falsification_status": "contested",
+      "key": "ffar1|type 2 diabetes mellitus",
+      "missing_channels": [
+        "human_genetics",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems"
+      ],
+      "next_checks": [
+        "Convene an expert review to adjudicate the admitted counter-evidence or narrow the claim to what survives it.",
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Resolve 2 deferred claim(s) (find-0013, find-0030) before promoting the group.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability"
+      ],
+      "object": "type 2 diabetes mellitus",
+      "oppose_count": 3,
+      "oppose_ids": [
+        "find-0008",
+        "find-0018",
+        "find-0025"
+      ],
+      "posture": "contested",
+      "qualify_count": 2,
+      "qualify_ids": [
+        "find-0016",
+        "find-0020"
+      ],
+      "readiness": "corroborated",
+      "score": 58,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 18,
+        "falsification": 0,
+        "translational": 10,
+        "triangulation": 20
+      },
+      "subject": "FFAR1",
+      "support_channels": [
+        "clinical",
+        "literature",
+        "other"
+      ],
+      "support_count": 4,
+      "support_ids": [
+        "find-0006",
+        "find-0014",
+        "find-0023",
+        "find-0024"
+      ],
+      "title": "FFAR1 \u2014 type 2 diabetes mellitus"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0029"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "unscoped|",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 21,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 5
+      },
+      "subject": "Unscoped",
+      "support_channels": [
+        "other"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0029"
+      ],
+      "title": "Unscoped"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "Have any FFAR1-directed programmes in type 2 diabetes mellitus failed or stopped, and why?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links FFAR1 to type 2 diabetes mellitus?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What safety problems have drugs acting on FFAR1 shown?"
+    },
+    {
+      "id": "q-0012",
+      "origin": "literature:job-0004",
+      "text": "Do FFAR1 methylation or expression findings replicate in independent human T2D cohorts, and do they predict disease risk or treatment response?"
+    },
+    {
+      "id": "q-0017",
+      "origin": "clinical:job-0003",
+      "text": "Retrieve the posted outcome and adverse-event details for phase 2 trial NCT01982253 to characterize its efficacy and safety results."
+    },
+    {
+      "id": "q-0022",
+      "origin": "redteam:job-0006",
+      "text": "Can other FFAR1 agonists avoid fasiglifam\u2019s liver safety liability while retaining glycemic efficacy?"
+    },
+    {
+      "id": "q-0026",
+      "origin": "clinical:job-0007",
+      "text": "Retrieve reported Phase 2 fasiglifam outcomes and assess whether its glycemic benefit and liver safety profile were consistent with Phase 3."
+    },
+    {
+      "id": "q-0027",
+      "origin": "falsify:find-0023",
+      "text": "Try to refute admitted claim find-0023: \"Fasiglifam reduced HbA1c versus placebo in a Phase 3 trial\". Claim: The completed Phase 3 NCT01456195 trial had posted results. Compared with placebo, fasiglifam 25 mg reduced Hb\u2026"
+    },
+    {
+      "id": "q-0028",
+      "origin": "falsify:find-0024",
+      "text": "Try to refute admitted claim find-0024: \"Fasiglifam acts as an FFAR1 agonist\". Claim: The cited abstract identifies fasiglifam as a selective FFAR1/GPR40 agonist, linking its Phase 3 glycemic results to the target. This\u2026"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0006",
+        "find-0029"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_drug_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4422"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0008"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_search",
+      "url": "https://clinicaltrials.gov/search?cond=type+2+diabetes+mellitus&intr=TAK-875"
+    },
+    {
+      "channel": "literature",
+      "claim_ids": [
+        "find-0014",
+        "find-0016"
+      ],
+      "domain": "Europe PMC",
+      "tool": "europepmc_abstracts",
+      "url": "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Atype+2+diabetes"
+    },
+    {
+      "channel": "literature",
+      "claim_ids": [
+        "find-0018",
+        "find-0024",
+        "find-0025"
+      ],
+      "domain": "Europe PMC",
+      "tool": "europepmc_abstracts",
+      "url": "https://europepmc.org/search?query=TITLE_ABS%3Afasiglifam+AND+TITLE_ABS%3Adiabetes"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0020"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_search",
+      "url": "https://clinicaltrials.gov/search?cond=type+2+diabetes+mellitus&intr=fasiglifam"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0023"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT01456195"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 10,
+    "conflicts": 2,
+    "contested_groups": 1,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 3,
+      "qualifies": 2,
+      "supports": 5
+    },
+    "falsification_closed": 2,
+    "falsification_questions": 4,
+    "groups": 2,
+    "open_questions": 9,
+    "quotes_unverified": 0,
+    "quotes_verified": 9,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 6,
+    "stances": {
+      "context": 0,
+      "opposes": 3,
+      "qualifies": 2,
+      "supports": 5
+    },
+    "unadjudicated_challenges": 5,
+    "verdicts": {
+      "admit": 10,
+      "defer": 2,
+      "reject": 4
+    }
+  }
+}

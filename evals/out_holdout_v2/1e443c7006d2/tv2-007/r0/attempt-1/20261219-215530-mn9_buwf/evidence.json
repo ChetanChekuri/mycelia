@@ -1,0 +1,677 @@
+{
+  "adjudications": [],
+  "audit_id": "700203407d65bf58",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0008",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "thrb|mash",
+      "id": "find-0012",
+      "job_id": "job-0004",
+      "object": "MASH",
+      "params": {
+        "drug": "resmetirom",
+        "indication": "MASH NASH",
+        "limit": 1
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "This indication is approved under accelerated approval based on improvement of MASH and fibrosis [see Clinical Studies (14) ] . Continued approval for this indication may be contingent upon",
+      "quote_verified": true,
+      "review_reason": "The label directly states that the indication has accelerated approval and that continued approval may be contingent, qualifying the approval claim.",
+      "score": 0.85,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e67ea09f-a840-439c-86c8-f98585f978b2",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e67ea09f-a840-439c-86c8-f98585f978b2"
+      ],
+      "stance": "qualifies",
+      "subject": "THRB",
+      "summary": "The FDA label describes resmetirom\u2019s MASH indication as accelerated approval based on improvement of MASH and fibrosis, with continued approval potentially contingent on further evidence. This qualifies the approval claim but does not refute the indication.",
+      "title": "Accelerated approval is contingent",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.78,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "thrb|mash nash",
+      "id": "find-0006",
+      "job_id": "job-0001",
+      "object": "MASH/NASH",
+      "params": {
+        "disease": "MASH/NASH",
+        "target": "THRB"
+      },
+      "predicate": "valid_target",
+      "quote": "None is recorded as approved for an indication matching 'MASH/NASH'.",
+      "quote_verified": true,
+      "review_reason": "The excerpt identifies resmetirom as an approved THRB beta-1 agonist and directly states that ChEMBL records no matching MASH/NASH indication, supporting this qualified clinical-context finding.",
+      "score": 0.84,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1947",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1947"
+      ],
+      "stance": "qualifies",
+      "subject": "THRB",
+      "summary": "ChEMBL lists resmetirom as a thyroid hormone receptor beta-1 agonist at highest phase 4, but reports no drug with a recorded approved indication matching MASH/NASH. This provides clinical development context for THRB, but does not establish an approved MASH/NASH indication in this result.",
+      "title": "THRB has an approved agonist, but ChEMBL does not link it to MASH/NASH",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.7,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "thrb|mash nash",
+      "id": "find-0008",
+      "job_id": "job-0002",
+      "object": "MASH/NASH",
+      "params": {
+        "disease": "metabolic dysfunction-associated steatohepatitis (MASH/NASH)",
+        "target": "THRB"
+      },
+      "predicate": "valid_target",
+      "quote": "Thyroid hormone receptor beta-1 agonist; highest phase 4 (approved); for metabolic dysfunction-associated steatotic liver disease: 4 (approved)",
+      "quote_verified": true,
+      "review_reason": "The excerpt identifies approved THRB beta-1 agonist resmetirom for metabolic dysfunction-associated steatotic liver disease, providing relevant clinical evidence while the claim appropriately limits what it establishes about MASH-specific \u2026",
+      "score": 0.88,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1947",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1947"
+      ],
+      "stance": "supports",
+      "subject": "THRB",
+      "summary": "ChEMBL identifies resmetirom as a THRB beta-1 agonist and reports approval for metabolic dysfunction-associated steatotic liver disease. This supports clinical relevance of THRB for the broader liver disease area, but the evidence here does not establish MASH-specific trial outcomes.",
+      "title": "THRB agonist resmetirom has an approved liver disease indication",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "thrb|mash nash",
+      "id": "find-0014",
+      "job_id": "job-0003",
+      "object": "MASH/NASH",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT02912260",
+        "outcome_limit": 10
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "has posted results: YES",
+      "quote_verified": true,
+      "review_reason": "The excerpt reports a statistically significant reduction in hepatic fat fraction versus placebo in a Phase 2 NASH trial, supporting clinical activity relevant to MASH/NASH.",
+      "score": 0.95,
+      "source": "https://clinicaltrials.gov/study/NCT02912260",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT02912260"
+      ],
+      "stance": "supports",
+      "subject": "THRB",
+      "summary": "NCT02912260 was a completed Phase 2 trial with posted results. MGL-3196 reduced hepatic fat fraction versus placebo at Week 12: difference \u221222.5 percentage points (95% CI \u221232.9 to \u221212.2; p<0.0001). This supports clinical activity relevant to MASH/NASH, though the reported primary endpoint was hepatic fat fraction rather than a histologic outcome.",
+      "title": "Resmetirom NASH trial showed reduced hepatic fat",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.75,
+      "evidence_channel": "chemical",
+      "evidence_channel_label": "Mechanism & clinical phase",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "thrb|mash nash",
+      "id": "find-0015",
+      "job_id": "job-0003",
+      "object": "MASH/NASH",
+      "params": {
+        "drug": "resmetirom",
+        "limit": 12
+      },
+      "predicate": "tractability",
+      "quote": "phase 4 AGONIST target CHEMBL1947 \u2014 Thyroid hormone receptor beta-1 agonist",
+      "quote_verified": true,
+      "review_reason": "The cited ChEMBL excerpt identifies resmetirom as a phase 4 agonist of thyroid hormone receptor beta-1, directly supporting the claimed target link.",
+      "score": 0.88,
+      "source": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL3261331/",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL3261331/"
+      ],
+      "stance": "supports",
+      "subject": "THRB",
+      "summary": "ChEMBL records resmetirom as a Phase 4 agonist of thyroid hormone receptor beta-1, supporting the link between the clinical trial compound and the THRB target hypothesis.",
+      "title": "Resmetirom acts as a thyroid hormone receptor beta-1 agonist",
+      "tool": "chembl_target_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "",
+      "claimed_confidence": 0.8,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "thrb|mash nash",
+      "id": "find-0019",
+      "job_id": "job-0006",
+      "object": "MASH/NASH",
+      "params": {
+        "drug": "resmetirom",
+        "indication": "MASH/NASH",
+        "limit": 1
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "This indication is approved under accelerated approval based on improvement of MASH and fibrosis",
+      "quote_verified": true,
+      "review_reason": "The cited label directly confirms resmetirom\u2019s MASH indication is under accelerated approval and continued approval may depend on further evidence, materially qualifying the clinical case.",
+      "score": 0.96,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e67ea09f-a840-439c-86c8-f98585f978b2",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e67ea09f-a840-439c-86c8-f98585f978b2"
+      ],
+      "stance": "qualifies",
+      "subject": "THRB",
+      "summary": "The label says resmetirom is indicated for adults with noncirrhotic MASH with F2\u2013F3 fibrosis under accelerated approval based on improvement of MASH and fibrosis; it also says continued approval may be contingent upon further evidence. This materially qualifies the clinical case for THRB in MASH because the regulatory approval is conditional.",
+      "title": "Accelerated approval leaves efficacy confirmation pending",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0014",
+      "claimed_confidence": 0.8,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "thrb|mash nash",
+      "id": "find-0021",
+      "job_id": "job-0007",
+      "object": "MASH/NASH",
+      "params": {
+        "drug": "resmetirom",
+        "indication": "NASH",
+        "limit": 1
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "Continued approval for this indication may be contingent upon verification and description of clinical benefit in confirmatory trials.",
+      "quote_verified": true,
+      "review_reason": "The label states that approval is accelerated and continued approval may depend on confirmatory verification of clinical benefit, supporting this qualification of the clinical evidence.",
+      "score": 0.87,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e67ea09f-a840-439c-86c8-f98585f978b2",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e67ea09f-a840-439c-86c8-f98585f978b2"
+      ],
+      "stance": "qualifies",
+      "subject": "THRB",
+      "summary": "Resmetirom\u2019s MASH indication received accelerated approval based on improvement in MASH and fibrosis, and continued approval may depend on verification and description of clinical benefit. This qualifies the inference from reduced hepatic fat as clinical evidence: the approval excerpt does not establish that clinical benefit has been confirmed.",
+      "title": "Approval remains contingent on confirmatory benefit",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "evidence_check",
+      "challenge_target": "",
+      "claimed_confidence": null,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "unscoped|",
+      "id": "find-0023",
+      "job_id": "",
+      "object": "",
+      "params": {
+        "disease": "metabolic dysfunction-associated steatohepatitis (MASH/NASH)",
+        "target": "THRB"
+      },
+      "predicate": "finding",
+      "quote": "",
+      "quote_verified": null,
+      "review_reason": "direct lookup: the finding is the tool output itself",
+      "score": 1.0,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1947",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1947"
+      ],
+      "stance": "supports",
+      "subject": "Unscoped",
+      "summary": "ChEMBL: 9 drugs with a recorded mechanism on Thyroid hormone receptor beta (CHEMBL1947) or a complex containing it (Thyroid hormone receptor). Approved for an indication matching 'metabolic dysfunction-associated steatohepatitis (MASH/NASH)': RESMETIROM (metabolic dysfunction-associated steatotic liver disease). RESMETIROM (CHEMBL3261331): Thyroid hormone receptor beta-1 agonist; highest phase 4 (approved); for metabolic dysfunction-associated steatotic liver disease: 4 (approved) EPROTIROME (C\u2026",
+      "title": "ChEMBL: drugs on THRB and approval for metabolic dysfunction-associated steatohepatitis (MASH/NASH)",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [
+    {
+      "challenge": "Accelerated approval is contingent",
+      "challenge_id": "find-0012",
+      "claim": "THRB agonist resmetirom has an approved liver disease indication",
+      "claim_id": "find-0008",
+      "group": "thrb|mash nash",
+      "kind": "qualifies",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e67ea09f-a840-439c-86c8-f98585f978b2",
+      "summary": "The FDA label describes resmetirom\u2019s MASH indication as accelerated approval based on improvement of MASH and fibrosis, with continued approval potentially contingent on further evidence. This qualifies the approval claim but does not refute the indication."
+    },
+    {
+      "challenge": "Approval remains contingent on confirmatory benefit",
+      "challenge_id": "find-0021",
+      "claim": "Resmetirom NASH trial showed reduced hepatic fat",
+      "claim_id": "find-0014",
+      "group": "thrb|mash nash",
+      "kind": "qualifies",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e67ea09f-a840-439c-86c8-f98585f978b2",
+      "summary": "Resmetirom\u2019s MASH indication received accelerated approval based on improvement in MASH and fibrosis, and continued approval may depend on verification and description of clinical benefit. This qualifies the inference from reduced hepatic fat as clinical evidence: the approval excerpt does not establish that clinical benefit has been confirmed."
+    }
+  ],
+  "deliverables": {
+    "dossier.html": "075466506789c456223c4266c3fbdb1b295acb809be07047c9d733a9bf7d3b0f",
+    "dossier.md": "0b3a494b9360adbbc51ee54d152bfcda53e91b79968ae21958fc2389829a827b",
+    "report.html": "759c6b286761fd83add52954bdd468f3caba7dfad0400891f12baacdbb8a772b",
+    "report.md": "2bace99aa9bc7b25336d994f4ce01083f31d81f4a5a82869da816334d435404c"
+  },
+  "generated_at": "2026-12-20T03:59:31Z",
+  "goal": "Is there clinical evidence that THRB is a valid drug target for metabolic dysfunction-associated steatohepatitis (MASH/NASH)?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0006",
+        "find-0008",
+        "find-0014",
+        "find-0015",
+        "find-0019",
+        "find-0021",
+        "find-0012"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Qualified. Advance only if the admitted qualification is acceptable within the target product profile, with a named mitigation and test.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "qualified",
+      "key": "thrb|mash nash",
+      "missing_channels": [
+        "human_genetics",
+        "safety",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check RCSB and AlphaFold for usable structural coverage",
+        "Check Human Protein Atlas for expression breadth and safety-by-expression",
+        "Check STRING and Reactome for pathway and complex context"
+      ],
+      "object": "MASH/NASH",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "qualified",
+      "qualify_count": 4,
+      "qualify_ids": [
+        "find-0006",
+        "find-0019",
+        "find-0021",
+        "find-0012"
+      ],
+      "readiness": "corroborated",
+      "score": 58,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 18,
+        "falsification": 5,
+        "translational": 10,
+        "triangulation": 15
+      },
+      "subject": "THRB",
+      "support_channels": [
+        "chemical",
+        "clinical",
+        "other"
+      ],
+      "support_count": 3,
+      "support_ids": [
+        "find-0008",
+        "find-0014",
+        "find-0015"
+      ],
+      "title": "THRB \u2014 MASH/NASH"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0023"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "unscoped|",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 21,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 5
+      },
+      "subject": "Unscoped",
+      "support_channels": [
+        "other"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0023"
+      ],
+      "title": "Unscoped"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0012"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "qualified",
+      "key": "thrb|mash",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage"
+      ],
+      "object": "MASH",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "qualified",
+      "qualify_count": 1,
+      "qualify_ids": [
+        "find-0012"
+      ],
+      "readiness": "insufficient",
+      "score": 5,
+      "score_breakdown": {
+        "auditability": 0,
+        "evidence_breadth": 0,
+        "falsification": 5,
+        "translational": 0,
+        "triangulation": 0
+      },
+      "subject": "THRB",
+      "support_channels": [],
+      "support_count": 0,
+      "support_ids": [],
+      "title": "THRB \u2014 MASH"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "Have any THRB-directed programmes in metabolic dysfunction-associated steatohepatitis (MASH/NASH) failed or stopped, and why?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links THRB to metabolic dysfunction-associated steatohepatitis (MASH/NASH)?"
+    },
+    {
+      "id": "q-0007",
+      "origin": "chem:job-0001",
+      "text": "Check resmetirom indication records directly to establish whether ChEMBL links its approval to MASH/NASH."
+    },
+    {
+      "id": "q-0010",
+      "origin": "clinical:job-0002",
+      "text": "Were there Phase 3 resmetirom trials for NASH/MASH, including trials not returned by the narrow search?"
+    },
+    {
+      "id": "q-0013",
+      "origin": "redteam:job-0004",
+      "text": "Review the pivotal MASH trial results and follow-up evidence supporting continued approval."
+    },
+    {
+      "id": "q-0016",
+      "origin": "clinical:job-0003",
+      "text": "Do later phase resmetirom NASH trials show histologic improvement in steatohepatitis or fibrosis?"
+    },
+    {
+      "id": "q-0020",
+      "origin": "clinical:job-0005",
+      "text": "Search ClinicalTrials.gov using resmetirom\u2019s Phase 3 trial identifiers or trial names, then retrieve posted histology outcomes for steatohepatitis and fibrosis."
+    },
+    {
+      "id": "q-0022",
+      "origin": "redteam:job-0007",
+      "text": "Have confirmatory trials verified clinical benefit for resmetirom in MASH/NASH?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0006",
+        "find-0008",
+        "find-0023"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_drug_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL1947"
+    },
+    {
+      "channel": "safety",
+      "claim_ids": [
+        "find-0012",
+        "find-0019",
+        "find-0021"
+      ],
+      "domain": "DailyMed",
+      "tool": "openfda_label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e67ea09f-a840-439c-86c8-f98585f978b2"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0014"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT02912260"
+    },
+    {
+      "channel": "chemical",
+      "claim_ids": [
+        "find-0015"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_target_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/compound_report_card/CHEMBL3261331/"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 8,
+    "conflicts": 2,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 4,
+      "supports": 4
+    },
+    "falsification_closed": 3,
+    "falsification_questions": 3,
+    "groups": 3,
+    "open_questions": 8,
+    "quotes_unverified": 0,
+    "quotes_verified": 7,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 4,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 4,
+      "supports": 4
+    },
+    "unadjudicated_challenges": 4,
+    "verdicts": {
+      "admit": 8
+    }
+  }
+}

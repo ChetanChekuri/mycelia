@@ -1,0 +1,111 @@
+{
+  "adjudications": [],
+  "audit_id": "4973a9482bbad249",
+  "claims": [],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "434d9f2934e79a9038ce295b9c86b31252f4715fe518ef99aaca96de0a3ea759",
+    "dossier.md": "577eb4c54f7c8adea3b048ac24748f9921ce88ef096c2c98279eba8cea6b4242",
+    "report.html": "5a0bdbeafa94bbbc57a5bbb4f19df275d632c0f246ccdcb2de0117b4853800de",
+    "report.md": "3e42ddcc2922a4e4480a82e61989ce141b2a54a525f9bc01bd9bb44628ed3420"
+  },
+  "generated_at": "2026-12-20T04:15:09Z",
+  "goal": "Is there clinical evidence that BRD4 is a valid drug target for acute coronary syndrome in type 2 diabetes?",
+  "groups": [],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0001",
+      "origin": "seed",
+      "text": "Which drugs act directly on BRD4, and is any approved for acute coronary syndrome in type 2 diabetes?"
+    },
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "What phase 2 and phase 3 trials have tested drugs acting on BRD4 in acute coronary syndrome in type 2 diabetes, and what were the results?"
+    },
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "Have any BRD4-directed programmes in acute coronary syndrome in type 2 diabetes failed or stopped, and why?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links BRD4 to acute coronary syndrome in type 2 diabetes?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What safety problems have drugs acting on BRD4 shown?"
+    },
+    {
+      "id": "q-0006",
+      "origin": "clinical:job-0003",
+      "text": "Search phase 2 and phase 3 trials using names of BRD4-directed drugs and broader acute coronary syndrome terms, then check any identified trial outcomes and results-posting status."
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 0,
+    "conflicts": 0,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 0,
+      "supports": 0
+    },
+    "falsification_closed": 0,
+    "falsification_questions": 0,
+    "groups": 0,
+    "open_questions": 6,
+    "quotes_unverified": 0,
+    "quotes_verified": 0,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 0,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 0,
+      "supports": 0
+    },
+    "unadjudicated_challenges": 0,
+    "verdicts": {}
+  }
+}

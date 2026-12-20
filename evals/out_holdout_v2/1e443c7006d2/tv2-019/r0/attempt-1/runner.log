@@ -1,0 +1,108 @@
+
+Mycelia  v0.1.0
+gpt-6-luna · high
+
+  > Is there clinical evidence that MYH7 is a valid drug target for heart failure with reduced ejection fraction?
+    30/38 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-019/r0/attempt-1/20261219-223527-67h0uo53
+
+  seeding frontier from goal
+  ● How the question was read  read by the target validity template (no planner call)
+      Decision: Is MYH7 a valid drug target for heart failure with reduced
+        ejection fraction: supported, not supported or unclear?
+      Target: MYH7
+      Disease: heart failure with reduced ejection fraction
+      Population: people with the disease, any age, unless a source says
+        otherwise (assumption)
+      Mechanism: drugs acting on MYH7, or on a complex that contains it
+        (assumption)
+      Comparison: standard of care or placebo, as each trial defines it
+        (assumption)
+      Region: any region; approvals from FDA or EMA count (assumption)
+      Evidence up to: 2026-12-19 (assumption)
+      check: Approved drugs acting on MYH7 for heart failure with reduced
+        ejection fraction (ChEMBL mechanisms and indications)
+      check: Phase 2 and 3 trials of drugs on MYH7 in heart failure with
+        reduced ejection fraction: outcome and whether results were posted
+      check: Failed or stopped programmes, and why they stopped (efficacy,
+        safety or business)
+      check: Safety or regulatory problems that block an otherwise working
+        drug
+
+  ● 5 opening questions
+      - Which drugs act directly on MYH7, and is any approved for heart failur
+      - What phase 2 and phase 3 trials have tested drugs acting on MYH7 in he
+      - Have any MYH7-directed programmes in heart failure with reduced ejecti
+      - What human genetic or biomarker evidence links MYH7 to heart failure w
+      - What safety problems have drugs acting on MYH7 shown?
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check direct drug and approval evidence alongside phase 2/3 clinical
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] For MYH7 in heart failure with reduced ejection fraction, identi
+  ◇ [clinical] Find phase 2 and phase 3 trials of drugs acting on MYH7 in heart
+    ↳ chem        chembl_drug_mechanisms({"target": "MYH7", "disease": "heart 
+    ↳ clinical    chembl_drug_mechanisms({"target": "MYH7", "disease": "heart 
+    ↳ chem        chembl_target_search({"query": "MYH7", "organism": "Homo sap
+    ↳ clinical    clinicaltrials_search({"condition": "heart failure with redu
+    ↳ chem        chembl_drug_mechanisms({"target": "P12883", "disease": "hear
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT02929329", "outcome_li
+    ✓ job-0001 The ChEMBL search returned a cardiac myosin target with multiple UniProt accessions, but the mechanism lookup failed for both MYH7 and P12883; approval for this indication remains unverified.  ·  3 tool calls  ·  21.8s
+    ✓ job-0002 1 artifact  ·  3 tool calls  ·  42.5s
+    ● reject MYH7 linkage is unverified  find-0007  0.00
+      no tool call produced this — model assertion, not a retrieved fact
+  ⎿ Cycle 1  ·  1 artifact  ·  0 admitted  ·  7 open  ·  9 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check direct drug and approval evidence alongside Phase 2/3 outcomes
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] For MYH7 in heart failure with reduced ejection fraction, identi
+  ◇ [clinical] Find Phase 2 and Phase 3 trials of MYH7-acting drugs in heart fa
+    ↳ chem        chembl_drug_mechanisms({"target": "MYH7", "disease": "heart 
+    ↳ clinical    chembl_drug_mechanisms({"target": "MYH7", "disease": "heart 
+    ↳ chem        chembl_target_search({"query": "MYH7", "organism": "Homo sap
+    ↳ clinical    clinicaltrials_search({"condition": "heart failure with redu
+    ↳ chem        chembl_drug_mechanisms({"target": "P12883", "disease": "hear
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT02929329", "outcome_li
+    ✓ job-0003 The search mapped MYH7 to a cardiac myosin complex, but ChEMBL mechanism lookup failed for both MYH7 and accession P12883, so these results do not establish clinical evidence for MYH7 as an HFrEF drug target.  ·  3 tool calls  ·  22.0s
+    ✓ job-0004 1 artifact  ·  3 tool calls  ·  37.4s
+    ● admit  Phase 3 outcome posted; MYH7 link unverified  find-0010  0.92
+      The excerpt supports the reported Phase 3 composite outcome and neutral cardiovascular-death result, and these drug-level results do not establish MYH7 target validity.
+  ⎿ Cycle 2  ·  1 artifact  ·  1 admitted  ·  9 open  ·  19 model calls
+  ⎿ writing the conclusion from admitted findings
+  ! Direct lookup failed: chembl_drug_mechanisms: no human single-protein Ch
+  ⎿ one targeted follow-up: Does omecamtiv mecarbil act on MYH7?
+    ↳ clinical    chembl_drug_mechanisms({"target": "MYH7", "disease": "heart 
+    ↳ clinical    chembl_target_mechanisms({"drug": "omecamtiv mecarbil", "lim
+    ↳ clinical    chembl_target_mechanisms({"target_chembl_id": "CHEMBL3831286
+
+● conclusion  Unclear
+    The Phase 3 omecamtiv mecarbil result reports a favorable primary
+    composite outcome in HFrEF. The finding says the drug’s action on MYH7
+    is unverified, so it does not establish clinical validity for MYH7 as
+    the target.
+    evidence against: find-0010
+    Review: no decisive answer claimed Follow-up on "Does omecamtiv mecarbil
+    act on MYH7?" ran (0 admitted); first answer was Unclear.
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-019/r0/attempt-1/20261219-223527-67h0uo53/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   155.4s
+
+    conclusion Unclear
+      The Phase 3 omecamtiv mecarbil result reports a favorable primary
+      composite outcome in HFrEF. The finding says the drug’s action on MYH7
+      is unverified, so it does not establish clinical validity for MYH7 as
+      the target.
+    dossier    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-019/r0/attempt-1/20261219-223527-67h0uo53/dossier.html  ·  audit 56d39c9aff87e186
+    evidence   1 admitted · 1 group(s) · 0 conflict(s) · falsification 0/0 closed
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 2  admitted 1
+    usage  ChatGPT plan  over 25 model calls
+    calls  work 16 · followup 4 · plan 2 · conclude 2 · review 1  ·  17 source calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-019/r0/attempt-1/20261219-223527-67h0uo53/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-019/r0/attempt-1/20261219-223527-67h0uo53/events.jsonl
+

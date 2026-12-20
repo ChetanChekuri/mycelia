@@ -1,0 +1,13 @@
+{
+  "config_key": "1e443c7006d2",
+  "item_id": "tv2-007",
+  "question": "Is there clinical evidence that THRB is a valid drug target for metabolic dysfunction-associated steatohepatitis (MASH/NASH)?",
+  "attempt": 1,
+  "repeat": 0,
+  "started_at": "2026-12-20T03:55:30+00:00",
+  "status": "success",
+  "returncode": 0,
+  "seconds": 241.2,
+  "finished_at": "2026-12-20T03:59:31+00:00",
+  "mycelia_run_dir": "evals/out_holdout_v2/1e443c7006d2/tv2-007/r0/attempt-1/20261219-215530-mn9_buwf"
+}

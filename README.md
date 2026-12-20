@@ -238,7 +238,13 @@ less-prior-leakage extension (`evals/target_id_v2_1.jsonl`, combined 14 items,
 SHA-256 `c26cd0a2…`; independent-context annotators agreed 6/6, κ = 1.0) scored
 **6/6** on a single real-Codex run (0 false admits, 18/18 quotes verified, all
 6 audits verified) versus a memory-only baseline of 5/6
-(`validation/BENCHMARK_V2_1.md`). These are small results with AI-session
+(`validation/BENCHMARK_V2_1.md`). A 20-item held-out 3-way comparison
+(`evals/target_id_v2_holdout.jsonl`, source-checked in an earlier session)
+scored Mycelia **14/20 (70%)** vs `plain_agent` 14/17 scored (3 partial, 70%
+overall) and memory-only **19/20 (95%)**: strong priors dominate this set,
+so the harness did not beat memory on raw accuracy, though it had 0/7 false
+admits and all 20 runs passed audit. Six misses and the fixes are documented in
+`validation/BENCHMARK_HOLDOUT_20.md`. These are small results with AI-session
 annotators, not a definitive external benchmark or accuracy claim.
 
 `evals/` holds a first scored evaluation: 40 target–disease questions

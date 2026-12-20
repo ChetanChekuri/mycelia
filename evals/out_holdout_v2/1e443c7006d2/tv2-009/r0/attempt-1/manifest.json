@@ -1,0 +1,13 @@
+{
+  "config_key": "1e443c7006d2",
+  "item_id": "tv2-009",
+  "question": "Is there clinical evidence that SLC6A9 is a valid drug target for schizophrenia?",
+  "attempt": 1,
+  "repeat": 0,
+  "started_at": "2026-12-20T04:02:30+00:00",
+  "status": "success",
+  "returncode": 0,
+  "seconds": 161.8,
+  "finished_at": "2026-12-20T04:05:11+00:00",
+  "mycelia_run_dir": "evals/out_holdout_v2/1e443c7006d2/tv2-009/r0/attempt-1/20261219-220230-gs1w9ira"
+}

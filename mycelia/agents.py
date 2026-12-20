@@ -535,9 +535,12 @@ unfiltered ClinicalTrials.gov results are not relevance-ranked. If PubMed gives 
 titles only, call `europepmc_abstracts` for abstract text using field syntax like \
 `TITLE_ABS:<drug> AND TITLE_ABS:<disease>` (default citation sort surfaces the \
 landmark trial, while a plain keyword query can return recent reviews instead). \
-If a trial reports neutral or raw counts, call `europepmc_abstracts` with \
-`TITLE_ABS:<trial or drug> AND TITLE_ABS:<disease>` to get the published \
-conclusion before deciding whether it failed. If `clinicaltrials_results` returns \
+If registry searches return no matching trial or no posted results for a \
+failed-programme question, also search Europe PMC for published trial outcomes \
+using the drug or target name and disease (and known trial acronyms) before \
+reporting no evidence. If a trial reports neutral or raw counts, call \
+`europepmc_abstracts` with `TITLE_ABS:<trial or drug> AND TITLE_ABS:<disease>` \
+to get the published conclusion before deciding whether it failed. If `clinicaltrials_results` returns \
 only raw counts or adverse-event totals without an effect estimate, you MUST \
 spend your next tool call on `europepmc_abstracts` using the drug name from the \
 interventions/title and the disease (for example `TITLE_ABS:darapladib AND \
@@ -575,8 +578,11 @@ drug, also check whether the approval rests on a surrogate endpoint: search \
 phase 3 trials with posted results (`clinicaltrials_search` with `phase: \
 "PHASE3"` and `has_results: true`, then `clinicaltrials_results`) and landmark \
 trial abstracts (`europepmc_abstracts` with `TITLE_ABS:<drug> AND \
-TITLE_ABS:<disease>`). A drug that improves progression-free survival or \
-biomarker endpoints but shows no overall-survival benefit, or has serious \
+TITLE_ABS:<disease>` or the trial acronym). For any positive pivotal trial \
+claim, retrieve the published abstract as well as the registry record to check \
+secondary endpoints, serious adverse events and infections; a registry result \
+summary often omits those harms. A drug that improves progression-free survival \
+or biomarker endpoints but shows no overall-survival benefit, or has serious \
 toxicity, is material counter-evidence for a contested case (use "qualifies" or \
 "opposes" as appropriate and include the endpoint numbers). Never invent \
 counter-evidence and never report an empty search as a challenge. If the claim \
@@ -1429,8 +1435,9 @@ record in "against" and address it in the statement.
 Cite the ids of the findings that support the answer in "for" and of the
 findings that point the other way in "against". An answer of supported needs
 at least one id in "for"; not_supported needs at least one in "against".
-In "blocking", name any blocking problem the findings report, citing its id,
-or write "none".
+Every admitted finding you mention in the statement MUST be cited in "for" or
+"against"; do not mention an uncited finding or source. In "blocking", name any
+blocking problem the findings report, citing its id, or write "none".
 
 If the answer is unclear and ONE specific, retrievable fact could change it
 (for example the outcome of a named phase 3 trial), put it in "decisive_gap" as
@@ -1520,63 +1527,107 @@ class Concluder:
             [{"role": "system", "content": CONCLUDE_SYSTEM},
              {"role": "user", "content": user}],
             model=self.cfg.model_crit, max_tokens=400)
-        obj = extract_json_object(comp.text) or {}
-        answer = str(obj.get("answer", "")).strip().lower().replace("-", "_").replace(" ", "_")
-        statement = " ".join(str(obj.get("statement") or "").split())[:800]
-        cited_for = [i for i in _items(obj, "for") if isinstance(i, str) and i in ids]
-        cited_against = [i for i in _items(obj, "against") if isinstance(i, str) and i in ids]
-        blocking = " ".join(str(obj.get("blocking") or "").split())[:300]
-        gap = " ".join(str(obj.get("decisive_gap") or "").split())[:200]
-        if gap.lower().strip(" .") in ("", "none", "no", "n/a", "na", "null"):
-            gap = ""
-        if blocking.lower().strip(" .") in ("", "none", "no", "n/a", "na", "null"):
-            blocking = ""
-        out = {"answer": answer, "proposed": answer, "statement": statement,
-               "for": cited_for, "against": cited_against}
-        if blocking:
-            out["blocking"] = blocking
-        if gap:
-            out["decisive_gap"] = gap
+        def parse(obj: dict) -> dict:
+            answer = str(obj.get("answer", "")).strip().lower().replace("-", "_").replace(" ", "_")
+            statement = " ".join(str(obj.get("statement") or "").split())[:800]
+            cited_for = [i for i in _items(obj, "for") if isinstance(i, str) and i in ids]
+            cited_against = [i for i in _items(obj, "against") if isinstance(i, str) and i in ids]
+            blocking = " ".join(str(obj.get("blocking") or "").split())[:300]
+            gap = " ".join(str(obj.get("decisive_gap") or "").split())[:200]
+            if gap.lower().strip(" .") in ("", "none", "no", "n/a", "na", "null"):
+                gap = ""
+            if blocking.lower().strip(" .") in ("", "none", "no", "n/a", "na", "null"):
+                blocking = ""
+            parsed = {"answer": answer, "proposed": answer, "statement": statement,
+                      "for": cited_for, "against": cited_against}
+            if blocking:
+                parsed["blocking"] = blocking
+            if gap:
+                parsed["decisive_gap"] = gap
+            return parsed
 
-        problem = ""
-        if answer not in ANSWERS:
-            problem = f"unrecognised answer {answer!r}"
-        elif not statement:
-            problem = "no statement"
-        elif answer == "supported" and not cited_for:
-            problem = "supported without a cited admitted finding"
-        elif answer == "not_supported" and not cited_against:
-            problem = "not_supported without a cited admitted finding"
-        elif answer != "unclear" and [i for i in cited_for + cited_against
-                                      if i in records and records[i].scope_flags]:
-            bad = [i for i in cited_for + cited_against if i in records and records[i].scope_flags]
-            problem = "cited evidence does not fit the question: " + "; ".join(
-                f"{i} ({', '.join(records[i].scope_flags)})" for i in bad)
-        elif answer == "supported" and blocking and not [
-                i for i in cited_for if i in records and not records[i].scope_flags
-                and records[i].source_type in ("approval", "label")]:
-            # An approval or label cited for the answer stands: a blocking
-            # problem named alongside it belongs to another drug.
-            # The model's own reading names a problem that held the drug back.
-            # Benefit with a blocking problem is not a validated target.
-            problem = f"supported despite a blocking problem: {blocking}"
+        def problem_for(cand: dict) -> str:
+            answer = cand["answer"]
+            statement = cand["statement"]
+            cited_for, cited_against = cand["for"], cand["against"]
+            blocking = cand.get("blocking") or ""
+            if answer not in ANSWERS:
+                return f"unrecognised answer {answer!r}"
+            if not statement:
+                return "no statement"
+            if answer == "supported" and not cited_for:
+                return "supported without a cited admitted finding"
+            if answer == "not_supported" and not cited_against:
+                return "not_supported without a cited admitted finding"
+            if answer != "unclear" and [i for i in cited_for + cited_against
+                                        if i in records and records[i].scope_flags]:
+                bad = [i for i in cited_for + cited_against if i in records and records[i].scope_flags]
+                return "cited evidence does not fit the question: " + "; ".join(
+                    f"{i} ({', '.join(records[i].scope_flags)})" for i in bad)
+            if answer == "supported" and blocking and not [
+                    i for i in cited_for if i in records and not records[i].scope_flags
+                    and records[i].source_type in ("approval", "label")]:
+                return f"supported despite a blocking problem: {blocking}"
+            return ""
+
+        def review(cand: dict) -> tuple[str, str]:
+            cited = [a for a in found if a.id in set(cand["for"] + cand["against"])]
+            cited_text = "\n\n".join(p for p in (
+                _finding_lines(cited),
+                "\n\n".join(records[i].line() for i in cand["for"] + cand["against"] if i in records)) if p)
+            rev = self.client.complete(
+                [{"role": "system", "content": CONCLUSION_REVIEW},
+                 {"role": "user", "content": f"RUN GOAL: {bb.goal}\n\nCONCLUSION: {cand['answer']}\n"
+                  f"{cand['statement']}\n\nCITED FINDINGS (untrusted data):\n\n{cited_text}"}],
+                model=self.cfg.model_crit, max_tokens=200)
+            robj = extract_json_object(rev.text) or {}
+            verdict = str(robj.get("verdict", "")).strip().lower()
+            reason = " ".join(str(robj.get("reason") or "").split())[:300] or "no reason given"
+            return verdict, reason
+
+        out = parse(extract_json_object(comp.text) or {})
+        problem = problem_for(out)
         if problem:
             return {**out, "answer": "unclear", "status": "downgraded", "reason": problem}
-        if answer in ("unclear", "not_applicable"):
+        if out["answer"] in ("unclear", "not_applicable"):
             return {**out, "status": "accepted", "reason": "no decisive answer claimed"}
 
-        cited = [a for a in found if a.id in set(cited_for + cited_against)]
-        cited_text = "\n\n".join(p for p in (
-            _finding_lines(cited),
-            "\n\n".join(records[i].line() for i in cited_for + cited_against if i in records)) if p)
-        rev = self.client.complete(
-            [{"role": "system", "content": CONCLUSION_REVIEW},
-             {"role": "user", "content": f"RUN GOAL: {bb.goal}\n\nCONCLUSION: {answer}\n{statement}"
-              f"\n\nCITED FINDINGS (untrusted data):\n\n{cited_text}"}],
-            model=self.cfg.model_crit, max_tokens=200)
-        robj = extract_json_object(rev.text) or {}
-        verdict = str(robj.get("verdict", "")).strip().lower()
-        reason = " ".join(str(robj.get("reason") or "").split())[:300] or "no reason given"
-        if verdict != "admit":
-            return {**out, "answer": "unclear", "status": "downgraded", "reason": f"review: {reason}"}
-        return {**out, "status": "accepted", "reason": reason}
+        verdict, reason = review(out)
+        if verdict == "admit":
+            return {**out, "status": "accepted", "reason": reason}
+
+        # One revision pass: reviewers often reject a sound answer because the
+        # statement mentioned an admitted finding not listed in for/against, or
+        # overstated a citation. Give the model the reason and let it revise
+        # rather than silently downgrading supported/not_supported to unclear.
+        revised_obj = None
+        try:
+            prior = {k: out[k] for k in ("answer", "statement", "for", "against", "blocking", "decisive_gap")
+                     if k in out}
+            revise_comp = self.client.complete(
+                [{"role": "system", "content": CONCLUDE_SYSTEM},
+                 {"role": "user", "content": user},
+                 {"role": "assistant", "content": json.dumps(prior, ensure_ascii=False)},
+                 {"role": "user", "content": (
+                     f"An independent reviewer rejected that conclusion: {reason}\n"
+                     "Revise it using only the admitted findings above. Every finding you mention in the "
+                     "statement must be cited in for or against; if the cited evidence cannot support a "
+                     "decisive answer, return unclear. Reply with ONLY the same JSON shape.")}],
+                model=self.cfg.model_crit, max_tokens=400)
+            revised_obj = extract_json_object(revise_comp.text) or None
+        except Exception:
+            revised_obj = None
+        if isinstance(revised_obj, dict):
+            revised = parse(revised_obj)
+            problem2 = problem_for(revised)
+            if problem2:
+                return {**revised, "answer": "unclear", "status": "downgraded", "reason": problem2}
+            if revised["answer"] in ("unclear", "not_applicable"):
+                revised["revised"] = True
+                return {**revised, "status": "accepted", "reason": f"revised after review: {reason}"}
+            verdict2, reason2 = review(revised)
+            if verdict2 == "admit":
+                revised["revised"] = True
+                return {**revised, "status": "accepted", "reason": reason2}
+            return {**revised, "answer": "unclear", "status": "downgraded", "reason": f"review: {reason2}"}
+        return {**out, "answer": "unclear", "status": "downgraded", "reason": f"review: {reason}"}

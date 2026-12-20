@@ -1,0 +1,553 @@
+{
+  "adjudications": [],
+  "audit_id": "aea3322931ddca1c",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.78,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "nr1h4|non alcoholic steatohepatitis",
+      "id": "find-0007",
+      "job_id": "job-0001",
+      "object": "non-alcoholic steatohepatitis",
+      "params": {
+        "disease": "non-alcoholic steatohepatitis",
+        "target": "NR1H4"
+      },
+      "predicate": "valid_target",
+      "quote": "CILOFEXOR (CHEMBL4297613): Bile acid receptor FXR agonist; highest phase 3; for non-alcoholic steatohepatitis: 2",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports FXR agonists entering clinical development for NASH, but this is development-status evidence and does not establish efficacy or otherwise materially validate the target.",
+      "score": 0.95,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2047",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2047"
+      ],
+      "stance": "supports",
+      "subject": "NR1H4",
+      "summary": "ChEMBL identifies obeticholic acid as an FXR agonist at phase 4 and cilofexor as an FXR agonist at phase 3, with both associated with non-alcoholic steatohepatitis. This supports clinical pursuit of NR1H4, but does not establish efficacy; ChEMBL records no drug as approved for this indication.",
+      "title": "NR1H4 has clinical development evidence in NASH",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.75,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "nr1h4|non alcoholic steatohepatitis",
+      "id": "find-0009",
+      "job_id": "job-0003",
+      "object": "non-alcoholic steatohepatitis",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT02548351",
+        "outcome_limit": 10
+      },
+      "predicate": "valid_target",
+      "quote": "OCA 25 mg vs Placebo: difference 0.772, 95% CI 0.600 to 0.994, p=0.0444",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports the reported primary and fibrosis outcome results, which provide clinical evidence relevant to target validity, though it does not establish the stated FDA CRL reason for termination.",
+      "score": 0.84,
+      "source": "https://clinicaltrials.gov/study/NCT02548351",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT02548351"
+      ],
+      "stance": "supports",
+      "subject": "NR1H4",
+      "summary": "The terminated phase 3 trial posted results. On the primary clinical outcome composite, OCA 10 mg versus placebo had a difference of 0.814 (95% CI 0.635\u20131.043; p=0.1028), while OCA 25 mg had a difference of 0.772 (95% CI 0.600\u20130.994; p=0.0444). Secondary fibrosis improvement was 17.1% and 19.5% for OCA 10 mg and 25 mg versus 10.0% for placebo (both p<0.0001). These results support NR1H4 as a target, with the primary endpoint signal limited to the 25 mg comparison and the trial record reporting \u2026",
+      "title": "NCT02548351 phase 3 posted outcomes",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "literature",
+      "challenge_target": "",
+      "claimed_confidence": 0.72,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Clinical trials",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "nr1h4|non alcoholic steatohepatitis",
+      "id": "find-0012",
+      "job_id": "job-0004",
+      "object": "non-alcoholic steatohepatitis",
+      "params": {
+        "condition": "non-alcoholic steatohepatitis",
+        "has_results": true,
+        "intervention": "obeticholic acid",
+        "limit": 8,
+        "phase": "PHASE3"
+      },
+      "predicate": "valid_target",
+      "quote": "The FDA issued a CRL in response to Intercept's NDA for OCA for the treatment of NASH.",
+      "quote_verified": true,
+      "review_reason": "The cited trial record directly states that the phase 3 NASH trial was terminated after FDA issued a CRL for obeticholic acid, a material drug-specific regulatory concern that does not by itself establish a target-related problem.",
+      "score": 0.96,
+      "source": "https://clinicaltrials.gov/search?cond=non-alcoholic+steatohepatitis&intr=obeticholic+acid",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/search?cond=non-alcoholic+steatohepatitis&intr=obeticholic+acid"
+      ],
+      "stance": "qualifies",
+      "subject": "NR1H4",
+      "summary": "The phase 3 obeticholic acid NASH trial was terminated after the FDA issued a complete response letter to Intercept\u2019s NDA. The result does not give the reason for the CRL, so it is a drug-specific regulatory concern and does not establish a target-related problem.",
+      "title": "Obeticholic acid faced an FDA regulatory setback",
+      "tool": "clinicaltrials_search",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "literature",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "nr1h4|non alcoholic steatohepatitis",
+      "id": "find-0013",
+      "job_id": "job-0004",
+      "object": "non-alcoholic steatohepatitis",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT03439254",
+        "outcome_limit": 4
+      },
+      "predicate": "safety_margin",
+      "quote": "event-term counts, not incidence; see record for definitions",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports that the event-term counts do not establish a safety conclusion, but this absence of a conclusion does not materially bear on target validity.",
+      "score": 0.89,
+      "source": "https://clinicaltrials.gov/study/NCT03439254",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT03439254"
+      ],
+      "stance": "context",
+      "subject": "NR1H4",
+      "summary": "The posted results list adverse-event terms but provide no event details in this summary, and identify the counts as event-term counts rather than incidence. They do not support a target-related safety conclusion.",
+      "title": "Posted trial data do not establish a safety signal",
+      "tool": "clinicaltrials_results",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0009",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "nr1h4|non alcoholic steatohepatitis",
+      "id": "find-0016",
+      "job_id": "job-0006",
+      "object": "non-alcoholic steatohepatitis",
+      "params": {
+        "include_adverse_events": true,
+        "nct_id": "NCT02548351",
+        "outcome_limit": 6
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "OCA 10 Milligrams (mg) vs Placebo: difference 0.814, 95% CI 0.635 to 1.043, p=0.1028",
+      "quote_verified": true,
+      "review_reason": "The posted phase 3 results directly show the primary outcome was not significant for OCA 10 mg (p=0.1028), while the 25 mg result was modestly significant and secondary fibrosis outcomes favored both doses, providing specific qualifying cl\u2026",
+      "score": 0.98,
+      "source": "https://clinicaltrials.gov/study/NCT02548351",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT02548351"
+      ],
+      "stance": "qualifies",
+      "subject": "NR1H4",
+      "summary": "In the terminated phase 3 trial, OCA 10 mg did not significantly improve the primary clinical outcome composite versus placebo (difference 0.814, 95% CI 0.635\u20131.043; p=0.1028). OCA 25 mg had a borderline significant result (difference 0.772, 95% CI 0.600\u20130.994; p=0.0444), while secondary fibrosis outcomes favored both doses. This qualifies the clinical efficacy claim because the primary outcome was not significant at one dose and the result at the other was modest.",
+      "title": "Primary clinical outcome was not significant at the lower dose",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "evidence_check",
+      "challenge_target": "",
+      "claimed_confidence": null,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "unscoped|",
+      "id": "find-0019",
+      "job_id": "",
+      "object": "",
+      "params": {
+        "disease": "non-alcoholic steatohepatitis",
+        "target": "NR1H4"
+      },
+      "predicate": "finding",
+      "quote": "",
+      "quote_verified": null,
+      "review_reason": "direct lookup: the finding is the tool output itself",
+      "score": 1.0,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2047",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2047"
+      ],
+      "stance": "supports",
+      "subject": "Unscoped",
+      "summary": "ChEMBL: 9 drugs with a recorded mechanism on Bile acid receptor (CHEMBL2047). None is recorded as approved for an indication matching 'non-alcoholic steatohepatitis'. OBETICHOLIC ACID (CHEMBL566315): Bile acid receptor FXR agonist; highest phase 4 (approved); for non-alcoholic steatohepatitis: 3 CILOFEXOR (CHEMBL4297613): Bile acid receptor FXR agonist; highest phase 3; for non-alcoholic steatohepatitis: 2 TERN-101 (CHEMBL3746388): Bile acid receptor FXR agonist; highest phase 2; for non-alcoho\u2026",
+      "title": "ChEMBL: drugs on NR1H4 and approval for non-alcoholic steatohepatitis",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [
+    {
+      "challenge": "Primary clinical outcome was not significant at the lower dose",
+      "challenge_id": "find-0016",
+      "claim": "NCT02548351 phase 3 posted outcomes",
+      "claim_id": "find-0009",
+      "group": "nr1h4|non alcoholic steatohepatitis",
+      "kind": "qualifies",
+      "source": "https://clinicaltrials.gov/study/NCT02548351",
+      "summary": "In the terminated phase 3 trial, OCA 10 mg did not significantly improve the primary clinical outcome composite versus placebo (difference 0.814, 95% CI 0.635\u20131.043; p=0.1028). OCA 25 mg had a borderline significant result (difference 0.772, 95% CI 0.600\u20130.994; p=0.0444), while secondary fibrosis outcomes favored both doses. This qualifies the clinical efficacy claim because the primary outcome was not significant at one dose and the result at the other was modest."
+    }
+  ],
+  "deliverables": {
+    "dossier.html": "e579241c80abff315ce3740b897697dc6b659add281a341546d18d32e5beae74",
+    "dossier.md": "143577484aba156159e2375a9e4c441846941820a8a0a1e63eae86f3e36e5d5e",
+    "report.html": "94597d9bcd99b3f6ae6c3ce72aa95c98335550e28d90587dae27a37a95c59db3",
+    "report.md": "0575566c4891c6eaf9e732f79e5c1e74e8c11392c817712fbb5c8928bec21ca8"
+  },
+  "generated_at": "2026-12-20T04:31:28Z",
+  "goal": "Is there clinical evidence that NR1H4 is a valid drug target for non-alcoholic steatohepatitis?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0009",
+        "find-0012",
+        "find-0016"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Qualified. Advance only if the admitted qualification is acceptable within the target product profile, with a named mitigation and test.",
+      "deferred": [
+        {
+          "id": "find-0007",
+          "review_reason": "The excerpt supports FXR agonists entering clinical development for NASH, but this is development-status evidence and does not establish efficacy or otherwise materially validate the target.",
+          "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2047",
+          "summary": "ChEMBL identifies obeticholic acid as an FXR agonist at phase 4 and cilofexor as an FXR agonist at phase 3, with both associated with non-alcoholic steatohepatitis. This supports clinical pursuit of NR1H4, but does not establish efficacy; ChEMBL records no drug as approved for this indication.",
+          "title": "NR1H4 has clinical development evidence in NASH",
+          "tool": "chembl_drug_mechanisms"
+        },
+        {
+          "id": "find-0013",
+          "review_reason": "The excerpt supports that the event-term counts do not establish a safety conclusion, but this absence of a conclusion does not materially bear on target validity.",
+          "source": "https://clinicaltrials.gov/study/NCT03439254",
+          "summary": "The posted results list adverse-event terms but provide no event details in this summary, and identify the counts as event-term counts rather than incidence. They do not support a target-related safety conclusion.",
+          "title": "Posted trial data do not establish a safety signal",
+          "tool": "clinicaltrials_results"
+        }
+      ],
+      "deferred_ids": [
+        "find-0007",
+        "find-0013"
+      ],
+      "excluded_ids": [],
+      "falsification_status": "qualified",
+      "key": "nr1h4|non alcoholic steatohepatitis",
+      "missing_channels": [
+        "human_genetics",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Resolve 2 deferred claim(s) (find-0007, find-0013) before promoting the group.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "non-alcoholic steatohepatitis",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "qualified",
+      "qualify_count": 2,
+      "qualify_ids": [
+        "find-0012",
+        "find-0016"
+      ],
+      "readiness": "hypothesis",
+      "score": 36,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 5,
+        "translational": 10,
+        "triangulation": 5
+      },
+      "subject": "NR1H4",
+      "support_channels": [
+        "clinical"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0009"
+      ],
+      "title": "NR1H4 \u2014 non-alcoholic steatohepatitis"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0019"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "unscoped|",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 21,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 5
+      },
+      "subject": "Unscoped",
+      "support_channels": [
+        "other"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0019"
+      ],
+      "title": "Unscoped"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0001",
+      "origin": "seed",
+      "text": "Which drugs act directly on NR1H4, and is any approved for non-alcoholic steatohepatitis?"
+    },
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "What phase 2 and phase 3 trials have tested drugs acting on NR1H4 in non-alcoholic steatohepatitis, and what were the results?"
+    },
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "Have any NR1H4-directed programmes in non-alcoholic steatohepatitis failed or stopped, and why?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links NR1H4 to non-alcoholic steatohepatitis?"
+    },
+    {
+      "id": "q-0008",
+      "origin": "chem:job-0001",
+      "text": "Do clinical trial results show efficacy or safety limitations for obeticholic acid or cilofexor in NASH?"
+    },
+    {
+      "id": "q-0010",
+      "origin": "clinical:job-0003",
+      "text": "Retrieve posted phase 2 obeticholic acid trial outcomes, including endpoint results and posting status."
+    },
+    {
+      "id": "q-0011",
+      "origin": "clinical:job-0003",
+      "text": "Retrieve NCT03439254 posted outcomes and assess its primary endpoint and results."
+    },
+    {
+      "id": "q-0014",
+      "origin": "literature:job-0004",
+      "text": "What reason did the FDA give for the obeticholic acid complete response letter, and were safety concerns implicated?"
+    },
+    {
+      "id": "q-0017",
+      "origin": "redteam:job-0006",
+      "text": "What reason did the sponsor give for terminating NCT02548351, and did regulators identify concerns about clinical benefit or safety?"
+    },
+    {
+      "id": "q-0018",
+      "origin": "clinical:job-0005",
+      "text": "What reason did FDA give in its complete response letter for obeticholic acid in NASH, and did it cite safety concerns?"
+    },
+    {
+      "id": "q-0020",
+      "origin": "clinical:job-0007",
+      "text": "What reason did FDA state for the complete response letter on obeticholic acid\u2019s NASH application?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0009",
+        "find-0016"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT02548351"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0012"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_search",
+      "url": "https://clinicaltrials.gov/search?cond=non-alcoholic+steatohepatitis&intr=obeticholic+acid"
+    },
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0019"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_drug_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2047"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 4,
+    "conflicts": 1,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 2,
+      "supports": 2
+    },
+    "falsification_closed": 1,
+    "falsification_questions": 1,
+    "groups": 2,
+    "open_questions": 11,
+    "quotes_unverified": 0,
+    "quotes_verified": 3,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 3,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 2,
+      "supports": 2
+    },
+    "unadjudicated_challenges": 2,
+    "verdicts": {
+      "admit": 4,
+      "defer": 2
+    }
+  }
+}

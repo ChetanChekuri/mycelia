@@ -1,0 +1,104 @@
+
+Mycelia  v0.1.0
+gpt-6-luna · high
+
+  > Is there clinical evidence that TNF is a valid drug target for chronic heart failure?
+    30/38 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-008/r0/attempt-1/20261219-215931-bo1rwiib
+
+  seeding frontier from goal
+  ● How the question was read  read by the target validity template (no planner call)
+      Decision: Is TNF a valid drug target for chronic heart failure:
+        supported, not supported or unclear?
+      Target: TNF
+      Disease: chronic heart failure
+      Population: people with the disease, any age, unless a source says
+        otherwise (assumption)
+      Mechanism: drugs acting on TNF, or on a complex that contains it
+        (assumption)
+      Comparison: standard of care or placebo, as each trial defines it
+        (assumption)
+      Region: any region; approvals from FDA or EMA count (assumption)
+      Evidence up to: 2026-12-19 (assumption)
+      check: Approved drugs acting on TNF for chronic heart failure (ChEMBL
+        mechanisms and indications)
+      check: Phase 2 and 3 trials of drugs on TNF in chronic heart failure:
+        outcome and whether results were posted
+      check: Failed or stopped programmes, and why they stopped (efficacy,
+        safety or business)
+      check: Safety or regulatory problems that block an otherwise working
+        drug
+
+  ● 5 opening questions
+      - Which drugs act directly on TNF, and is any approved for chronic heart
+      - What phase 2 and phase 3 trials have tested drugs acting on TNF in chr
+      - Have any TNF-directed programmes in chronic heart failure failed or st
+      - What human genetic or biomarker evidence links TNF to chronic heart fa
+      - What safety problems have drugs acting on TNF shown?
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check approved TNF-directed drugs and clinical trial outcomes in par
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] Identify drugs acting directly on TNF and determine whether any 
+  ◇ [clinical] Identify phase 2 and phase 3 trials of TNF-directed drugs in chr
+    ↳ clinical    clinicaltrials_search({"condition": "chronic heart failure",
+    ↳ chem        chembl_drug_mechanisms({"target": "TNF", "disease": "chronic
+    ↳ clinical    clinicaltrials_search({"condition": "chronic heart failure",
+    ↳ clinical    chembl_drug_mechanisms({"target": "TNF", "disease": "chronic
+    ✓ job-0001 1 artifact  ·  1 tool call  ·  21.1s
+    ✓ job-0002 1 artifact  ·  3 tool calls  ·  31.6s
+    ● admit  No ChEMBL-recorded CHF approval for TNF drugs  find-0006  0.90
+      The excerpt directly supports that ChEMBL records no TNF drug approval for chronic heart failure, a specific qualification of indication-specific approval evidence.
+    ● defer  No recorded chronic heart failure approval  find-0008  0.86
+      The excerpt supports that no TNF drug is recorded as approved for chronic heart failure, but this approval-record absence does not establish whether clinical evidence supports or challenges TNF as a target.
+  ⎿ Cycle 1  ·  2 artifacts  ·  1 admitted  ·  6 open  ·  9 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check trial outcomes for named TNF inhibitors and assess whether TNF
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Search ClinicalTrials.gov for etanercept or infliximab trials in
+  ◇ [literature] Find reported safety problems with TNF-directed drugs that bear 
+    ↳ literature  chembl_drug_mechanisms({"target": "TNF", "disease": "chronic
+    ↳ clinical    clinicaltrials_search({"condition": "chronic heart failure",
+    ↳ clinical    clinicaltrials_search({"condition": "chronic heart failure",
+    ↳ literature  drug_label({"drug": "infliximab", "indication": "chronic hea
+    ↳ clinical    clinicaltrials_search({"condition": "heart failure", "interv
+    ✓ job-0003 The searches found no matching phase 2 or phase 3 trials with posted results; the remaining etanercept search returned an unrelated phase 4 study with unknown status.  ·  3 tool calls  ·  24.0s
+    ✓ job-0004 1 artifact  ·  2 tool calls  ·  46.9s
+    ● admit  Infliximab label carries a boxed safety warning  find-0011  0.95
+      The cited FDA label directly establishes serious infection and malignancy boxed warnings for a TNF blocker, a material safety consideration for treatment decisions despite not being heart-failure-specific.
+  ⎿ Cycle 2  ·  1 artifact  ·  1 admitted  ·  8 open  ·  18 model calls
+  ⎿ writing the conclusion from admitted findings
+  ⎿ direct lookups added 12 findings: find-0014, ev-CHEMBL-CHEMBL1201580-CHEMBL1825, ev-CHEMBL-CHEMBL1201831-CHEMBL1825, ev-CHEMBL-CHEMBL1201572-CHEMBL1825, ev-FDA-BLA761058, ev-FDA-BLA761059, ev-FDA-BLA761071, ev-FDA-BLA761118, ev-FDA-BLA761154, ev-LABEL-115ea79b-7209-7f19-b35d-36ec0828fbf5, ev-FDA-BLA125160, ev-LABEL-b4c2c9dc-a0bb-4d64-a667-a67ebe88392d
+
+● conclusion  Unclear
+    The findings do not establish that TNF inhibition benefits patients with
+    chronic heart failure: ChEMBL records no TNF drug approval for that
+    indication. The cited Cimzia approval and listed boxed warnings do not
+    provide evidence of benefit or a blocking problem specific to heart
+    failure.
+    evidence against: find-0014, find-0006
+    Review: no decisive answer claimed
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-008/r0/attempt-1/20261219-215931-bo1rwiib/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   178.2s
+
+    conclusion Unclear
+      The findings do not establish that TNF inhibition benefits patients with
+      chronic heart failure: ChEMBL records no TNF drug approval for that
+      indication. The cited Cimzia approval and listed boxed warnings do not
+      provide evidence of benefit or a blocking problem specific to heart
+      failure.
+    dossier    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-008/r0/attempt-1/20261219-215931-bo1rwiib/dossier.html  ·  audit cd5c52ebd5918016
+    evidence   3 admitted · 2 group(s) · 0 conflict(s) · falsification 0/0 closed
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 4  admitted 3
+    usage  ChatGPT plan  over 19 model calls
+    calls  work 13 · review 3 · plan 2 · conclude 1  ·  17 source calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-008/r0/attempt-1/20261219-215931-bo1rwiib/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-008/r0/attempt-1/20261219-215931-bo1rwiib/events.jsonl
+

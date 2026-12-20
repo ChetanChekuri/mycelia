@@ -1,0 +1,138 @@
+
+Mycelia  v0.1.0
+gpt-6-luna · high
+
+  > Is there clinical evidence that NR1H4 is a valid drug target for non-alcoholic steatohepatitis?
+    30/38 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-017/r0/attempt-1/20261219-222712-qka7n58x
+
+  seeding frontier from goal
+  ● How the question was read  read by the target validity template (no planner call)
+      Decision: Is NR1H4 a valid drug target for non-alcoholic
+        steatohepatitis: supported, not supported or unclear?
+      Target: NR1H4
+      Disease: non-alcoholic steatohepatitis
+      Population: people with the disease, any age, unless a source says
+        otherwise (assumption)
+      Mechanism: drugs acting on NR1H4, or on a complex that contains it
+        (assumption)
+      Comparison: standard of care or placebo, as each trial defines it
+        (assumption)
+      Region: any region; approvals from FDA or EMA count (assumption)
+      Evidence up to: 2026-12-19 (assumption)
+      check: Approved drugs acting on NR1H4 for non-alcoholic
+        steatohepatitis (ChEMBL mechanisms and indications)
+      check: Phase 2 and 3 trials of drugs on NR1H4 in non-alcoholic
+        steatohepatitis: outcome and whether results were posted
+      check: Failed or stopped programmes, and why they stopped (efficacy,
+        safety or business)
+      check: Safety or regulatory problems that block an otherwise working
+        drug
+
+  ● 5 opening questions
+      - Which drugs act directly on NR1H4, and is any approved for non-alcohol
+      - What phase 2 and phase 3 trials have tested drugs acting on NR1H4 in n
+      - Have any NR1H4-directed programmes in non-alcoholic steatohepatitis fa
+      - What human genetic or biomarker evidence links NR1H4 to non-alcoholic 
+      - What safety problems have drugs acting on NR1H4 shown?
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check approved NR1H4-directed drugs and clinical trial outcomes in p
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] Identify drugs acting directly on NR1H4 and determine whether an
+  ◇ [clinical] Find phase 2 and phase 3 trials of drugs acting on NR1H4 in non-
+    ↳ chem        chembl_drug_mechanisms({"target": "NR1H4", "disease": "non-a
+    ↳ clinical    chembl_drug_mechanisms({"target": "NR1H4", "disease": "non-a
+    ↳ clinical    clinicaltrials_search({"condition": "non-alcoholic steatohep
+    ↳ chem        chembl_target_mechanisms({"target_chembl_id": "CHEMBL2047", 
+    ↳ chem        openfda_label({"drug": "obeticholic acid", "indication": "no
+    ✓ job-0002 The enclosed evidence identifies FXR agonist trials of obeticholic acid in NASH, including two phase 3 trials with results posted, but provides no outcome data to support or oppose NR1H4 target validity.  ·  2 tool calls  ·  33.0s
+    ✓ job-0001 1 artifact  ·  3 tool calls  ·  39.9s
+    ● defer  NR1H4 has clinical development evidence in NASH  find-0007  0.95
+      The excerpt supports FXR agonists entering clinical development for NASH, but this is development-status evidence and does not establish efficacy or otherwise materially validate the target.
+  ⎿ Cycle 1  ·  1 artifact  ·  0 admitted  ·  7 open  ·  9 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  This batch checks posted obeticholic acid trial outcomes and NR1H4 d
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] For NR1H4 in non-alcoholic steatohepatitis, retrieve posted outc
+  ◇ [literature] For NR1H4-directed drugs in non-alcoholic steatohepatitis, ident
+    ↳ literature  chembl_drug_mechanisms({"target": "NR1H4", "disease": "non-a
+    ↳ clinical    clinicaltrials_search({"condition": "non-alcoholic steatohep
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT02548351", "outcome_li
+    ↳ literature  clinicaltrials_search({"condition": "non-alcoholic steatohep
+    ↳ literature  clinicaltrials_results({"nct_id": "NCT03439254", "outcome_li
+    ✓ job-0003 1 artifact  ·  2 tool calls  ·  31.5s
+    ✓ job-0004 2 artifacts  ·  3 tool calls  ·  35.5s
+    ● admit  NCT02548351 phase 3 posted outcomes  find-0009  0.84
+      The excerpt supports the reported primary and fibrosis outcome results, which provide clinical evidence relevant to target validity, though it does not establish the stated FDA CRL reason for termination.
+    ● admit  Obeticholic acid faced an FDA regulatory setback  find-0012  0.96
+      The cited trial record directly states that the phase 3 NASH trial was terminated after FDA issued a CRL for obeticholic acid, a material drug-specific regulatory concern that does not by itself establish a target-related problem.
+    ● defer  Posted trial data do not establish a safety signal  find-0013  0.89
+      The excerpt supports that the event-term counts do not establish a safety conclusion, but this absence of a conclusion does not materially bear on target validity.
+  ⚔ falsify  1 adversarial check queued (find-0009)
+  ⎿ Cycle 2  ·  3 artifacts  ·  2 admitted  ·  9 open  ·  20 model calls
+  ⚔ falsify  Cycle limit reached; one final falsification cycle for 1 open adversarial check
+
+  CYCLE 3  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check the basis for the FDA setback and independently seek counter-e
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Find the FDA’s stated reason for the complete response letter to
+  ◇ [redteam] Try to refute admitted claim find-0009: "NCT02548351 phase 3 pos
+    ↳ redteam     openfda_label({"drug": "obeticholic acid", "indication": "no
+    ↳ clinical    openfda_drug_approvals({"drug": "obeticholic acid", "limit":
+    ↳ redteam     openfda_label({"drug": "Ocaliva", "indication": "non-alcohol
+    ↳ clinical    europepmc_abstracts({"query": "TITLE_ABS:obeticholic acid AN
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT02548351", "outcome_li
+    ↳ clinical    openfda_label({"drug": "obeticholic acid", "indication": "no
+    ✓ job-0006 1 artifact  ·  3 tool calls  ·  29.9s
+    ✓ job-0005 The available results report positive interim histology findings and pruritus, but contain no FDA complete response letter or stated FDA rationale.  ·  3 tool calls  ·  36.4s
+    ● admit  Primary clinical outcome was not significant at the lower dose  find-0016  0.98
+      The posted phase 3 results directly show the primary outcome was not significant for OCA 10 mg (p=0.1028), while the 25 mg result was modestly significant and secondary fibrosis outcomes favored both doses, providing specific qualifying clinical evidence.
+  ⚔ challenge  Counter-evidence admitted against find-0009 (1 claim(s))
+  ⎿ Cycle 3  ·  1 artifact  ·  1 admitted  ·  10 open  ·  30 model calls
+  ⎿ writing the conclusion from admitted findings
+  ⎿ direct lookups added 8 findings: find-0019, ev-CHEMBL-CHEMBL566315-CHEMBL2047, ev-CHEMBL-CHEMBL4297613-CHEMBL2047, ev-CHEMBL-CHEMBL3746388-CHEMBL2047, ev-FDA-NDA219488, ev-LABEL-015384e7-4ac5-4782-a309-e40cd1421c5b, ev-NCT03439254, ev-NCT02548351
+  ⎿ one targeted follow-up: What reason did the FDA give for the complete response letter on obeticholic acid’s NASH application?
+    ↳ clinical    fda_approvals({"drug": "obeticholic acid"})
+    ↳ clinical    fda_approvals({"drug": "Ocaliva"})
+    ↳ clinical    pubmed_search({"query": "obeticholic acid NASH FDA complete 
+
+● conclusion  Unclear
+    OCA showed some evidence of benefit in a phase 3 NASH trial, including
+    improved secondary fibrosis outcomes and a borderline primary outcome
+    result at 25 mg, but the trial was terminated after an FDA complete
+    response letter. No finding establishes an approved NASH treatment, and
+    the separate CTEXLI approval is for cerebrotendinous xanthomatosis, so
+    the evidence does not establish NR1H4 as a valid target for NASH.
+    evidence for: find-0009
+    evidence against: find-0012, find-0016, find-0019
+    blocking problem: OCA’s NASH trial was terminated after an FDA complete response letter: find-0012.
+    Review: no decisive answer claimed Follow-up on "What reason did the FDA
+    give for the complete response letter on obeticholic acid’s NASH
+    application?" ran (0 admitted); first answer was Unclear.
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-017/r0/attempt-1/20261219-222712-qka7n58x/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   255.6s
+
+    conclusion Unclear
+      OCA showed some evidence of benefit in a phase 3 NASH trial, including
+      improved secondary fibrosis outcomes and a borderline primary outcome
+      result at 25 mg, but the trial was terminated after an FDA complete
+      response letter. No finding establishes an approved NASH treatment, and
+      the separate CTEXLI approval is for cerebrotendinous xanthomatosis, so
+      the evidence does not establish NR1H4 as a valid target for NASH.
+    dossier    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-017/r0/attempt-1/20261219-222712-qka7n58x/dossier.html  ·  audit aea3322931ddca1c
+    evidence   4 admitted · 2 group(s) · 1 conflict(s) · falsification 1/1 closed
+    review     1 unresolved conflict(s) — open dossier.html or /adjudicate
+    cycles 3  jobs 6 ok / 0 failed / 0 cancelled  artifacts 6  admitted 4
+    usage  ChatGPT plan  over 36 model calls
+    calls  work 22 · review 5 · followup 4 · plan 3 · conclude 2  ·  29 source calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-017/r0/attempt-1/20261219-222712-qka7n58x/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-017/r0/attempt-1/20261219-222712-qka7n58x/events.jsonl
+

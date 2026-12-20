@@ -1,0 +1,487 @@
+{
+  "adjudications": [],
+  "audit_id": "41f1cb52b87cac5b",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.78,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "slc6a9|schizophrenia",
+      "id": "find-0006",
+      "job_id": "job-0001",
+      "object": "schizophrenia",
+      "params": {
+        "disease": "schizophrenia",
+        "target": "SLC6A9"
+      },
+      "predicate": "valid_target",
+      "quote": "None is recorded as approved for an indication matching 'schizophrenia'.",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports the development phases and lack of recorded approval, but this mainly documents clinical investigation and does not provide efficacy evidence bearing on target validity.",
+      "score": 0.94,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2337",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2337"
+      ],
+      "stance": "qualifies",
+      "subject": "SLC6A9",
+      "summary": "ChEMBL records three direct glycine transporter 1 inhibitors for schizophrenia: bitopertin reached phase 3, while ORG-25935 and PF-03463275 reached phase 2. None is recorded as approved for schizophrenia; these records show clinical investigation but do not establish efficacy.",
+      "title": "Clinical development without recorded approval",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.72,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "slc6a9|schizophrenia",
+      "id": "find-0009",
+      "job_id": "job-0003",
+      "object": "schizophrenia",
+      "params": {
+        "disease": "schizophrenia",
+        "target": "SLC6A9"
+      },
+      "predicate": "valid_target",
+      "quote": "None is recorded as approved for an indication matching 'schizophrenia'.",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports the development phases and lack of approval, but this is evidence of clinical investigation rather than evidence bearing on target validity or efficacy.",
+      "score": 0.9,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2337",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2337"
+      ],
+      "stance": "supports",
+      "subject": "SLC6A9",
+      "summary": "ChEMBL records three glycine transporter 1 inhibitors acting on SLC6A9 with schizophrenia development phases: bitopertin reached phase 3, while ORG-25935 and PF-03463275 reached phase 2. This supports clinical investigation of SLC6A9 for schizophrenia, but the result does not establish clinical efficacy, and none is recorded as approved for schizophrenia.",
+      "title": "Clinical development without approval",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.85,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "slc6a9|schizophrenia",
+      "id": "find-0011",
+      "job_id": "job-0004",
+      "object": "schizophrenia",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT01911676",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "has posted results: YES interventions: PF-03463275, Placebo",
+      "quote_verified": true,
+      "review_reason": "The trial record lists dose-group outcome scores but no effect estimate or efficacy conclusion, supporting the claim that these outcomes are inconclusive for target validity.",
+      "score": 0.88,
+      "source": "https://clinicaltrials.gov/study/NCT01911676",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT01911676"
+      ],
+      "stance": "context",
+      "subject": "SLC6A9",
+      "summary": "NCT01911676 was completed and had posted results. Its primary MCCB outcome lists dose-group scores, but the record provides no effect estimate or published efficacy conclusion, so these results do not establish whether SLC6A9 is a valid schizophrenia target.",
+      "title": "PF-03463275 phase 2 outcomes are inconclusive",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.76,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "slc6a9|schizophrenia",
+      "id": "find-0015",
+      "job_id": "job-0005",
+      "object": "schizophrenia",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:bitopertin AND TITLE_ABS:schizophrenia",
+        "sort": "cited"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "no evidence for superior efficacy of adjunctive bitopertin in any of the doses tested over placebo",
+      "quote_verified": true,
+      "review_reason": "The excerpt reports that the Phase III studies found no superior efficacy over placebo at any tested bitopertin dose, providing relevant clinical counter-evidence for SLC6A9 target validity.",
+      "score": 0.96,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Abitopertin+AND+TITLE_ABS%3Aschizophrenia",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Abitopertin+AND+TITLE_ABS%3Aschizophrenia"
+      ],
+      "stance": "opposes",
+      "subject": "SLC6A9",
+      "summary": "The published Phase III report found no superior efficacy over placebo at any tested dose in patients with persistent predominant negative symptoms of schizophrenia. The retrieved abstract summary does not identify NCT01235559 by number, so attribution to that specific trial is limited.",
+      "title": "Bitopertin Phase III efficacy",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "evidence_check",
+      "challenge_target": "",
+      "claimed_confidence": null,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "unscoped|",
+      "id": "find-0014",
+      "job_id": "",
+      "object": "",
+      "params": {
+        "disease": "schizophrenia",
+        "target": "SLC6A9"
+      },
+      "predicate": "finding",
+      "quote": "",
+      "quote_verified": null,
+      "review_reason": "direct lookup: the finding is the tool output itself",
+      "score": 1.0,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2337",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2337"
+      ],
+      "stance": "supports",
+      "subject": "Unscoped",
+      "summary": "ChEMBL: 3 drugs with a recorded mechanism on Sodium- and chloride-dependent glycine transporter 1 (CHEMBL2337). None is recorded as approved for an indication matching 'schizophrenia'. BITOPERTIN (CHEMBL1171829): Glycine transporter 1 inhibitor; highest phase 3; for schizophrenia: 3 ORG-25935 (CHEMBL4228124): Glycine transporter 1 inhibitor; highest phase 2; for schizophrenia: 2 PF-03463275 (CHEMBL563251): Glycine transporter 1 inhibitor; highest phase 2; for schizophrenia: 2",
+      "title": "ChEMBL: drugs on SLC6A9 and approval for schizophrenia",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "a03f1de38381004cd9ae1f5a12c5e39ee03cfc6a17ea288241477a62f047d84a",
+    "dossier.md": "3148f282b62692447b560b37b64888e04de4c3a202f1bce747b193f31f427274",
+    "report.html": "319b8cc607525db9d22b182796e46cbe424f350315339993013289369c8f05bc",
+    "report.md": "f69921a5932ee86f8cd94279c5867cc012be1f9beee030f8a4e1b1b971273ac3"
+  },
+  "generated_at": "2026-12-20T04:05:11Z",
+  "goal": "Is there clinical evidence that SLC6A9 is a valid drug target for schizophrenia?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0014"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "unscoped|",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 21,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 5
+      },
+      "subject": "Unscoped",
+      "support_channels": [
+        "other"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0014"
+      ],
+      "title": "Unscoped"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "contradicted by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0011",
+        "find-0015"
+      ],
+      "context_count": 1,
+      "context_ids": [
+        "find-0011"
+      ],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [
+        {
+          "id": "find-0006",
+          "review_reason": "The excerpt supports the development phases and lack of recorded approval, but this mainly documents clinical investigation and does not provide efficacy evidence bearing on target validity.",
+          "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2337",
+          "summary": "ChEMBL records three direct glycine transporter 1 inhibitors for schizophrenia: bitopertin reached phase 3, while ORG-25935 and PF-03463275 reached phase 2. None is recorded as approved for schizophrenia; these records show clinical investigation but do not establish efficacy.",
+          "title": "Clinical development without recorded approval",
+          "tool": "chembl_drug_mechanisms"
+        },
+        {
+          "id": "find-0009",
+          "review_reason": "The excerpt supports the development phases and lack of approval, but this is evidence of clinical investigation rather than evidence bearing on target validity or efficacy.",
+          "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2337",
+          "summary": "ChEMBL records three glycine transporter 1 inhibitors acting on SLC6A9 with schizophrenia development phases: bitopertin reached phase 3, while ORG-25935 and PF-03463275 reached phase 2. This supports clinical investigation of SLC6A9 for schizophrenia, but the result does not establish clinical efficacy, and none is recorded as approved for schizophrenia.",
+          "title": "Clinical development without approval",
+          "tool": "chembl_drug_mechanisms"
+        }
+      ],
+      "deferred_ids": [
+        "find-0006",
+        "find-0009"
+      ],
+      "excluded_ids": [],
+      "falsification_status": "contested",
+      "key": "slc6a9|schizophrenia",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Convene an expert review to adjudicate the admitted counter-evidence or narrow the claim to what survives it.",
+        "Resolve 2 deferred claim(s) (find-0006, find-0009) before promoting the group.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "schizophrenia",
+      "oppose_count": 1,
+      "oppose_ids": [
+        "find-0015"
+      ],
+      "posture": "contested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 0,
+      "score_breakdown": {
+        "auditability": 0,
+        "evidence_breadth": 0,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 0
+      },
+      "subject": "SLC6A9",
+      "support_channels": [],
+      "support_count": 0,
+      "support_ids": [],
+      "title": "SLC6A9 \u2014 schizophrenia"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0001",
+      "origin": "seed",
+      "text": "Which drugs act directly on SLC6A9, and is any approved for schizophrenia?"
+    },
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "What phase 2 and phase 3 trials have tested drugs acting on SLC6A9 in schizophrenia, and what were the results?"
+    },
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "Have any SLC6A9-directed programmes in schizophrenia failed or stopped, and why?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links SLC6A9 to schizophrenia?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What safety problems have drugs acting on SLC6A9 shown?"
+    },
+    {
+      "id": "q-0007",
+      "origin": "chem:job-0001",
+      "text": "What efficacy outcomes were reported for bitopertin in schizophrenia trials?"
+    },
+    {
+      "id": "q-0010",
+      "origin": "chem:job-0003",
+      "text": "Did phase 3 trials of bitopertin show efficacy for schizophrenia?"
+    },
+    {
+      "id": "q-0012",
+      "origin": "clinical:job-0004",
+      "text": "Retrieve the published PF-03463275 trial abstract and evaluate the phase 2 outcomes."
+    },
+    {
+      "id": "q-0013",
+      "origin": "clinical:job-0004",
+      "text": "Check phase 2 trials of bitopertin and ORG-25935 for posted results and outcomes."
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0011"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT01911676"
+    },
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0014"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_drug_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2337"
+    },
+    {
+      "channel": "literature",
+      "claim_ids": [
+        "find-0015"
+      ],
+      "domain": "Europe PMC",
+      "tool": "europepmc_abstracts",
+      "url": "https://europepmc.org/search?query=TITLE_ABS%3Abitopertin+AND+TITLE_ABS%3Aschizophrenia"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 3,
+    "conflicts": 0,
+    "contested_groups": 1,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 1,
+      "opposes": 1,
+      "qualifies": 0,
+      "supports": 1
+    },
+    "falsification_closed": 0,
+    "falsification_questions": 0,
+    "groups": 2,
+    "open_questions": 9,
+    "quotes_unverified": 0,
+    "quotes_verified": 2,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 3,
+    "stances": {
+      "context": 1,
+      "opposes": 1,
+      "qualifies": 0,
+      "supports": 1
+    },
+    "unadjudicated_challenges": 1,
+    "verdicts": {
+      "admit": 3,
+      "defer": 2
+    }
+  }
+}

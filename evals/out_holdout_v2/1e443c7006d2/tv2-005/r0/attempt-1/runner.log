@@ -1,0 +1,108 @@
+
+Mycelia  v0.1.0
+gpt-6-luna · high
+
+  > Is there clinical evidence that C5 is a valid drug target for paroxysmal nocturnal hemoglobinuria?
+    30/38 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-005/r0/attempt-1/20261219-214826-gv2wrokn
+
+  seeding frontier from goal
+  ● How the question was read  read by the target validity template (no planner call)
+      Decision: Is C5 a valid drug target for paroxysmal nocturnal
+        hemoglobinuria: supported, not supported or unclear?
+      Target: C5
+      Disease: paroxysmal nocturnal hemoglobinuria
+      Population: people with the disease, any age, unless a source says
+        otherwise (assumption)
+      Mechanism: drugs acting on C5, or on a complex that contains it
+        (assumption)
+      Comparison: standard of care or placebo, as each trial defines it
+        (assumption)
+      Region: any region; approvals from FDA or EMA count (assumption)
+      Evidence up to: 2026-12-19 (assumption)
+      check: Approved drugs acting on C5 for paroxysmal nocturnal
+        hemoglobinuria (ChEMBL mechanisms and indications)
+      check: Phase 2 and 3 trials of drugs on C5 in paroxysmal nocturnal
+        hemoglobinuria: outcome and whether results were posted
+      check: Failed or stopped programmes, and why they stopped (efficacy,
+        safety or business)
+      check: Safety or regulatory problems that block an otherwise working
+        drug
+
+  ● 5 opening questions
+      - Which drugs act directly on C5, and is any approved for paroxysmal noc
+      - What phase 2 and phase 3 trials have tested drugs acting on C5 in paro
+      - Have any C5-directed programmes in paroxysmal nocturnal hemoglobinuria
+      - What human genetic or biomarker evidence links C5 to paroxysmal noctur
+      - What safety problems have drugs acting on C5 shown?
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check approved C5-directed drugs and clinical trial outcomes in para
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] Identify drugs acting directly on C5 and determine whether any a
+  ◇ [clinical] Find phase 2 and phase 3 trials of C5-directed drugs in paroxysm
+    ↳ chem        chembl_drug_mechanisms({"target": "C5", "disease": "paroxysm
+    ↳ clinical    clinicaltrials_search({"condition": "paroxysmal nocturnal he
+    ↳ chem        chembl_drug_mechanisms({"target": "complement component 5", 
+    ↳ chem        chembl_target_search({"query": "complement component 5", "or
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT03500549", "outcome_li
+    ↳ clinical    clinicaltrials_search({"condition": "paroxysmal nocturnal he
+    ✓ job-0001 The search identified the human Complement C5 ChEMBL target (CHEMBL2364163), but no drug mechanism or indication evidence was retrieved.  ·  3 tool calls  ·  27.2s
+    ✓ job-0002 1 artifact  ·  3 tool calls  ·  51.2s
+    ● admit  Phase 3 switch trial favored pegcetacoplan over eculizumab for hemoglobin  find-0007  0.92
+      The posted Phase 3 results directly support the hemoglobin advantage for continued pegcetacoplan over switching from eculizumab, providing relevant evidence that qualifies C5 as a PNH target without claiming to test C5 treatment initiation.
+  ⎿ Cycle 1  ·  1 artifact  ·  1 admitted  ·  6 open  ·  10 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check whether stopped C5 programmes or material safety and regulator
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [redteam] Find counter-evidence to the claim that C5 is a valid drug targe
+  ◇ [redteam] Find counter-evidence to the claim that C5 is a valid drug targe
+    ↳ redteam     openfda_label({"drug": "eculizumab", "indication": "paroxysm
+    ↳ redteam     clinicaltrials_search({"condition": "paroxysmal nocturnal he
+    ✓ job-0004 1 artifact  ·  1 tool call  ·  13.6s
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT05131204", "outcome_li
+    ↳ redteam     clinicaltrials_search({"condition": "paroxysmal nocturnal he
+    ✓ job-0003 ClinicalTrials.gov search and results checked: the pozelimab–cemdisiran versus continued eculizumab/ravulizumab programme (NCT05131204) was terminated after enrollment of 3, with the reported reason “Sponsor decision not related to efficacy or safety”; this does not establish a C5–PNH failure.  ·  3 tool calls  ·  34.5s
+    ● admit  Boxed warning for serious meningococcal infections  find-0009  0.98
+      The cited label directly identifies serious, life-threatening, and fatal meningococcal infections as a risk of eculizumab products, which bind C5 and are indicated for PNH, supporting a material safety qualification.
+  ⎿ Cycle 2  ·  1 artifact  ·  1 admitted  ·  6 open  ·  18 model calls
+  ⎿ writing the conclusion from admitted findings
+  ! Direct lookup failed: chembl_drug_mechanisms: HttpError: HTTP 400 for ht
+
+● conclusion  Supported
+    Eculizumab’s label has a PNH indication, supporting C5 as a clinical
+    drug target for this disease [find-0009]. The phase 3 switch trial
+    favored pegcetacoplan on hemoglobin, but it did not test initiating
+    C5-directed treatment and does not negate the PNH indication; the
+    meningococcal infection warning is a safety limitation, not a reported
+    blocking problem [find-0007, find-0009].
+    evidence for: find-0009
+    evidence against: find-0007
+    Review: The findings state that eculizumab has a PNH indication and
+    describe a safety warning and a switch-trial result, but report no
+    blocking problem for C5-directed treatment in PNH.
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-005/r0/attempt-1/20261219-214826-gv2wrokn/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   131.0s
+
+    conclusion Supported
+      Eculizumab’s label has a PNH indication, supporting C5 as a clinical
+      drug target for this disease [find-0009]. The phase 3 switch trial
+      favored pegcetacoplan on hemoglobin, but it did not test initiating
+      C5-directed treatment and does not negate the PNH indication; the
+      meningococcal infection warning is a safety limitation, not a reported
+      blocking problem [find-0007, find-0009].
+    dossier    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-005/r0/attempt-1/20261219-214826-gv2wrokn/dossier.html  ·  audit 18c0a1058f5c79b2
+    evidence   2 admitted · 1 group(s) · 0 conflict(s) · falsification 0/0 closed
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 2  admitted 2
+    usage  ChatGPT plan  over 20 model calls
+    calls  work 14 · plan 2 · review 2 · conclude 2  ·  12 source calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-005/r0/attempt-1/20261219-214826-gv2wrokn/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-005/r0/attempt-1/20261219-214826-gv2wrokn/events.jsonl
+

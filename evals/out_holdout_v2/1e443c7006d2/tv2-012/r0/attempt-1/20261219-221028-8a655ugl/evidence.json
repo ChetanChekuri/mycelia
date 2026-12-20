@@ -1,0 +1,432 @@
+{
+  "adjudications": [],
+  "audit_id": "9fa00699228522be",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.55,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "soat1|coronary atherosclerosis",
+      "id": "find-0006",
+      "job_id": "job-0002",
+      "object": "coronary atherosclerosis",
+      "params": {
+        "disease": "coronary atherosclerosis",
+        "target": "SOAT1"
+      },
+      "predicate": "clinical_evidence",
+      "quote": "highest phase 2; for coronary artery disease: 2",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports pactimibe\u2019s phase 2 status for coronary artery disease, but this is clinical-testing precedent without outcome evidence and does not establish target validity.",
+      "score": 0.9,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2782",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2782"
+      ],
+      "stance": "qualifies",
+      "subject": "SOAT1",
+      "summary": "ChEMBL records SOAT1 inhibitor pactimibe at phase 2 for coronary artery disease. This establishes clinical testing precedent, but the available evidence does not report trial outcomes or show that SOAT1 is clinically effective for coronary atherosclerosis.",
+      "title": "Phase 2 precedent without outcome evidence",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.78,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "soat1|coronary atherosclerosis",
+      "id": "find-0009",
+      "job_id": "job-0004",
+      "object": "coronary atherosclerosis",
+      "params": {
+        "disease": "coronary atherosclerosis",
+        "target": "SOAT1"
+      },
+      "predicate": "valid_target",
+      "quote": "PACTIMIBE (CHEMBL478858): Acyl coenzyme A:cholesterol acyltransferase 1 inhibitor; highest phase 2; for coronary artery disease: 2",
+      "quote_verified": true,
+      "review_reason": "The excerpt supports phase 2 development and no matching approval, but those facts alone do not establish clinical efficacy or materially resolve SOAT1 target validity.",
+      "score": 0.9,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2782",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2782"
+      ],
+      "stance": "qualifies",
+      "subject": "SOAT1",
+      "summary": "ChEMBL records pactimibe as an acyl coenzyme A:cholesterol acyltransferase 1 inhibitor at phase 2 for coronary artery disease. It reports no drug approved for an indication matching coronary atherosclerosis. This supports clinical investigation of SOAT1 but does not establish clinical efficacy or approval for the disease.",
+      "title": "SOAT1 inhibitors reached clinical development, with no matching coronary indication approval",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "defer"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "soat1|coronary atherosclerosis",
+      "id": "find-0012",
+      "job_id": "job-0005",
+      "object": "coronary atherosclerosis",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:pactimibe AND TITLE_ABS:coronary",
+        "sort": "cited"
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "did not improve the primary efficacy variable (percent atheroma volume) and adversely affected two major secondary efficacy measures",
+      "quote_verified": true,
+      "review_reason": "The cited coronary disease trial reports that ACAT inhibition failed to improve percent atheroma volume and worsened two major secondary IVUS measures, directly providing clinical evidence against the target strategy.",
+      "score": 0.98,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Apactimibe+AND+TITLE_ABS%3Acoronary",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Apactimibe+AND+TITLE_ABS%3Acoronary"
+      ],
+      "stance": "opposes",
+      "subject": "SOAT1",
+      "summary": "In the phase 2 coronary disease trial, ACAT inhibition did not improve the primary efficacy measure, percent atheroma volume, and adversely affected two major secondary IVUS measures.",
+      "title": "Pactimibe did not improve coronary atherosclerosis",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "evidence_check",
+      "challenge_target": "",
+      "claimed_confidence": null,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "unscoped|",
+      "id": "find-0011",
+      "job_id": "",
+      "object": "",
+      "params": {
+        "disease": "coronary atherosclerosis",
+        "target": "SOAT1"
+      },
+      "predicate": "finding",
+      "quote": "",
+      "quote_verified": null,
+      "review_reason": "direct lookup: the finding is the tool output itself",
+      "score": 1.0,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2782",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2782"
+      ],
+      "stance": "supports",
+      "subject": "Unscoped",
+      "summary": "ChEMBL: 3 drugs with a recorded mechanism on Sterol O-acyltransferase 1 (CHEMBL2782). None is recorded as approved for an indication matching 'coronary atherosclerosis'. PACTIMIBE (CHEMBL478858): Acyl coenzyme A:cholesterol acyltransferase 1 inhibitor; highest phase 2; for coronary artery disease: 2 BENFLUOREX (CHEMBL400599): Acyl coenzyme A:cholesterol acyltransferase 1 inhibitor; highest phase 4 (approved) NEVANIMIBE (CHEMBL46423): Acyl coenzyme A:cholesterol acyltransferase 1 inhibitor; high\u2026",
+      "title": "ChEMBL: drugs on SOAT1 and approval for coronary atherosclerosis",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [],
+  "deliverables": {
+    "dossier.html": "47f973fabff1b52ce19febcd402123005c3aebcdd3b069abea605c0cab1d5261",
+    "dossier.md": "f0cdef7547d7489d8759e56bdaf671925575296c4c74566d11781418f3298207",
+    "report.html": "ec9a215d81683979b645416a0f38c4dab87688d2cf41242fb0ba689a690db896",
+    "report.md": "5120b26b4859f865c4f7b0a0b72095c90d258e9eef578d01b45543ce1924e2dd"
+  },
+  "generated_at": "2026-12-20T04:13:24Z",
+  "goal": "Is there clinical evidence that SOAT1 is a valid drug target for coronary atherosclerosis?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0011"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "unscoped|",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 21,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 5
+      },
+      "subject": "Unscoped",
+      "support_channels": [
+        "other"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0011"
+      ],
+      "title": "Unscoped"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "contradicted by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0012"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [
+        {
+          "id": "find-0006",
+          "review_reason": "The excerpt supports pactimibe\u2019s phase 2 status for coronary artery disease, but this is clinical-testing precedent without outcome evidence and does not establish target validity.",
+          "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2782",
+          "summary": "ChEMBL records SOAT1 inhibitor pactimibe at phase 2 for coronary artery disease. This establishes clinical testing precedent, but the available evidence does not report trial outcomes or show that SOAT1 is clinically effective for coronary atherosclerosis.",
+          "title": "Phase 2 precedent without outcome evidence",
+          "tool": "chembl_drug_mechanisms"
+        },
+        {
+          "id": "find-0009",
+          "review_reason": "The excerpt supports phase 2 development and no matching approval, but those facts alone do not establish clinical efficacy or materially resolve SOAT1 target validity.",
+          "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2782",
+          "summary": "ChEMBL records pactimibe as an acyl coenzyme A:cholesterol acyltransferase 1 inhibitor at phase 2 for coronary artery disease. It reports no drug approved for an indication matching coronary atherosclerosis. This supports clinical investigation of SOAT1 but does not establish clinical efficacy or approval for the disease.",
+          "title": "SOAT1 inhibitors reached clinical development, with no matching coronary indication approval",
+          "tool": "chembl_drug_mechanisms"
+        }
+      ],
+      "deferred_ids": [
+        "find-0006",
+        "find-0009"
+      ],
+      "excluded_ids": [],
+      "falsification_status": "contested",
+      "key": "soat1|coronary atherosclerosis",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Convene an expert review to adjudicate the admitted counter-evidence or narrow the claim to what survives it.",
+        "Resolve 2 deferred claim(s) (find-0006, find-0009) before promoting the group.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability"
+      ],
+      "object": "coronary atherosclerosis",
+      "oppose_count": 1,
+      "oppose_ids": [
+        "find-0012"
+      ],
+      "posture": "contested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 0,
+      "score_breakdown": {
+        "auditability": 0,
+        "evidence_breadth": 0,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 0
+      },
+      "subject": "SOAT1",
+      "support_channels": [],
+      "support_count": 0,
+      "support_ids": [],
+      "title": "SOAT1 \u2014 coronary atherosclerosis"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0001",
+      "origin": "seed",
+      "text": "Which drugs act directly on SOAT1, and is any approved for coronary atherosclerosis?"
+    },
+    {
+      "id": "q-0002",
+      "origin": "seed",
+      "text": "What phase 2 and phase 3 trials have tested drugs acting on SOAT1 in coronary atherosclerosis, and what were the results?"
+    },
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "Have any SOAT1-directed programmes in coronary atherosclerosis failed or stopped, and why?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links SOAT1 to coronary atherosclerosis?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What safety problems have drugs acting on SOAT1 shown?"
+    },
+    {
+      "id": "q-0007",
+      "origin": "clinical:job-0002",
+      "text": "Identify the phase 2 pactimibe trial and retrieve its posted or published outcomes."
+    },
+    {
+      "id": "q-0008",
+      "origin": "clinical:job-0003",
+      "text": "Retrieve the published pactimibe trial abstract and assess its coronary artery disease outcomes."
+    },
+    {
+      "id": "q-0010",
+      "origin": "chem:job-0004",
+      "text": "Did pactimibe show clinical efficacy in coronary artery disease trials?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0011"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_drug_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL2782"
+    },
+    {
+      "channel": "literature",
+      "claim_ids": [
+        "find-0012"
+      ],
+      "domain": "Europe PMC",
+      "tool": "europepmc_abstracts",
+      "url": "https://europepmc.org/search?query=TITLE_ABS%3Apactimibe+AND+TITLE_ABS%3Acoronary"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 2,
+    "conflicts": 0,
+    "contested_groups": 1,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 1,
+      "qualifies": 0,
+      "supports": 1
+    },
+    "falsification_closed": 0,
+    "falsification_questions": 0,
+    "groups": 2,
+    "open_questions": 8,
+    "quotes_unverified": 0,
+    "quotes_verified": 1,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 2,
+    "stances": {
+      "context": 0,
+      "opposes": 1,
+      "qualifies": 0,
+      "supports": 1
+    },
+    "unadjudicated_challenges": 1,
+    "verdicts": {
+      "admit": 2,
+      "defer": 2
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "config_key": "ca972fa3df42",
+  "item_id": "tv2-019",
+  "question": "Is there clinical evidence that MYH7 is a valid drug target for heart failure with reduced ejection fraction?",
+  "attempt": 1,
+  "repeat": 0,
+  "started_at": "2026-12-20T03:35:31+00:00",
+  "status": "success",
+  "returncode": 0,
+  "seconds": 10.5,
+  "finished_at": "2026-12-20T03:35:42+00:00",
+  "mycelia_run_dir": "evals/out_holdout_v2/ca972fa3df42/tv2-019/r0/attempt-1"
+}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;">
+<meta name="referrer" content="no-referrer">
+<title>Mycelia run report</title>
+<style>
+.conclusion{border:1px solid var(--line);border-left:4px solid var(--pend);border-radius:8px;padding:2px 16px;margin:18px 0;background:var(--card)}
+.conclusion.supported{border-left-color:var(--ok)}.conclusion.not_supported{border-left-color:var(--bad)}
+:root{color-scheme:dark;--bg:#0b0c09;--fg:#e7e4d8;--mut:#8d8c82;--card:#12130f;--line:#2b2c24;--sun:#d9b44a;
+--link:#e3c36a;--ok:#7fbf96;--okbg:#16261b;--warn:#d9b44a;--warnbg:#2a2412;--bad:#cf6a60;--badbg:#2e1815;
+--pend:#a9a79c;--pendbg:#22231d;--code:#1b1c16;
+--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;--sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--sans)}
+main{max-width:58rem;margin:0 auto;padding:2.2rem 1.25rem 4rem}
+h1{font:600 1.05rem/1.3 var(--mono);color:var(--sun);margin:0 0 1rem;letter-spacing:.02em}
+h1::before{content:"● ";color:var(--sun)}
+h2{font:600 .95rem/1.3 var(--mono);color:var(--sun);margin:2.4rem 0 .9rem;padding-bottom:.4rem;border-bottom:1px solid var(--line);text-transform:lowercase;letter-spacing:.03em}
+h3{font-size:1.02rem;margin:0;color:#fff}
+a{color:var(--link);overflow-wrap:anywhere;text-decoration-color:#6b5a2a}
+a:hover{color:#fff}
+.goal{position:relative;border:1px solid var(--sun);border-radius:6px;padding:1.1rem 1rem .9rem;margin:1.4rem 0 1rem;font-size:1.08rem;color:#fff}
+.goal b{position:absolute;top:-.75rem;left:.8rem;background:var(--bg);padding:0 .45rem;font:600 .8rem var(--mono);color:var(--sun)}
+.mut{color:var(--mut)}
+p.mut,p{font-size:.92rem}
+.banner{border:1px solid var(--warn);background:var(--warnbg);color:var(--warn);padding:.6rem .9rem;border-radius:6px;margin:1rem 0;font:600 .88rem var(--mono)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.5rem;margin:1.2rem 0;font:.8rem var(--mono);color:var(--mut)}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:.55rem .7rem}
+.stats b{display:block;font-size:1.35rem;color:var(--fg);font-weight:600}
+.finding{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:6px;padding:.9rem 1rem;margin:.8rem 0;break-inside:avoid}
+.finding.admit{border-left-color:var(--ok)}.finding.defer{border-left-color:var(--warn)}.finding.reject{border-left-color:var(--bad)}
+.head{display:flex;flex-wrap:wrap;gap:.4rem .7rem;align-items:baseline;justify-content:space-between}
+.badge{font:600 .72rem var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:.12rem .5rem;border-radius:4px;white-space:nowrap}
+.badge.admit{background:var(--okbg);color:var(--ok)}.badge.defer{background:var(--warnbg);color:var(--warn)}
+.badge.reject{background:var(--badbg);color:var(--bad)}.badge.pending{background:var(--pendbg);color:var(--pend)}
+.badge.ungrounded{background:var(--badbg);color:var(--bad)}
+.id{font-family:var(--mono);font-size:.78rem;color:var(--mut)}
+.body{margin:.55rem 0;overflow-wrap:anywhere;white-space:pre-wrap;color:#d8d5c8}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.2rem .9rem;margin:.7rem 0 0;font-size:.84rem;padding-top:.6rem;border-top:1px dashed var(--line)}
+dt{color:var(--mut);font-family:var(--mono);font-size:.78rem;padding-top:.1rem}dd{margin:0;overflow-wrap:anywhere}
+code,pre{font-family:var(--mono);font-size:.8rem;background:var(--code);border-radius:4px;color:#d8d5c8}
+code{padding:.05rem .3rem}pre{padding:.6rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line)}
+details{margin-top:.5rem;font-size:.85rem}summary{cursor:pointer;color:var(--mut);font-family:var(--mono)}
+table{border-collapse:collapse;width:100%;font-size:.86rem}th,td{border:1px solid var(--line);padding:.35rem .55rem;text-align:left;overflow-wrap:anywhere}
+th{color:var(--sun);font:600 .78rem var(--mono);background:var(--card)}
+ul{padding-left:1.2rem}
+.caveats{border-top:1px solid var(--line);margin-top:2.6rem;padding-top:1rem;color:var(--mut);font-size:.88rem}
+.caveats h2{border:0;margin-top:0}
+@media print{:root{color-scheme:light;--bg:#fff;--fg:#000;--card:#fff;--line:#ccc;--link:#000;--mut:#444;--sun:#7a5c00;
+--ok:#1b7a43;--okbg:#e3f4e9;--warn:#8a5a00;--warnbg:#fdf0d5;--bad:#a8281f;--badbg:#fbe3e0;--code:#f3f1ea}
+body{font-size:10.5pt}main{max-width:none;padding:0}h3,.body,.goal,code,pre{color:#000}a{text-decoration:underline}
+.goal b{background:#fff}}
+</style></head><body><main>
+<h1>Mycelia run report</h1>
+<p class="goal"><b>Goal:</b> Is there clinical evidence that MYH7 is a valid drug target for heart failure with reduced ejection fraction?</p>
+<p><a href="dossier.html"><b>Open the decision dossier</b></a> — evidence posture, readiness rubric, counter-evidence and next checks.</p>
+<p class="mut">Cycles 2 · artifacts 2 · skills induced 0 · elapsed 155.4s</p>
+<p>Provider <b>codex</b> · ChatGPT plan · model calls <b>25</b> · Stop reason: <b>cycle limit reached</b></p>
+<div class="stats"><div><b>4</b>jobs completed</div><div><b>0</b>jobs failed</div><div><b>0</b>jobs cancelled</div><div><b>9</b>open questions</div><div><b>1</b>distinct results</div><div><b>0</b>repeats skipped</div><div><b>0</b>cycles since new data</div></div>
+<section class="brief"><h2>Research brief</h2><blockquote>Is there clinical evidence that MYH7 is a valid drug target for heart failure with reduced ejection fraction?</blockquote><p class="mut">read by the target validity template (no planner call) · brief-v1</p><table><thead><tr><th>Field</th><th>Value</th><th>From</th></tr></thead><tbody><tr><td>Decision</td><td>Is MYH7 a valid drug target for heart failure with reduced ejection fraction: supported, not supported or unclear?</td><td class="mut">question</td></tr><tr><td>Target</td><td>MYH7</td><td class="mut">question</td></tr><tr><td>Disease</td><td>heart failure with reduced ejection fraction</td><td class="mut">question</td></tr><tr><td>Population</td><td>people with the disease, any age, unless a source says otherwise</td><td class="mut">assumption</td></tr><tr><td>Mechanism</td><td>drugs acting on MYH7, or on a complex that contains it</td><td class="mut">assumption</td></tr><tr><td>Comparison</td><td>standard of care or placebo, as each trial defines it</td><td class="mut">assumption</td></tr><tr><td>Region</td><td>any region; approvals from FDA or EMA count</td><td class="mut">assumption</td></tr><tr><td>Evidence up to</td><td>2026-12-19</td><td class="mut">assumption</td></tr></tbody></table><h3>Assumptions</h3><ul><li>No population was named, so evidence in any patient group counts.</li><li>No region was named, so an FDA or EMA approval counts.</li><li>Evidence published up to the run date (2026-12-19) counts.</li><li>&quot;MYH7&quot; is read as an HGNC gene symbol for a human protein.</li></ul><h3>Required checks</h3><ul><li>Approved drugs acting on MYH7 for heart failure with reduced ejection fraction (ChEMBL mechanisms and indications)</li><li>Phase 2 and 3 trials of drugs on MYH7 in heart failure with reduced ejection fraction: outcome and whether results were posted</li><li>Failed or stopped programmes, and why they stopped (efficacy, safety or business)</li><li>Safety or regulatory problems that block an otherwise working drug</li></ul></section>
+<section class="conclusion unclear"><h2>Conclusion</h2><p><b>Unclear.</b> The Phase 3 omecamtiv mecarbil result reports a favorable primary composite outcome in HFrEF. The finding says the drug’s action on MYH7 is unverified, so it does not establish clinical validity for MYH7 as the target.</p><p class="mut">Evidence against: <a href="#find-0010">find-0010</a></p><p class="mut">Strongest evidence for: none found</p><p class="mut">Strongest evidence against: none found</p><p class="mut">Evidence status: No evidence record was found.</p><p class="mut">Missing: lookup failed: chembl_drug_mechanisms: no human single-protein ChEMBL target for &#x27;MYH7&#x27;</p><p class="mut">Review: no decisive answer claimed Follow-up on &quot;Does omecamtiv mecarbil act on MYH7?&quot; ran (0 admitted); first answer was Unclear.</p></section>
+<h2>Admitted findings (1)</h2>
+<article class="finding admit" id="find-0010"><div class="head"><h3>Phase 3 outcome posted; MYH7 link unverified <span class="id">find-0010</span></h3><span> <span class="badge admit">admit</span></span></div><div class="body">The completed Phase 3 trial of omecamtiv mecarbil in HFrEF posted results. Its primary composite outcome favored omecamtiv (reported difference 0.92, 95% CI 0.86–0.99; p=0.0252), while cardiovascular death was neutral (p=0.8555). The available trial result does not establish that omecamtiv acts on MYH7, so this is clinical evidence for the drug, not sufficient evidence for MYH7 target validity.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>admit: The excerpt supports the reported Phase 3 composite outcome and neutral cardiovascular-death result, and these drug-level results do not establish MYH7 target validity.</dd><dt>Confidence</dt><dd>0.92 (critic score) · model-claimed 0.7</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>clinicaltrials_results</code></dd><dt>Parameters</dt><dd><code>{&quot;include_adverse_events&quot;: false, &quot;nct_id&quot;: &quot;NCT02929329&quot;, &quot;outcome_limit&quot;: 4}</code></dd><dt>Source</dt><dd><a href="https://clinicaltrials.gov/study/NCT02929329" rel="noopener noreferrer" target="_blank">https://clinicaltrials.gov/study/NCT02929329</a></dd><dt>Verified quote</dt><dd><span class="quote">“has posted results: YES”</span> <span class="mut">found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-20 04:37:10 UTC</dd><dt>Result hash</dt><dd><code>e3a9fdce86e81d279fa7ebddf68f868868867a59277c8f076510b28ba9046e1a</code></dd><dt>Job</dt><dd><code>job-0004</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;heart failure with reduced ejection fraction&quot;,
+    &quot;predicate&quot;: &quot;valid_target&quot;,
+    &quot;subject&quot;: &quot;MYH7&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.7,
+  &quot;evidence&quot;: &quot;NCT02929329 \u2014 Registrational Study With Omecamtiv Mecarbil (AMG 423) to Treat Chronic Heart Failure With Reduced Ejection Fraction\n  status: COMPLETED  phase: PHASE3  enrollment: 8256  has posted results: YES\n  interventions: Omecamtiv Mecarbil, Placebo, Standard of Care\n  published conclusion: if values below are raw counts/event terms without an effect estimate, call europepmc_abstracts with TITLE_ABS:&lt;drug&gt; AND TITLE_ABS:&lt;disease&gt; (use the drug name in interventions/title, not the gene symbol)\n  posted outcome results:\n  [PRIMARY] Time to Cardiovascular Death or First Heart Failure Event \u00b7 unit: percentage of participants\n      analysis: Placebo vs Omecamtiv Mecarbil: difference 0.92, 95% CI 0.86 to 0.99, p=0.0252\n      analysis: Placebo vs Omecamtiv Mecarbil: p=0.0211\n      analysis: Placebo vs Omecamtiv Mecarbil: difference 0.92, 95% CI 0.86 to 0.99, Competing risk subdistribution hazard ratio and associated 95% confidence intervals for treatment w\u2026\n      Placebo n=4112: 39.1 vs Omecamtiv Mecarbil n=4120: 37.0\n  [SECONDARY] Time to Cardiovascular Death \u00b7 unit: percentage of participants\n      analysis: Placebo vs Omecamtiv Mecarbil: difference 1.01, 95% CI 0.92 to 1.11, p=0.8555\n      analysis: Placebo vs Omecamtiv Mecarbil: difference 1.01, 95% CI 0.92 to 1.11, Competing risk subdistribution hazard ratio and associated 95% confidence intervals for treatment w\u2026\n      Placebo n=4112: 19.4 vs Omecamtiv Mecarbil n=4120: 19.6\n  [SECONDARY] Change From Baseline in Kansas City Cardiomyopathy Questionnaire Total Symptom Score (KCCQ TSS) at Week 24 \u00b7 unit: scores on a scale\n      analysis: Placebo: Oupatients vs Omecamtiv Mecarbil: Outpatients: difference -0.46, 95% CI -1.40 to 0.48\n      analysis: Placebo: Inpatients vs Omecamtiv Mecarbil: Inpatients: difference 2.50, 95% CI 0.54 to 4.46\n      analysis: Placebo: Oupatients vs Omecamtiv Mecarbil: Outpatients vs Placebo: Inpatients vs Omecamtiv Mecarbil: Inpatients: p=0.0278\n      analysis: Placebo: Oupatients vs Omecamtiv Mecarbil: Outpatients vs Placebo: Inpatients vs Omecamtiv Mecarbil: Inpatients: difference 0.75, 95% CI -2.55 to 4.51\n      Placebo: Oupatients n=2704: 6.29 vs Omecamtiv Mecarbil: Outpatients n=2715: 5.83 vs Placebo: Inpatients n=835: 21.15 vs Omecamtiv Mecarbil: Inpatients n=868: 23.65\n  [SECONDARY] Time to First Heart Failure Hospitalization \u00b7 unit: percentage of participants\n      analysis:&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;has posted results: YES&quot;,
+  &quot;quote_verified&quot;: true,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;The completed Phase 3 trial of omecamtiv mecarbil in HFrEF posted results. Its primary composite outcome favored omecamtiv (reported difference 0.92, 95% CI 0.86\u20130.99; p=0.0252), while cardiovascular death was neutral (p=0.8555). The available trial result does not establish that omecamtiv acts on MYH7, so this is clinical evidence for the drug, not sufficient evidence for MYH7 target validity.&quot;
+}</pre></details></article>
+<h2>Rejected (1)</h2>
+<article class="finding reject" id="find-0007"><div class="head"><h3>MYH7 linkage is unverified <span class="id">find-0007</span></h3><span><span class="badge ungrounded">ungrounded</span> <span class="badge reject">reject</span></span></div><div class="body">A phase 3 omecamtiv mecarbil study in HFrEF had posted results; its primary outcome favored treatment (difference 0.92, 95% CI 0.86 to 0.99, p=0.0252). The supplied evidence does not establish that omecamtiv acts on MYH7: the target lookup returned no human single-protein ChEMBL target for MYH7. This qualifies the target claim because the positive trial result cannot be attributed to MYH7 from these results.</div><dl><dt>Stance</dt><dd>qualifies</dd><dt>Review</dt><dd>reject: no tool call produced this — model assertion, not a retrieved fact</dd><dt>Confidence</dt><dd>0.00 (critic score) · model-claimed 0.75</dd><dt>Agent</dt><dd>clinical</dd><dt>Tool</dt><dd><code>model_assertion</code></dd><dt>Parameters</dt><dd>none</dd><dt>Source</dt><dd><span class="mut">none</span></dd><dt>Unverified quote</dt><dd><span class="quote">“no human single-protein ChEMBL target for &#x27;MYH7&#x27;”</span> <span class="mut">NOT found in cited tool result</span></dd><dt>Recorded</dt><dd>2026-12-20 04:36:18 UTC</dd><dt>Job</dt><dd><code>job-0002</code></dd></dl><details><summary>Raw data</summary><pre>{
+  &quot;claim&quot;: {
+    &quot;object&quot;: &quot;heart failure with reduced ejection fraction&quot;,
+    &quot;predicate&quot;: &quot;valid_target&quot;,
+    &quot;subject&quot;: &quot;MYH7&quot;
+  },
+  &quot;claimed_confidence&quot;: 0.75,
+  &quot;evidence&quot;: &quot;&quot;,
+  &quot;from_empty_result&quot;: false,
+  &quot;quote&quot;: &quot;no human single-protein ChEMBL target for &#x27;MYH7&#x27;&quot;,
+  &quot;quote_verified&quot;: false,
+  &quot;stance&quot;: &quot;qualifies&quot;,
+  &quot;summary&quot;: &quot;A phase 3 omecamtiv mecarbil study in HFrEF had posted results; its primary outcome favored treatment (difference 0.92, 95% CI 0.86 to 0.99, p=0.0252). The supplied evidence does not establish that omecamtiv acts on MYH7: the target lookup returned no human single-protein ChEMBL target for MYH7. This qualifies the target claim because the positive trial result cannot be attributed to MYH7 from these results.&quot;
+}</pre></details></article>
+<div class="caveats"><h2>Caveats</h2><p>Every result here is a computational hypothesis. Database lookups are as reliable as their source; predicted properties are surrogate models with wide error bars; nothing here has been tested in a wet lab. Findings marked <b>ungrounded</b> came from a model assertion with no tool call behind them and should be treated as unverified. Source links point to public records and were built from the identifiers in each provenance record; they do not confirm the claim.</p></div>
+</main></body></html>

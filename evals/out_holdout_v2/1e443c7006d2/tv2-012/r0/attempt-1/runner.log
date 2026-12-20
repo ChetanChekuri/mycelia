@@ -1,0 +1,110 @@
+
+Mycelia  v0.1.0
+gpt-6-luna · high
+
+  > Is there clinical evidence that SOAT1 is a valid drug target for coronary atherosclerosis?
+    30/38 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-012/r0/attempt-1/20261219-221028-8a655ugl
+
+  seeding frontier from goal
+  ● How the question was read  read by the target validity template (no planner call)
+      Decision: Is SOAT1 a valid drug target for coronary atherosclerosis:
+        supported, not supported or unclear?
+      Target: SOAT1
+      Disease: coronary atherosclerosis
+      Population: people with the disease, any age, unless a source says
+        otherwise (assumption)
+      Mechanism: drugs acting on SOAT1, or on a complex that contains it
+        (assumption)
+      Comparison: standard of care or placebo, as each trial defines it
+        (assumption)
+      Region: any region; approvals from FDA or EMA count (assumption)
+      Evidence up to: 2026-12-19 (assumption)
+      check: Approved drugs acting on SOAT1 for coronary atherosclerosis
+        (ChEMBL mechanisms and indications)
+      check: Phase 2 and 3 trials of drugs on SOAT1 in coronary
+        atherosclerosis: outcome and whether results were posted
+      check: Failed or stopped programmes, and why they stopped (efficacy,
+        safety or business)
+      check: Safety or regulatory problems that block an otherwise working
+        drug
+
+  ● 5 opening questions
+      - Which drugs act directly on SOAT1, and is any approved for coronary at
+      - What phase 2 and phase 3 trials have tested drugs acting on SOAT1 in c
+      - Have any SOAT1-directed programmes in coronary atherosclerosis failed 
+      - What human genetic or biomarker evidence links SOAT1 to coronary ather
+      - What safety problems have drugs acting on SOAT1 shown?
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Start with independent checks of approved SOAT1 medicines and the ou
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] Identify drugs acting directly on SOAT1 and check ChEMBL mechani
+  ◇ [clinical] Find phase 2 and 3 trials of drugs acting on SOAT1 in coronary a
+    ↳ chem        chembl_drug_mechanisms({"target": "SOAT1", "disease": "coron
+    ↳ clinical    chembl_drug_mechanisms({"target": "SOAT1", "disease": "coron
+    ↳ chem        chembl_target_mechanisms({"target_chembl_id": "CHEMBL2782", 
+    ↳ clinical    clinicaltrials_search({"condition": "coronary atherosclerosi
+    ↳ clinical    clinicaltrials_search({"condition": "coronary artery disease
+    ↳ chem        chembl_drug_mechanisms({"target": "SOAT1", "disease": "coron
+    ✓ job-0001 ChEMBL links SOAT1 inhibitors to phase 2 coronary artery disease development, but the results provide no efficacy outcome and record no approval for coronary artery disease; they do not establish clinical target validity.  ·  3 tool calls  ·  38.5s
+    ✓ job-0002 1 artifact  ·  3 tool calls  ·  41.8s
+    ● defer  Phase 2 precedent without outcome evidence  find-0006  0.90
+      The excerpt supports pactimibe’s phase 2 status for coronary artery disease, but this is clinical-testing precedent without outcome evidence and does not establish target validity.
+  ⎿ Cycle 1  ·  1 artifact  ·  0 admitted  ·  6 open  ·  10 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Resolve the specific pactimibe outcome question and check whether an
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Identify the phase 2 pactimibe trial in coronary atherosclerosis
+  ◇ [chem] Identify drugs acting directly on SOAT1 and check whether any is
+    ↳ clinical    clinicaltrials_search({"condition": "coronary atherosclerosi
+    ↳ clinical    clinicaltrials_search({"condition": "coronary artery disease
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT00185042"})
+    ↳ chem        chembl_drug_mechanisms({"target": "SOAT1", "disease": "coron
+    ✓ job-0003 The completed phase 2 pactimibe trial (NCT00185042) had no posted outcome measures; this does not establish efficacy or harm, and no published outcome was retrieved.  ·  3 tool calls  ·  24.4s
+    ↳ chem        chembl_target_mechanisms({"target_chembl_id": "CHEMBL2782", 
+    ✓ job-0004 1 artifact  ·  2 tool calls  ·  41.5s
+    ● defer  SOAT1 inhibitors reached clinical development, with no matching coronary indication approval  find-0009  0.90
+      The excerpt supports phase 2 development and no matching approval, but those facts alone do not establish clinical efficacy or materially resolve SOAT1 target validity.
+  ⎿ Cycle 2  ·  1 artifact  ·  0 admitted  ·  8 open  ·  19 model calls
+  ⎿ writing the conclusion from admitted findings
+  ⎿ direct lookups added 2 findings: find-0011, ev-CHEMBL-CHEMBL478858-CHEMBL2782
+  ⎿ one targeted follow-up: What were the clinical outcomes of pactimibe’s phase 2 trial for coronary artery disease?
+    ↳ clinical    clinicaltrials_search({"condition": "coronary artery disease
+    ↳ clinical    europepmc_abstracts({"query": "TITLE_ABS:pactimibe AND TITLE
+
+● conclusion  Not supported
+    The phase 2 coronary disease trial found that pactimibe did not improve
+    percent atheroma volume and adversely affected two major secondary IVUS
+    measures. ChEMBL also records no SOAT1 drug approved for an indication
+    matching coronary atherosclerosis.
+    evidence against: find-0012, find-0011
+    Review: The cited findings report no primary efficacy benefit, adverse
+    secondary measures, and no SOAT1 drug approved for a matching
+    indication, supporting the conclusion that clinical evidence does not
+    support the target. Follow-up on "What were the clinical outcomes of
+    pactimibe’s phase 2 trial for coronary artery disease?" ran (1
+    admitted); first answer was Unclear.
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-012/r0/attempt-1/20261219-221028-8a655ugl/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   175.4s
+
+    conclusion Not supported
+      The phase 2 coronary disease trial found that pactimibe did not improve
+      percent atheroma volume and adversely affected two major secondary IVUS
+      measures. ChEMBL also records no SOAT1 drug approved for an indication
+      matching coronary atherosclerosis.
+    dossier    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-012/r0/attempt-1/20261219-221028-8a655ugl/dossier.html  ·  audit 9fa00699228522be
+    evidence   2 admitted · 2 group(s) · 0 conflict(s) · falsification 0/0 closed
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 4  admitted 2
+    usage  ChatGPT plan  over 26 model calls
+    calls  work 15 · followup 4 · conclude 3 · plan 2 · review 2  ·  17 source calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-012/r0/attempt-1/20261219-221028-8a655ugl/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-012/r0/attempt-1/20261219-221028-8a655ugl/events.jsonl
+

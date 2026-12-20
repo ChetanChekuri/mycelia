@@ -1,0 +1,13 @@
+{
+  "config_key": "1e443c7006d2",
+  "item_id": "tv2-003",
+  "question": "Is there clinical evidence that JAK2 is a valid drug target for myelofibrosis?",
+  "attempt": 1,
+  "repeat": 0,
+  "started_at": "2026-12-20T03:42:07+00:00",
+  "status": "success",
+  "returncode": 0,
+  "seconds": 237.3,
+  "finished_at": "2026-12-20T03:46:04+00:00",
+  "mycelia_run_dir": "evals/out_holdout_v2/1e443c7006d2/tv2-003/r0/attempt-1/20261219-214207-xm77u_2o"
+}

@@ -137,6 +137,16 @@ identified-attempt layout (`<out>/<config key>/<item>/r<k>/attempt-<n>/`);
 frozen outputs. The v2 pilot/v2/v2.1 frozen outputs keep their original
 legacy layout.
 
+## Held-out 20 comparison (2026-12-19)
+
+`target_id_v2_holdout.jsonl` (20 source-checked items: 7 supported, 7 not_supported,
+6 unclear) was evaluated with the merged runner on Codex `gpt-6-luna` high:
+`no_tools` memory baseline **19/20 (95%)**, `plain_agent` 14/17 scored (3 partial,
+70% overall), full harness **14/20 (70%)** with 0/7 false-admits and all 20 runs
+audit-verified. The memory baseline's near-perfect score shows strong prior leakage
+on this set; the harness's misses and fixes are in `validation/BENCHMARK_HOLDOUT_20.md`.
+Config keys: mycelia `1e443c7006d2`, plain_agent `77b7a16da4d9`, no_tools `ca972fa3df42`.
+
 ## Run
 
 ```

@@ -1,0 +1,13 @@
+{
+  "config_key": "1e443c7006d2",
+  "item_id": "tv2-014",
+  "question": "Is there clinical evidence that KEAP1 is a valid drug target for diabetic kidney disease?",
+  "attempt": 1,
+  "repeat": 0,
+  "started_at": "2026-12-20T04:15:09+00:00",
+  "status": "success",
+  "returncode": 0,
+  "seconds": 148.6,
+  "finished_at": "2026-12-20T04:17:38+00:00",
+  "mycelia_run_dir": "evals/out_holdout_v2/1e443c7006d2/tv2-014/r0/attempt-1/20261219-221509-jmhs3s5u"
+}

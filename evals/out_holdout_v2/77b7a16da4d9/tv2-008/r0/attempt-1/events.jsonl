@@ -1,0 +1,12 @@
+{"goal": "Is there clinical evidence that TNF is a valid drug target for chronic heart failure?", "mode": "plain_agent", "schema": "eval-baseline-1", "at": 1797741768.51, "kind": "run_start"}
+{"provider": "codex", "model": "gpt-6-luna", "effort": "high", "budget_usd": 150.0, "mode": "plain_agent", "steps": 8, "at": 1797741768.51, "kind": "configuration"}
+{"tool": "chembl_drug_mechanisms", "args": {"target": "TNF", "disease": "chronic heart failure"}, "ok": true, "at": 1797741774.825, "kind": "tool_call"}
+{"tool": "clinicaltrials_search", "args": {"condition": "chronic heart failure", "intervention": "etanercept OR infliximab", "phase": "PHASE3", "has_results": true, "limit": 8}, "ok": true, "at": 1797741781.175, "kind": "tool_call"}
+{"tool": "clinicaltrials_search", "args": {"condition": "heart failure", "intervention": "etanercept", "phase": "PHASE3", "has_results": true, "limit": 8}, "ok": true, "at": 1797741785.323, "kind": "tool_call"}
+{"tool": "clinicaltrials_search", "args": {"condition": "heart failure", "intervention": "etanercept OR infliximab", "phase": "ANY", "has_results": false, "limit": 8}, "ok": true, "at": 1797741789.302, "kind": "tool_call"}
+{"tool": "pubmed_search", "args": {"query": "(etanercept OR infliximab) AND (heart failure OR RENEWAL OR ATTACH)", "limit": 5}, "ok": true, "at": 1797741797.553, "kind": "tool_call"}
+{"tool": "pubmed_search", "args": {"query": "(RENEWAL[Title] OR ATTACH[Title]) AND heart failure", "limit": 5}, "ok": true, "at": 1797741802.38, "kind": "tool_call"}
+{"tool": "pubmed_search", "args": {"query": "RENEWAL[Title] OR ATTACH[Title]", "limit": 5}, "ok": true, "at": 1797741810.085, "kind": "tool_call"}
+{"tool": "pubmed_search", "args": {"query": "etanercept AND (RENEWAL OR RECOVER) AND heart failure", "limit": 5}, "ok": true, "at": 1797741815.081, "kind": "tool_call"}
+{"calls": 8, "tokens_in": 207715, "tokens_out": 1418, "usage_kind": "reported", "at": 1797741815.081, "kind": "usage"}
+{"reason": "step cap reached", "budget": {"calls": 8, "errors": 0, "estimated": 0, "tokens_in": 207715, "tokens_out": 1418, "subscription": true, "plan": "ChatGPT plan", "sample": false, "spent_usd": 0.064, "budget_usd": 150.0, "tool_calls": 0, "seconds": 46.6, "max_calls": 0, "stages": {"other": {"calls": 8, "tokens_in": 207715, "tokens_out": 1418, "tool_calls": 0}}}, "failed": false, "at": 1797741815.081, "kind": "run_stop"}

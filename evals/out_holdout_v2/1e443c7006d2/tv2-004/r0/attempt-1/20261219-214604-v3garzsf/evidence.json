@@ -1,0 +1,467 @@
+{
+  "adjudications": [],
+  "audit_id": "026b8d30ad387580",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.98,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "cd38|multiple myeloma",
+      "id": "find-0006",
+      "job_id": "job-0001",
+      "object": "multiple myeloma",
+      "params": {
+        "disease": "multiple myeloma",
+        "target": "CD38"
+      },
+      "predicate": "valid_target",
+      "quote": "DARATUMUMAB (CHEMBL1743007): Lymphocyte differentiation antigen CD38 inhibitor; highest phase 4 (approved); for multiple myeloma: 4 (approved)",
+      "quote_verified": true,
+      "review_reason": "ChEMBL identifies daratumumab and isatuximab as CD38 inhibitors approved for multiple myeloma, directly supporting clinical validation of CD38 as a target for the disease.",
+      "score": 0.99,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4660",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4660"
+      ],
+      "stance": "supports",
+      "subject": "CD38",
+      "summary": "ChEMBL reports daratumumab and isatuximab as CD38 inhibitors, each at highest phase 4 and approved for multiple myeloma. This supports CD38 as a clinically validated drug target for the disease.",
+      "title": "CD38 drugs approved for multiple myeloma",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "cd38|multiple myeloma",
+      "id": "find-0007",
+      "job_id": "job-0002",
+      "object": "multiple myeloma",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT02252172",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "has posted results: YES interventions: Daratumumab IV, Lenalidomide, Dexamethasone, Daratumumab SC published conclusion: if values below are raw counts/event terms without an effect estimate, call europepmc_abstracts with TITLE_ABS:<drug> AND TITLE_ABS:<disease> (use the drug name in interventions/title, not the gene symbol) posted outcome results: [PRIMARY] Progression-free Survival (PFS)",
+      "quote_verified": true,
+      "review_reason": "The posted primary PFS analysis reports a significant advantage for the daratumumab combination over the control in a phase 3 multiple myeloma trial, providing direct clinical evidence relevant to CD38 targeting.",
+      "score": 0.95,
+      "source": "https://clinicaltrials.gov/study/NCT02252172",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT02252172"
+      ],
+      "stance": "supports",
+      "subject": "CD38",
+      "summary": "In the completed phase 3 NCT02252172 trial (enrollment 737), daratumumab plus lenalidomide and dexamethasone was favored over lenalidomide and dexamethasone for the primary PFS analysis: difference 0.56 (95% CI 0.43\u20130.73), p<0.0001. Results were posted. This supports CD38 as a drug target in multiple myeloma; the evidence is for daratumumab in combination therapy.",
+      "title": "Phase 3 daratumumab combination improved progression-free survival",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.9,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "cd38|multiple myeloma",
+      "id": "find-0011",
+      "job_id": "job-0003",
+      "object": "multiple myeloma",
+      "params": {
+        "nct": "NCT03622775"
+      },
+      "predicate": "valid_target",
+      "quote": "NCT03622775: Daratumumab in Treating Participants With Relapsed Multiple Myeloma After Stem Cell Transplant status TERMINATED; completed no; results posted yes scope: phase PHASE2, ages ADULT, OLDER_ADULT, enrollment 13 conditions: Recurrent Plasma Cell Myeloma primary endpoint: Number of Participants With Complete Remission why stopped: \"<75% participation\" code stance: neutral (stopped for a rea",
+      "quote_verified": false,
+      "review_reason": "the quoted text does not appear in the cited tool result \u2014 the summary is not grounded in that excerpt",
+      "score": 0.0,
+      "source": "https://clinicaltrials.gov/study/NCT03622775",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT03622775"
+      ],
+      "stance": "qualifies",
+      "subject": "CD38",
+      "summary": "The phase 2 daratumumab study in relapsed multiple myeloma after stem cell transplant was terminated because participation was below 75%. The record classifies the stop as for a reason other than efficacy, so this termination does not establish that CD38 is an invalid target.",
+      "title": "Daratumumab programme stopped for participation",
+      "tool": "clinicaltrials_study",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "find-0006",
+      "claimed_confidence": 0.78,
+      "evidence_channel": "literature",
+      "evidence_channel_label": "Europe PMC abstracts",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "cd38|multiple myeloma",
+      "id": "find-0013",
+      "job_id": "job-0005",
+      "object": "multiple myeloma",
+      "params": {
+        "limit": 5,
+        "query": "TITLE_ABS:daratumumab AND TITLE_ABS:\"multiple myeloma\"",
+        "sort": "cited"
+      },
+      "predicate": "safety_margin",
+      "quote": "associated with infusion-related reactions and higher rates of thrombocytopenia and neutropenia",
+      "quote_verified": true,
+      "review_reason": "The cited trial abstracts directly report infusion-related reactions and increased thrombocytopenia or neutropenia with daratumumab combinations, supporting a specific safety qualification.",
+      "score": 0.98,
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Adaratumumab+AND+TITLE_ABS%3A%22multiple+myeloma%22",
+      "source_domains": [
+        "Europe PMC"
+      ],
+      "sources": [
+        "https://europepmc.org/search?query=TITLE_ABS%3Adaratumumab+AND+TITLE_ABS%3A%22multiple+myeloma%22"
+      ],
+      "stance": "qualifies",
+      "subject": "CD38",
+      "summary": "Published multiple myeloma trial abstracts report infusion-related reactions and higher rates of thrombocytopenia and neutropenia with daratumumab combinations. This qualifies the target\u2019s clinical case by indicating safety liabilities; it does not by itself negate efficacy or target validity.",
+      "title": "Daratumumab combination safety signals",
+      "tool": "europepmc_abstracts",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "evidence_check",
+      "challenge_target": "",
+      "claimed_confidence": null,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "unscoped|",
+      "id": "find-0015",
+      "job_id": "",
+      "object": "",
+      "params": {
+        "disease": "multiple myeloma",
+        "target": "CD38"
+      },
+      "predicate": "finding",
+      "quote": "",
+      "quote_verified": null,
+      "review_reason": "direct lookup: the finding is the tool output itself",
+      "score": 1.0,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4660",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4660"
+      ],
+      "stance": "supports",
+      "subject": "Unscoped",
+      "summary": "ChEMBL: 5 drugs with a recorded mechanism on ADP-ribosyl cyclase/cyclic ADP-ribose hydrolase 1 (CHEMBL4660). Approved for an indication matching 'multiple myeloma': DARATUMUMAB (multiple myeloma), ISATUXIMAB (multiple myeloma). DARATUMUMAB (CHEMBL1743007): Lymphocyte differentiation antigen CD38 inhibitor; highest phase 4 (approved); for multiple myeloma: 4 (approved) ISATUXIMAB (CHEMBL3545131): Lymphocyte differentiation antigen CD38 inhibitor; highest phase 4 (approved); for multiple myeloma:\u2026",
+      "title": "ChEMBL: drugs on CD38 and approval for multiple myeloma",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [
+    {
+      "challenge": "Daratumumab combination safety signals",
+      "challenge_id": "find-0013",
+      "claim": "CD38 drugs approved for multiple myeloma",
+      "claim_id": "find-0006",
+      "group": "cd38|multiple myeloma",
+      "kind": "qualifies",
+      "source": "https://europepmc.org/search?query=TITLE_ABS%3Adaratumumab+AND+TITLE_ABS%3A%22multiple+myeloma%22",
+      "summary": "Published multiple myeloma trial abstracts report infusion-related reactions and higher rates of thrombocytopenia and neutropenia with daratumumab combinations. This qualifies the target\u2019s clinical case by indicating safety liabilities; it does not by itself negate efficacy or target validity."
+    }
+  ],
+  "deliverables": {
+    "dossier.html": "cf0e4cb974fc61a40de403afe6ac1d35b4e36711503bac04193a43c02cfd99ba",
+    "dossier.md": "e14f60ca9777fdf22ee139142bcd517073bfeddb2ade74abaa329cc6825c53be",
+    "report.html": "cfe1526afe83754b017f3ae77e739243bb2451fdf55170851255e2fef1d44417",
+    "report.md": "db3270f7b7f1eebfaebb2b943c617f1116bacb7682f8e2075f4d9ecc63199623"
+  },
+  "generated_at": "2026-12-20T03:48:25Z",
+  "goal": "Is there clinical evidence that CD38 is a valid drug target for multiple myeloma?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0006",
+        "find-0007",
+        "find-0013"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Qualified. Advance only if the admitted qualification is acceptable within the target product profile, with a named mitigation and test.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "qualified",
+      "key": "cd38|multiple myeloma",
+      "missing_channels": [
+        "human_genetics",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage"
+      ],
+      "object": "multiple myeloma",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "qualified",
+      "qualify_count": 1,
+      "qualify_ids": [
+        "find-0013"
+      ],
+      "readiness": "hypothesis",
+      "score": 52,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 12,
+        "falsification": 5,
+        "translational": 10,
+        "triangulation": 15
+      },
+      "subject": "CD38",
+      "support_channels": [
+        "clinical",
+        "other"
+      ],
+      "support_count": 2,
+      "support_ids": [
+        "find-0006",
+        "find-0007"
+      ],
+      "title": "CD38 \u2014 multiple myeloma"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0015"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "unscoped|",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 21,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 5
+      },
+      "subject": "Unscoped",
+      "support_channels": [
+        "other"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0015"
+      ],
+      "title": "Unscoped"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0003",
+      "origin": "seed",
+      "text": "Have any CD38-directed programmes in multiple myeloma failed or stopped, and why?"
+    },
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links CD38 to multiple myeloma?"
+    },
+    {
+      "id": "q-0005",
+      "origin": "seed",
+      "text": "What safety problems have drugs acting on CD38 shown?"
+    },
+    {
+      "id": "q-0008",
+      "origin": "clinical:job-0002",
+      "text": "Retrieve posted outcomes for phase 2 daratumumab trials in multiple myeloma to assess their results alongside the phase 3 evidence."
+    },
+    {
+      "id": "q-0012",
+      "origin": "clinical:job-0003",
+      "text": "Are there CD38-directed multiple myeloma programmes that stopped for lack of efficacy or safety concerns?"
+    },
+    {
+      "id": "q-0014",
+      "origin": "redteam:job-0005",
+      "text": "Do current FDA labels for daratumumab or isatuximab identify boxed warnings or other safety limitations relevant to treatment in multiple myeloma?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0006",
+        "find-0015"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_drug_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL4660"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0007"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT02252172"
+    },
+    {
+      "channel": "literature",
+      "claim_ids": [
+        "find-0013"
+      ],
+      "domain": "Europe PMC",
+      "tool": "europepmc_abstracts",
+      "url": "https://europepmc.org/search?query=TITLE_ABS%3Adaratumumab+AND+TITLE_ABS%3A%22multiple+myeloma%22"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 4,
+    "conflicts": 1,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 1,
+      "supports": 3
+    },
+    "falsification_closed": 2,
+    "falsification_questions": 2,
+    "groups": 2,
+    "open_questions": 6,
+    "quotes_unverified": 0,
+    "quotes_verified": 3,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 3,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 1,
+      "supports": 3
+    },
+    "unadjudicated_challenges": 1,
+    "verdicts": {
+      "admit": 4,
+      "reject": 1
+    }
+  }
+}

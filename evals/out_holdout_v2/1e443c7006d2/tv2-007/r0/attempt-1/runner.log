@@ -1,0 +1,148 @@
+
+Mycelia  v0.1.0
+gpt-6-luna · high
+
+  > Is there clinical evidence that THRB is a valid drug target for metabolic dysfunction-associated steatohepatitis (MASH/NASH)?
+    30/38 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-007/r0/attempt-1/20261219-215530-mn9_buwf
+
+  seeding frontier from goal
+  ● How the question was read  read by the target validity template (no planner call)
+      Decision: Is THRB a valid drug target for metabolic
+        dysfunction-associated steatohepatitis (MASH/NASH): supported, not
+        supported or unclear?
+      Target: THRB
+      Disease: metabolic dysfunction-associated steatohepatitis (MASH/NASH)
+      Population: people with the disease, any age, unless a source says
+        otherwise (assumption)
+      Mechanism: drugs acting on THRB, or on a complex that contains it
+        (assumption)
+      Comparison: standard of care or placebo, as each trial defines it
+        (assumption)
+      Region: any region; approvals from FDA or EMA count (assumption)
+      Evidence up to: 2026-12-19 (assumption)
+      check: Approved drugs acting on THRB for metabolic
+        dysfunction-associated steatohepatitis (MASH/NASH) (ChEMBL mechanisms
+        and indications)
+      check: Phase 2 and 3 trials of drugs on THRB in metabolic
+        dysfunction-associated steatohepatitis (MASH/NASH): outcome and
+        whether results were posted
+      check: Failed or stopped programmes, and why they stopped (efficacy,
+        safety or business)
+      check: Safety or regulatory problems that block an otherwise working
+        drug
+
+  ● 5 opening questions
+      - Which drugs act directly on THRB, and is any approved for metabolic dy
+      - What phase 2 and phase 3 trials have tested drugs acting on THRB in me
+      - Have any THRB-directed programmes in metabolic dysfunction-associated 
+      - What human genetic or biomarker evidence links THRB to metabolic dysfu
+      - What safety problems have drugs acting on THRB shown?
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  These independent jobs check THRB drug and approval evidence alongsi
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] Identify drugs acting directly on THRB and determine whether any
+  ◇ [clinical] Find Phase 2 and Phase 3 trials of THRB-acting drugs for MASH/NA
+    ↳ chem        chembl_drug_mechanisms({"target": "THRB", "disease": "MASH/N
+    ↳ clinical    chembl_drug_mechanisms({"target": "THRB", "disease": "metabo
+    ↳ clinical    clinicaltrials_search({"condition": "MASH OR NASH", "interve
+    ✓ job-0001 1 artifact  ·  1 tool call  ·  21.7s
+    ↳ clinical    clinicaltrials_search({"condition": "NASH", "intervention": 
+    ✓ job-0002 1 artifact  ·  3 tool calls  ·  43.4s
+    ● admit  THRB has an approved agonist, but ChEMBL does not link it to MASH/NASH  find-0006  0.84
+      The excerpt identifies resmetirom as an approved THRB beta-1 agonist and directly states that ChEMBL records no matching MASH/NASH indication, supporting this qualified clinical-context finding.
+    ● admit  THRB agonist resmetirom has an approved liver disease indication  find-0008  0.88
+      The excerpt identifies approved THRB beta-1 agonist resmetirom for metabolic dysfunction-associated steatotic liver disease, providing relevant clinical evidence while the claim appropriately limits what it establishes about MASH-specific outcomes.
+  ⚔ falsify  1 adversarial check queued (find-0008)
+  ⎿ Cycle 1  ·  2 artifacts  ·  2 admitted  ·  7 open  ·  9 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Check a specific posted Phase 2 outcome and independently seek count
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] Find the posted outcomes, or confirm whether results were posted
+  ◇ [redteam] Try to refute admitted claim find-0008: "THRB agonist resmetirom
+    ↳ redteam     openfda_label({"drug": "resmetirom", "indication": "MASH NAS
+    ↳ redteam     clinicaltrials_search({"condition": "MASH NASH", "interventi
+    ↳ clinical    clinicaltrials_study({"nct": "NCT02912260"})
+    ↳ redteam     clinicaltrials_search({"condition": "MASH NASH", "interventi
+    ↳ clinical    clinicaltrials_results({"nct_id": "NCT02912260", "outcome_li
+    ✓ job-0004 1 artifact  ·  3 tool calls  ·  28.2s
+    ↳ clinical    chembl_target_mechanisms({"drug": "resmetirom", "limit": 12}
+    ✓ job-0003 2 artifacts  ·  3 tool calls  ·  45.2s
+    ● admit  Accelerated approval is contingent  find-0012  0.85
+      The label directly states that the indication has accelerated approval and that continued approval may be contingent, qualifying the approval claim.
+    ● admit  Resmetirom NASH trial showed reduced hepatic fat  find-0014  0.95
+      The excerpt reports a statistically significant reduction in hepatic fat fraction versus placebo in a Phase 2 NASH trial, supporting clinical activity relevant to MASH/NASH.
+    ● admit  Resmetirom acts as a thyroid hormone receptor beta-1 agonist  find-0015  0.88
+      The cited ChEMBL excerpt identifies resmetirom as a phase 4 agonist of thyroid hormone receptor beta-1, directly supporting the claimed target link.
+  ⚔ challenge  Counter-evidence admitted against find-0008 (1 claim(s))
+  ⚔ falsify  2 adversarial checks queued (find-0014, find-0015)
+  ⎿ Cycle 2  ·  3 artifacts  ·  3 admitted  ·  9 open  ·  22 model calls
+  ⚔ falsify  Cycle limit reached; one final falsification cycle for 2 open adversarial checks
+
+  CYCLE 3  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Resolve whether resmetirom’s MASH histology outcomes support THRB an
+  ├─ 4 jobs  ·  2 workers assigned
+  ◇ [clinical] Assess Phase 3 resmetirom trials for histologic improvement in M
+  ◇ [redteam] Search for safety or regulatory evidence on resmetirom that mate
+    ↳ redteam     openfda_label({"drug": "resmetirom", "indication": "MASH/NAS
+    ↳ clinical    clinicaltrials_search({"condition": "MASH", "intervention": 
+    ↳ clinical    clinicaltrials_search({"condition": "NASH", "intervention": 
+  ◇ [redteam] Try to refute admitted claim find-0014: "Resmetirom NASH trial s
+    ✓ job-0006 1 artifact  ·  1 tool call  ·  16.6s
+    ↳ redteam     clinicaltrials_search({"condition": "NASH", "intervention": 
+    ↳ clinical    clinicaltrials_search({"condition": "nonalcoholic steatohepa
+  ◇ [redteam] Try to refute admitted claim find-0015: "Resmetirom acts as a th
+    ✓ job-0005 The three Phase 3 searches returned no matching trials, so these results do not establish whether results were posted or support a conclusion about THRB.  ·  3 tool calls  ·  28.0s
+    ↳ redteam     openfda_label({"drug": "resmetirom", "indication": "NASH", "
+    ↳ redteam     clinicaltrials_search({"condition": "MASH NASH", "interventi
+    ✓ job-0007 1 artifact  ·  2 tool calls  ·  22.9s
+    ↳ redteam     clinicaltrials_search({"condition": "MASH NASH", "interventi
+    ↳ redteam     openfda_label({"drug": "resmetirom", "indication": "MASH NAS
+    ✓ job-0008 No admitted counter-evidence found. Checked ClinicalTrials.gov for Phase 3 results and other resmetirom trials, and the openFDA label for MASH indication and safety warnings.  ·  3 tool calls  ·  26.6s
+    ● admit  Accelerated approval leaves efficacy confirmation pending  find-0019  0.96
+      The cited label directly confirms resmetirom’s MASH indication is under accelerated approval and continued approval may depend on further evidence, materially qualifying the clinical case.
+    ● admit  Approval remains contingent on confirmatory benefit  find-0021  0.87
+      The label states that approval is accelerated and continued approval may depend on confirmatory verification of clinical benefit, supporting this qualification of the clinical evidence.
+  ⚔ challenge  Counter-evidence admitted against find-0014 (1 claim(s))
+  ⚔ survived  Survived falsification pass: find-0015 — No admitted counter-evidence found. Checked ClinicalTrials.gov for Phase 3 results and other resmetirom trials, and the openFDA label for MASH indication and safety warnings.
+  ⎿ Cycle 3  ·  2 artifacts  ·  2 admitted  ·  8 open  ·  38 model calls
+  ⎿ writing the conclusion from admitted findings
+  ⎿ direct lookups added 5 findings: find-0023, ev-CHEMBL-CHEMBL3261331-CHEMBL1947, ev-CHEMBL-CHEMBL2035874-CHEMBL1947, ev-FDA-NDA217785, ev-LABEL-e67ea09f-a840-439c-86c8-f98585f978b2
+
+● conclusion  Supported
+    Resmetirom is a THRB agonist and has an FDA-approved MASH indication,
+    supporting THRB as a clinical drug target. The approval is accelerated
+    and confirmatory benefit remains pending; the earlier ChEMBL finding
+    that it did not link resmetirom to MASH/NASH does not outweigh the
+    explicit FDA label indication.
+    evidence for: find-0023, find-0019, find-0015
+    evidence against: find-0006
+    Review: The findings identify resmetirom as a THRB agonist with an
+    FDA-approved MASH indication, while noting that accelerated approval
+    leaves confirmatory benefit pending.
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-007/r0/attempt-1/20261219-215530-mn9_buwf/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   241.0s
+
+    conclusion Supported
+      Resmetirom is a THRB agonist and has an FDA-approved MASH indication,
+      supporting THRB as a clinical drug target. The approval is accelerated
+      and confirmatory benefit remains pending; the earlier ChEMBL finding
+      that it did not link resmetirom to MASH/NASH does not outweigh the
+      explicit FDA label indication.
+    dossier    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-007/r0/attempt-1/20261219-215530-mn9_buwf/dossier.html  ·  audit 700203407d65bf58
+    evidence   8 admitted · 3 group(s) · 2 conflict(s) · falsification 3/3 closed
+    review     2 unresolved conflict(s) — open dossier.html or /adjudicate
+    cycles 3  jobs 8 ok / 0 failed / 0 cancelled  artifacts 8  admitted 8
+    usage  ChatGPT plan  over 40 model calls
+    calls  work 28 · review 7 · plan 3 · conclude 2  ·  26 source calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-007/r0/attempt-1/20261219-215530-mn9_buwf/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-007/r0/attempt-1/20261219-215530-mn9_buwf/events.jsonl
+

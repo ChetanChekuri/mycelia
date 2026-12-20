@@ -1,0 +1,113 @@
+
+Mycelia  v0.1.0
+gpt-6-luna · high
+
+  > Is there clinical evidence that PLA2G2A is a valid drug target for acute coronary syndrome?
+    30/38 tools available · ChatGPT plan · up to 2 cycles
+    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-011/r0/attempt-1/20261219-220748-_ejbkc1z
+
+  seeding frontier from goal
+  ● How the question was read  read by the target validity template (no planner call)
+      Decision: Is PLA2G2A a valid drug target for acute coronary syndrome:
+        supported, not supported or unclear?
+      Target: PLA2G2A
+      Disease: acute coronary syndrome
+      Population: people with the disease, any age, unless a source says
+        otherwise (assumption)
+      Mechanism: drugs acting on PLA2G2A, or on a complex that contains it
+        (assumption)
+      Comparison: standard of care or placebo, as each trial defines it
+        (assumption)
+      Region: any region; approvals from FDA or EMA count (assumption)
+      Evidence up to: 2026-12-19 (assumption)
+      check: Approved drugs acting on PLA2G2A for acute coronary syndrome
+        (ChEMBL mechanisms and indications)
+      check: Phase 2 and 3 trials of drugs on PLA2G2A in acute coronary
+        syndrome: outcome and whether results were posted
+      check: Failed or stopped programmes, and why they stopped (efficacy,
+        safety or business)
+      check: Safety or regulatory problems that block an otherwise working
+        drug
+
+  ● 5 opening questions
+      - Which drugs act directly on PLA2G2A, and is any approved for acute cor
+      - What phase 2 and phase 3 trials have tested drugs acting on PLA2G2A in
+      - Have any PLA2G2A-directed programmes in acute coronary syndrome failed
+      - What human genetic or biomarker evidence links PLA2G2A to acute corona
+      - What safety problems have drugs acting on PLA2G2A shown?
+
+
+  CYCLE 1  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Start with the required checks for direct PLA2G2A drug mechanisms an
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [chem] Identify drugs acting directly on PLA2G2A and determine whether 
+  ◇ [clinical] Find phase 2 and phase 3 trials of drugs acting on PLA2G2A in ac
+    ↳ chem        chembl_drug_mechanisms({"target": "PLA2G2A", "disease": "acu
+    ↳ clinical    chembl_drug_mechanisms({"target": "PLA2G2A", "disease": "acu
+    ↳ clinical    clinicaltrials_search({"condition": "acute coronary syndrome
+    ↳ chem        chembl_target_mechanisms({"drug": "varespladib methyl", "lim
+    ↳ clinical    clinicaltrials_search({"condition": "acute coronary syndrome
+    ↳ chem        chembl_target_search({"query": "PLA2G2A", "organism": "Homo 
+    ✓ job-0002 1 artifact  ·  3 tool calls  ·  38.1s
+    ✓ job-0001 2 artifacts  ·  3 tool calls  ·  49.6s
+    ● defer  Clinical precedent without outcome evidence  find-0006  0.90
+      The excerpt supports clinical development phases, but provides no outcome evidence and does not support the FRANCIS-ACS details.
+    ● defer  Varespladib methyl reached phase 3 for acute coronary syndrome  find-0008  0.88
+      The source supports phase 3 development, but that alone does not provide clinical efficacy evidence or establish PLA2G2A target validity.
+    ● admit  Varespladib methyl also inhibits other PLA2 targets  find-0009  0.90
+      The cited ChEMBL excerpt lists varespladib methyl as inhibiting PLA2 group IIA, group X, and group V, supporting the qualification that its phase 3 development cannot be attributed to PLA2G2A alone.
+  ⎿ Cycle 1  ·  3 artifacts  ·  1 admitted  ·  6 open  ·  12 model calls
+
+  CYCLE 2  ───────────────────────────────────────────────────────────────────
+  ⎿ plan  Prioritize the open questions on programme failures and safety liabi
+  ├─ 2 jobs  ·  2 workers assigned
+  ◇ [clinical] For PLA2G2A-directed programmes in acute coronary syndrome, iden
+  ◇ [redteam] The admitted finding says varespladib methyl inhibits PLA2 group
+    ↳ clinical    clinicaltrials_search({"condition": "acute coronary syndrome
+    ↳ redteam     clinicaltrials_search({"condition": "acute coronary syndrome
+    ↳ redteam     clinicaltrials_search({"condition": "acute coronary syndrome
+    ↳ clinical    clinicaltrials_search({"condition": "acute coronary syndrome
+    ↳ redteam     clinicaltrials_results({"nct_id": "NCT01130246", "outcome_li
+    ↳ clinical    clinicaltrials_study({"nct": "NCT01130246"})
+    ✓ job-0003 1 artifact  ·  3 tool calls  ·  36.7s
+    ✓ job-0004 1 artifact  ·  3 tool calls  ·  37.0s
+    ● defer  VISTA-16 stopped for lack of efficacy  find-0011  0.94
+      The excerpt supports that VISTA-16 was terminated for lack of efficacy, but it does not establish that A-002 targeted PLA2G2A.
+    ● defer  Varespladib phase 3 stopped for lack of efficacy  find-0013  0.91
+      The excerpt supports the phase 3 trial’s termination for lack of efficacy, but does not support the claim that varespladib also inhibits PLA2 group X and group V.
+  ⎿ Cycle 2  ·  2 artifacts  ·  0 admitted  ·  8 open  ·  23 model calls
+  ⎿ writing the conclusion from admitted findings
+  ⎿ direct lookups added 3 findings: find-0015, ev-CHEMBL-CHEMBL2105659-CHEMBL3474, ev-NCT01130246
+
+● conclusion  Not supported
+    The phase 3 VISTA-16 trial in acute coronary syndrome was terminated for
+    lack of efficacy [ev-NCT01130246]. ChEMBL records no approval for this
+    indication [find-0015], and varespladib methyl also inhibits other PLA2
+    targets, so its development cannot be attributed to PLA2G2A alone
+    [find-0009].
+    evidence against: ev-NCT01130246, find-0015, find-0009
+    Review: The cited phase 3 trial was terminated for lack of efficacy, and
+    the findings report no approval for acute coronary syndrome or outcome
+    evidence attributable specifically to PLA2G2A.
+  ⎿ report  /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-011/r0/attempt-1/20261219-220748-_ejbkc1z/report.md
+
+● stopped  cycle limit reached
+
+
+  ● Run finished   160.3s
+
+    conclusion Not supported
+      The phase 3 VISTA-16 trial in acute coronary syndrome was terminated for
+      lack of efficacy [ev-NCT01130246]. ChEMBL records no approval for this
+      indication [find-0015], and varespladib methyl also inhibits other PLA2
+      targets, so its development cannot be attributed to PLA2G2A alone
+      [find-0009].
+    dossier    /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-011/r0/attempt-1/20261219-220748-_ejbkc1z/dossier.html  ·  audit ad25a7848b2f6894
+    evidence   2 admitted · 2 group(s) · 0 conflict(s) · falsification 0/0 closed
+    cycles 2  jobs 4 ok / 0 failed / 0 cancelled  artifacts 6  admitted 2
+    usage  ChatGPT plan  over 25 model calls
+    calls  work 16 · review 5 · plan 2 · conclude 2  ·  15 source calls
+    reason cycle limit reached
+    report /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-011/r0/attempt-1/20261219-220748-_ejbkc1z/report.md
+    events /home/chetan/Downloads/mycelium/mycelia/evals/out_holdout_v2/1e443c7006d2/tv2-011/r0/attempt-1/20261219-220748-_ejbkc1z/events.jsonl
+
