@@ -101,3 +101,9 @@ python3 evals/score.py --items evals/target_id_v2_holdout.jsonl \
   --runs evals/out_holdout_v2 --md validation/BENCHMARK_HOLDOUT_20_RAW.md \
   --json evals/holdout_20_report.json
 ```
+
+
+## Post-fix diagnostic (after commit `ce3ea8b`)
+
+- **tv2-001 DPP4 / type 2 diabetes — FIXED in a live rerun.** Re-ran the single failed item with the same settings at commit `ce3ea8b` (`evals/out_holdout_postfix/6201fb2c0149/`): conclusion **supported** (proposed supported, accepted) with a revised/clean statement; 221 s. DPP4 now matches the expected verdict. (The conclusion-review revision and citation rule are covered by unit tests; the earlier full 20-item run above is unchanged.)
+- The other post-run prompt fixes (Europe PMC fallback for failed programmes; redteam pivotal-trial abstract safety check) are **not yet live-rebenchmarked**; the BRD4/KEAP1/LPA/IL1B retrieval and judgment issues remain open for the next holdout iteration.

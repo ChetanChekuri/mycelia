@@ -1,0 +1,603 @@
+{
+  "adjudications": [],
+  "audit_id": "b623398ff326bb2d",
+  "claims": [
+    {
+      "adjudication": null,
+      "agent": "chem",
+      "challenge_target": "",
+      "claimed_confidence": 0.99,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "dpp4|type 2 diabetes mellitus",
+      "id": "find-0006",
+      "job_id": "job-0001",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "disease": "type 2 diabetes mellitus",
+        "target": "DPP4"
+      },
+      "predicate": "valid_target",
+      "quote": "Approved for an indication matching 'type 2 diabetes mellitus': ALOGLIPTIN BENZOATE (type 2 diabetes mellitus), LINAGLIPTIN (type 2 diabetes mellitus)",
+      "quote_verified": true,
+      "review_reason": "The cited ChEMBL excerpt identifies multiple DPP4 inhibitors as approved for type 2 diabetes mellitus, directly supporting the claim.",
+      "score": 0.97,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL284",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL284"
+      ],
+      "stance": "supports",
+      "subject": "DPP4",
+      "summary": "ChEMBL records multiple direct DPP4 inhibitors approved for type 2 diabetes mellitus, including alogliptin benzoate, linagliptin, saxagliptin hydrochloride, sitagliptin salts, and vildagliptin. This supports DPP4 as a drug target for the disease.",
+      "title": "DPP4 inhibitors are approved for type 2 diabetes",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.98,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "dpp4|type 2 diabetes mellitus",
+      "id": "find-0007",
+      "job_id": "job-0002",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "disease": "type 2 diabetes mellitus",
+        "target": "DPP4"
+      },
+      "predicate": "valid_target",
+      "quote": "Approved for an indication matching 'type 2 diabetes mellitus': ALOGLIPTIN BENZOATE",
+      "quote_verified": true,
+      "review_reason": "The cited ChEMBL excerpt identifies multiple DPP4 inhibitors, including seven compounds approved for type 2 diabetes mellitus, directly supporting clinical target validity.",
+      "score": 0.98,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL284",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL284"
+      ],
+      "stance": "supports",
+      "subject": "DPP4",
+      "summary": "ChEMBL links multiple DPP4 inhibitors to type 2 diabetes mellitus and lists seven compounds as approved for a matching indication, supporting DPP4 as a clinically validated drug target.",
+      "title": "DPP4 inhibitors are approved for type 2 diabetes",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.98,
+      "evidence_channel": "clinical",
+      "evidence_channel_label": "Posted trial results",
+      "falsify_asked": 1,
+      "falsify_closed": 1,
+      "grounded": true,
+      "group": "dpp4|type 2 diabetes mellitus",
+      "id": "find-0008",
+      "job_id": "job-0002",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "include_adverse_events": false,
+        "nct_id": "NCT00661362",
+        "outcome_limit": 4
+      },
+      "predicate": "clinical_efficacy",
+      "quote": "difference -0.42, 95% CI -0.55 to -0.29, p=<0.0001",
+      "quote_verified": true,
+      "review_reason": "The cited Phase 3 results report a statistically significant HbA1c reduction with saxagliptin plus metformin versus placebo plus metformin in adults with type 2 diabetes, supporting clinical efficacy.",
+      "score": 0.95,
+      "source": "https://clinicaltrials.gov/study/NCT00661362",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT00661362"
+      ],
+      "stance": "supports",
+      "subject": "DPP4",
+      "summary": "The completed Phase 3 trial NCT00661362 has posted results. Saxagliptin plus metformin versus placebo plus metformin showed a -0.42 percentage-point difference in HbA1c change at week 24 (95% CI -0.55 to -0.29; p<0.0001), supporting clinical efficacy of DPP4 inhibition in type 2 diabetes.",
+      "title": "Phase 3 saxagliptin trial showed HbA1c improvement",
+      "tool": "clinicaltrials_results",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.65,
+      "evidence_channel": "safety",
+      "evidence_channel_label": "FDA label & warnings",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "dpp4|type 2 diabetes mellitus",
+      "id": "find-0014",
+      "job_id": "job-0004",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "drug": "sitagliptin",
+        "indication": "type 2 diabetes mellitus",
+        "limit": 1
+      },
+      "predicate": "safety_regulatory_evidence",
+      "quote": "It is unknown whether patients with a history of pancreatitis are at increased risk for the development of pancreatitis while using ZITUVIMET.",
+      "quote_verified": true,
+      "review_reason": "The cited label directly states that ZITUVIMET was not studied in patients with a history of pancreatitis and that their pancreatitis risk is unknown, supporting this limited subgroup qualification.",
+      "score": 0.98,
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0098dec4-f0e5-45d5-8aa4-5d0faf9ab142",
+      "source_domains": [
+        "DailyMed"
+      ],
+      "sources": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0098dec4-f0e5-45d5-8aa4-5d0faf9ab142"
+      ],
+      "stance": "qualifies",
+      "subject": "DPP4",
+      "summary": "The sitagliptin-containing ZITUVIMET label says it has not been studied in patients with a history of pancreatitis and that their risk is unknown. This qualifies DPP4 target confidence for this subgroup, but does not establish that sitagliptin causes pancreatitis or a class-wide risk.",
+      "title": "Pancreatitis risk remains uncertain in a labeled population",
+      "tool": "openfda_label",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "clinical",
+      "challenge_target": "",
+      "claimed_confidence": 0.95,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "dpp4|type 2 diabetes mellitus",
+      "id": "find-0017",
+      "job_id": "job-0007",
+      "object": "type 2 diabetes mellitus",
+      "params": {
+        "nct": "NCT00958269"
+      },
+      "predicate": "valid_target",
+      "quote": "Technical/operational issues",
+      "quote_verified": true,
+      "review_reason": "The cited record says the phase 3 study was terminated for technical or operational issues, supporting the claim that termination does not establish an efficacy failure.",
+      "score": 0.84,
+      "source": "https://clinicaltrials.gov/study/NCT00958269",
+      "source_domains": [
+        "ClinicalTrials.gov"
+      ],
+      "sources": [
+        "https://clinicaltrials.gov/study/NCT00958269"
+      ],
+      "stance": "qualifies",
+      "subject": "DPP4",
+      "summary": "The phase 3 dutogliptin study in type 2 diabetes with renal impairment was terminated for technical/operational issues. This does not establish an efficacy failure or materially argue against DPP4 as a target.",
+      "title": "Dutogliptin trial stopped for operational reasons",
+      "tool": "clinicaltrials_study",
+      "verdict": "admit"
+    },
+    {
+      "adjudication": null,
+      "agent": "redteam",
+      "challenge_target": "",
+      "claimed_confidence": 0.64,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": false,
+      "group": "dpp4|type 2 diabetes mellitus",
+      "id": "find-0019",
+      "job_id": "job-0008",
+      "object": "type 2 diabetes mellitus",
+      "params": {},
+      "predicate": "safety_margin",
+      "quote": "treatment with the GLP-1-based therapies sitagliptin and exenatide was associated with increased odds of hospitalization for acute pancreatitis.",
+      "quote_verified": false,
+      "review_reason": "no tool call produced this \u2014 model assertion, not a retrieved fact",
+      "score": 0.0,
+      "source": "",
+      "source_domains": [],
+      "sources": [],
+      "stance": "qualifies",
+      "subject": "DPP4",
+      "summary": "A population-based matched case-control study reported increased odds of hospitalization for acute pancreatitis associated with sitagliptin and exenatide in adults with type 2 diabetes. The excerpt does not say whether patients with prior pancreatitis were excluded, so it qualifies DPP4 safety but does not establish the risk specifically among patients without prior history.",
+      "title": "Pancreatitis signal in a type 2 diabetes study",
+      "tool": "model_assertion",
+      "verdict": "reject"
+    },
+    {
+      "adjudication": null,
+      "agent": "evidence_check",
+      "challenge_target": "",
+      "claimed_confidence": null,
+      "evidence_channel": "other",
+      "evidence_channel_label": "Other evidence",
+      "falsify_asked": 0,
+      "falsify_closed": 0,
+      "grounded": true,
+      "group": "unscoped|",
+      "id": "find-0021",
+      "job_id": "",
+      "object": "",
+      "params": {
+        "disease": "type 2 diabetes mellitus",
+        "target": "DPP4"
+      },
+      "predicate": "finding",
+      "quote": "",
+      "quote_verified": null,
+      "review_reason": "direct lookup: the finding is the tool output itself",
+      "score": 1.0,
+      "source": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL284",
+      "source_domains": [
+        "ChEMBL / GWAS Catalog"
+      ],
+      "sources": [
+        "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL284"
+      ],
+      "stance": "supports",
+      "subject": "Unscoped",
+      "summary": "ChEMBL: 19 drugs with a recorded mechanism on Dipeptidyl peptidase 4 (CHEMBL284). Approved for an indication matching 'type 2 diabetes mellitus': ALOGLIPTIN BENZOATE (type 2 diabetes mellitus), LINAGLIPTIN (type 2 diabetes mellitus), SAXAGLIPTIN HYDROCHLORIDE (type 2 diabetes mellitus), SITAGLIPTIN FUMARATE (type 2 diabetes mellitus), SITAGLIPTIN HYDROCHLORIDE MONOHYDRATE (type 2 diabetes mellitus), SITAGLIPTIN PHOSPHATE (type 2 diabetes mellitus), VILDAGLIPTIN (type 2 diabetes mellitus). ALOGL\u2026",
+      "title": "ChEMBL: drugs on DPP4 and approval for type 2 diabetes mellitus",
+      "tool": "chembl_drug_mechanisms",
+      "verdict": "admit"
+    }
+  ],
+  "conflicts": [
+    {
+      "challenge": "Pancreatitis risk remains uncertain in a labeled population",
+      "challenge_id": "find-0014",
+      "claim": "DPP4 inhibitors are approved for type 2 diabetes",
+      "claim_id": "find-0006",
+      "group": "dpp4|type 2 diabetes mellitus",
+      "kind": "qualifies",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0098dec4-f0e5-45d5-8aa4-5d0faf9ab142",
+      "summary": "The sitagliptin-containing ZITUVIMET label says it has not been studied in patients with a history of pancreatitis and that their risk is unknown. This qualifies DPP4 target confidence for this subgroup, but does not establish that sitagliptin causes pancreatitis or a class-wide risk."
+    },
+    {
+      "challenge": "Dutogliptin trial stopped for operational reasons",
+      "challenge_id": "find-0017",
+      "claim": "DPP4 inhibitors are approved for type 2 diabetes",
+      "claim_id": "find-0006",
+      "group": "dpp4|type 2 diabetes mellitus",
+      "kind": "qualifies",
+      "source": "https://clinicaltrials.gov/study/NCT00958269",
+      "summary": "The phase 3 dutogliptin study in type 2 diabetes with renal impairment was terminated for technical/operational issues. This does not establish an efficacy failure or materially argue against DPP4 as a target."
+    },
+    {
+      "challenge": "Pancreatitis risk remains uncertain in a labeled population",
+      "challenge_id": "find-0014",
+      "claim": "DPP4 inhibitors are approved for type 2 diabetes",
+      "claim_id": "find-0007",
+      "group": "dpp4|type 2 diabetes mellitus",
+      "kind": "qualifies",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0098dec4-f0e5-45d5-8aa4-5d0faf9ab142",
+      "summary": "The sitagliptin-containing ZITUVIMET label says it has not been studied in patients with a history of pancreatitis and that their risk is unknown. This qualifies DPP4 target confidence for this subgroup, but does not establish that sitagliptin causes pancreatitis or a class-wide risk."
+    },
+    {
+      "challenge": "Dutogliptin trial stopped for operational reasons",
+      "challenge_id": "find-0017",
+      "claim": "DPP4 inhibitors are approved for type 2 diabetes",
+      "claim_id": "find-0007",
+      "group": "dpp4|type 2 diabetes mellitus",
+      "kind": "qualifies",
+      "source": "https://clinicaltrials.gov/study/NCT00958269",
+      "summary": "The phase 3 dutogliptin study in type 2 diabetes with renal impairment was terminated for technical/operational issues. This does not establish an efficacy failure or materially argue against DPP4 as a target."
+    },
+    {
+      "challenge": "Pancreatitis risk remains uncertain in a labeled population",
+      "challenge_id": "find-0014",
+      "claim": "Phase 3 saxagliptin trial showed HbA1c improvement",
+      "claim_id": "find-0008",
+      "group": "dpp4|type 2 diabetes mellitus",
+      "kind": "qualifies",
+      "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0098dec4-f0e5-45d5-8aa4-5d0faf9ab142",
+      "summary": "The sitagliptin-containing ZITUVIMET label says it has not been studied in patients with a history of pancreatitis and that their risk is unknown. This qualifies DPP4 target confidence for this subgroup, but does not establish that sitagliptin causes pancreatitis or a class-wide risk."
+    },
+    {
+      "challenge": "Dutogliptin trial stopped for operational reasons",
+      "challenge_id": "find-0017",
+      "claim": "Phase 3 saxagliptin trial showed HbA1c improvement",
+      "claim_id": "find-0008",
+      "group": "dpp4|type 2 diabetes mellitus",
+      "kind": "qualifies",
+      "source": "https://clinicaltrials.gov/study/NCT00958269",
+      "summary": "The phase 3 dutogliptin study in type 2 diabetes with renal impairment was terminated for technical/operational issues. This does not establish an efficacy failure or materially argue against DPP4 as a target."
+    }
+  ],
+  "deliverables": {
+    "dossier.html": "0a28b292e4dd9bd11cc8e2f3d045085d477ea9e5762f48bbeceddf92ac8c7824",
+    "dossier.md": "069457458934ed12273950ca644552430fe12f1799c0c967f3761a33efacb8c9",
+    "report.html": "4f90d08372879e502de6bf87740c0375d700a5dc3e7d176edada807ce64090f2",
+    "report.md": "7fa074c7a48c4983b625f9641280065f60504867946eafc939d7869549856789"
+  },
+  "generated_at": "2026-12-20T05:22:36Z",
+  "goal": "Is there clinical evidence that DPP4 is a valid drug target for type 2 diabetes mellitus?",
+  "groups": [
+    {
+      "adjudications": [],
+      "blockers": [
+        "materially qualified by admitted counter-evidence",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0006",
+        "find-0007",
+        "find-0008",
+        "find-0014",
+        "find-0017"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Qualified. Advance only if the admitted qualification is acceptable within the target product profile, with a named mitigation and test.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "qualified",
+      "key": "dpp4|type 2 diabetes mellitus",
+      "missing_channels": [
+        "human_genetics",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "State the qualification in the target product profile and attach a measurable mitigation / assay to it.",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Check ChEMBL mechanisms and potency series for chemical matter",
+        "Check RCSB and AlphaFold for usable structural coverage",
+        "Check Human Protein Atlas for expression breadth and safety-by-expression"
+      ],
+      "object": "type 2 diabetes mellitus",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "qualified",
+      "qualify_count": 2,
+      "qualify_ids": [
+        "find-0014",
+        "find-0017"
+      ],
+      "readiness": "hypothesis",
+      "score": 52,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 12,
+        "falsification": 5,
+        "translational": 10,
+        "triangulation": 15
+      },
+      "subject": "DPP4",
+      "support_channels": [
+        "clinical",
+        "other"
+      ],
+      "support_count": 3,
+      "support_ids": [
+        "find-0006",
+        "find-0007",
+        "find-0008"
+      ],
+      "title": "DPP4 \u2014 type 2 diabetes mellitus"
+    },
+    {
+      "adjudications": [],
+      "blockers": [
+        "adversarial falsification has not run",
+        "fewer than 3 independent evidence channels",
+        "fewer than 3 independent source domains"
+      ],
+      "claim_ids": [
+        "find-0021"
+      ],
+      "context_count": 0,
+      "context_ids": [],
+      "decision": "Insufficient admitted evidence to form a view.",
+      "deferred": [],
+      "deferred_ids": [],
+      "excluded_ids": [],
+      "falsification_status": "not_run",
+      "key": "unscoped|",
+      "missing_channels": [
+        "human_genetics",
+        "clinical",
+        "safety",
+        "chemical",
+        "structure",
+        "expression",
+        "systems",
+        "literature"
+      ],
+      "next_checks": [
+        "Complete an adversarial falsification pass (terminated trials, safety labels, contradictory genetics or literature).",
+        "Check ClinVar and GWAS Catalog for human genetic support",
+        "Map terminated and active trials with ClinicalTrials.gov",
+        "Check the FDA label and FAERS reports for safety liability",
+        "Check ChEMBL mechanisms and potency series for chemical matter"
+      ],
+      "object": "",
+      "oppose_count": 0,
+      "oppose_ids": [],
+      "posture": "not_stress_tested",
+      "qualify_count": 0,
+      "qualify_ids": [],
+      "readiness": "insufficient",
+      "score": 21,
+      "score_breakdown": {
+        "auditability": 10,
+        "evidence_breadth": 6,
+        "falsification": 0,
+        "translational": 0,
+        "triangulation": 5
+      },
+      "subject": "Unscoped",
+      "support_channels": [
+        "other"
+      ],
+      "support_count": 1,
+      "support_ids": [
+        "find-0021"
+      ],
+      "title": "Unscoped"
+    }
+  ],
+  "method": {
+    "caveats": [
+      "Counts can be gamed by splitting one source into several claims; read the underlying evidence.",
+      "A passed falsification only means the scheduled adversarial searches were closed without an admitted challenge.",
+      "Expert adjudications are recorded human rulings, not new tool-grounded evidence. A rejected challenge is excluded from the score and shown separately; a narrowed claim is treated as a qualification; an upheld challenge stays contested/qualified. Changing a ruling appends a new event and the latest ruling wins.",
+      "Database links do not confirm that the claim is true; primary-source review remains necessary.",
+      "FAERS counts are not incidence and cannot establish causation."
+    ],
+    "components": {
+      "auditability": "10 if every admitted claim in the group is grounded with a source",
+      "evidence_breadth": "6 points per independent evidence channel supporting the claim, max 30",
+      "falsification": "20 if adversarial checks closed with no admitted counter-evidence; 5 if qualified; 0 if contested, running or not run",
+      "translational": "10 for clinical + 5 for human genetics + 5 for safety/regulatory support",
+      "triangulation": "5 per independent source domain (max 15) + 5 if >=2 tools produced support"
+    },
+    "levels": {
+      "corroborated": "score >= 50, >=3 channels and >=2 supporting claims",
+      "diligence_ready": "score >= 75, >=4 channels, >=3 domains, no blockers and falsification passed for every supporting claim",
+      "hypothesis": "some support, but fewer than 3 channels / 2 claims / score < 50",
+      "insufficient": "no supporting claim admitted, or score < 25"
+    },
+    "max_points": 100,
+    "name": "Mycelia evidence readiness rubric v1",
+    "what_it_is": "A deterministic, transparent prioritisation aid over critic-admitted, tool-grounded claims. It is not a probability of truth, a clinical judgement, or an investment recommendation."
+  },
+  "open_questions": [
+    {
+      "id": "q-0004",
+      "origin": "seed",
+      "text": "What human genetic or biomarker evidence links DPP4 to type 2 diabetes mellitus?"
+    },
+    {
+      "id": "q-0009",
+      "origin": "clinical:job-0002",
+      "text": "What posted outcomes did Phase 2 DPP4 inhibitor trials in type 2 diabetes report?"
+    },
+    {
+      "id": "q-0010",
+      "origin": "clinical:job-0002",
+      "text": "Which Phase 3 DPP4 inhibitor trials reported neutral or unfavorable outcomes?"
+    },
+    {
+      "id": "q-0013",
+      "origin": "target:job-0003",
+      "text": "Search human cohorts and genetic studies for DPP4 variants or circulating DPP4 activity associated with type 2 diabetes mellitus."
+    },
+    {
+      "id": "q-0015",
+      "origin": "clinical:job-0004",
+      "text": "Do labels or clinical safety analyses for DPP4 inhibitors report a pancreatitis signal in patients without a prior history?"
+    },
+    {
+      "id": "q-0018",
+      "origin": "clinical:job-0007",
+      "text": "Were any other DPP4-directed type 2 diabetes programmes terminated or discontinued for efficacy or safety reasons?"
+    },
+    {
+      "id": "q-0020",
+      "origin": "redteam:job-0008",
+      "text": "Did randomized or observational safety analyses find pancreatitis risk among DPP4 inhibitor users without prior pancreatitis?"
+    }
+  ],
+  "provider": "codex",
+  "reason": "cycle limit reached",
+  "schema_version": 1,
+  "simulation": false,
+  "snapshot": false,
+  "sources": [
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0006",
+        "find-0007",
+        "find-0021"
+      ],
+      "domain": "ChEMBL / GWAS Catalog",
+      "tool": "chembl_drug_mechanisms",
+      "url": "https://www.ebi.ac.uk/chembl/explore/target/CHEMBL284"
+    },
+    {
+      "channel": "clinical",
+      "claim_ids": [
+        "find-0008"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_results",
+      "url": "https://clinicaltrials.gov/study/NCT00661362"
+    },
+    {
+      "channel": "safety",
+      "claim_ids": [
+        "find-0014"
+      ],
+      "domain": "DailyMed",
+      "tool": "openfda_label",
+      "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0098dec4-f0e5-45d5-8aa4-5d0faf9ab142"
+    },
+    {
+      "channel": "other",
+      "claim_ids": [
+        "find-0017"
+      ],
+      "domain": "ClinicalTrials.gov",
+      "tool": "clinicaltrials_study",
+      "url": "https://clinicaltrials.gov/study/NCT00958269"
+    }
+  ],
+  "summary": {
+    "adjudications": 0,
+    "admitted_claims": 6,
+    "conflicts": 6,
+    "contested_groups": 0,
+    "diligence_ready_groups": 0,
+    "effective_stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 2,
+      "supports": 4
+    },
+    "falsification_closed": 3,
+    "falsification_questions": 3,
+    "groups": 2,
+    "open_questions": 7,
+    "quotes_unverified": 0,
+    "quotes_verified": 5,
+    "rulings": {
+      "narrow": 0,
+      "reject": 0,
+      "uphold": 0
+    },
+    "sources": 4,
+    "stances": {
+      "context": 0,
+      "opposes": 0,
+      "qualifies": 2,
+      "supports": 4
+    },
+    "unadjudicated_challenges": 2,
+    "verdicts": {
+      "admit": 6,
+      "reject": 1
+    }
+  }
+}

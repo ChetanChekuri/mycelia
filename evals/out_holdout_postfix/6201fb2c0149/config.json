@@ -1,0 +1,25 @@
+{
+  "key": "6201fb2c0149",
+  "config": {
+    "dataset": {
+      "name": "target_id_v2_holdout",
+      "sha256": "b32529d4a0adb21798f9d8b36b0be8a93336b29debb21186c61cbc0c5cfea246"
+    },
+    "provider": "codex",
+    "model": "gpt-6-luna",
+    "effort": "high",
+    "cycles": 2,
+    "budget": 150.0,
+    "harness": {
+      "commit": "ce3ea8b27c29457690ba3676d3ace69fee323dd4",
+      "dirty": false
+    },
+    "mode": "mycelia",
+    "jobs": 2,
+    "workers": 2,
+    "steps": 3,
+    "stall_cycles": 0,
+    "induce_every": 99
+  },
+  "created_at": "2026-12-20T05:18:55+00:00"
+}
