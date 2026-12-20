@@ -1344,7 +1344,7 @@ class EvidenceCheck:
                 bb.lookup_notes.append(f"no FDA approval record found for {name}")
             for rec in recs:
                 added.append(bb.add_evidence(rec))
-            lb = self._call("drug_label", {"drug": name})
+            lb = self._call("drug_label", {"drug": name, "indication": disease})
             ld = (lb.data or {}).get("record") if lb.ok else None
             if ld:
                 rec = EvidenceRecord.from_dict(ld)

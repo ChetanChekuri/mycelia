@@ -751,10 +751,15 @@ def register(reg: ToolRegistry) -> None:
     )
     def openfda_label(drug: str, indication: str = "", limit: int = 1) -> ToolResult:
         drug = drug.strip()
+        needle = indication.strip()
         search = _openfda_search(
             ["openfda.generic_name", "openfda.brand_name", "openfda.substance_name"], drug
         )
-        data = _openfda_get("label.json", {"search": search, "limit": limit})
+        # One generic name can have several labels (e.g. ruxolitinib: topical
+        # OPZELURA and oral JAKAFI). Fetch enough to find the one whose
+        # indications match the question instead of judging by newest only.
+        fetch_limit = max(limit, 10) if needle else limit
+        data = _openfda_get("label.json", {"search": search, "limit": fetch_limit})
         results = (data or {}).get("results") or []
         if not results:
             return ToolResult(
@@ -768,7 +773,6 @@ def register(reg: ToolRegistry) -> None:
         for r in results:
             of = r.get("openfda") or {}
             full_ind = _join(r.get("indications_and_usage"), " ")
-            needle = indication.strip()
             matched = bool(needle and _indication_positions(full_ind, needle))
             rows.append(
                 {
@@ -791,6 +795,12 @@ def register(reg: ToolRegistry) -> None:
                     "contraindications": http.trunc(_join(r.get("contraindications"), " "), 280),
                 }
             )
+        if needle:
+            # Stable preference for the label that actually mentions the
+            # requested indication; unmatched labels remain available when
+            # no result matches (so the answer can still say NOT FOUND).
+            rows.sort(key=lambda r: 0 if r["indication_matched"] else 1)
+        rows = rows[:limit]
         first = rows[0]
         source = (
             f"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid={first['set_id']}"

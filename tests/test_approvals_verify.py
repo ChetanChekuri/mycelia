@@ -208,6 +208,27 @@ class ToolTest(unittest.TestCase):
         self.assertEqual(l.data["record"]["id"], "ev-LABEL-abc-123")
         self.assertEqual(p.data["record"]["id"], "ev-PMID-34798037")
 
+    def test_drug_label_prefers_requested_indication(self):
+        payload = {"results": [
+            {"set_id": "topical", "indications_and_usage": ["OPZELURA is indicated for vitiligo."],
+             "openfda": {"generic_name": ["RUXOLITINIB"], "brand_name": ["OPZELURA"]}},
+            {"set_id": "oral", "indications_and_usage": ["JAKAFI is indicated for myelofibrosis."],
+             "openfda": {"generic_name": ["RUXOLITINIB"], "brand_name": ["JAKAFI"]}},
+        ]}
+        def fake(url, params=None, **kw):
+            if "molecule/search" in url:
+                return {"molecules": []}
+            if "label.json" in url:
+                return payload
+            raise AssertionError(url)
+        with mock.patch.object(http, "get_json", fake):
+            r = self.reg.call("drug_label", {"drug": "ruxolitinib", "indication": "myelofibrosis"})
+        self.assertTrue(r.ok, r.error)
+        rec = r.data["record"]
+        self.assertEqual(rec["id"], "ev-LABEL-oral")
+        self.assertIn("JAKAFI", rec["citation"])
+        self.assertIn("myelofibrosis", rec["details"]["indications"])
+
     def test_empty_when_openfda_has_no_match(self):
         def f(url, params=None, **kw):
             if "molecule/search" in url:

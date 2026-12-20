@@ -977,19 +977,32 @@ def register(reg: ToolRegistry) -> None:
             "(id ev-LABEL-<set id>). Check that the indication names the disease."
         ),
         parameters={"type": "object",
-                    "properties": {"drug": {"type": "string", "description": "generic drug name"}},
+                    "properties": {
+                        "drug": {"type": "string", "description": "generic drug name"},
+                        "indication": {"type": "string", "default": "",
+                                       "description": "optional disease/indication to prefer a matching label"},
+                    },
                     "required": ["drug"]},
     )
-    def drug_label(drug: str) -> ToolResult:
+    def drug_label(drug: str, indication: str = "") -> ToolResult:
         from ..evidence import label_record
         from .chem import resolve_drug
+        from .translational import _indication_positions
         r = resolve_drug(drug)
         names = [r["canonical"], *r["synonyms"]]
         if not r["canonical"]:
             return ToolResult(ok=False, error="no drug name given")
-        data, used = _openfda("label", names, 1)
+        data, used = _openfda("label", names, 10)
+        needle = indication.strip()
+        if needle and data.get("results"):
+            matched, rest = [], []
+            for row in data["results"]:
+                text = " ".join(" ".join(row.get("indications_and_usage") or []).split())
+                (matched if _indication_positions(text, needle) else rest).append(row)
+            if matched:
+                data = {**data, "results": matched + rest}
         rec = label_record(data, names, r["canonical"])
-        url = f'{OPENFDA}/label.json?search=openfda.generic_name:"{used}"&limit=1'
+        url = f'{OPENFDA}/label.json?search=openfda.generic_name:"{used}"&limit=10'
         if rec is None:
             return ToolResult(ok=True, empty=True, source=url, summary=f"no FDA label found for {r['canonical']!r}",
                               data={"records": []})

@@ -254,6 +254,30 @@ class OpenFDATests(ToolCase):
         self.assertFalse(r.data["labels"][0]["indication_matched"])
         self.assertIn("NOT FOUND in indications", r.summary)
 
+    def test_label_prefers_requested_indication_across_multiple_brands(self):
+        def lab(set_id, brand, ind):
+            return {"set_id": set_id, "effective_time": "20260720",
+                    "indications_and_usage": [ind],
+                    "mechanism_of_action": ["Ruxolitinib inhibits JAK1 and JAK2."],
+                    "openfda": {"brand_name": [brand], "generic_name": ["RUXOLITINIB"],
+                                "spl_set_id": [set_id]}}
+        payload = {"results": [
+            lab("topical-set", "OPZELURA", "OPZELURA is indicated for topical treatment of vitiligo."),
+            lab("oral-set", "JAKAFI", "JAKAFI is indicated for treatment of intermediate or high-risk myelofibrosis."),
+        ]}
+        fake = FakeHTTP({"label.json": payload})
+        r = self.call("openfda_label", {"drug": "ruxolitinib", "indication": "myelofibrosis", "limit": 1}, fake)
+        self.assertTrue(r.ok, r.error)
+        self.assertGreaterEqual(fake.calls[0][1]["limit"], 2)
+        self.assertEqual(len(r.data["labels"]), 1)
+        self.assertEqual(r.data["labels"][0]["brand_name"], "JAKAFI")
+        self.assertTrue(r.data["labels"][0]["indication_matched"])
+        self.assertEqual(r.source, "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=oral-set")
+        # Without a matching indication, return the original order/limit.
+        r2 = self.call("openfda_label", {"drug": "ruxolitinib", "indication": "nonexistent disease"}, fake)
+        self.assertFalse(r2.data["labels"][0]["indication_matched"])
+        self.assertEqual(r2.data["labels"][0]["brand_name"], "OPZELURA")
+
     def test_label_no_match_is_empty_not_error(self):
         err = http.HttpError('HTTP 404 for url {"error":{"code":"NOT_FOUND","message":"No matches found!"}}')
         r = self.call("openfda_label", {"drug": "nothing"}, FakeHTTP({"label.json": err}))
