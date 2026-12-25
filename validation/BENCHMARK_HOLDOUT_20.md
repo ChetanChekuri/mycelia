@@ -6,6 +6,15 @@
 **Run date:** 2026-12-19 21:33–22:50 CST.
 **Raw outputs:** `evals/out_holdout_v2/` (3 configs × 20 attempts; 4.7 MB); raw scorer report `validation/BENCHMARK_HOLDOUT_20_RAW.md`, JSON `evals/holdout_20_report.json`, runner log `validation/benchmark_holdout20_runner.log`.
 
+> **Status: small, AI-annotated, and now burned.** Labels came from an earlier
+> source-checked session (AI-annotated/source-checked, not independently
+> dual-annotated or externally human-reviewed). The original 20-item 3-way run
+> is the only clean holdout score. After its failure analysis and prompt fixes,
+> this set has been used for tuning; later single-item reruns and any future
+> iterations on these items are **diagnostic only**. Do not report them as
+> holdout improvements or tune further on this set. A fresh frozen set is needed
+> for future claims.
+
 ## Settings
 
 | Config | Mode | Key | Settings | Attempts completed |
@@ -75,6 +84,9 @@ All 20 Mycelia runs passed `mycelia --audit` (see audit ids below).
 
 ## Honest interpretation
 
+- **Holdout contamination:** the original results table above is the clean holdout score; post-run fixes were informed by inspecting these 20 items, so the set is now contaminated for tuning. Single-item reruns (e.g. the DPP4 post-fix diagnostic below) are diagnostic only and do not change or improve the 14/20 holdout number.
+- **Quote and audit scope:** `0/7` false admits and quote verification apply to admitted claims under the scorer; all 20 runs passed `mycelia --audit`, but audit is a content-integrity check, not scientific validation. The scorer and labels are lexical/AI-produced, so inspect items by hand.
+
 - **On this holdout, the full harness did not beat a memory-only call on accuracy or cost.** `no_tools` got 19/20 because these are well-known drug-target pairs; strong priors dominate a 20-item benchmark. Mycelia's value here is not raw recall: it produced grounded, audited records, 0 false admits on the 7 negative items, and detected uncertainty on 4/6 ambiguous items, and correctly found the newer THRB/MASH approval.
 - **But 70% accuracy and 27 calls / 177 s per item are not good enough for the product thesis.** The main losses are fixable pipeline problems (reviewer downgrade without revision; failed-trial retrieval not using literature; missing safety abstract; strict target-link critic), not lack of model knowledge.
 - **`no_tools` / `plain_agent` are not directly comparable in cost semantics:** Codex ChatGPT-plan calls count usage limits, and the printed dollar figures are estimated token costs, not billed spend. The `no_tools` baseline also uses the same strong model with no sources; it is a leakage baseline, not a deployable research system.
@@ -105,5 +117,5 @@ python3 evals/score.py --items evals/target_id_v2_holdout.jsonl \
 
 ## Post-fix diagnostic (after commit `ce3ea8b`)
 
-- **tv2-001 DPP4 / type 2 diabetes — FIXED in a live rerun.** Re-ran the single failed item with the same settings at commit `ce3ea8b` (`evals/out_holdout_postfix/6201fb2c0149/`): conclusion **supported** (proposed supported, accepted) with a revised/clean statement; 221 s. DPP4 now matches the expected verdict. (The conclusion-review revision and citation rule are covered by unit tests; the earlier full 20-item run above is unchanged.)
+- **tv2-001 DPP4 / type 2 diabetes — FIXED in a live rerun (diagnostic only).** Re-ran the single failed item with the same settings at commit `ce3ea8b` (`evals/out_holdout_postfix/6201fb2c0149/`): conclusion **supported** (proposed supported, accepted) with a revised/clean statement; 221 s. DPP4 now matches the expected verdict. (The conclusion-review revision and citation rule are covered by unit tests; the earlier full 20-item run above is unchanged and remains the only clean holdout score. Because the failure analysis used this holdout, the set is burned for further tuning.)
 - The other post-run prompt fixes (Europe PMC fallback for failed programmes; redteam pivotal-trial abstract safety check) are **not yet live-rebenchmarked**; the BRD4/KEAP1/LPA/IL1B retrieval and judgment issues remain open for the next holdout iteration.

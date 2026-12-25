@@ -12,6 +12,7 @@ organisation name. Standard library only.
 from __future__ import annotations
 
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -19,8 +20,9 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, asdict, field
+from pathlib import Path
 
-from .config import PRESETS, PLANS
+from .config import PRESETS, PLANS, _load_dotenv
 
 # How long a snapshot is reused before the checks run again. The CLI checks
 # start processes and the balance checks go over the network, so the page is
@@ -67,6 +69,14 @@ def _env() -> dict:
     return {"PATH": os.environ.get("PATH", "")}
 
 
+def _safe_text(value, limit: int = 160) -> str:
+    """One line of plain text from external data: no control characters, bounded."""
+    text = str(value if value is not None else "")
+    text = "".join(" " if (ord(ch) < 32 or ord(ch) == 127) else ch for ch in text)
+    text = " ".join(text.split())
+    return text[:limit]
+
+
 def _run(args: list, timeout: float) -> tuple[int, str]:
     try:
         done = subprocess.run(args, capture_output=True, timeout=timeout)
@@ -98,7 +108,7 @@ def _claude(probe: bool = True) -> Connection:
         return Connection("claude", label, "plan", SETUP,
                           "Signed in, but not with a Claude account. "
                           "Run: claude auth login", model)
-    tier = str(status.get("planTier") or status.get("subscriptionType") or "").strip()
+    tier = _safe_text(status.get("planTier") or status.get("subscriptionType") or "").strip()
     detail = f"Signed in on the {tier.capitalize()} plan." if tier else "Signed in."
     return Connection("claude", label, "plan", READY, detail, model,
                       "Claude does not report how much of the plan is left.")
@@ -136,9 +146,12 @@ def _ollama(probe: bool) -> Connection:
     except (urllib.error.URLError, OSError, ValueError, TimeoutError):
         return Connection("ollama", label, "local", MISSING,
                           "No local server on port 11434.", PRESETS["ollama"]["model"])
-    names = [m.get("name", "") for m in (data.get("models") or []) if isinstance(m, dict)]
+    raw_models = data.get("models") if isinstance(data, dict) else []
+    if not isinstance(raw_models, list):
+        raw_models = []
+    names = [_safe_text(m.get("name", ""), 80) for m in raw_models if isinstance(m, dict)]
     names = [n for n in names if n][:4]
-    detail = f"Running with {len(data.get('models') or [])} model(s)." if names else "Running, no models pulled."
+    detail = f"Running with {len(raw_models)} model(s)." if names else "Running, no models pulled."
     return Connection("ollama", label, "local", READY if names else SETUP, detail,
                       names[0] if names else "",
                       "Runs on this computer: no usage limit and no spend.",
@@ -156,9 +169,11 @@ def _balance(provider: str, key: str) -> str:
             with urllib.request.urlopen(req, timeout=4) as res:
                 d = (json.loads(res.read().decode("utf-8", "replace")) or {}).get("data") or {}
             used, limit = d.get("usage"), d.get("limit")
-            if isinstance(used, (int, float)) and isinstance(limit, (int, float)):
+            used_ok = isinstance(used, (int, float)) and not isinstance(used, bool) and math.isfinite(used)
+            limit_ok = isinstance(limit, (int, float)) and not isinstance(limit, bool) and math.isfinite(limit)
+            if used_ok and limit_ok:
                 return f"${max(0.0, limit - used):.2f} of ${limit:.2f} credit left."
-            if isinstance(used, (int, float)):
+            if used_ok:
                 return f"${used:.2f} used. No credit limit set on this key."
         elif provider == "deepseek":
             req = urllib.request.Request(
@@ -168,8 +183,9 @@ def _balance(provider: str, key: str) -> str:
                 d = json.loads(res.read().decode("utf-8", "replace")) or {}
             infos = d.get("balance_infos") or []
             if infos and isinstance(infos[0], dict):
-                return (f"{infos[0].get('total_balance', '?')} "
-                        f"{infos[0].get('currency', '')} left.").strip()
+                total = _safe_text(infos[0].get("total_balance", "?"), 40)
+                currency = _safe_text(infos[0].get("currency", ""), 12)
+                return f"{total} {currency} left.".strip()
     except (urllib.error.URLError, OSError, ValueError, TimeoutError):
         return "Balance could not be read."
     return ""
@@ -180,10 +196,13 @@ def _api(provider: str, probe: bool) -> Connection:
     not that it will succeed: only a real call proves that."""
     preset = PRESETS[provider]
     label, model = LABELS[provider], preset["model"]
-    key = os.environ.get(preset["key_env"], "").strip()
+    # Same lookup as Config.load/webui.provider_key: a shared MYCELIA_API_KEY
+    # can stand in for the provider-specific variable.
+    key_env = preset["key_env"]
+    key = (os.environ.get("MYCELIA_API_KEY") or os.environ.get(key_env, "")).strip()
     if not key:
         return Connection(provider, label, "api key", SETUP,
-                          f"No key. Set {preset['key_env']}.", model)
+                          f"No key. Set {key_env}.", model)
     limits = ""
     if probe and provider in ("openrouter", "deepseek"):
         limits = _balance(provider, key)
@@ -195,16 +214,34 @@ def _api(provider: str, probe: bool) -> Connection:
 _cache: tuple[float, list] = (0.0, [])
 
 
+def _copy_rows(rows: list) -> list:
+    """Plain JSON-safe copies, so a caller cannot mutate the cached snapshot."""
+    out = []
+    for r in rows:
+        row = dict(r)
+        if "tags" in row and not isinstance(row["tags"], list):
+            row["tags"] = list(row["tags"] or [])
+        elif "tags" in row:
+            row["tags"] = list(row["tags"])
+        out.append(row)
+    return out
+
+
 def snapshot(probe: bool = True, use_cache: bool = True) -> list:
     """Every provider and what it reports, in panel order.
 
     probe=False skips everything that touches the network, for tests and for
-    a first paint that must not wait.
+    a first paint that must not wait. A probe=False snapshot is partial and
+    never reads or fills the full-probe cache.
     """
     global _cache
+    try:
+        _load_dotenv(Path(".env"))
+    except OSError:
+        pass
     now = time.monotonic()
-    if use_cache and _cache[1] and now - _cache[0] < CACHE_SECONDS:
-        return _cache[1]
+    if probe and use_cache and _cache[1] and now - _cache[0] < CACHE_SECONDS:
+        return _copy_rows(_cache[1])
     rows = []
     for key in ORDER:
         if key == "claude":
@@ -220,9 +257,9 @@ def snapshot(probe: bool = True, use_cache: bool = True) -> list:
         else:
             row = _api(key, probe)
         rows.append(asdict(row))
-    if use_cache:
+    if probe and use_cache:
         _cache = (now, rows)
-    return rows
+    return _copy_rows(rows)
 
 
 def summary(rows: list) -> str:

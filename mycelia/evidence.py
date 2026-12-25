@@ -22,6 +22,7 @@ import re
 import time
 from collections import Counter, OrderedDict
 from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -312,12 +313,20 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
         return stance
 
     deferred_by_group: dict[str, list[str]] = {}
+    deferred_claims_by_group: dict[str, list[dict]] = {}
     for c in claims:
         if c["verdict"] == "defer":
             deferred_by_group.setdefault(c["group"], []).append(c["id"])
+            deferred_claims_by_group.setdefault(c["group"], []).append(c)
     by_subject: "OrderedDict[str, list[dict]]" = OrderedDict()
     for c in admitted:
         by_subject.setdefault(c["group"], []).append(c)
+    # A group with only deferred claims still deserves a row in the ledger so
+    # its evidence gap is visible. When every deferred claim shares a group
+    # with admitted claims, the admitted group set and order are unchanged.
+    group_keys = list(by_subject.keys()) + [
+        key for key in deferred_by_group if key not in by_subject
+    ]
 
     admitted_by_id = {c["id"]: c for c in admitted}
     # Explicit challenge_target links win; if a group has none, link every
@@ -342,7 +351,9 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
     explicit_targets = {t for t, _ in links}
 
     groups: list[dict] = []
-    for key, group in by_subject.items():
+    for key in group_keys:
+        group = by_subject.get(key, [])
+        deferred_claims = deferred_claims_by_group.get(key, [])
         own_ids = {c["id"] for c in group}
         own_support_ids = {c["id"] for c in group if effective_stance(c) == "supports"}
         # A challenge explicitly aimed at one of this group's supporting claims
@@ -352,6 +363,7 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
         linked = [c for c in admitted
                   if c["id"] not in own_ids and c.get("challenge_target") in own_support_ids]
         combined = group + linked
+        effective_claims = [c for c in combined if effective_stance(c) is not None]
         supports = [c for c in group if effective_stance(c) == "supports"]
         effective_challenges = [c for c in combined if effective_stance(c) in ("opposes", "qualifies")]
         opposes = [c for c in effective_challenges if effective_stance(c) == "opposes"]
@@ -416,8 +428,16 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
         )
         falsify_pts = {"passed": 20, "qualified": 5, "contested": 0,
                        "running": 0, "not_run": 0}[falsify_status]
-        grounded = all(c["grounded"] for c in group)
-        audit_pts = 10 if grounded and any(c["source"] for c in supports) else 0
+        # Auditability follows the documented rule: every admitted claim that
+        # remains effective in the group/combined set must be grounded and carry
+        # a source. Rejected challenges are excluded from scoring, so they must
+        # not reduce groundedness or auditability (they stay visible in
+        # adjudications/excluded_ids).
+        grounded = bool(effective_claims) and all(c["grounded"] for c in effective_claims)
+        sourced = bool(effective_claims) and all(
+            bool(c.get("source") or c.get("sources")) for c in effective_claims
+        )
+        audit_pts = 10 if grounded and sourced else 0
         score = int(breadth_pts + triangulation_pts + translational_pts + falsify_pts + audit_pts)
 
         blockers: list[str] = []
@@ -436,11 +456,13 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
             blockers.append("fewer than 3 independent evidence channels")
         if len(domains) < 3:
             blockers.append("fewer than 3 independent source domains")
-        if not grounded:
+        if effective_claims and not all(c["grounded"] for c in effective_claims):
             blockers.append("at least one admitted claim is ungrounded")
+        if effective_claims and not all(c.get("source") or c.get("sources") for c in effective_claims):
+            blockers.append("at least one admitted claim has no source")
 
         missing = [ch for ch in CORE_CHANNELS if ch not in support_channels]
-        observed = {c["evidence_channel"] for c in group}
+        observed = {c["evidence_channel"] for c in group + deferred_claims}
         unexplored = [ch for ch in CORE_CHANNELS if ch not in observed]
         deferred_ids = sorted(deferred_by_group.get(key, []))
         if score < 25 or not supports:
@@ -507,8 +529,11 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
             next_checks.append("Complete an adversarial falsification pass (terminated trials, safety "
                                "labels, contradictory genetics or literature).")
         if deferred_ids:
+            listing = ", ".join(deferred_ids[:4])
+            if len(deferred_ids) > 4:
+                listing += f"; first 4 of {len(deferred_ids)}"
             next_checks.append(f"Resolve {len(deferred_ids)} deferred claim(s) "
-                               f"({', '.join(deferred_ids[:4])}) before promoting the group.")
+                               f"({listing}) before promoting the group.")
         for ch in unexplored:
             if len(next_checks) >= 5:
                 break
@@ -522,8 +547,9 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
             next_checks.append("Ask an independent reviewer to re-check each admitted source and "
                                "the necessity of any remaining evidence gap.")
 
-        subject = group[0]["subject"]
-        obj = group[0]["object"]
+        first_claim = group[0] if group else deferred_claims[0]
+        subject = first_claim["subject"]
+        obj = first_claim["object"]
         title = subject + (f" — {obj}" if obj else "")
         groups.append({
             "key": key,
@@ -561,7 +587,7 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
             "deferred": [
                 {"id": c["id"], "title": c["title"], "summary": c["summary"],
                  "review_reason": c["review_reason"], "source": c["source"], "tool": c["tool"]}
-                for c in claims if c["verdict"] == "defer" and c["group"] == key
+                for c in deferred_claims
             ],
         })
 
@@ -623,6 +649,7 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
                    and not (q.status == "closed" and not _valid_falsification_close(q.closed_reason))]
     closed_falsify = sum(1 for q in falsify_all if q.status == "closed")
     total_falsify = len(falsify_all)
+    quotes_missing = sum(1 for c in admitted if not str(c.get("quote") or "").strip())
     summary = {
         "admitted_claims": len(admitted),
         "verdicts": dict(verdict_counts),
@@ -638,6 +665,8 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
         "sources": len(sources),
         "quotes_verified": sum(1 for c in admitted if c.get("quote_verified") is True),
         "quotes_unverified": sum(1 for c in admitted if c.get("quote_verified") is False),
+        "quotes_missing": quotes_missing,
+        "admits_without_quote": quotes_missing,
         "adjudications": len(adjudication_rows),
         "rulings": {r: ruling_counts.get(r, 0) for r in ("uphold", "reject", "narrow")},
         "unadjudicated_challenges": unadjudicated,
@@ -752,6 +781,8 @@ def render_dossier_md(ledger: dict) -> str:
         f"{s['diligence_ready_groups']} · **distinct sources:** {s['sources']}",
         f"- **Falsification questions closed:** {s['falsification_closed']} of "
         f"{s['falsification_questions']} · **open questions:** {s['open_questions']}",
+        f"- **Quote gate:** {s.get('quotes_verified', 0)} verified · "
+        f"{s.get('quotes_unverified', 0)} unverified · {s.get('quotes_missing', 0)} missing",
         f"- **Expert adjudications:** {s['adjudications']} "
         f"(uphold {s['rulings']['uphold']}, reject {s['rulings']['reject']}, "
         f"narrow {s['rulings']['narrow']}) · **unadjudicated challenges:** "
@@ -1153,6 +1184,12 @@ def write_artifacts(bb, *, provider: str = "", budget: dict | None = None,
         if p.is_file():
             deliverables[name] = _sha256_file(p)
     ledger["deliverables"] = deliverables
+    # Bind the fields that cannot be replayed from events (reason and
+    # generated_at) so an edit to either is detectable by --audit.
+    ledger["metadata_hashes"] = {
+        "reason": hashlib.sha256(str(ledger.get("reason") or "").encode("utf-8")).hexdigest(),
+        "generated_at": hashlib.sha256(str(ledger.get("generated_at") or "").encode("utf-8")).hexdigest(),
+    }
     bb._atomic_write(bb.run_dir / "evidence.json",
                      json.dumps(ledger, indent=2, sort_keys=True, default=str) + "\n")
     return ledger
@@ -1217,12 +1254,52 @@ def audit_run(run_dir: Path | str) -> dict:
         problems.append("evidence.json is missing")
 
     state = resume_mod.load(run_dir)
+
+    # Read the first and last logged event: the last event decides whether the
+    # final report was a stop report or an adjudication rewrite, and the event
+    # timestamps bound the otherwise non-replayable generated_at field.
+    first_at = last_at = None
+    last_kind = ""
+    events_path = run_dir / "events.jsonl"
+    if events_path.is_file():
+        try:
+            lines = [ln for ln in events_path.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        except OSError:
+            lines = []
+        if lines:
+            for idx, line in ((0, lines[0]), (len(lines) - 1, lines[-1])):
+                try:
+                    ev = json.loads(line)
+                except ValueError:
+                    continue
+                if not isinstance(ev, dict):
+                    continue
+                try:
+                    at = float(ev.get("at")) if ev.get("at") is not None else None
+                except (TypeError, ValueError):
+                    at = None
+                if at is not None:
+                    if first_at is None:
+                        first_at = at
+                    last_at = at
+                if idx == len(lines) - 1:
+                    last_kind = str(ev.get("kind") or "")
+
+    expected_reason = state.last_stop
+    if last_kind == "adjudication" and state.adjudications:
+        latest_adj = max(state.adjudications, key=lambda a: str(a.get("id", "")))
+        expected_reason = (f"expert adjudication {latest_adj.get('id', '')}: "
+                           f"{latest_adj.get('ruling', '')} on {latest_adj.get('challenge', '')}")
+    elif not state.last_stop and stored is not None and stored.get("reason") in ("in progress", "snapshot", ""):
+        expected_reason = str(stored.get("reason") or "")
+
     replayed = Blackboard("", run_dir, resume=True)
     try:
         resume_mod.restore_board(replayed, state)
         recomputed = build_ledger(
             replayed, provider=state.provider,
             budget=dict(state.budget) if state.budget else None,
+            reason=expected_reason,
         )
     finally:
         replayed.close()
@@ -1234,17 +1311,17 @@ def audit_run(run_dir: Path | str) -> dict:
         if not files[name]:
             problems.append(f"{name} is missing")
 
-    compare_keys = ("schema_version", "goal", "provider", "snapshot", "simulation",
+    compare_keys = ("schema_version", "goal", "provider", "reason", "snapshot", "simulation",
                     "summary", "groups", "claims", "conflicts", "sources",
                     "adjudications", "open_questions", "method", "audit_id")
     mismatched: list[str] = []
-    if stored:
+    if stored is not None:
         for key in compare_keys:
             if stored.get(key) != recomputed.get(key):
                 mismatched.append(key)
-    hash_match = bool(stored and stored.get("audit_id") == recomputed["audit_id"])
-    summary_match = bool(stored and stored.get("summary") == recomputed["summary"])
-    if stored:
+    hash_match = bool(stored is not None and stored.get("audit_id") == recomputed["audit_id"])
+    summary_match = bool(stored is not None and stored.get("summary") == recomputed["summary"])
+    if stored is not None:
         if not hash_match:
             problems.append(
                 "audit_id mismatch: evidence.json records "
@@ -1256,6 +1333,42 @@ def audit_run(run_dir: Path | str) -> dict:
             if key in ("audit_id", "summary"):
                 continue
             problems.append(f"evidence.json field {key!r} does not match the replayed log")
+
+        # reason and generated_at cannot be recomputed exactly, so new writes
+        # carry their hashes and --audit verifies both the hashes and the
+        # generated_at format/plausibility (for older evidence.json files).
+        meta = stored.get("metadata_hashes")
+        if isinstance(meta, dict):
+            for key in ("reason", "generated_at"):
+                expected_digest = meta.get(key)
+                if not isinstance(expected_digest, str):
+                    continue
+                actual_digest = hashlib.sha256(
+                    str(stored.get(key) or "").encode("utf-8")
+                ).hexdigest()
+                if actual_digest != expected_digest and key not in mismatched:
+                    mismatched.append(key)
+                    problems.append(
+                        f"evidence.json field {key!r} does not match its recorded metadata hash")
+        try:
+            gen_dt = datetime.strptime(str(stored.get("generated_at")),
+                                       "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+            gen_ts = gen_dt.timestamp()
+        except (TypeError, ValueError):
+            gen_ts = None
+        if gen_ts is None:
+            if "generated_at" not in mismatched:
+                mismatched.append("generated_at")
+                problems.append("evidence.json field 'generated_at' is not a valid UTC timestamp")
+        else:
+            bad_time = ""
+            if first_at is not None and gen_ts < first_at - 5:
+                bad_time = "precedes the first logged event"
+            elif gen_ts > time.time() + 300:
+                bad_time = "is in the future"
+            if bad_time and "generated_at" not in mismatched:
+                mismatched.append("generated_at")
+                problems.append(f"evidence.json field 'generated_at' {bad_time}")
 
     # Verify the report and dossier files against the hash manifest written
     # alongside evidence.json. This catches appended or edited prose that a
@@ -1287,7 +1400,9 @@ def audit_run(run_dir: Path | str) -> dict:
                     problems.append(f"deliverables manifest is missing {name}")
                     deliverables_ok = False
 
-    ok = not problems and hash_match and summary_match and deliverables_ok
+    content_match = bool(stored is not None and not mismatched)
+    ok = bool(not problems and hash_match and summary_match and content_match
+              and deliverables_ok)
     return {
         "ok": ok,
         "run_dir": str(run_dir),
@@ -1295,7 +1410,7 @@ def audit_run(run_dir: Path | str) -> dict:
         "recomputed_audit_id": recomputed["audit_id"],
         "hash_match": hash_match,
         "summary_match": summary_match,
-        "content_match": not mismatched,
+        "content_match": content_match,
         "deliverables_match": deliverables_ok,
         "mismatched_fields": mismatched,
         "files": files,

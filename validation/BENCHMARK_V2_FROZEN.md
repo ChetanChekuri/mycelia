@@ -96,9 +96,10 @@ Run audit ids (frozen): `a7a20ece80e15a6e`, `62ff3e2015102c65`, `5ed2ce314db00f8
 Key honest readings:
 
 - **Prior leakage is severe on these famous items:** memory-only gets 7/8 (0.875), better than the full harness's 5/8, because the answers are well-known. This benchmark cannot establish that Mycelia outperforms model memory overall; it shows what the harness adds: grounded quotes, auditable provenance, counter-evidence search, adjudication and contested handling.
-- **On the 4-item subset, full harness beats both no-redteam ablation and memory-only on accuracy (0.75 vs 0.5/0.75) and is the only system with contested handling (1.0).** The no-redteam ablation got CETP wrong as one-sided `not_supported`; redteam surfaced the opposing harm concept. No-redteam still had counter-evidence recall 1.0 because one failed-programme item matched from worker evidence alone; recall alone does not measure contested handling.
+- **On the 4-item subset, the full harness tied memory-only on accuracy (0.75 vs 0.75) and beat the no-redteam ablation (0.5); it is the only system with contested handling (1.0).** The subset does not show a raw-accuracy advantage over model memory. The no-redteam ablation got CETP wrong as one-sided `not_supported`; redteam surfaced the opposing harm concept. No-redteam still had counter-evidence recall 1.0 because one failed-programme item matched from worker evidence alone; recall alone does not measure contested handling. The full harness used 96 calls on the 4-item subset vs 8 for memory-only; cost per correct decision is not yet favorable for famous questions.
 - **Ablation deviation:** the raw-count prompt fix (from v2p-006) was applied after the frozen primary run and before the no-redteam ablation. The subset comparison is therefore not perfectly controlled for prompt version; it is diagnostic evidence, not a clean ablation.
 - **Cost:** the full harness used 96 calls on the 4-item subset vs 8 for memory-only. Cost per correct/contested decision is not yet favorable for famous questions; the value proposition must be audited evidence and counter-evidence, not raw answer accuracy on memory-resident facts.
+- **Redteam coverage caveat:** v2p-008 (VEGFA) had no redteam cycle in the frozen 2-cycle run because supports were admitted only in cycle 2; a grace falsification cycle was added after this run. A "guaranteed" redteam pass is therefore only a scheduled attempt: run limits can end a run before the check executes.
 
 ## Failures fixed during/after this benchmark
 
@@ -110,9 +111,10 @@ Key honest readings:
 
 ## Limitations
 
-- Eight items, single run per system; confidence intervals are not meaningful, annotators are AI sessions, and prior leakage is high. This is v2 pilot/main-run evidence for calibration and pipeline integrity, not a definitive external benchmark.
+- Eight items, single run per system; confidence intervals are not meaningful, annotators are AI sessions, and prior leakage is high. This is v2 calibration and pipeline-integrity evidence, not a definitive external benchmark and not the planned 100+ item benchmark.
 - Lexical concept matching can miss paraphrases or be gamed; manual audit of item events remains necessary.
 - Prompt edits after the frozen run mean future v2.1 reruns are required before claiming fixed JAK1/PLA2G7/VEGFA performance.
+- Quote verification (`quotes_unverified: 0`) is admitted-only: it does not mean every admitted claim supplied a quote (live legacy context artifacts do not), and a verified quote shows only that the span appears in the cited result summary, not that the summary supports every part of the claim. See `validation/CALIBRATION.md` and `validation/README.md`.
 - No independent human domain-expert review, no paying users, no wet-lab/clinical validation; outputs are decision-support evidence summaries only.
 
 ## Post-freeze targeted reruns (same frozen items, updated product prompts/tools)
@@ -147,4 +149,4 @@ Results:
 
 Net post-fix status on the three frozen failures: **JAK1 fixed** (`supported`, 6/6 quotes verified, audit `bc196cf2afe4b560`), **VEGFA fixed** (`contested`, contested handling 1.0, audit `423f17e0a72a8086`), **PLA2G7 verdict correct via negative genetic evidence** but STABILITY-trial counter-evidence retrieval remains budget-limited (audit `bd76ab11305638a9`). The original frozen 8-item result (5/8, 0.625) remains the primary benchmark result and is unchanged; all postfix runs are diagnostic reruns of frozen items.
 
-Offline test suite after these fixes: **284 tests OK**; `node --test tests/console.test.cjs`: 3 pass.
+Offline test suite after these fixes at the time: **284 tests OK** (historical count; current baseline is 546); `node --test tests/console.test.cjs`: 3 pass. The frozen 8-item 5/8 result above remains the benchmark v2 result; this is not the planned 100+ item benchmark, and all post-freeze reruns are diagnostic only.

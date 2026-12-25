@@ -49,7 +49,7 @@ class CodexTest(unittest.TestCase):
         proc = popen.return_value
         proc.returncode = 0
         body = transcript('{"tool":"read_index","args":{"id":42}}')
-        proc.communicate.side_effect = [subprocess.TimeoutExpired("codex", .25), (body, None)]
+        proc.communicate.return_value = (body, None)
         response = codex.complete([{"role": "user", "content": "sample input"}],
                                   "gpt-6-luna", [{"name": "read_index"}], 5, threading.Event())
         args = popen.call_args.args[0]
@@ -57,9 +57,10 @@ class CodexTest(unittest.TestCase):
         self.assertIn("--ephemeral", args)
         self.assertIn("read-only", args)
         self.assertNotIn("sample input", str(args))
-        self.assertIn(b"sample input", proc.communicate.call_args_list[0].args[0])
-        self.assertIsNone(proc.communicate.call_args_list[1].args[0])
+        proc.communicate.assert_called_once()
+        self.assertIn(b"sample input", proc.communicate.call_args.args[0])
         self.assertFalse({"MYCELIA_API_KEY", "OPENAI_API_KEY"} & popen.call_args.kwargs["env"].keys())
+        self.assertTrue(popen.call_args.kwargs["start_new_session"])
         self.assertEqual(response.tool_calls[0].args, {"id": 42})
         self.assertEqual((response.tokens_in, response.tokens_out), (38, 9))
 
@@ -82,7 +83,7 @@ class CodexTest(unittest.TestCase):
                 with self.assertRaises(error):
                     codex.complete([], "model", [], 0, stop)
                 proc.kill.assert_called_once()
-                proc.communicate.assert_called_once_with()
+                proc.communicate.assert_called_once_with(timeout=codex._REAP_TIMEOUT)
 
     def test_one_slow_request_is_retried_and_never_stops_the_run(self):
         cfg = Config.load(provider="codex")

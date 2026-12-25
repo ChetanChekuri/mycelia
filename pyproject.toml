@@ -41,4 +41,6 @@ mycelia-mcp = "mycelia.mcp_server:main"
 include = ["mycelia*"]
 
 [tool.setuptools.package-data]
-mycelia = ["webui_static/*"]
+# Package data: the bundled static UI and the showcase case files. The static
+# pattern alone was `mycelia = ["webui_static/*"]`; it left out cases/*.json.
+mycelia = ["webui_static/*", "cases/*.json"]

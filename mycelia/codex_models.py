@@ -18,48 +18,80 @@ EFFORTS = ("low", "medium", "high", "xhigh", "max", "ultra")
 # Seconds one request may take. Deeper reasoning is slower; a fixed 120 s
 # timed out at "high".
 EFFORT_TIMEOUT = {"low": 120, "medium": 150, "high": 240, "xhigh": 420, "max": 600, "ultra": 900}
+_MAX_ID = 100
 
 
 def _cache_file() -> Path:
     home = os.environ.get("CODEX_HOME")
-    return (Path(home) if home else Path.home() / ".codex") / "models_cache.json"
+    return (Path(home).expanduser() if home else Path.home() / ".codex") / "models_cache.json"
+
+
+def _valid_id(value) -> bool:
+    return (isinstance(value, str) and 0 < len(value) <= _MAX_ID
+            and all(ch.isalnum() or ch in "._-:/@+" for ch in value))
+
+
+def _clean_text(value, limit: int = 200) -> str:
+    if not isinstance(value, str):
+        return ""
+    cleaned = "".join(ch if ch.isprintable() else " " for ch in value)
+    return " ".join(cleaned.split())[:limit]
 
 
 def available() -> list[dict]:
     """[{id, name, efforts, default_effort, listed}] in Codex's own order."""
     try:
         data = json.loads(_cache_file().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError, UnicodeError):
         return []
     rows = data.get("models") if isinstance(data, dict) else data
-    out = []
-    for m in rows if isinstance(rows, list) else []:
-        if not isinstance(m, dict) or not isinstance(m.get("slug"), str):
+    if not isinstance(rows, list):
+        return []
+    out, seen = [], set()
+    for m in rows:
+        if not isinstance(m, dict):
             continue
-        levels = [lv.get("effort") for lv in m.get("supported_reasoning_levels") or []
-                  if isinstance(lv, dict)]
+        slug = m.get("slug")
+        if not _valid_id(slug) or slug in seen:
+            continue
+        seen.add(slug)
+        raw_levels = m.get("supported_reasoning_levels")
+        levels = set()
+        if isinstance(raw_levels, list):
+            for lv in raw_levels:
+                if isinstance(lv, dict) and lv.get("effort") in EFFORTS:
+                    levels.add(lv["effort"])
+        levels = [e for e in EFFORTS if e in levels] or list(EFFORTS)
+        default = m.get("default_reasoning_level")
+        if not isinstance(default, str) or default not in levels:
+            default = DEFAULT_EFFORT if DEFAULT_EFFORT in levels else levels[0]
+        visibility = m.get("visibility", "list")
+        listed = visibility == "list"
         note = ""
         upgrade = m.get("upgrade") if isinstance(m.get("upgrade"), dict) else None
-        if upgrade and upgrade.get("retirement_at"):
-            note = f"retires {str(upgrade['retirement_at'])[:10]}"
-        elif m.get("visibility", "list") != "list":
+        retirement = upgrade.get("retirement_at") if upgrade else None
+        if isinstance(retirement, str) and retirement.strip():
+            note = f"retires {_clean_text(retirement, 10)}"
+        elif not listed:
             note = "not in Codex's menu"
         out.append({
-            "id": m["slug"],
+            "id": slug,
             "note": note,
-            "about": str(m.get("description") or ""),
-            "name": str(m.get("display_name") or m["slug"]),
-            "efforts": [e for e in EFFORTS if e in levels] or list(EFFORTS),
-            "default_effort": m.get("default_reasoning_level") or DEFAULT_EFFORT,
-            "listed": m.get("visibility", "list") == "list",
+            "about": _clean_text(m.get("description"), 300),
+            "name": _clean_text(m.get("display_name"), 120) or slug,
+            "efforts": levels,
+            "default_effort": default,
+            "listed": listed,
         })
     return out
 
 
 def check(model: str, effort: str) -> str:
     """An error message, or "" when this model and effort can be used."""
-    if effort not in EFFORTS:
+    if not isinstance(effort, str) or effort not in EFFORTS:
         return f"unknown effort {effort!r}. Choose one of: {', '.join(EFFORTS)}"
+    if not _valid_id(model):
+        return "not a valid ChatGPT model id"
     models = {m["id"]: m for m in available()}
     if not models:
         return ""

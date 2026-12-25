@@ -6,13 +6,13 @@ Mycelia runs on your computer. This page lists everything it sends elsewhere, so
 - **Project history, watch schedules and reviewer notes.** The `projects/` folder holds them. Override it with `MYCELIA_PROJECTS`.
 - **Saved briefs and exports.** HTML, Markdown, CSV and JSON files.
 - **Run logs.** The `runs/` folder holds them.
-- **API keys.** They are read from your own environment or `.env` and sent only to the provider they belong to. The local web page never receives them.
+- **API keys.** They are read from your own environment or a local `.env` file and sent only to the provider they belong to. The local web page never receives them; `.env` is a local file you control and is not uploaded.
 - **The MCP server (`mycelia --mcp`).** It talks to your MCP client through pipes on this computer and opens no port. The client's own model sees what the tools return (for example a brief); see [MCP.md](MCP.md).
-- **The local web page.** It listens on `127.0.0.1` only and needs a token that is printed for this session.
+- **The local web page.** It listens on `127.0.0.1` only and requires a random per-session token that the local server embeds in the page it serves; the token is not sent anywhere else.
 
-## Mock demo and recorded sample
+## Demo and sample modes
 - **Offline demo (`--demo`):** sends nothing.
-- **Recorded sample:** replays a saved run.
+- **Sample (`--sample`, including the empty-prompt Enter shortcut):** a fresh run through Codex on three synthetic documents (Study 17); it sends those synthetic inputs to OpenAI via the Codex CLI and is not a replay of a recorded run.
 
 ## Sent to the model you choose (live research only)
 The model provider receives:
@@ -35,19 +35,22 @@ Each provider's own data terms apply, including whether it keeps or trains on wh
 ## Sent to public research databases (live research only)
 Lookups send only search terms and identifiers to public services: target and gene names, disease names, drug names, NCT numbers, PMIDs and DOIs. They never send your notes, your whole question or the model's text.
 
-- ClinicalTrials.gov (`clinicaltrials.gov`): trials.
-- ChEMBL and other EMBL-EBI services (`www.ebi.ac.uk`): drug mechanisms and targets.
+- ClinicalTrials.gov (`clinicaltrials.gov`): trials, including posted results.
+- ChEMBL and other EMBL-EBI services (`www.ebi.ac.uk`): drug mechanisms, targets and GWAS associations.
 - AlphaFold (`alphafold.ebi.ac.uk`): predicted structures.
-- openFDA (`api.fda.gov`): approvals and labels.
-- PubMed and NCBI E-utilities (`eutils.ncbi.nlm.nih.gov`): papers.
-- Europe PMC (`europepmc.org`): papers.
+- openFDA (`api.fda.gov`): labels, adverse-event summaries and Drugs@FDA approvals.
+- PubMed and NCBI E-utilities (`eutils.ncbi.nlm.nih.gov`): papers and ClinVar variants.
+- Europe PMC (`europepmc.org`): papers and preprints.
 - bioRxiv (`api.biorxiv.org`): preprints.
 - UniProt (`rest.uniprot.org`): proteins.
 - RCSB PDB (`search.rcsb.org`, `data.rcsb.org`): structures.
 - Open Targets (`api.platform.opentargets.org`): target–disease associations.
+- Human Protein Atlas (`www.proteinatlas.org`): tissue expression.
+- STRING (`string-db.org`): interaction partners.
+- Reactome (`reactome.org`): pathways.
 - PubChem (`pubchem.ncbi.nlm.nih.gov`): compounds.
 
-These services may log requests like any website. Some responses are cached in `.cache/` on this computer.
+These services may log requests like any website. Some HTTP responses are cached in `.cache/http` on this computer.
 
 ## Links in briefs
 Briefs and reports link to source pages (for example a PubMed or ClinicalTrials.gov page). Nothing is fetched until you click a link.

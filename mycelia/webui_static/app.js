@@ -459,10 +459,12 @@
   $("demo").addEventListener("click", () => start({ mode: "demo" }));
   $("sample").addEventListener("click", () => start({ mode: "sample" }));
 
-  function openRun(r, body) {
+  function openRun(r, body, reattaching) {
     if (REPLAY) replay.reset();
     said(r.goal);
-    line("m", { demo: "Offline demo with sample records.", sample: "ChatGPT sample: three records.", live: REPLAY ? "Replaying a recorded run." : `Working on it with ${modelLabel(body.provider || "mock")}.` }[body.mode] || "Started.");
+    const startLine = { demo: "Offline demo with sample records.", sample: "ChatGPT sample: three records.", live: REPLAY ? "Replaying a recorded run." : `Working on it with ${modelLabel(body.provider || "mock")}.` }[body.mode] || "Started.";
+    const reattachLine = { demo: "Offline demo with sample records.", sample: "ChatGPT sample: three records." }[body.mode] || "Reattached to this run.";
+    line("m", reattaching ? reattachLine : startLine);
     lastToolJob = null;
     $("prompt-tag").textContent = "running";
     $("prompt-hint").textContent = "Type to steer the agents · /pause · /stop · /help";
@@ -1534,9 +1536,10 @@
     if (refresh) refresh.addEventListener("click", () => conn.load(true));
     conn.load(true);
     if (REPLAY) return replay.intro();
-    // A reload while a run is in progress re-attaches to it.
+    // A reload re-attaches to the server's session: a run still in progress or
+    // the last finished run, so its transcript, report and brief stay reachable.
     const d = await api("/api/events?since=0");
-    if (d.run && d.state && d.state.running) openRun({ run: d.run, goal: d.goal }, { mode: d.mode || "live" });
+    if (d.run && d.state) openRun({ run: d.run, goal: d.goal }, { mode: d.mode || "live", provider: d.provider }, true);
   }
   boot().catch((e) => { $("start-err").textContent = "Cannot reach Mycelia: " + e.message; });
 })();

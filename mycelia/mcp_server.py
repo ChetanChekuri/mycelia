@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 import threading
@@ -57,8 +58,10 @@ TOOLS = [
                                                          "Default: MYCELIA_PROVIDER, else codex."},
          "effort": {"type": "string", "description": "Reasoning effort the provider accepts, e.g. low, medium, high."},
          "workers": {"type": ["string", "integer"], "description": "\"auto\" (default), \"solo\" (one worker) or a number."},
-         "max_calls": {"type": "integer", "minimum": 1, "description": "Cap on model calls for the whole run."},
-         "cycles": {"type": "integer", "minimum": 1, "description": "Limit on research cycles."}},
+         "max_calls": {"type": "integer", "minimum": 1, "maximum": 100000,
+                       "description": "Cap on model calls for the whole run."},
+         "cycles": {"type": "integer", "minimum": 1, "maximum": 1000,
+                    "description": "Limit on research cycles."}},
          "additionalProperties": False}},
     {"name": "start_demo",
      "description": ("Start an offline demo run in the background: no model calls, nothing leaves the computer. "
@@ -117,8 +120,10 @@ TOOLS = [
          "provider": {"type": "string", "description": "Model provider (default: codex or MYCELIA_PROVIDER)."},
          "effort": {"type": "string", "description": "Reasoning effort."},
          "workers": {"type": ["string", "integer"], "description": "Worker setting."},
-         "max_calls": {"type": "integer", "minimum": 1, "description": "Cap on model calls."},
-         "cycles": {"type": "integer", "minimum": 1, "description": "Limit on research cycles."},
+         "max_calls": {"type": "integer", "minimum": 1, "maximum": 100000,
+                       "description": "Cap on model calls."},
+         "cycles": {"type": "integer", "minimum": 1, "maximum": 1000,
+                    "description": "Limit on research cycles."},
          "interval_days": {"type": "integer", "minimum": 1, "maximum": 365,
                            "description": "Optional new watch interval in days."}},
          "required": ["project"], "additionalProperties": False}},
@@ -127,6 +132,102 @@ TOOLS = [
 
 class ToolError(Exception):
     """A failure to report to the model in plain language (isError result)."""
+
+
+# ------------------------------------------------------------ input schemas
+
+def _type_name(value) -> str:
+    return type(value).__name__
+
+
+def _short(value, limit: int = 40) -> str:
+    try:
+        text = repr(value)
+    except Exception:  # noqa: BLE001
+        text = f"<{_type_name(value)}>"
+    return text if len(text) <= limit else text[: limit - 3] + "..."
+
+
+def _json_type_ok(value, typ: str) -> bool:
+    if typ == "string":
+        return isinstance(value, str)
+    if typ == "integer":
+        return isinstance(value, int) and not isinstance(value, bool)
+    if typ == "number":
+        return (isinstance(value, (int, float)) and not isinstance(value, bool)
+                and math.isfinite(value))
+    if typ == "boolean":
+        return isinstance(value, bool)
+    if typ == "array":
+        return isinstance(value, list)
+    if typ == "object":
+        return isinstance(value, dict)
+    if typ == "null":
+        return value is None
+    return False
+
+
+def _validate_value(path: str, value, meta: dict):
+    if not isinstance(meta, dict):
+        return value
+    raw_type = meta.get("type")
+    if isinstance(raw_type, str):
+        types = [raw_type]
+    elif isinstance(raw_type, list):
+        types = [t for t in raw_type if isinstance(t, str)]
+    else:
+        types = []
+    if types and not any(_json_type_ok(value, t) for t in types):
+        expected = " or ".join(types)
+        raise ToolError(f"invalid arguments: {path} must be {expected}, got {_type_name(value)}.")
+    enum = meta.get("enum")
+    if enum:
+        allowed = any(value == e and type(value) is type(e) for e in enum)
+        if not allowed:
+            raise ToolError(f"invalid arguments: {path} must be one of {', '.join(_short(e) for e in enum)}.")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        lo, hi = meta.get("minimum"), meta.get("maximum")
+        if lo is not None and value < lo:
+            raise ToolError(f"invalid arguments: {path} must be at least {lo}.")
+        if hi is not None and value > hi:
+            raise ToolError(f"invalid arguments: {path} must be at most {hi}.")
+    if isinstance(value, str) and "maxLength" in meta:
+        try:
+            if len(value) > int(meta["maxLength"]):
+                raise ToolError(f"invalid arguments: {path} is too long.")
+        except (TypeError, ValueError):
+            pass
+    if isinstance(value, list) and isinstance(meta.get("items"), dict):
+        return [_validate_value(f"{path}[]", item, meta["items"]) for item in value]
+    if isinstance(value, dict) and isinstance(meta.get("properties"), dict):
+        return _validate_arguments(meta, value, path)
+    return value
+
+
+def _validate_arguments(schema: dict, args, path: str = "arguments") -> dict:
+    if not isinstance(schema, dict):
+        schema = {}
+    if not isinstance(args, dict):
+        raise ToolError(f"invalid arguments: {path} must be an object, got {_type_name(args)}.")
+    props = schema.get("properties") or {}
+    if not isinstance(props, dict):
+        props = {}
+    required = schema.get("required") or []
+    if not isinstance(required, list):
+        required = []
+    unknown = [k for k in args if not isinstance(k, str) or k not in props]
+    if unknown:
+        names = ", ".join(_short(k) for k in sorted(unknown, key=lambda x: str(x))[:5])
+        plural = "s" if len(unknown) != 1 else ""
+        raise ToolError(f"invalid arguments: unknown argument{plural} {names}.")
+    for key in required:
+        if key not in args:
+            raise ToolError(f"invalid arguments: missing required argument {_short(key)}.")
+    clean: dict = {}
+    for key, value in args.items():
+        clean[key] = _validate_value(f"{path}.{key}" if path != "arguments" else key,
+                                     value, props[key] or {})
+    return clean
 
 
 class Server:
@@ -181,11 +282,18 @@ class Server:
         return {"jsonrpc": "2.0", "id": mid, "error": {"code": code, "message": message}}
 
     def call(self, name: str, args: dict) -> dict:
-        fn = getattr(self, f"tool_{name}", None) if name in {t["name"] for t in TOOLS} else None
+        meta = None
+        if isinstance(name, str):
+            meta = next((t for t in TOOLS if t["name"] == name), None)
+        fn = getattr(self, f"tool_{name}", None) if meta is not None else None
         if fn is None:
-            return self._fail(f"Unknown tool: {name}. Use tools/list to see the tools.")
+            return self._fail(f"Unknown tool: {_short(name, 60)}. Use tools/list to see the tools.")
         try:
-            text, data = fn(args)
+            clean = _validate_arguments(meta.get("inputSchema") or {}, args)
+        except ToolError as exc:
+            return self._fail(str(exc))
+        try:
+            text, data = fn(clean)
         except ToolError as exc:
             return self._fail(str(exc))
         except ValueError as exc:
@@ -224,6 +332,37 @@ class Server:
     def _is_live_run(self, d: Path) -> bool:
         h = self._active()
         return h is not None and h.run_dir.name == d.name
+
+    def _run_stop_event(self, d: Path):
+        """The last run_stop event in a run log, or None if there is none."""
+        path = d / "events.jsonl"
+        stop = None
+        try:
+            with path.open(encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    if '"run_stop"' not in line:
+                        continue
+                    try:
+                        ev = json.loads(line)
+                    except ValueError:
+                        continue
+                    if isinstance(ev, dict) and ev.get("kind") == "run_stop":
+                        stop = ev
+        except OSError:
+            return None
+        return stop
+
+    def _run_outcome(self, d: Path) -> str:
+        """'finished' only with a successful run_stop; else 'failed' or 'incomplete'."""
+        stop = self._run_stop_event(d)
+        if stop is None:
+            return "incomplete"
+        if stop.get("failed") is True:
+            return "failed"
+        reason = str(stop.get("reason") or "").lower()
+        if "loop crashed" in reason or "all dispatched jobs failed" in reason:
+            return "failed"
+        return "finished"
 
     def _start(self, body: dict) -> dict:
         try:
@@ -272,7 +411,8 @@ class Server:
         from .evidence_brief import from_run
         d = self._resolve(a.get("run"))
         running = self._is_live_run(d)
-        data: dict = {"run": d.name, "state": "running" if running else "finished"}
+        state = "running" if running else self._run_outcome(d)
+        data: dict = {"run": d.name, "state": state}
         if running:
             snap = self.session.poll(10 ** 9)
             st = snap.get("state") or {}
@@ -281,8 +421,10 @@ class Server:
         try:
             b = from_run(d)
         except Exception as exc:  # noqa: BLE001 - a partial log may not load
+            print(f"mycelia-mcp: run_status could not read {d.name}: {type(exc).__name__}",
+                  file=sys.stderr)
             if not running:
-                raise ToolError(f"Could not read run {d.name}: {exc}") from None
+                raise ToolError(f"Could not read run {d.name}: its log is incomplete or unreadable.") from None
             b = None
         if b is not None:
             data.setdefault("mode", b["mode"])
@@ -296,7 +438,8 @@ class Server:
         if saved:
             data["refresh"] = saved
             if saved.get("error"):
-                lines_err = f"Refresh finished but could not be saved: {saved['error']}"
+                prefix = "Refresh not saved" if saved.get("skipped") else "Refresh finished but could not be saved"
+                lines_err = f"{prefix}: {saved['error']}"
             else:
                 lines_err = None
         else:
@@ -324,6 +467,10 @@ class Server:
             lines.append("This run ended without a conclusion.")
         else:
             lines.append("No conclusion yet.")
+        if not running and state == "failed":
+            lines.append("This run failed; its brief is partial and was not saved as a refresh.")
+        elif not running and state == "incomplete":
+            lines.append("This run did not finish cleanly (no successful run_stop); its brief is partial.")
         if data.get("mode") in ("demo", "mock", "sample"):
             lines.append(f"Mode is {data['mode']}: simulated or replayed, not new evidence.")
         return "\n".join(lines), data
@@ -345,12 +492,16 @@ class Server:
         try:
             b = from_run(d)
         except Exception as exc:  # noqa: BLE001
-            raise ToolError(f"Could not read run {d.name}: {exc}") from None
+            print(f"mycelia-mcp: get_brief could not read {d.name}: {type(exc).__name__}",
+                  file=sys.stderr)
+            raise ToolError(f"Could not read run {d.name}: its log is incomplete or unreadable.") from None
+        if fmt == "json":
+            # Pure JSON: clients parse this text directly. Structured content is unchanged.
+            return to_json(b), b
         head = f"MODE: {b['mode'].upper()}. {MODES[b['mode']]}"
         if self._is_live_run(d):
             head += " The run is still in progress, so this brief is partial."
-        text = to_markdown(b) if fmt == "md" else to_json(b)
-        return f"{head}\n\n{text}", b
+        return f"{head}\n\n{to_markdown(b)}", b
 
     def tool_list_runs(self, a: dict):
         from .evidence_brief import from_run
@@ -392,19 +543,23 @@ class Server:
             raise ToolError("That run is still in progress. Save it after it finishes.")
         base = projects.root(self.run_root)
         pid = str(a.get("project") or "").strip()
-        if not pid:
-            goal = str(a.get("goal") or "").strip()[:2000] or from_run(d)["goal"]
-            pid = projects.create(base, goal)["id"]
         try:
+            if not pid:
+                goal = str(a.get("goal") or "").strip()[:2000] or from_run(d)["goal"]
+                pid = projects.create(base, goal)["id"]
             version = projects.save_version(base, pid, d)
         except ValueError as exc:
             raise ToolError(str(exc)) from None
+        except OSError:
+            raise ToolError("Could not save the project: its files could not be written.") from None
         return (f"Saved run {d.name} as version {version['v']} of project {pid}.",
                 {"project": pid, "version": version})
 
     def tool_list_watchlist(self, a: dict):
         from . import projects
-        due_only = bool(a.get("due_only"))
+        due_only = a.get("due_only", False)
+        if not isinstance(due_only, bool):
+            raise ToolError("due_only must be true or false.")
         rows = projects.watchlist(projects.root(self.run_root))
         if due_only:
             rows = [r for r in rows if r["due"]]
@@ -424,12 +579,18 @@ class Server:
         from . import projects
         from .evidence_brief import change_lines
         pid = str(a.get("project") or "").strip()
-        p = projects.load(projects.root(self.run_root), pid)
+        try:
+            p = projects.load(projects.root(self.run_root), pid)
+        except ValueError as exc:
+            msg = str(exc) if str(exc) == "unknown project" else "project data is unreadable"
+            raise ToolError(msg) from None
+        except OSError:
+            raise ToolError("Could not load the project.") from None
         raw_v = a.get("version")
         versions = p.get("versions") or []
         if not versions:
             return f"Project {pid} has no saved versions yet.", {"project": pid, "changes": None}
-        if raw_v in (None, ""):
+        if raw_v is None:
             v = versions[-1]["v"]
         else:
             if isinstance(raw_v, bool) or not isinstance(raw_v, int):
@@ -451,14 +612,32 @@ class Server:
         pid = str(a.get("project") or "").strip()
         if self._active():
             raise ToolError("A run is already in progress. Poll it with run_status, or stop it with stop_run.")
+        # Never silently overwrite an unresolved refresh: save a finished one
+        # first, or refuse cleanly if it finished but could not be saved.
+        if self._refresh_pending:
+            prior = self._finish_pending_refresh()
+            if prior and prior.get("error") and not prior.get("skipped"):
+                raise ToolError("The previous refresh finished but could not be saved: "
+                                + str(prior["error"]))
         base = projects.root(self.run_root)
-        p = projects.load(base, pid)
-        raw_days = a.get("interval_days")
-        if raw_days not in (None, ""):
-            if isinstance(raw_days, bool) or not isinstance(raw_days, int):
-                raise ToolError("interval_days must be a whole number from 1 to 365.")
-            projects.set_watch(base, pid, interval_days=raw_days)
+        try:
             p = projects.load(base, pid)
+        except ValueError as exc:
+            msg = str(exc) if str(exc) == "unknown project" else "project data is unreadable"
+            raise ToolError(msg) from None
+        except OSError:
+            raise ToolError("Could not load the project.") from None
+        raw_days = a.get("interval_days")
+        if raw_days is not None:
+            if isinstance(raw_days, bool) or not isinstance(raw_days, int) or not 1 <= raw_days <= 365:
+                raise ToolError("interval_days must be a whole number from 1 to 365.")
+            try:
+                projects.set_watch(base, pid, interval_days=raw_days)
+                p = projects.load(base, pid)
+            except ValueError as exc:
+                raise ToolError(str(exc)) from None
+            except OSError:
+                raise ToolError("Could not update the project watch setting.") from None
         body = {"mode": "live", "goal": p["goal"],
                 "provider": str(a.get("provider") or os.environ.get("MYCELIA_PROVIDER") or "codex").lower()}
         for key in ("effort", "workers", "max_calls", "cycles"):
@@ -479,25 +658,39 @@ class Server:
             return None
         from . import projects
         from .evidence_brief import change_lines
-        d = self.run_root / pending["run"]
+        run = str(pending.get("run") or "")
+        project = str(pending.get("project") or "")
+
+        def skip(message: str) -> dict:
+            self._refresh_pending = None
+            return {"project": project, "run": run, "error": message, "skipped": True}
+
+        if not run:
+            return skip("the refresh run was not found; nothing was saved.")
+        d = self.run_root / run
         if not (d / "events.jsonl").is_file():
-            return None
-        try:
-            lines = (d / "events.jsonl").read_text(encoding="utf-8").splitlines()
-        except OSError:
-            return None
-        if not any('"run_stop"' in line for line in lines):
-            return None
+            return skip("the refresh run was not found; nothing was saved.")
+        stop = self._run_stop_event(d)
+        if stop is None:
+            return skip("the refresh run did not finish cleanly; nothing was saved.")
+        if stop.get("failed") is True or self._run_outcome(d) == "failed":
+            return skip("the refresh run failed; nothing was saved.")
+        reason = str(stop.get("reason") or "").lower()
+        if "operator" in reason or "interface closed" in reason:
+            return skip("the refresh run was stopped before it finished; nothing was saved.")
         base = projects.root(self.run_root)
         try:
-            version = projects.save_version(base, pending["project"], d)
-            brief = projects.brief(base, pending["project"], version["v"])
+            version = projects.save_version(base, project, d)
+            brief = projects.brief(base, project, version["v"])
         except (ValueError, OSError) as exc:
             self._refresh_pending = None
-            return {"project": pending["project"], "run": pending["run"], "error": str(exc)}
+            print(f"mycelia-mcp: could not save refresh for project {project}: {type(exc).__name__}",
+                  file=sys.stderr)
+            msg = str(exc) if isinstance(exc, ValueError) else "the project files could not be written"
+            return {"project": project, "run": run, "error": msg}
         self._refresh_pending = None
         changes = version.get("changes") or {}
-        return {"project": pending["project"], "run": pending["run"], "version": version,
+        return {"project": project, "run": run, "version": version,
                 "answer": brief["decision"]["answer"], "changes": changes,
                 "lines": change_lines(changes) if changes else []}
 
@@ -511,19 +704,21 @@ class Server:
                 fout.write(line + "\n")
                 fout.flush()
 
-        for raw in fin:
-            raw = raw.strip()
-            if not raw:
-                continue
-            try:
-                msg = json.loads(raw)
-            except ValueError:
-                send(self._err(None, PARSE_ERROR, "parse error: not valid JSON"))
-                continue
-            reply = self.handle(msg)
-            if reply is not None:
-                send(reply)
-        self.session.shutdown()
+        try:
+            for raw in fin:
+                raw = raw.strip()
+                if not raw:
+                    continue
+                try:
+                    msg = json.loads(raw)
+                except ValueError:
+                    send(self._err(None, PARSE_ERROR, "parse error: not valid JSON"))
+                    continue
+                reply = self.handle(msg)
+                if reply is not None:
+                    send(reply)
+        finally:
+            self.session.shutdown()
 
 
 def _claim_stdio():
@@ -549,7 +744,14 @@ def serve(run_dir: str | Path = "runs") -> int:
     os.chdir(run_dir.parent)
     fin, out = _claim_stdio()
     print(f"mycelia-mcp {__version__} ready; runs in {Path(run_dir).resolve()}", file=sys.stderr)
-    Server(run_dir).serve(fin, out)
+    try:
+        Server(run_dir).serve(fin, out)
+    finally:
+        for stream in (fin, out):
+            try:
+                stream.close()
+            except Exception:  # noqa: BLE001
+                pass
     return 0
 
 

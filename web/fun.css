@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 svg{display:block}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.ink-bg :focus-visible,.review :focus-visible,.foot :focus-visible{outline-color:var(--sun)}
+.ink-bg :focus-visible,.review :focus-visible,.foot :focus-visible,.window :focus-visible{outline-color:var(--sun)}
 .skip{position:absolute;left:12px;top:-60px;z-index:50;padding:10px 14px;background:var(--ink);color:var(--sun);font-family:var(--mono)}
 .skip:focus{top:12px}
 
@@ -173,8 +173,10 @@ mark.sun{--hl:var(--sun);transition-delay:1s}
 .palette button{display:grid;grid-template-columns:9em 1fr;gap:16px;width:100%;padding:8px 12px;border:0;background:none;color:var(--cream);text-align:left;font:14px/1.4 var(--mono)}
 .palette button span{color:var(--mute)}
 .palette button[aria-selected="true"],.palette button:hover{background:#ffd02022;color:var(--sun)}
+.palette button:focus-visible{outline:2px solid var(--sun);outline-offset:-2px}
 .prompt{display:flex;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid #ffffff14}
 .prompt input{flex:1;min-width:0;padding:6px 0;border:0;background:none;color:var(--cream);font:15px var(--mono);outline:0}
+.prompt input:focus-visible{outline:2px solid var(--sun);outline-offset:4px}
 .prompt input::placeholder{color:#6d6c64}
 .prompt .key{cursor:pointer}
 .quick{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px auto 0;max-width:980px}
@@ -231,7 +233,7 @@ dialog .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:non
 @keyframes look{0%,92%,100%{transform:scaleY(1)}94%{transform:scaleY(.15)}}
 @media (prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important}
-  html{scroll-behavior:auto}
+  html,.log{scroll-behavior:auto}
 }
 
 /* Layout: tablet and phone */

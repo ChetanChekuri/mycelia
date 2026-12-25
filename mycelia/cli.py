@@ -142,6 +142,21 @@ def _utf8_streams() -> None:
                 stream.reconfigure(encoding="utf-8", errors="replace")
             except (OSError, ValueError):
                 pass
+    # Piped input (echo "..." | mycelia) is decoded with the locale code page
+    # unless told otherwise. Leave an interactive console alone: its line
+    # reader already decodes the user's keyboard input.
+    stdin = sys.stdin
+    try:
+        interactive = stdin is None or not hasattr(stdin, "reconfigure") or stdin.isatty()
+    except (OSError, ValueError):
+        interactive = True
+    if not interactive:
+        encoding = (getattr(stdin, "encoding", "") or "").lower().replace("-", "")
+        if encoding != "utf8":
+            try:
+                stdin.reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
 
 
 def _export_brief(args, parser) -> int:

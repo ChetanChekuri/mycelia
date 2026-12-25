@@ -1,4 +1,16 @@
-# Holdout plan (100 questions, not built yet)
+# Holdout plan (historical; superseded by the actual 20-item holdout)
+
+> **Status: historical plan, not implemented as written.** This 100-question,
+> fixed-seed plan was never built and must not be cited as the benchmark that
+> exists. The actual holdout is the 20-item `evals/target_id_v2_holdout.jsonl`
+> (7 supported, 7 not_supported, 6 unclear; source-checked and AI-annotated, not
+> the founder/scientist-reviewed 100-item plan below), documented in
+> `validation/BENCHMARK_HOLDOUT_20.md`. That 20-item set has now been used for
+> failure analysis and post-run prompt fixes, so it is burned/contaminated for
+> future tuning. The 100+ item benchmark remains a future plan; the rules below
+> are kept as an advance protocol only and were not applied to the 20-item set
+> (which used fewer items, no fixed 40/30/30 mix, and no external scientist
+> review).
 
 The holdout is the final test. It is built once, frozen, and never used for tuning.
 Session 14 builds it. This file fixes the rules in advance so they cannot drift

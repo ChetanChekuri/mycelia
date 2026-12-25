@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import ssl
 import subprocess
 import sys
@@ -19,12 +20,20 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 USER_AGENT = "mycelia/0.1 (research harness; contact: set MYCELIA_CONTACT)"
 
 _CACHE_DIR = Path(".cache/http")
 _cache_enabled = True
+
+# Limits for untrusted network responses and retry hints.
+MAX_RESPONSE_BYTES = 10 * 1024 * 1024
+MAX_ERROR_BODY = 1024
+MAX_RETRY_AFTER = 60.0
+CACHE_TTL_SECONDS = 24 * 60 * 60
 
 # Per-host minimum interval between requests, in seconds. NCBI asks for <=3/s
 # without a key; the rest are generous but we stay polite.
@@ -53,6 +62,137 @@ _rate_lock = threading.Lock()
 
 class HttpError(RuntimeError):
     pass
+
+
+def _validate_url(url: str) -> urllib.parse.SplitResult:
+    """Only plain http/https URLs, without userinfo or control characters."""
+    if not isinstance(url, str) or not url.strip():
+        raise HttpError("invalid URL")
+    if any(ord(ch) < 32 or ord(ch) == 127 for ch in url):
+        raise HttpError("invalid URL: control characters are not allowed")
+    try:
+        parsed = urllib.parse.urlsplit(url)
+        scheme = parsed.scheme.lower()
+        if scheme not in ("http", "https"):
+            raise HttpError(f"unsupported URL scheme {parsed.scheme!r}: only http and https are allowed")
+        if "@" in parsed.netloc or parsed.username is not None or parsed.password is not None:
+            raise HttpError("invalid URL: userinfo is not allowed")
+        if not parsed.hostname:
+            raise HttpError("invalid URL: missing host")
+        _ = parsed.port  # raises ValueError for a malformed port
+    except HttpError:
+        raise
+    except ValueError:
+        raise HttpError("invalid URL") from None
+    return parsed
+
+
+def _safe_url(url: str) -> str:
+    """A URL safe for error messages: host and path only, no query/fragment/userinfo."""
+    try:
+        p = urllib.parse.urlsplit(url)
+        host = p.netloc.rsplit("@", 1)[-1]
+        if p.scheme and host:
+            return f"{p.scheme}://{host}{p.path}"
+        return p.path or "[invalid URL]"
+    except Exception:  # noqa: BLE001
+        return "[invalid URL]"
+
+
+_SECRET_PARAM = re.compile(r"(?i)\b(api[_-]?key|access[_-]?token|token|secret|password|key)=([^&\s\"']+)")
+_BEARER = re.compile(r"(?i)\b(bearer)\s+[A-Za-z0-9._~+/=-]+")
+
+
+def _clean_text(text: object, limit: int = 200) -> str:
+    s = "".join(" " if (ord(ch) < 32 or ord(ch) == 127) else ch for ch in str(text or ""))
+    s = " ".join(s.split())
+    return s if len(s) <= limit else s[: limit - 1] + "…"
+
+
+def _redact(text: object, url: str = "") -> str:
+    s = _clean_text(text, 2000)
+    safe = _safe_url(url) if url else ""
+    if url:
+        s = s.replace(url, safe)
+        try:
+            p = urllib.parse.urlsplit(url)
+            for _, value in urllib.parse.parse_qsl(p.query, keep_blank_values=True):
+                if len(value) >= 3:
+                    s = s.replace(value, "[redacted]")
+            if p.query and len(p.query) > 3:
+                s = s.replace(p.query, "[redacted]")
+            if p.fragment and len(p.fragment) > 3:
+                s = s.replace(p.fragment, "[redacted]")
+        except Exception:  # noqa: BLE001
+            pass
+    s = _SECRET_PARAM.sub(r"\1=[redacted]", s)
+    s = _BEARER.sub(r"\1 [redacted]", s)
+    return s
+
+
+def _clean_detail(text: object, url: str = "") -> str:
+    return _redact(text, url)[:200]
+
+
+def _retry_after(headers) -> float | None:
+    """Seconds to wait from a Retry-After header (integer seconds or HTTP-date), capped."""
+    if headers is None:
+        return None
+    try:
+        value = headers.get("Retry-After")
+    except Exception:  # noqa: BLE001
+        return None
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    secs: float | None = None
+    try:
+        secs = float(text)
+    except ValueError:
+        try:
+            dt = parsedate_to_datetime(text)
+            if dt is None:
+                return None
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            secs = dt.timestamp() - time.time()
+        except (TypeError, ValueError, OverflowError):
+            return None
+    if secs is None or secs != secs or secs in (float("inf"), float("-inf")):
+        return None
+    return max(0.0, min(float(secs), MAX_RETRY_AFTER))
+
+
+_REAL_URLOPEN = urllib.request.urlopen
+
+
+class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Refuses redirects to non-http(s) schemes, userinfo, or https downgrades."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        current = getattr(req, "full_url", "") or ""
+        try:
+            target = urllib.parse.urljoin(current, newurl)
+            _validate_url(target)
+            old_scheme = urllib.parse.urlsplit(current).scheme.lower()
+            new_scheme = urllib.parse.urlsplit(target).scheme.lower()
+            if old_scheme == "https" and new_scheme != "https":
+                raise HttpError("refusing redirect from https to an insecure URL")
+        except HttpError as exc:
+            raise HttpError(f"unsafe redirect from {_safe_url(current)}: {exc}") from None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _open(req: urllib.request.Request, timeout: int):
+    """Open a request with redirect validation, while honouring a patched urlopen."""
+    if urllib.request.urlopen is not _REAL_URLOPEN:
+        # Tests and offline guards patch urllib.request.urlopen; keep that path.
+        return urllib.request.urlopen(req, timeout=timeout, context=ssl_context())
+    opener = urllib.request.build_opener(
+        _SafeRedirectHandler(), urllib.request.HTTPSHandler(context=ssl_context()))
+    return opener.open(req, timeout=timeout)
 
 
 _ssl_context: ssl.SSLContext | None = None
@@ -133,6 +273,17 @@ def _cache_path(key: str) -> Path:
     return _CACHE_DIR / (hashlib.sha256(key.encode()).hexdigest()[:24] + ".json")
 
 
+def _cache_read(path: Path):
+    if not path.is_file():
+        return False, None
+    try:
+        if CACHE_TTL_SECONDS is not None and time.time() - path.stat().st_mtime > CACHE_TTL_SECONDS:
+            return False, None
+        return True, path.read_text(encoding="utf-8")
+    except OSError:
+        return False, None
+
+
 def get_json(
     url: str,
     params: dict | None = None,
@@ -186,61 +337,131 @@ def _fetch(
     headers: dict | None,
     as_text: bool = False,
 ) -> dict | list | str:
-    cache_key = url + (body.decode("utf-8", "replace") if body else "")
-    cp = _cache_path(cache_key)
-    if _cache_enabled and cp.is_file():
-        try:
-            cached = cp.read_text(encoding="utf-8")
-            return cached if as_text else json.loads(cached)
-        except Exception:
-            pass
-
-    host = urllib.parse.urlparse(url).netloc
+    _validate_url(url)
+    method = "POST" if body is not None else "GET"
     hdrs = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     if body is not None:
         hdrs["Content-Type"] = "application/json"
     if headers:
         hdrs.update(headers)
 
+    cacheable = bool(_cache_enabled) and method == "GET"
+    cache_key = json.dumps(
+        [method, url, bool(as_text), sorted((str(k), str(v)) for k, v in hdrs.items())],
+        separators=(",", ":"), ensure_ascii=False,
+    )
+    cp = _cache_path(cache_key)
+    if cacheable:
+        hit, cached = _cache_read(cp)
+        if hit and cached is not None:
+            try:
+                return cached if as_text else json.loads(cached)
+            except Exception:  # noqa: BLE001 - corrupt cache entry: fetch fresh
+                pass
+
+    parsed = _validate_url(url)
+    host = parsed.netloc
+    retries = max(1, int(retries or 1))
     last: Exception | None = None
-    for attempt in range(retries):
+    attempt = 0
+    cert_refreshed = False
+    while attempt < retries:
         _throttle(host)
         try:
             req = urllib.request.Request(
-                url, data=body, headers=hdrs, method="POST" if body else "GET"
+                url, data=body, headers=hdrs, method=method
             )
-            with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
-                raw = resp.read().decode("utf-8", "replace")
-            data = raw if as_text else json.loads(raw)
-            if _cache_enabled:
+            with _open(req, timeout) as resp:
+                final_url = resp.geturl() if callable(getattr(resp, "geturl", None)) else None
+                if isinstance(final_url, str) and final_url:
+                    _validate_url(final_url)
+                    if parsed.scheme.lower() == "https" and \
+                            urllib.parse.urlsplit(final_url).scheme.lower() != "https":
+                        raise HttpError(f"refusing insecure redirect for {_safe_url(url)}")
+                reader = getattr(resp, "read", None)
+                if not callable(reader):
+                    raise HttpError(f"invalid HTTP response from {_safe_url(url)}")
                 try:
-                    _save_cache(cp, raw)
-                except Exception:
+                    raw_bytes = reader(MAX_RESPONSE_BYTES + 1)
+                except TypeError:
+                    raw_bytes = reader()
+                if isinstance(raw_bytes, str):
+                    raw_text = raw_bytes
+                    if len(raw_text.encode("utf-8", "replace")) > MAX_RESPONSE_BYTES:
+                        raise HttpError(
+                            f"response from {_safe_url(url)} is too large "
+                            f"(limit {MAX_RESPONSE_BYTES} bytes)")
+                else:
+                    raw_bytes = (bytes(raw_bytes) if isinstance(raw_bytes, (bytes, bytearray))
+                                 else bytes(raw_bytes or b""))
+                    if len(raw_bytes) > MAX_RESPONSE_BYTES:
+                        raise HttpError(
+                            f"response from {_safe_url(url)} is too large "
+                            f"(limit {MAX_RESPONSE_BYTES} bytes)")
+                    raw_text = raw_bytes.decode("utf-8", "replace")
+            if as_text:
+                data: dict | list | str = raw_text
+            else:
+                try:
+                    data = json.loads(raw_text)
+                except (json.JSONDecodeError, ValueError):
+                    raise HttpError(f"non-JSON response from {_safe_url(url)}") from None
+            if cacheable:
+                try:
+                    _save_cache(cp, raw_text)
+                except Exception:  # noqa: BLE001
                     pass
             return data
+        except HttpError:
+            raise
         except urllib.error.HTTPError as exc:
             last = exc
             # 4xx other than 429 will not get better by retrying.
             if exc.code not in (429, 500, 502, 503, 504):
                 detail = ""
                 try:
-                    detail = exc.read().decode("utf-8", "replace")[:200]
-                except Exception:
+                    raw = exc.read(MAX_ERROR_BODY)
+                    detail = raw.decode("utf-8", "replace") if isinstance(raw, (bytes, bytearray)) else str(raw or "")
+                except Exception:  # noqa: BLE001
                     pass
-                raise HttpError(f"HTTP {exc.code} for {url} {detail}") from exc
+                finally:
+                    try:
+                        exc.close()
+                    except Exception:  # noqa: BLE001
+                        pass
+                detail = _clean_detail(detail, url)
+                msg = f"HTTP {exc.code} for {_safe_url(url)}"
+                if detail:
+                    msg += f" {detail}"
+                raise HttpError(msg) from exc
+            try:
+                exc.close()
+            except Exception:  # noqa: BLE001
+                pass
             if attempt + 1 < retries:
-                time.sleep(1.2 * (2**attempt))
-        except json.JSONDecodeError as exc:
-            raise HttpError(f"non-JSON response from {url}") from exc
+                delay = _retry_after(getattr(exc, "headers", None))
+                if delay is None:
+                    delay = 1.2 * (2 ** attempt)
+                time.sleep(delay)
+                attempt += 1
+                continue
+            break
+        except json.JSONDecodeError:
+            raise HttpError(f"non-JSON response from {_safe_url(url)}") from None
         except Exception as exc:  # timeouts, DNS, resets
             last = exc
-            if _is_cert_failure(exc) and sys.platform == "darwin" and attempt == 0:
+            if _is_cert_failure(exc) and sys.platform == "darwin" and not cert_refreshed:
+                cert_refreshed = True
                 ssl_context(refresh=True)
-                continue
+                continue        # certificate refresh does not consume an attempt
             if attempt + 1 < retries:
-                time.sleep(1.0 * (2**attempt))
+                time.sleep(1.0 * (2 ** attempt))
+                attempt += 1
+                continue
+            break
 
-    raise HttpError(f"{url} failed after {retries} attempts: {last}")
+    detail = _clean_detail(_redact(str(last), url) if last is not None else "unknown error", url)
+    raise HttpError(f"{_safe_url(url)} failed after {retries} attempts: {detail}")
 
 
 def trunc(text: object, n: int = 400) -> str:

@@ -154,7 +154,7 @@ class McpTest(unittest.TestCase):
         self.assertIn("Not evidence", self.text(md))
         self.assertIn("## Decision", self.text(md))
         js = self.c.tool("get_brief", run="latest", format="json")
-        self.assertEqual(json.loads(self.text(js).split("\n\n", 1)[1])["mode"], "demo")
+        self.assertEqual(json.loads(self.text(js))["mode"], "demo")
         self.assertEqual(js["structuredContent"]["run"], run)
         self.assertTrue(self.c.tool("get_brief", run=run, format="pdf")["isError"])
 
@@ -239,7 +239,8 @@ class StdoutLeakTest(unittest.TestCase):
             req = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                               "params": {"name": "list_projects", "arguments": {}}}) + "\n"
             r = subprocess.run([sys.executable, "-c", code, str(Path(tmp) / "runs")], input=req,
-                               capture_output=True, text=True, env=env, cwd=str(ROOT), timeout=60)
+                               capture_output=True, text=True, encoding="utf-8", env=env,
+                               cwd=str(ROOT), timeout=60)
         lines = [ln for ln in r.stdout.splitlines() if ln.strip()]
         self.assertEqual(len(lines), 1, r.stdout)
         self.assertFalse(json.loads(lines[0])["result"]["isError"])
@@ -254,7 +255,8 @@ class CliEntryTest(unittest.TestCase):
             env = dict(os.environ, MYCELIA_PROJECTS=str(Path(tmp) / "p"), PYTHONPATH=str(ROOT))
             req = json.dumps({"jsonrpc": "2.0", "id": 7, "method": "ping"}) + "\n"
             r = subprocess.run([sys.executable, "-m", "mycelia", "--mcp", "--run-dir", str(Path(tmp) / "runs")],
-                               input=req, capture_output=True, text=True, env=env, cwd=str(ROOT), timeout=60)
+                               input=req, capture_output=True, text=True, encoding="utf-8",
+                               env=env, cwd=str(ROOT), timeout=60)
         self.assertEqual(json.loads(r.stdout), {"jsonrpc": "2.0", "id": 7, "result": {}})
 
 

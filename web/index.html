@@ -68,7 +68,7 @@
         <div class="window hero-term">
           <div class="bar"><i></i><i></i><i></i><span>mycelia</span></div>
           <div class="body">
-            <div class="who"><svg><use href="#shroom"/></svg><p><b>Mycelia</b> v0.1.0<br><span>Custom goals · Mock · live tools</span><br><em>Study 17 · 3 workers</em></p></div>
+            <div class="who"><svg><use href="#shroom"/></svg><p><b>Mycelia</b> v0.1.0<br><span>Custom goals · Offline mock · Synthetic records</span><br><em>Study 17 · 3 workers</em></p></div>
             <p>What would you like to investigate?</p>
             <p class="dim">Type a goal or press Enter for the Study 17 sample.</p>
             <p class="typed"><span class="caret">›</span> <span id="hero-typed"></span><span class="block"></span></p>
@@ -159,9 +159,9 @@
       <article class="verdict panel-dark" data-reveal>
         <div class="vhead"><h3>Record link</h3><span>Study 17 / 01</span></div>
         <div class="ids">
-          <div><small>Brief</small><b class="odo" data-value="T-412"></b></div>
+          <div><small>Brief</small><b class="odo" data-value="T-412" role="img"></b></div>
           <span class="x" aria-hidden="true">×</span>
-          <div><small>Source</small><b class="odo" data-value="T-421"></b></div>
+          <div><small>Source</small><b class="odo" data-value="T-421" role="img"></b></div>
         </div>
         <p class="why">The brief cites T-412. The source record is T-421.</p>
         <span class="stamp red">✕ Rejected</span>
@@ -195,7 +195,7 @@
     <section class="yellow band" id="console">
       <header class="band-head">
         <h2>Watch Mycelia work.</h2>
-        <p>A mock console with the Study 17 sample. Type <code>/</code> for commands, or try <code>trial results</code>.</p>
+        <p>An offline mock console with the Study 17 sample. Type <code>/</code> for commands, or try <code>trial results</code>.</p>
       </header>
       <div class="window console">
         <div class="bar"><i></i><i></i><i></i><span>mycelia — evidence review</span><b id="state" role="status">Ready</b></div>
@@ -203,7 +203,7 @@
         <div class="palette" id="palette" hidden role="listbox" aria-label="Commands"></div>
         <form class="prompt" id="prompt" autocomplete="off">
           <label for="cmd" class="caret">›</label>
-          <input id="cmd" aria-label="Enter a console command" placeholder="/findings" spellcheck="false" autocapitalize="off" maxlength="120" enterkeyhint="send" aria-controls="palette">
+          <input id="cmd" type="text" role="combobox" aria-label="Enter a console command" aria-expanded="false" aria-controls="palette" aria-autocomplete="list" placeholder="/findings" spellcheck="false" autocapitalize="off" maxlength="120" enterkeyhint="send">
           <button class="key" type="submit">Enter ↵</button>
         </form>
       </div>
@@ -213,7 +213,7 @@
         <button type="button" data-cmd="trial results">trial results</button>
         <button type="button" data-cmd="/replay">/replay</button>
       </div>
-      <p class="fine">Synthetic records. Nothing here leaves your browser.</p>
+      <p class="fine">Offline mock on synthetic records. Nothing here leaves your browser.</p>
     </section>
 
     <!-- 5. Film -->
