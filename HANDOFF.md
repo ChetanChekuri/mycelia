@@ -4,13 +4,12 @@
 > session-by-session log last updated 2026-12-14; details below are kept as
 > written at that time. Since then the Evidence Court, benchmark v2 (8-item
 > frozen), v2.1 extension (6-item), holdout-20, Evidence Watchlist and an MCP
-> server with 11 tools have been added. The baseline test suite has 546 tests.
+> server with 11 tools have been added.
 > The "benchmark work deferred" notes below were superseded when the benchmarks
 > were run; current facts and limits are in `README.md`,
 > `validation/BENCHMARK_HOLDOUT_20.md`, `validation/BENCHMARK_V2_FROZEN.md`,
-> `validation/BENCHMARK_V2_1.md`, `docs/REVIEW.md` and `docs/MCP.md`. The
-> repository is still described as private; external install/access remains a
-> founder decision.
+> `validation/BENCHMARK_V2_1.md`, `docs/REVIEW.md` and `docs/MCP.md`. How
+> outside users get access is still a founder decision.
 
 Updated 2026-12-14. Each session reads this first and updates it before ending.
 
@@ -20,7 +19,7 @@ Updated 2026-12-14. Each session reads this first and updates it before ending.
   - 620c57c Do not call a target valid when its drug was blocked
   - 89ff789 Add a held-out 20-item target eval (v2)
   - Conflicts resolved in `mycelia/htmlreport.py` (kept main's dark report theme, added `.conclusion` styles) and `mycelia/llm.py` (kept main's Codex effort/timeout call, added the ProviderTimeout retry).
-  - Full suite at that time: 236 tests OK (macOS, Python 3.12). Current baseline: 546 tests; see `README.md`.
+  - Full suite at that time: 236 tests OK (macOS, Python 3.12).
   - 25a762b Make the eval rubric match the conclusion rule (evals/README.md; no label changes).
 - Session 1 (2026-12-14): branch pushed, PR #10 into main opened. CI on PR #10: Ubuntu 3.10 and 3.13 pass; Windows jobs fail; macOS was still running. Main's own CI also fails (71a63ca), so the Windows failure predates this PR. Session 2 fixes it.
 - Tracker sheet: "Mycelia build tracker" in Google Drive. Mark each session Complete there.

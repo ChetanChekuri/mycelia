@@ -89,12 +89,12 @@ function get(id) { return document.getElementById(id); }
   const commands = [
     ['/findings', 'Browse results and sources'],
     ['/inspect', 'Open one finding: /inspect find-0005'],
-    ['/status', 'Cycle, workers and spend'],
+    ['/status', 'Progress of the sample run'],
     ['/replay', 'Run the sample again'],
     ['/clear', 'Clear the screen'],
     ['/help', 'List commands'],
   ];
-  let started = false, running = false, rechecking = false, run = 0, reviewed = 0;
+  let started = false, running = false, rechecking = false, run = 0, assigned = 0, reviewed = 0;
   const history = []; let hIndex = 0;
 
   function line(text, cls = '') {
@@ -118,7 +118,7 @@ function get(id) { return document.getElementById(id); }
 
   async function sample() {
     const mine = ++run;
-    running = true; rechecking = false; reviewed = 0;
+    running = true; rechecking = false; assigned = reviewed = 0;
     const alive = () => mine === run;
     log.textContent = '';
     setState('Planning');
@@ -133,6 +133,7 @@ function get(id) { return document.getElementById(id); }
     for (const r of records) {
       await wait(450); if (!alive()) return;
       line('  ↳ ' + r.tool.replace('read_', '').padEnd(11) + r.tool + '({})', 'm');
+      assigned++;
     }
     await wait(700); if (!alive()) return;
     setState('Reviewing');
@@ -143,16 +144,30 @@ function get(id) { return document.getElementById(id); }
       reviewed++;
     }
     await wait(500); if (!alive()) return;
+    summary();
+  }
+  // The end state of the sample, reached by playing it or by skipping ahead.
+  function summary() {
     const count = verdict => records.filter(r => r.verdict === verdict).length;
     line('· Cycle 1 · ' + records.length + ' artifacts · ' + count('admit') + ' admitted · ' +
-         count('defer') + ' deferred · ' + count('reject') + ' rejected · 6 model calls', 'm');
+         count('defer') + ' deferred · ' + count('reject') + ' rejected · 6 simulated model calls', 'm');
     line('Type /findings to browse, or /inspect find-0005.', 'm');
-    setState('Done');
+    assigned = reviewed = records.length;
     running = false;
+    setState('Done');
+  }
+  // Asking for results mid-run jumps to the end, so they are never shown
+  // before they were reviewed and no late line lands inside them.
+  function skipAhead() {
+    if (!running) return;
+    cancelTasks();
+    line('  Skipped to the end of the sample.', 'm');
+    summary();
   }
   function startConsole() { if (!started) { started = true; sample(); } }
 
   function findings() {
+    if (!reviewed) { line('No findings yet. Type /replay to run the sample.', 'm'); return; }
     line('Evidence review', 'y');
     for (const r of records) {
       const row = document.createElement('div');
@@ -168,6 +183,7 @@ function get(id) { return document.getElementById(id); }
     log.scrollTop = log.scrollHeight;
   }
   function inspect(id) {
+    if (!reviewed) { line('No findings yet. Type /replay to run the sample.', 'm'); return; }
     const r = records.find(x => x.id === id.trim()) || records.find(x => x.name.toLowerCase().includes(id.trim().toLowerCase()));
     if (!r) { line('No finding “' + id + '”. Try /findings.', 'r'); return; }
     line('  ' + label[r.verdict] + '  ' + r.name);
@@ -175,8 +191,8 @@ function get(id) { return document.getElementById(id); }
       line('  ' + k.padEnd(9) + v, k === 'Excerpt' ? 'y' : 'm');
   }
   function status() {
-    line('Study 17 sample · cycle 1 · ' + (running ? 'running' : 'idle'), 'y');
-    line('  Workers 3/3 · artifacts 3 · reviewed ' + reviewed + ' · simulated spend $0.003', 'm');
+    line('Study 17 sample · cycle 1 · ' + (running ? 'running' : reviewed ? 'done' : 'not running'), 'y');
+    line('  Jobs sent ' + assigned + '/3 · reviewed ' + reviewed + '/3 · simulated, no real spend', 'm');
   }
 
   async function exec(raw) {
@@ -187,19 +203,19 @@ function get(id) { return document.getElementById(id); }
     const name = head.toLowerCase();
     if (name === '/replay') { line('› ' + cmd, 'y'); return sample(); }
     if (name === '/clear') {
+      // Clearing mid-run stops the run; a finished run keeps its findings.
+      if (running) assigned = reviewed = 0;
       cancelTasks();
-      reviewed = 0;
       log.textContent = '';
-      setState('Ready');
+      setState(reviewed ? 'Done' : 'Ready');
       return;
     }
-    // Any other command stops an in-flight sample or recheck first, so its
-    // remaining lines cannot land in the middle of this command's output.
-    if (running || rechecking) { cancelTasks(); setState('Ready'); }
     line('› ' + cmd, 'y');
     switch (name) {
-      case '/findings': return findings();
-      case '/inspect': return rest.length ? inspect(rest.join(' ')) : line('Usage: /inspect find-0005', 'm');
+      case '/findings': skipAhead(); return findings();
+      case '/inspect':
+        if (!rest.length) return line('Usage: /inspect find-0005', 'm');
+        skipAhead(); return inspect(rest.join(' '));
       case '/status': return status();
       case '/help': for (const [c, d] of commands) line('  ' + c.padEnd(11) + d, 'm'); return;
     }
@@ -209,8 +225,11 @@ function get(id) { return document.getElementById(id); }
             : /cit|paper|literature|pubmed|index/i.test(cmd) ? records[0]
             : /record|target|protein|uniprot|link|\bid\b/i.test(cmd) ? records[2] : null;
     if (!r) { line('Noted. The planner will take that into account next cycle.', 'm'); return; }
+    skipAhead();
+    if (!reviewed) { line('Nothing to recheck yet. Type /replay to run the sample.', 'm'); return; }
+    if (rechecking) line('  Previous recheck replaced.', 'm');
     const mine = ++run;
-    running = false; rechecking = true;
+    rechecking = true;
     setState('Working');
     line('  Rechecking ' + r.name.toLowerCase() + ' with ' + r.tool + '…', 'm');
     await wait(900);

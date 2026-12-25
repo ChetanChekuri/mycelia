@@ -11,6 +11,7 @@ from pathlib import Path
 from unittest import mock
 
 from mycelia import cli, ui
+from mycelia.tools import ToolRegistry, bio
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -91,6 +92,32 @@ class WindowsVtPrototypeTests(unittest.TestCase):
         kernel = mock.Mock()
         kernel.SetConsoleMode.return_value = 0
         self.assertFalse(ui._enable_windows_vt(kernel, ctypes))
+
+
+class IncompleteUpstreamTests(unittest.TestCase):
+    """A partial upstream reply must be an error, never an empty evidence result."""
+
+    def setUp(self):
+        self.reg = ToolRegistry()
+        bio.register(self.reg)
+
+    def test_europepmc_hits_without_records(self):
+        def call(count):
+            reply = {"hitCount": count, "resultList": {"result": []}}
+            with mock.patch.object(bio.http, "get_json", return_value=reply):
+                return self.reg.call("europepmc_abstracts", {"query": "x"})
+        self.assertFalse(call(12).ok)
+        self.assertTrue(call(0).ok and call(0).empty)
+
+    def test_opentargets_unusable_rows(self):
+        def call(count, rows):
+            replies = [{"data": {"search": {"hits": [{"id": "EFO_1", "name": "d"}]}}},
+                       {"data": {"disease": {"associatedTargets": {"count": count, "rows": rows}}}}]
+            with mock.patch.object(bio.http, "post_json", side_effect=replies):
+                return self.reg.call("opentargets_disease_targets", {"disease": "d"})
+        self.assertFalse(call(5, []).ok)
+        self.assertFalse(call(5, [{"score": 0.5, "target": None}]).ok)
+        self.assertTrue(call(0, []).ok and call(0, []).empty)
 
 
 if __name__ == "__main__":

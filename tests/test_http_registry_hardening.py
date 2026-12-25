@@ -80,6 +80,16 @@ class UrlSafetyTest(HttpTestBase):
             with self.assertRaises(http.HttpError, msg=target):
                 handler.redirect_request(req, None, 302, "Found", {}, target)
 
+    def test_credentials_do_not_follow_a_redirect_to_another_origin(self):
+        handler = http._SafeRedirectHandler()
+        req = urllib.request.Request("https://example.com/start", headers={
+            "Authorization": "Bearer secret", "X-Api-Key": "secret", "Accept": "application/json"})
+        for target in ("https://evil.example/x", "https://example.com:8443/x"):
+            new = handler.redirect_request(req, None, 302, "Found", {}, target)
+            self.assertEqual(new.headers, {"Accept": "application/json"}, target)
+        same = handler.redirect_request(req, None, 302, "Found", {}, "https://example.com/next")
+        self.assertEqual(same.get_header("Authorization"), "Bearer secret")
+
     def test_final_redirect_url_is_revalidated(self):
         with mock.patch("urllib.request.urlopen",
                         return_value=FakeResponse(b'{"ok": true}', final_url="file:///etc/passwd")):
@@ -103,6 +113,19 @@ class ResponseSafetyTest(HttpTestBase):
                 http.get_json("https://api.example/items", retries=1)
         self.assertEqual(fetch.call_count, 2)
         self.assertFalse((self.tmp / "cache").exists() and any((self.tmp / "cache").iterdir()))
+
+    def test_cut_off_body_is_retried_and_not_cached(self):
+        cut = FakeResponse(b"half")
+        cut.length = 100                    # what http.client leaves unread after a dropped connection
+        with mock.patch("urllib.request.urlopen", side_effect=[cut, FakeResponse(b"whole")]), \
+             mock.patch.object(http.time, "sleep"):
+            self.assertEqual(http.get_text("https://api.example/items", retries=2), "whole")
+        with mock.patch("urllib.request.urlopen", side_effect=AssertionError("not cached")):
+            self.assertEqual(http.get_text("https://api.example/items"), "whole")
+
+    def test_unwritable_cache_folder_does_not_stop_a_run(self):
+        with mock.patch.object(Path, "mkdir", side_effect=OSError(30, "Read-only file system")):
+            http.configure(cache=True)
 
     def test_error_message_redacts_query_secrets_and_body_snippet(self):
         url = "https://api.example/items?key=HIDDENQUERY&x=1"
@@ -198,7 +221,7 @@ class CacheTest(HttpTestBase):
             self.assertEqual(http.get_text("https://api.example/items"), '{"v": 1}')
         self.assertEqual(len(calls), 4)
 
-    def test_post_is_never_cached(self):
+    def test_post_is_cached_by_body_but_a_graphql_error_is_not(self):
         calls = []
 
         def side(req, **kwargs):
@@ -207,9 +230,15 @@ class CacheTest(HttpTestBase):
 
         with mock.patch("urllib.request.urlopen", side_effect=side):
             self.assertEqual(http.post_json("https://api.example/items", {"q": 1}), {"v": 1})
-            self.assertEqual(http.post_json("https://api.example/items", {"q": 1}), {"v": 1})
-        self.assertEqual(len(calls), 2)
-        self.assertFalse((self.tmp / "cache").exists() and any((self.tmp / "cache").iterdir()))
+            self.assertEqual(len(calls), 1)
+            http.post_json("https://api.example/items", {"q": 2})
+            http.get_json("https://api.example/items")
+        self.assertEqual(len(calls), 3)
+        with mock.patch("urllib.request.urlopen",
+                        side_effect=lambda *a, **k: FakeResponse(b'{"errors": ["busy"]}')) as fetch:
+            http.post_json("https://api.example/items", {"q": 3})
+            http.post_json("https://api.example/items", {"q": 3})
+        self.assertEqual(fetch.call_count, 2)
 
     def test_stale_cache_entries_are_ignored(self):
         path = self.tmp / "cache" / "entry.json"
@@ -239,10 +268,21 @@ SCHEMA = {
 
 class RegistryValidationTest(unittest.TestCase):
     def test_rejects_values_that_used_to_be_stringified(self):
-        for value in (None, True, False, [1], {"a": 1}, 3):
+        for value in (None, True, False, [1], {"a": 1}, float("nan")):
             clean, problems = validate(SCHEMA, {"query": value})
             self.assertNotIn("query", clean, value)
             self.assertTrue(any("query" in p for p in problems), (value, problems))
+
+    def test_valid_model_calls_are_accepted(self):
+        """Shapes models really send: a numeric id, 10.0 for an integer, null for "not given"."""
+        clean, problems = validate(SCHEMA, {"query": 34798037, "limit": 10.0, "mode": None, "ids": [2244]})
+        self.assertEqual(problems, [])
+        self.assertEqual(clean, {"query": "34798037", "limit": 10, "ids": ["2244"]})
+        self.assertIsInstance(clean["limit"], int)
+        clean, problems = validate(SCHEMA, {"query": "x", "limit": None})
+        self.assertEqual((clean["limit"], problems), (10, []))
+        _, problems = validate(SCHEMA, {"query": "x", "limit": 10.5})
+        self.assertTrue(problems)
 
     def test_booleans_are_not_numbers_or_integers(self):
         for key in ("limit", "ratio"):
@@ -298,7 +338,7 @@ class RegistryValidationTest(unittest.TestCase):
         self.assertTrue(any("default" in p for p in problems))
 
     def test_nested_arrays_and_objects_are_checked(self):
-        clean, problems = validate(SCHEMA, {"query": "x", "ids": ["A", 3]})
+        clean, problems = validate(SCHEMA, {"query": "x", "ids": ["A", True]})
         self.assertTrue(any("ids[1]" in p for p in problems))
         clean, problems = validate(SCHEMA, {"query": "x", "nested": {"x": 2}})
         self.assertEqual(problems, [])
@@ -325,13 +365,19 @@ class RegistryCallTest(unittest.TestCase):
         self.reg.observer = self.observer
 
     def test_invalid_arguments_are_rejected_before_dispatch_and_not_counted(self):
-        for args in ({"query": None}, {"query": "x", "limit": 0}, {"limit": 1},
+        for args in ({"query": None}, {"limit": 1},
                      {"query": "x", "limit": True}, {"query": "x", "ratio": math.nan}):
             res = self.reg.call("lookup", args)
             self.assertFalse(res.ok, args)
             self.assertIn("invalid arguments", res.error)
         self.assertEqual(self.seen, [])
         self.observer.assert_not_called()
+
+    def test_out_of_range_limit_runs_clamped_with_a_note(self):
+        res = self.reg.call("lookup", {"query": "x", "limit": 100})
+        self.assertTrue(res.ok, res.error)
+        self.assertEqual(self.seen, [("x", 50)])
+        self.assertIn("used 50", res.summary)
 
     def test_unknown_tool_and_bad_shapes_never_raise_or_count(self):
         for name, args in ((None, {}), (3, {}), ("missing", {}), (["x"], {})):

@@ -14,11 +14,12 @@ An append-only JSONL log records questions, artifacts and review decisions.
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import itertools
 import json
 import os
-import tempfile
+import secrets
 import threading
 import time
 from dataclasses import asdict, dataclass, field
@@ -36,24 +37,31 @@ except ImportError:  # pragma: no cover
     msvcrt = None
 
 
+# msvcrt locks are mandatory: a locked byte cannot be read through any other
+# handle. Lock one byte far past the end so the console can still read the log.
+_WIN_LOCK_OFFSET = 0x7FFFFFFE
+
+
 def _lock_log(fh) -> bool | None:
     """Try a non-blocking exclusive lock on an open log file.
 
     Returns True when locked, False when another writer holds it, and None
-    when this platform has no supported locking primitive.
+    when this platform or filesystem has no supported locking primitive.
     """
     if fcntl is not None:
         try:
             fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
             return True
-        except OSError:
-            return False
+        except OSError as exc:
+            if exc.errno in (errno.EWOULDBLOCK, errno.EAGAIN, errno.EACCES):
+                return False
+            return None  # e.g. a network filesystem without flock support
     if msvcrt is not None:
         try:
             # Lock one byte at a fixed offset so every writer contends on the
             # same region regardless of current file length or append position.
             fh.flush()
-            os.lseek(fh.fileno(), 0, os.SEEK_SET)
+            os.lseek(fh.fileno(), _WIN_LOCK_OFFSET, os.SEEK_SET)
             msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
             return True
         except OSError:
@@ -70,7 +78,7 @@ def _unlock_log(fh) -> None:
             pass
     elif msvcrt is not None:
         try:
-            os.lseek(fh.fileno(), 0, os.SEEK_SET)
+            os.lseek(fh.fileno(), _WIN_LOCK_OFFSET, os.SEEK_SET)
             msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
         except OSError:
             pass
@@ -789,10 +797,10 @@ class Blackboard:
     @staticmethod
     def _atomic_write(path: Path, text: str) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
-        fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
-        draft = Path(tmp_name)
+        # open("x"), not mkstemp: the file keeps the user's normal permissions.
+        draft = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
         try:
-            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            with open(draft, "x", encoding="utf-8") as fh:
                 fh.write(text)
                 fh.flush()
                 os.fsync(fh.fileno())

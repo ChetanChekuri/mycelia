@@ -298,6 +298,8 @@ def register(reg: ToolRegistry) -> None:
         rows = result_list.get("result")
         if not isinstance(rows, list):
             return ToolResult(ok=False, error="Europe PMC result list is missing")
+        if not rows and (_num_or_none(data.get("hitCount")) or 0) > 0:
+            return ToolResult(ok=False, error="Europe PMC reported hits but returned no records")
         hits = []
         skipped = 0
         for r in rows:
@@ -487,6 +489,9 @@ def register(reg: ToolRegistry) -> None:
             count = int(count) if count is not None else len(targets)
         except (TypeError, ValueError):
             count = None
+        # Unusable rows are a failed lookup, not a disease without targets.
+        if not targets and (rows or count is None or count > 0):
+            raise _UpstreamError("Open Targets returned no usable disease-target rows")
         listing = "\n".join(
             f"  {i+1:2d}. {str(t['symbol'] or '?'):<12} "
             f"{(format(t['score'], '.3f') if t['score'] is not None else 'n/a'):>5}  "

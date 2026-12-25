@@ -57,6 +57,38 @@ class SnapshotTest(unittest.TestCase):
         self.assertIn("does not report", row.limits)
         self.assertNotIn("person@example.com", json.dumps(connections.asdict(row)))
 
+    def test_status_commands_do_not_receive_api_keys(self):
+        done = mock.Mock(returncode=1, stdout=b"", stderr=b"")
+        env = {"PATH": "/bin", "OPENAI_API_KEY": "sk-a", "ANTHROPIC_API_KEY": "sk-b", "MYCELIA_API_KEY": "c"}
+        with mock.patch.dict(os.environ, env, clear=True), \
+             mock.patch("shutil.which", return_value="/bin/cli"), \
+             mock.patch("subprocess.run", return_value=done) as run:
+            connections._claude()
+            connections._codex()
+        self.assertEqual(run.call_count, 2)
+        for call in run.call_args_list:
+            self.assertFalse([k for k in call.kwargs["env"] if "KEY" in k])
+
+    def test_the_shared_key_is_never_sent_for_a_balance(self):
+        """MYCELIA_API_KEY may be another company's key."""
+        with mock.patch.dict(os.environ, {"MYCELIA_API_KEY": "shared"}, clear=True), \
+             mock.patch("urllib.request.urlopen", side_effect=AssertionError("key left the computer")):
+            for name in ("openrouter", "deepseek"):
+                row = connections._api(name, probe=True)
+                self.assertEqual(row.state, connections.READY)
+                self.assertIn("not checked", row.limits)
+
+    def test_the_balance_key_stays_off_redirects_and_odd_replies_are_harmless(self):
+        for body in (b"[1]", b'{"data": "x", "balance_infos": {"a": 1}}', b"7"):
+            res = mock.MagicMock()
+            res.read.return_value = body
+            res.__enter__.return_value = res
+            with mock.patch("urllib.request.urlopen", return_value=res) as open_:
+                for name in ("openrouter", "deepseek"):
+                    self.assertIn("could not be read", connections._balance(name, "k"))
+                    self.assertNotIn("Authorization", open_.call_args.args[0].headers)
+                    self.assertTrue(open_.call_args.args[0].has_header("Authorization"))
+
     def test_a_signed_out_cli_asks_for_the_sign_in_command(self):
         done = mock.Mock(returncode=0, stdout=b"Not logged in", stderr=b"")
         with mock.patch("shutil.which", return_value="/bin/codex"), \

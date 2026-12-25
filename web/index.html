@@ -112,7 +112,7 @@
           <button class="btn line" type="button" data-request-access>Request a pilot</button>
         </div>
       </article>
-      <p class="fine">This is one run, shown as it came out. It is an example of the output, not a measure of accuracy; accuracy results come from the testing below. A pilot is two briefs on your own targets, one refresh and one review call.</p>
+      <p class="fine">This is one run, shown as it came out. It is an example of the output, not a measure of accuracy; accuracy results are in <a href="#testing">Testing</a>. A pilot is two briefs on your own targets, one refresh and one review call.</p>
     </section>
 
     <!-- 2. Team -->
@@ -354,70 +354,75 @@
       </figure>
     </section>
 
-    <!-- 6. FAQ -->
-    <!-- Testing: plan only. No result numbers until a complete, comparable set is scored. -->
+    <!-- Testing. Every number here comes from validation/BENCHMARK_HOLDOUT_20.md,
+         BENCHMARK_V2_FROZEN.md and BENCHMARK_V2_1.md. -->
     <section class="testing cream-bg band" id="testing" aria-labelledby="testing-heading">
       <header class="band-head">
         <h2 id="testing-heading">Is it better than a normal agent?</h2>
-        <p>We are testing that now. Here is exactly how, so you can judge the answer when it comes. Every result will be published, including a tie or a loss.</p>
+        <p>Not on accuracy yet. In our largest test so far, the same model answering from memory got more questions right than Mycelia did. Here are the results, including the ones we lost.</p>
       </header>
 
-      <h3 class="sub">Four setups, one question at a time</h3>
+      <table class="status scores">
+        <caption>Correct answers so far</caption>
+        <thead><tr><th scope="col">Question set</th><th scope="col">Mycelia</th><th scope="col">Memory only</th><th scope="col">Plain agent</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Held-out set, 20 questions</th><td>14/20</td><td><b>19/20</b></td><td>14/20 *</td></tr>
+          <tr><th scope="row">Frozen set, 8 questions</th><td>5/8</td><td><b>7/8</b></td><td>Not run</td></tr>
+          <tr><th scope="row">Newer targets, 6 questions</th><td><b>6/6</b></td><td>5/6</td><td>Not run</td></tr>
+        </tbody>
+      </table>
+      <p class="same">* Three plain-agent runs reached their step limit without an answer. All runs used GPT-6-Luna at high effort, December 2026.</p>
+
+      <h3 class="sub">The setups we compared</h3>
       <div class="setups">
-        <div class="setup"><b>1</b><h4>No tools</h4><p>The model answers from memory. This shows what it already knows.</p></div>
+        <div class="setup"><b>1</b><h4>Memory only</h4><p>One model call with no tools. This shows what the model already knows.</p></div>
         <div class="setup"><b>2</b><h4>Plain agent</h4><p>The same model with the same search tools in a simple loop. No planner, no critic, no checks.</p></div>
-        <div class="setup"><b>3</b><h4>Mycelia</h4><p>The full harness: workers, a critic that admits only grounded findings, and a checked conclusion.</p></div>
-        <div class="setup"><b>4</b><h4>Mycelia + lookups</h4><p>Mycelia plus direct approval and phase 3 trial lookups before it answers.</p></div>
+        <div class="setup"><b>3</b><h4>Mycelia</h4><p>The full harness: workers, a critic that admits only grounded findings, a search for counter-evidence and a checked conclusion.</p></div>
       </div>
-      <p class="same">Within each comparison the model, reasoning effort, question wording, search tools and usage cap are the same. Only the setup changes. We run it on one OpenAI model and one Claude model.</p>
 
       <div class="cols">
         <div>
-          <h3 class="sub">The questions</h3>
+          <h3 class="sub">On the 20 held-out questions</h3>
           <ul>
-            <li>Each asks whether a protein is a valid drug target for a disease.</li>
-            <li>A mix of approved drugs, failed trials, mixed evidence, recent results the models cannot know from memory, and obscure targets.</li>
-            <li>The right answer and its source are fixed and checked by a scientist before any run.</li>
-            <li>25 questions for building the harness. A separate 100 for the final test, which we never tune on.</li>
+            <li><b>Failed targets:</b> Mycelia called none of the 7 supported. Neither did the other two setups, on the ones they finished.</li>
+            <li><b>Serious errors:</b> Mycelia made one, calling an unclear target supported. The other two made none.</li>
+            <li><b>Cost:</b> a typical question took Mycelia 27 model calls and about 3 minutes. Memory took 1 call and about 9 seconds.</li>
+            <li><b>Record:</b> Mycelia saved its sources and review decisions for all 20 runs. A memory answer has none to check.</li>
           </ul>
         </div>
         <div>
-          <h3 class="sub">What we measure</h3>
+          <h3 class="sub">How far to trust this</h3>
           <ul>
-            <li><b>Serious errors:</b> saying “supported” when it is not. This is the number that matters most.</li>
-            <li><b>Correct answers,</b> and how often it commits to a firm answer rather than “unclear”.</li>
-            <li><b>Sources:</b> does every cited paper or trial exist and say what the answer claims?</li>
-            <li><b>Cost:</b> model calls, tokens and time per usable answer.</li>
+            <li>The sets are small, and each question was run once.</li>
+            <li>AI sessions wrote and checked the expected answers. No outside scientist has reviewed them.</li>
+            <li>Most of these targets are well known, which favours answering from memory.</li>
+            <li>We have since used the 20 questions to fix faults, so they cannot be a clean test again.</li>
           </ul>
         </div>
       </div>
 
-      <p class="rule"><b>Decided in advance:</b> we call Mycelia better only if, on the same questions, it makes fewer serious errors without getting fewer answers right. Results come with their sample sizes and uncertainty, and graders do not see which setup wrote each answer.</p>
+      <p class="rule"><b>Our bar:</b> we will call Mycelia better only if, on the same new questions, it makes fewer serious errors without getting fewer answers right. It has not met that bar.</p>
 
       <table class="status">
-        <caption>Where the testing stands</caption>
+        <caption>What comes next</caption>
         <thead><tr><th scope="col">Step</th><th scope="col">Status</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Tooling that keeps every run and setup separate</th><td>Built</td></tr>
-          <tr><th scope="row">25 development questions with checked answers</th><td>Written; waiting for a scientist to check the answers</td></tr>
-          <tr><th scope="row">First comparison on the development questions</th><td>Not run yet</td></tr>
-          <tr><th scope="row">Final 100-question test, both models</th><td>Not run yet</td></tr>
-          <tr><th scope="row">Side-by-side with Codex, Claude Code, ChatGPT and Claude as normally used</th><td>Not run yet</td></tr>
+          <tr><th scope="row">Scientist review of the expected answers</th><td>Not done</td></tr>
+          <tr><th scope="row">New 100-question test</th><td>Not built</td></tr>
+          <tr><th scope="row">The same tests on a second model</th><td>Not run</td></tr>
         </tbody>
       </table>
 
       <article class="example">
-        <h3>One fix the tests already drove</h3>
-        <p>Is NGF a valid target for osteoarthritis pain? Anti-NGF antibodies reduced pain in trials, but the same trials reported joint damage, and no drug was approved. An earlier version read the pain relief and answered “supported”. The final step now has to name any problem that stopped a drug, and code turns a “supported” answer that names one into “unclear”. NGF now comes back “unclear”.</p>
+        <h3>One fix the tests drove</h3>
+        <p>Is DPP4 a valid target for type 2 diabetes? Mycelia had the right answer, “supported”, but its reviewer rejected one uncited sentence and the answer fell to “unclear”. Now a rejected conclusion gets one chance to be corrected and reviewed again. A rerun came back “supported”. The rerun does not change the score above.</p>
       </article>
-
-      <p class="fine">No scores are shown until a complete set of comparable runs is finished. The questions, expected answers, sources and scoring code will be published with the results.</p>
     </section>
 
     <section class="cream-bg band" id="faq">
       <header class="band-head"><h2>Questions.</h2></header>
       <details id="access"><summary>How do I get access?</summary><p>Mycelia is in private preview. Leave your email and we will be in touch. You can try the mock console above without an account.</p><p><button type="button" class="btn ink small" data-request-access>Request access</button></p></details>
-      <details><summary>Which sources can agents search?</summary><p>PubMed and Europe PMC for papers, ClinicalTrials.gov for trials, and Open Targets, UniProt, ChEMBL, PubChem, AlphaFold and the Protein Data Bank.</p></details>
+      <details><summary>Which sources can agents search?</summary><p>PubMed, Europe PMC and bioRxiv for papers, ClinicalTrials.gov for trials, and openFDA for labels, approvals and safety reports. For targets and compounds: Open Targets, UniProt, ChEMBL, PubChem, ClinVar, the GWAS Catalog, Human Protein Atlas, STRING, Reactome, AlphaFold and the Protein Data Bank.</p></details>
       <details><summary>Can I steer a run?</summary><p>Yes. Pin a topic, add a constraint or ask about existing evidence. The planner picks it up at the next cycle.</p></details>
       <details><summary>Does it discover drugs?</summary><p>No. It produces computational hypotheses with their sources attached. A wet lab still has to test them.</p></details>
       <details><summary>Is this console live research?</summary><p>No. It runs on three synthetic records in your browser, and reloading clears it.</p></details>

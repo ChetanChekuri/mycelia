@@ -28,16 +28,15 @@ tool install below; the optional Node.js checks need Node. Live runs need either
 the Codex CLI signed in to a ChatGPT plan (`codex login`), the Claude Code CLI
 signed in to a Claude plan, or an API key for a configured provider.
 
-Install once with uv and Python 3.10 or newer.
+Install once with uv.
 
 ```sh
 uv tool install git+https://github.com/ChetanChekuri/mycelia.git
 ```
 
-**Access note.** This repository is private. The GitHub install command only
-works for someone who already has repository access; there is currently no
-public install available. For a local checkout use the editable install below
-instead. The access mechanism for outside users is still a founder decision.
+**Access note.** The install command needs read access to the GitHub
+repository. If it is refused, use the editable install below from a checkout you
+have been given.
 
 Then start Mycelia from any directory with one command.
 
@@ -199,7 +198,7 @@ For a configured model provider on Windows, run
 
 ```powershell
 $env:DEEPSEEK_API_KEY = "sk-..."
-mycelia --provider deepseek --workers 8 --budget 2 "find a tractable small-molecule target for Crohn disease"
+mycelia --provider deepseek --workers 6 --budget 2 "find a tractable small-molecule target for Crohn disease"
 ```
 
 See the registry and which tools are gated behind a GPU or a licence:
@@ -235,57 +234,51 @@ back to their own parser when it is absent.
 py -m unittest discover -s tests
 ```
 
-The suite runs without live external API calls, but "offline" means external
-services are simulated or skipped: it still spawns subprocesses, loopback
-servers and a pseudo-terminal, and some tests are skipped on non-POSIX systems
-or when Node is absent. The baseline checkout has 546 tests. It covers terminal layout and input, automatic reporting,
-worker counts, cancellation, steering, budget stops, review decisions,
-adversarial falsification scheduling, the evidence ledger/readiness rubric,
-dossier escaping, audit verification, verbatim quote-gate matching, expert
-adjudication and latest-wins persistence, resume round-trips and the nine new
-translational tools (with simulated HTTP). The optional browser console checks
-run with `node --test tests/console.test.cjs`.
+The suite makes no live external API calls: HTTP and model responses are
+simulated. It still starts subprocesses, loopback servers and a pseudo-terminal,
+and some tests are skipped on non-POSIX systems or when Node is absent. It covers
+the terminal, run lifecycle, falsification, the evidence ledger and audit, quote
+matching, expert rulings, resume, the MCP server and the data adapters. The
+website console checks run with `node --test tests/console.test.cjs`.
 GitHub Actions (`.github/workflows/ci.yml`) runs the unit tests, demo smoke test
 and install check on Linux, macOS and Windows with Python 3.10 and 3.13.
 
 ### Evaluation
 
-`validation/` records live end-to-end evidence: an eight-cycle Codex run with
-redteam, quotes, adjudication and verified audit (`validation/README.md`), a
-calibrated JAK1/Crohn run (`validation/CALIBRATION.md`), and benchmark results.
-The frozen 8-item benchmark v2 set (`evals/target_id_v2.jsonl`, manifest SHA-256
-`0a772281…`, independent annotator agreement 8/8, κ = 1.0) is evaluated with
-real-provider Codex, a memory-only baseline and a no-redteam ablation in
-`validation/BENCHMARK_V2_FROZEN.md`. The frozen primary result was 5/8
-verdicts with 0/3 false admits, 0.833 counter-evidence recall and 23/23 quotes
-verified; a memory-only baseline scored 7/8, showing high prior leakage. The
-hash-verified frozen dataset was not edited. Post-freeze diagnostic reruns with
-the retrieval fixes fixed JAK1 (supported, 6/6 quotes verified), VEGFA
-(contested, contested handling 1.0) and the PLA2G7 verdict (not_supported via a
-negative genetic association; STABILITY trial-failure retrieval remained
-budget-limited and the lexical match was manually flagged). The full harness
-and memory-only tied at 0.75 on the 4-item ablation subset, so the subset is
-not evidence that Mycelia beats memory-only. A 6-item
-less-prior-leakage extension (`evals/target_id_v2_1.jsonl`, combined 14 items,
-SHA-256 `c26cd0a2…`; independent-context annotators agreed 6/6, κ = 1.0) scored
-**6/6** on a single real-Codex run (0 false admits, 18/18 quotes verified, all
-6 audits verified) versus a memory-only baseline of 5/6
-(`validation/BENCHMARK_V2_1.md`). A 20-item held-out 3-way comparison
-(`evals/target_id_v2_holdout.jsonl`, source-checked in an earlier session; 7
-supported, 7 not_supported, 6 unclear) scored Mycelia **14/20 (70%)** vs
-`plain_agent` 14/17 scored (3 partial, 70% overall) and memory-only
-**19/20 (95%)**: strong priors dominate this small set, so the harness did not
-beat memory on raw accuracy, though it had 0/7 false admits and all 20 runs
-passed audit. The original 20-item run is the only clean holdout score. Six
-misses and post-run fixes are documented in `validation/BENCHMARK_HOLDOUT_20.md`;
-single-item post-fix reruns are diagnostic only. That holdout is now burned
-(used for failure analysis and prompt fixes), so it is contaminated for tuning
-and future claims need a fresh frozen set. Labels were AI-annotated/source-checked
-rather than externally human-reviewed. These are small results, not a definitive
-external benchmark or accuracy claim. The planned 100+ item benchmark is not
-built; see `evals/HOLDOUT_PLAN.md` (superseded by the actual 20-item holdout).
+Mycelia has been scored on three small question sets with a real model
+(GPT-6-Luna, high effort, through Codex). **It has not beaten the same model
+answering from memory on overall accuracy.**
 
-`evals/` holds a first scored evaluation: 40 target–disease questions
+| Question set | Mycelia | Same model, memory only | Same model, same tools, simple loop |
+|---|---:|---:|---:|
+| Frozen v2 (8 items) | 5/8 | **7/8** | not run |
+| v2.1 extension (6 newer items) | **6/6** | 5/6 | not run |
+| Held-out set (20 items) | 14/20 | **19/20** | 14/20 (3 runs did not finish) |
+
+On the held-out set Mycelia never called a failed target supported (0 of 7), but
+it did call one unclear target supported, and it needed a median of 27 model
+calls and 177 seconds per question against 1 call and 8.5 seconds from memory.
+What it adds is a checked source for each claim, a search for counter-evidence
+and a replayable record.
+
+Read these numbers with care:
+
+- The sets are small, each question was run once, and the labels were written and
+  checked by AI sessions, not by outside experts.
+- Most targets are well known, so the model can often answer from memory.
+- The 20-item set has since been used to find and fix faults, so it can no longer
+  serve as a clean test. Later single-item reruns are diagnostic only. The next
+  accuracy claim needs a new frozen set; the 100-question set in
+  [evals/HOLDOUT_PLAN.md](evals/HOLDOUT_PLAN.md) has not been built.
+
+Details, failures and settings:
+[held-out 20](validation/BENCHMARK_HOLDOUT_20.md),
+[frozen v2](validation/BENCHMARK_V2_FROZEN.md),
+[v2.1 extension](validation/BENCHMARK_V2_1.md),
+[calibration](validation/CALIBRATION.md) and
+[the live JAK1/Crohn run](validation/README.md).
+
+`evals/` also holds the first question set, v1: 40 target–disease questions
 (24 supported, 11 not supported, 5 unclear) built from public knowledge, 28 of
 them source-checked. It is a small v1 check, not a benchmark. Run
 `python3 evals/run_eval.py --provider <p>`, then `python3 evals/score.py` for

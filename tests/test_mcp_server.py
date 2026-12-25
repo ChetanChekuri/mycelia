@@ -249,6 +249,19 @@ class StdoutLeakTest(unittest.TestCase):
         self.assertIn("CHILD-LEAK", r.stderr)
 
 
+class BadBytesTest(unittest.TestCase):
+    def test_server_survives_bad_bytes_and_absurd_nesting(self):
+        ping = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, MYCELIA_PROJECTS=str(Path(tmp) / "p"), PYTHONPATH=str(ROOT))
+            r = subprocess.run([sys.executable, "-m", "mycelia.mcp_server", "--run-dir", str(Path(tmp) / "runs")],
+                               input=b"\xff\xfe\n" + b"[" * 200000 + b"\n" + ping + b"\n",
+                               capture_output=True, env=env, cwd=str(ROOT), timeout=60)
+        replies = [json.loads(ln) for ln in r.stdout.splitlines()]
+        self.assertEqual([x.get("error", {}).get("code") for x in replies], [-32700, -32700, None])
+        self.assertEqual(replies[2]["id"], 1)
+
+
 class CliEntryTest(unittest.TestCase):
     def test_mycelia_dash_dash_mcp(self):
         with tempfile.TemporaryDirectory() as tmp:

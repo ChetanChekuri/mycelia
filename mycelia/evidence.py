@@ -29,7 +29,11 @@ from urllib.parse import urlsplit
 
 from .htmlreport import _e, _links, _CSP
 
-LEDGER_SCHEMA = 1
+LEDGER_SCHEMA = 2
+# Schema 1 ledgers are still replayed exactly as schema 1 wrote them, so
+# `--audit` keeps verifying runs produced before the schema 2 scoring and
+# reporting changes. Only new runs are written as schema 2.
+LEGACY_LEDGER_SCHEMA = 1
 STANCES = ("supports", "opposes", "qualifies", "context")
 
 # tool name -> (channel key, channel label)
@@ -272,7 +276,8 @@ def _claim_record(art, falsification: dict[str, dict],
     }
 
 
-def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: str = "") -> dict:
+def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: str = "",
+                 schema: int = LEDGER_SCHEMA) -> dict:
     """Compute the evidence ledger from the current board. No model, no network."""
     falsification = _falsification_attempts(bb)
     with bb._lock:
@@ -324,9 +329,9 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
     # A group with only deferred claims still deserves a row in the ledger so
     # its evidence gap is visible. When every deferred claim shares a group
     # with admitted claims, the admitted group set and order are unchanged.
-    group_keys = list(by_subject.keys()) + [
-        key for key in deferred_by_group if key not in by_subject
-    ]
+    group_keys = list(by_subject.keys())
+    if schema >= 2:
+        group_keys += [key for key in deferred_by_group if key not in by_subject]
 
     admitted_by_id = {c["id"]: c for c in admitted}
     # Explicit challenge_target links win; if a group has none, link every
@@ -433,11 +438,16 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
         # a source. Rejected challenges are excluded from scoring, so they must
         # not reduce groundedness or auditability (they stay visible in
         # adjudications/excluded_ids).
-        grounded = bool(effective_claims) and all(c["grounded"] for c in effective_claims)
-        sourced = bool(effective_claims) and all(
-            bool(c.get("source") or c.get("sources")) for c in effective_claims
-        )
-        audit_pts = 10 if grounded and sourced else 0
+        if schema >= 2:
+            grounded = bool(effective_claims) and all(c["grounded"] for c in effective_claims)
+            sourced = bool(effective_claims) and all(
+                bool(c.get("source") or c.get("sources")) for c in effective_claims
+            )
+            audit_pts = 10 if grounded and sourced else 0
+        else:
+            grounded = all(c["grounded"] for c in group)
+            sourced = any(c["source"] for c in supports)
+            audit_pts = 10 if grounded and sourced else 0
         score = int(breadth_pts + triangulation_pts + translational_pts + falsify_pts + audit_pts)
 
         blockers: list[str] = []
@@ -456,13 +466,17 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
             blockers.append("fewer than 3 independent evidence channels")
         if len(domains) < 3:
             blockers.append("fewer than 3 independent source domains")
-        if effective_claims and not all(c["grounded"] for c in effective_claims):
+        if schema >= 2:
+            if effective_claims and not all(c["grounded"] for c in effective_claims):
+                blockers.append("at least one admitted claim is ungrounded")
+            if effective_claims and not all(c.get("source") or c.get("sources")
+                                            for c in effective_claims):
+                blockers.append("at least one admitted claim has no source")
+        elif not grounded:
             blockers.append("at least one admitted claim is ungrounded")
-        if effective_claims and not all(c.get("source") or c.get("sources") for c in effective_claims):
-            blockers.append("at least one admitted claim has no source")
 
         missing = [ch for ch in CORE_CHANNELS if ch not in support_channels]
-        observed = {c["evidence_channel"] for c in group + deferred_claims}
+        observed = {c["evidence_channel"] for c in (group + deferred_claims if schema >= 2 else group)}
         unexplored = [ch for ch in CORE_CHANNELS if ch not in observed]
         deferred_ids = sorted(deferred_by_group.get(key, []))
         if score < 25 or not supports:
@@ -530,7 +544,7 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
                                "labels, contradictory genetics or literature).")
         if deferred_ids:
             listing = ", ".join(deferred_ids[:4])
-            if len(deferred_ids) > 4:
+            if schema >= 2 and len(deferred_ids) > 4:
                 listing += f"; first 4 of {len(deferred_ids)}"
             next_checks.append(f"Resolve {len(deferred_ids)} deferred claim(s) "
                                f"({listing}) before promoting the group.")
@@ -665,14 +679,15 @@ def build_ledger(bb, *, provider: str = "", budget: dict | None = None, reason: 
         "sources": len(sources),
         "quotes_verified": sum(1 for c in admitted if c.get("quote_verified") is True),
         "quotes_unverified": sum(1 for c in admitted if c.get("quote_verified") is False),
-        "quotes_missing": quotes_missing,
-        "admits_without_quote": quotes_missing,
         "adjudications": len(adjudication_rows),
         "rulings": {r: ruling_counts.get(r, 0) for r in ("uphold", "reject", "narrow")},
         "unadjudicated_challenges": unadjudicated,
     }
+    if schema >= 2:
+        summary["quotes_missing"] = quotes_missing
+        summary["admits_without_quote"] = quotes_missing
     ledger = {
-        "schema_version": LEDGER_SCHEMA,
+        "schema_version": schema,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "goal": getattr(bb, "goal", ""),
         "provider": provider or "",
@@ -1296,10 +1311,19 @@ def audit_run(run_dir: Path | str) -> dict:
     replayed = Blackboard("", run_dir, resume=True)
     try:
         resume_mod.restore_board(replayed, state)
+        # Replay under the schema that wrote the file, so a run recorded by an
+        # older version still verifies against its own scoring rules.
+        stored_schema = LEDGER_SCHEMA
+        if stored is not None:
+            try:
+                stored_schema = int(stored.get("schema_version") or LEDGER_SCHEMA)
+            except (TypeError, ValueError):
+                stored_schema = LEDGER_SCHEMA
         recomputed = build_ledger(
             replayed, provider=state.provider,
             budget=dict(state.budget) if state.budget else None,
             reason=expected_reason,
+            schema=stored_schema,
         )
     finally:
         replayed.close()

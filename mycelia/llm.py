@@ -460,7 +460,16 @@ class ModelClient:
 
     def _post(self, url: str, payload: dict, headers: dict) -> dict:
         body = json.dumps(payload).encode()
-        req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+        # Credentials go on as unredirected headers: urllib replays ordinary
+        # headers to whatever host a 3xx names, which would hand the provider's
+        # key to another host. Everything else may follow the redirect.
+        secret = ("authorization", "x-api-key", "api-key", "x-goog-api-key",
+                  "proxy-authorization", "cookie")
+        safe = {k: v for k, v in headers.items() if k.lower() not in secret}
+        req = urllib.request.Request(url, data=body, headers=safe, method="POST")
+        for key, value in headers.items():
+            if key.lower() in secret:
+                req.add_unredirected_header(key, value)
         with urllib.request.urlopen(req, timeout=self.cfg.request_timeout) as resp:
             return json.loads(resp.read().decode("utf-8", "replace"))
 

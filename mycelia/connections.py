@@ -77,9 +77,11 @@ def _safe_text(value, limit: int = 160) -> str:
     return text[:limit]
 
 
-def _run(args: list, timeout: float) -> tuple[int, str]:
+def _run(args: list, timeout: float, env: dict) -> tuple[int, str]:
+    """Run a status command. env is the adapter's own allowlist: no API keys."""
     try:
-        done = subprocess.run(args, capture_output=True, timeout=timeout)
+        done = subprocess.run(args, capture_output=True, timeout=timeout, env=env,
+                              stdin=subprocess.DEVNULL)
     except (OSError, subprocess.TimeoutExpired):
         return 1, ""
     out = (done.stdout + done.stderr).decode("utf-8", "replace")
@@ -96,7 +98,8 @@ def _claude(probe: bool = True) -> Connection:
     if not shutil.which("claude", path=_env()["PATH"]):
         return Connection("claude", label, "plan", MISSING,
                           "Claude Code is not installed on this computer.", model)
-    code, out = _run([shutil.which("claude", path=_env()["PATH"]), "auth", "status"], 15)
+    from .claude_code import _environment
+    code, out = _run([shutil.which("claude", path=_env()["PATH"]), "auth", "status"], 15, _environment())
     try:
         status = json.loads(out[out.index("{"):out.rindex("}") + 1])
     except (ValueError, IndexError):
@@ -124,7 +127,8 @@ def _codex(probe: bool = True) -> Connection:
     if not exe:
         return Connection("codex", label, "plan", MISSING,
                           "The Codex CLI is not installed on this computer.", model)
-    code, out = _run([exe, "login", "status"], 12)
+    from .codex import _environment
+    code, out = _run([exe, "login", "status"], 12, _environment())
     if code or "logged in using chatgpt" not in out.lower():
         return Connection("codex", label, "plan", SETUP,
                           "Signed out. Run: codex login", model)
@@ -158,16 +162,20 @@ def _ollama(probe: bool) -> Connection:
                       names)
 
 
+def _authorized(url: str, key: str) -> dict:
+    """GET a JSON object with the key. A redirect does not carry the key along."""
+    req = urllib.request.Request(url)
+    req.add_unredirected_header("Authorization", f"Bearer {key}")
+    with urllib.request.urlopen(req, timeout=4) as res:
+        return json.loads(res.read(1 << 20).decode("utf-8", "replace")) or {}
+
+
 def _balance(provider: str, key: str) -> str:
     """The credit balance a provider publishes for an API key. Only two do.
     The key goes in the Authorization header and never into the result."""
     try:
         if provider == "openrouter":
-            req = urllib.request.Request(
-                "https://openrouter.ai/api/v1/key",
-                headers={"Authorization": f"Bearer {key}"})
-            with urllib.request.urlopen(req, timeout=4) as res:
-                d = (json.loads(res.read().decode("utf-8", "replace")) or {}).get("data") or {}
+            d = _authorized("https://openrouter.ai/api/v1/key", key).get("data") or {}
             used, limit = d.get("usage"), d.get("limit")
             used_ok = isinstance(used, (int, float)) and not isinstance(used, bool) and math.isfinite(used)
             limit_ok = isinstance(limit, (int, float)) and not isinstance(limit, bool) and math.isfinite(limit)
@@ -176,17 +184,13 @@ def _balance(provider: str, key: str) -> str:
             if used_ok:
                 return f"${used:.2f} used. No credit limit set on this key."
         elif provider == "deepseek":
-            req = urllib.request.Request(
-                "https://api.deepseek.com/user/balance",
-                headers={"Authorization": f"Bearer {key}"})
-            with urllib.request.urlopen(req, timeout=4) as res:
-                d = json.loads(res.read().decode("utf-8", "replace")) or {}
+            d = _authorized("https://api.deepseek.com/user/balance", key)
             infos = d.get("balance_infos") or []
             if infos and isinstance(infos[0], dict):
                 total = _safe_text(infos[0].get("total_balance", "?"), 40)
                 currency = _safe_text(infos[0].get("currency", ""), 12)
                 return f"{total} {currency} left.".strip()
-    except (urllib.error.URLError, OSError, ValueError, TimeoutError):
+    except Exception:  # noqa: BLE001 - offline, refused, or an unexpected reply shape
         return "Balance could not be read."
     return ""
 
@@ -199,13 +203,16 @@ def _api(provider: str, probe: bool) -> Connection:
     # Same lookup as Config.load/webui.provider_key: a shared MYCELIA_API_KEY
     # can stand in for the provider-specific variable.
     key_env = preset["key_env"]
-    key = (os.environ.get("MYCELIA_API_KEY") or os.environ.get(key_env, "")).strip()
+    own = os.environ.get(key_env, "").strip()
+    key = os.environ.get("MYCELIA_API_KEY", "").strip() or own
     if not key:
         return Connection(provider, label, "api key", SETUP,
                           f"No key. Set {key_env}.", model)
     limits = ""
     if probe and provider in ("openrouter", "deepseek"):
-        limits = _balance(provider, key)
+        # The shared key may belong to any provider, so it is never sent out
+        # just to draw this panel. Only the provider's own key is.
+        limits = _balance(provider, own) if own else "Balance not checked: the key comes from MYCELIA_API_KEY."
     if not limits:
         limits = "This provider does not publish a balance for a key."
     return Connection(provider, label, "api key", READY, "Key is set.", model, limits)
@@ -219,10 +226,7 @@ def _copy_rows(rows: list) -> list:
     out = []
     for r in rows:
         row = dict(r)
-        if "tags" in row and not isinstance(row["tags"], list):
-            row["tags"] = list(row["tags"] or [])
-        elif "tags" in row:
-            row["tags"] = list(row["tags"])
+        row["tags"] = list(row.get("tags") or [])
         out.append(row)
     return out
 

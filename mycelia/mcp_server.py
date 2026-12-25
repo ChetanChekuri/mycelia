@@ -151,8 +151,9 @@ def _short(value, limit: int = 40) -> str:
 def _json_type_ok(value, typ: str) -> bool:
     if typ == "string":
         return isinstance(value, str)
-    if typ == "integer":
-        return isinstance(value, int) and not isinstance(value, bool)
+    if typ == "integer":        # 10.0 is an integer in JSON Schema
+        return (isinstance(value, int) and not isinstance(value, bool)
+                or isinstance(value, float) and value.is_integer())
     if typ == "number":
         return (isinstance(value, (int, float)) and not isinstance(value, bool)
                 and math.isfinite(value))
@@ -180,6 +181,8 @@ def _validate_value(path: str, value, meta: dict):
     if types and not any(_json_type_ok(value, t) for t in types):
         expected = " or ".join(types)
         raise ToolError(f"invalid arguments: {path} must be {expected}, got {_type_name(value)}.")
+    if isinstance(value, float) and "integer" in types and value.is_integer():
+        value = int(value)
     enum = meta.get("enum")
     if enum:
         allowed = any(value == e and type(value) is type(e) for e in enum)
@@ -220,6 +223,8 @@ def _validate_arguments(schema: dict, args, path: str = "arguments") -> dict:
         names = ", ".join(_short(k) for k in sorted(unknown, key=lambda x: str(x))[:5])
         plural = "s" if len(unknown) != 1 else ""
         raise ToolError(f"invalid arguments: unknown argument{plural} {names}.")
+    # Clients and models send null for an optional argument they leave unset.
+    args = {k: v for k, v in args.items() if v is not None or k in required}
     for key in required:
         if key not in args:
             raise ToolError(f"invalid arguments: missing required argument {_short(key)}.")
@@ -711,7 +716,7 @@ class Server:
                     continue
                 try:
                     msg = json.loads(raw)
-                except ValueError:
+                except (ValueError, RecursionError):
                     send(self._err(None, PARSE_ERROR, "parse error: not valid JSON"))
                     continue
                 reply = self.handle(msg)
@@ -724,7 +729,8 @@ class Server:
 def _claim_stdio():
     """Private protocol streams; descriptor 1 goes to stderr and descriptor 0 to the null device."""
     out = os.fdopen(os.dup(1), "w", encoding="utf-8", newline="\n")
-    fin = os.fdopen(os.dup(0), "r", encoding="utf-8", newline=None)
+    # A stray non-UTF-8 byte must not end the server.
+    fin = os.fdopen(os.dup(0), "r", encoding="utf-8", errors="replace", newline=None)
     sys.stdout.flush()
     os.dup2(2, 1)
     null = os.open(os.devnull, os.O_RDONLY)

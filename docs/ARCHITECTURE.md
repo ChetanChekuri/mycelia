@@ -50,7 +50,7 @@ should only ever claim these three:
 2. **Variance reduction by consensus.** N cheap samples with a filter beats 1 expensive
    sample when the filter is cheap and sound — which it is here, because docking scores,
    structural alerts, and ADMET predictors are deterministic programs, not model opinions.
-3. **Failure isolation.** Independent workers (six by default; up to 12 on a large API-provider machine) mean one hallucinated tool call kills one job, not the run. Prior art lists exactly this as a top failure mode.
+3. **Failure isolation.** Independent workers (up to six for API providers, two for ChatGPT and Claude plans, one for Ollama) mean one hallucinated tool call kills one job, not the run. Prior art lists exactly this as a top failure mode.
 
 ### What this cannot do (write this on the wall)
 
@@ -327,7 +327,8 @@ Implemented but limited:
 - There is no `candidates.smi` deliverable writer/reader or other candidate file I/O;
   candidate molecules are stored as artifacts and shown in reports/dossiers only.
 - Default parallelism is six workers / six jobs per cycle for API providers; `codex`
-  and `claude` default to two workers, `ollama` to one, with a machine cap of 12.
+  and `claude` are held to two workers and `ollama` to one. These are also the
+  maximums, whatever `--workers` asks for.
   It is not 40-worker parallelism.
 
 Stubbed behind a clear interface, because they need a GPU or a license:

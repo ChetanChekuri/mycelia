@@ -94,3 +94,102 @@ test('pause, resume, stop and replay share one timeline', () => {
   assert.equal(get('run-state').textContent, 'Complete');
   assert.equal(get('term-cycle').textContent, '02');
 });
+
+// The live site's console (web/), driven through its form like a visitor would.
+function site() {
+  const web = name => fs.readFileSync(path.join(__dirname, '../web', name), 'utf8');
+  const timers = [];
+  const make = () => {
+    let text = '';
+    return {
+      value: '', className: '', dataset: {}, style: { setProperty() {} }, children: [], attrs: {}, on: {},
+      get textContent() { return text + this.children.map(c => c.textContent).join(' '); },
+      set textContent(v) { text = String(v); this.children = []; },
+      append(...items) { this.children.push(...items); },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      getAttribute(k) { return this.attrs[k]; },
+      removeAttribute(k) { delete this.attrs[k]; },
+      addEventListener(type, handler) { this.on[type] = handler; },
+      focus() {}
+    };
+  };
+  const elements = new Map([...web('index.html').matchAll(/\bid="([^"]+)"/g)].map(m => [m[1], make()]));
+  const get = id => elements.get(id);
+  get('palette').hidden = true;
+  vm.runInNewContext(web('fun.js'), {
+    document: { getElementById: get, createElement: make, querySelectorAll: () => [] },
+    IntersectionObserver: class { observe() {} unobserve() {} },
+    matchMedia: () => ({ matches: false }),
+    setTimeout: (fn, ms) => { if (ms >= 450) timers.push(fn); }
+  });
+  const settle = () => new Promise(resolve => setImmediate(resolve));
+  // The hero typing loop also waits, so step a fixed number of times.
+  const step = async n => { for (let i = 0; i < n; i++) { const fn = timers.shift(); if (fn) fn(); await settle(); } };
+  const submit = async text => { get('cmd').value = text; get('prompt').on.submit({ preventDefault() {} }); await settle(); };
+  const key = name => get('cmd').on.keydown({ key: name, preventDefault() {} });
+  const type = text => { get('cmd').value = text; get('cmd').on.input(); };
+  return { get, step, submit, key, type, log: () => get('log').textContent, state: () => get('state').textContent };
+}
+const times = (text, part) => text.split(part).length - 1;
+
+test('site console: the sample finishes with matching counts', async () => {
+  const s = site();
+  await s.submit('');
+  await s.step(2);
+  await s.submit('/status');
+  assert.match(s.log(), /running/);
+  assert.equal(s.state(), 'Working');
+  await s.step(30);
+  assert.equal(s.state(), 'Done');
+  assert.equal(times(s.log(), '3 artifacts · 1 admitted · 1 deferred · 1 rejected'), 1);
+  await s.submit('/status');
+  assert.match(s.log(), /done\s+Jobs sent 3\/3 · reviewed 3\/3/);
+});
+
+test('site console: asking for findings mid-run skips ahead once', async () => {
+  const s = site();
+  await s.submit('/findings');
+  assert.equal(s.state(), 'Done');
+  const before = s.log();
+  assert.match(before, /find-0004/);
+  await s.step(30);
+  assert.equal(s.log(), before);
+});
+
+test('site console: clear cancels a run, and a new recheck replaces the old one', async () => {
+  const s = site();
+  await s.submit('');
+  await s.submit('/clear');
+  await s.step(30);
+  assert.equal(s.log(), '');
+  assert.equal(s.state(), 'Ready');
+  await s.submit('/findings');
+  assert.match(s.log(), /No findings yet/);
+  await s.submit('/replay');
+  await s.step(30);
+  assert.equal(s.state(), 'Done');
+  await s.submit('citations');
+  assert.equal(s.state(), 'Working');
+  await s.submit('trial results');
+  await s.step(30);
+  assert.equal(s.state(), 'Done');
+  assert.equal(times(s.log(), 'unchanged.'), 1);
+  assert.match(s.log(), /clinical unchanged/);
+});
+
+test('site console: the command menu works from the keyboard', () => {
+  const s = site();
+  const input = s.get('cmd'), palette = s.get('palette');
+  s.type('/');
+  assert.equal(palette.hidden, false);
+  assert.equal(input.attrs['aria-expanded'], 'true');
+  s.key('ArrowDown');
+  assert.equal(input.attrs['aria-activedescendant'], 'palette-opt-1');
+  s.key('Enter');
+  assert.equal(input.value, '/inspect ');
+  assert.equal(palette.hidden, true);
+  s.type('/');
+  s.key('Escape');
+  assert.equal(palette.hidden, true);
+  assert.equal(input.attrs['aria-expanded'], 'false');
+});

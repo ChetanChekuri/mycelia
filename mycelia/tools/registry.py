@@ -153,12 +153,17 @@ def _coerce_scalar(typ: str, val):
     if typ == "string":
         if isinstance(val, str):
             return True, val, ""
+        # Models often send a PMID or a compound id as a bare number.
+        if isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val):
+            return True, str(int(val) if val == int(val) else val), ""
         return False, None, f"must be string, got {_type_label(val)}"
     if typ == "integer":
         if isinstance(val, bool):
             return False, None, "must be an integer, got bool"
         if isinstance(val, int):
             return True, val, ""
+        if isinstance(val, float) and val.is_integer():     # 10.0 is an integer in JSON Schema
+            return True, int(val), ""
         if isinstance(val, str):
             text = val.strip()
             if not text:
@@ -212,14 +217,19 @@ def _coerce_scalar(typ: str, val):
     return False, None, f"has unsupported schema type {typ!r}"
 
 
-def _check_value(key: str, val, meta: dict, problems: list[str]):
-    """Validate/coerce one value. Returns (ok, value)."""
+def _check_value(key: str, val, meta: dict, problems: list[str], notes: list[str] | None = None):
+    """Validate/coerce one value. Returns (ok, value).
+
+    An out-of-range number is clamped. That is reported in `notes` when given
+    (the call can go ahead with the clamped value), else in `problems`."""
+    notes = problems if notes is None else notes
     if not isinstance(meta, dict):
         meta = {}
     raw_type = meta.get("type", "string")
     types = _meta_types(raw_type)
     ok, clean, err = False, None, ""
-    for typ in types:
+    # An exact type match wins over a coercion: 3 stays 3 for ["string", "integer"].
+    for typ in sorted(types, key=lambda t: not _matches_type(val, t)):
         ok, clean, err = _coerce_scalar(typ, val)
         if ok:
             break
@@ -236,10 +246,10 @@ def _check_value(key: str, val, meta: dict, problems: list[str]):
         lo, hi = meta.get("minimum"), meta.get("maximum")
         try:
             if lo is not None and clean < lo:
-                problems.append(f"{key!r} must be >= {lo}, got {_show(clean)}")
-                clean = lo                    # keep old clean value; call() rejects via problems
+                notes.append(f"{key!r} must be >= {lo}, got {_show(clean)}; used {lo}")
+                clean = lo
             if hi is not None and clean > hi:
-                problems.append(f"{key!r} must be <= {hi}, got {_show(clean)}")
+                notes.append(f"{key!r} must be <= {hi}, got {_show(clean)}; used {hi}")
                 clean = hi
         except TypeError:
             problems.append(f"{key!r} has invalid bounds in its schema")
@@ -260,7 +270,7 @@ def _check_value(key: str, val, meta: dict, problems: list[str]):
         if isinstance(items, dict):
             out = []
             for i, item in enumerate(clean):
-                good, coerced = _check_value(f"{key}[{i}]", item, items, problems)
+                good, coerced = _check_value(f"{key}[{i}]", item, items, problems, notes)
                 if good:
                     out.append(coerced)
             clean = out
@@ -273,7 +283,7 @@ def _check_value(key: str, val, meta: dict, problems: list[str]):
                 if sub_key not in sub_props:
                     problems.append(f"{key}.{sub_key} is an unknown parameter")
                     continue
-                good, coerced = _check_value(f"{key}.{sub_key}", sub_val, sub_props[sub_key] or {}, problems)
+                good, coerced = _check_value(f"{key}.{sub_key}", sub_val, sub_props[sub_key] or {}, problems, notes)
                 if good:
                     out[sub_key] = coerced
             for sub_key in sub_required:
@@ -305,7 +315,9 @@ def _validate(schema: dict, args: dict) -> tuple[dict, list[str], list[str]]:
             warnings.append(f"unknown parameter {key!r} (ignored)")
             continue
         meta = props[key] or {}
-        ok, coerced = _check_value(key, val, meta, problems)
+        if val is None and "null" not in _meta_types(meta.get("type", "string")):
+            continue        # null means "not given": models fill unused optional arguments with it
+        ok, coerced = _check_value(key, val, meta, problems, warnings)
         if ok:
             clean[key] = coerced
 
@@ -317,7 +329,7 @@ def _validate(schema: dict, args: dict) -> tuple[dict, list[str], list[str]]:
     for key, meta in props.items():
         if not isinstance(key, str) or not isinstance(meta, dict):
             continue
-        if key not in clean and key not in args and "default" in meta:
+        if key not in clean and args.get(key) is None and "default" in meta:
             default = meta["default"]
             # Validate defaults too, so a bad tool schema cannot smuggle a
             # wrong-typed value past the validator.
@@ -334,11 +346,11 @@ def _validate(schema: dict, args: dict) -> tuple[dict, list[str], list[str]]:
 def validate(schema: dict, args: dict) -> tuple[dict, list[str]]:
     """Coerce and check. Returns (clean_args, problems).
 
-    Lenient where it is safe (int-like strings, scalar promoted to array) and
-    strict where it is not (wrong types are not silently stringified, unknown
-    keys dropped and reported, missing required keys reported). Out-of-range
-    numbers keep their clamped clean value for old callers but are reported in
-    problems; ToolRegistry.call rejects them.
+    Lenient where it is safe (int-like strings, numbers given for an id string,
+    scalar promoted to array, null for an optional argument) and strict where
+    it is not (booleans, lists and objects are not stringified, unknown keys
+    dropped and reported, missing required keys reported). Out-of-range numbers
+    are clamped and reported; ToolRegistry.call goes ahead with a note.
     """
     clean, problems, warnings = _validate(schema, args)
     return clean, problems + warnings

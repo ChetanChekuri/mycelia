@@ -87,6 +87,56 @@ class WebUIHardeningTest(unittest.TestCase):
         self.assertTrue(body["error"])
         self.assertIn("RuntimeError", err.getvalue())
 
+    def test_unexpected_get_error_is_answered_and_hides_internals(self):
+        with mock.patch.object(self.server.session, "poll", side_effect=RuntimeError("INTERNAL_SECRET_DETAIL")), \
+             redirect_stderr(io.StringIO()):
+            status, _, raw = self.request("GET", "/api/events")
+        self.assertEqual(status, 500)
+        self.assertNotIn("INTERNAL_SECRET_DETAIL", raw.decode())
+        status, _, _ = self.request("GET", "/api/brief?run=" + "x" * 5000)
+        self.assertEqual(status, 400)
+
+    @unittest.skipIf(os.name == "nt", "symlinks need privileges on Windows")
+    def test_links_in_the_runs_folder_do_not_lead_outside(self):
+        with tempfile.TemporaryDirectory() as other:
+            (Path(other) / "events.jsonl").write_text("{}\n", encoding="utf-8")
+            (Path(other) / "report.html").write_text("OUTSIDE", encoding="utf-8")
+            (Path(self.tmp.name) / "linked").symlink_to(other, target_is_directory=True)
+            inside = Path(self.tmp.name) / "inside"
+            inside.mkdir()
+            (inside / "events.jsonl").write_text("{}\n", encoding="utf-8")
+            (inside / "report.html").symlink_to(Path(other) / "report.html")
+            for name in ("linked", "inside"):
+                status, _, raw = self.request("GET", f"/runs/{name}/report.html", token=False)
+                self.assertEqual(status, 404, name)
+                self.assertNotIn(b"OUTSIDE", raw)
+
+    def test_a_run_that_cannot_be_set_up_leaves_the_last_one_intact(self):
+        s = self.server.session
+        s.events, s.mode = [{"kind": "stopped"}], "live"
+        with mock.patch.object(webui, "Harness", side_effect=ValueError("no")):
+            status, _, _ = self.request("POST", "/api/run", {"mode": "demo"})
+        self.assertEqual(status, 400)
+        self.assertEqual((s.events, s.mode), ([{"kind": "stopped"}], "live"))
+
+    def test_model_listing_uses_the_shared_key_only_for_the_named_provider(self):
+        env = {"MYCELIA_API_KEY": "shared", "MYCELIA_BASE_URL": "https://proxy.example/v1",
+               "MYCELIA_PROVIDER": "openai", "GROQ_API_KEY": "own"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertEqual(webui.provider_key("openai"), ("https://proxy.example/v1", "shared"))
+            self.assertEqual(webui.provider_key("groq"), (webui.PRESETS["groq"]["base_url"], "own"))
+            self.assertEqual(webui.provider_key("deepseek")[1], "")
+
+    def test_a_finished_run_reports_ended_while_events_are_still_pending(self):
+        s = self.server.session
+        status, _, _ = self.request("POST", "/api/run", {"mode": "demo", "cycles": 1})
+        self.assertEqual(status, 200)
+        s.harness.join(60)
+        s.events = s.events * 100
+        state = s.poll(0)["state"]
+        self.assertTrue(state["running"])       # keep polling
+        self.assertTrue(state["ended"])         # but never show it as running
+
     def test_artifact_snapshot_takes_the_blackboard_lock(self):
         class Lock:
             entered = 0
@@ -247,6 +297,13 @@ class McpHardeningTest(unittest.TestCase):
         self.server.tool_list_runs.assert_not_called()
         res = self.server.call(3, {})
         self.assertTrue(res["isError"])
+
+    def test_null_and_whole_floats_are_valid_optional_arguments(self):
+        self.assertFalse(self.server.call("list_runs", {"limit": None})["isError"])
+        self.assertFalse(self.server.call("list_runs", {"limit": 5.0})["isError"])
+        self.assertFalse(self.server.call("run_status", {"run": None})["isError"])
+        self.assertTrue(self.server.call("save_to_project", {"run": None})["isError"])
+        self.assertTrue(self.server.call("list_runs", {"limit": 5.5})["isError"])
 
     def test_json_brief_has_no_mode_prefix(self):
         res = self.server.call("get_brief", {"run": self.run_name, "format": "json"})

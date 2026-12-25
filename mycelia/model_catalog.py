@@ -77,7 +77,7 @@ def _display_name(value, fallback: str) -> str:
     return cleaned[:120] or fallback
 
 
-def _base_problem(base: str) -> str:
+def _base_problem(base: str, key: str = "") -> str:
     try:
         parts = urllib.parse.urlsplit(base)
         host = parts.hostname
@@ -89,11 +89,15 @@ def _base_problem(base: str) -> str:
         return ""
     if parts.scheme == "http" and host in ("localhost", "127.0.0.1", "::1"):
         return ""
+    if parts.scheme == "http" and host and not key:
+        return ""                   # e.g. Ollama on another computer: no key to expose
     return "the provider base URL must use https (http is allowed only for localhost)"
 
 
 def _get(url: str, headers: dict, timeout: float = 10.0):
-    req = urllib.request.Request(url, headers={"Accept": "application/json", **headers})
+    req = urllib.request.Request(url, headers={"Accept": "application/json"})
+    for name, value in headers.items():
+        req.add_unredirected_header(name, value)    # a redirect must not carry the key elsewhere
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         body = resp.read(_MAX_BODY + 1)
     if len(body) > _MAX_BODY:
@@ -189,7 +193,7 @@ def list_models(provider: str, base_url: str = "", api_key: str = "") -> tuple[l
     key = (api_key or "").strip()
     if provider not in ("ollama",) and not key:
         return [], f"set {preset['key_env']} to list {provider} models"
-    problem = _base_problem(base)
+    problem = _base_problem(base, key)
     if problem:
         return [], problem
     cache_key = (provider, base, hash(key))

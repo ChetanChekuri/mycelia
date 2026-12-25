@@ -21,7 +21,6 @@ import os
 import secrets
 import subprocess
 import sys
-import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,9 +31,13 @@ sys.path.insert(0, str(HERE))
 
 import score  # noqa: E402
 
+sys.path.insert(1, str(ROOT))
+from mycelia.projects import (  # noqa: E402
+    _LOCK_GRACE_SECONDS, _acquire_guard, _lock_info, _read_lock, _release_guard,
+    _remove_lock_if_unchanged, _windows_pid_alive)
+
 BASELINE_MODES = ("no_tools", "plain_agent")
 RUNNABLE_MODES = ("mycelia",) + BASELINE_MODES
-_LOCK_GRACE_SECONDS = 5.0
 _HELD_LOCKS: dict[str, str] = {}
 
 
@@ -148,10 +151,10 @@ def config_key(config: dict) -> str:
 def write_json_atomic(path: Path, obj) -> None:
     """Write a unique temp file in the same dir, then os.replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
-    tmp = Path(tmp_name)
+    # open("x"), not mkstemp: the file keeps the user's normal permissions.
+    tmp = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        with open(tmp, "x", encoding="utf-8") as fh:
             json.dump(obj, fh, indent=2)
             fh.flush()
             os.fsync(fh.fileno())
@@ -179,42 +182,6 @@ def slot_has_success(slot: Path) -> bool:
 
 # ---- lock -----------------------------------------------------------------
 
-def _windows_pid_alive(pid: int) -> bool:
-    """Windows liveness check through Win32, never os.kill(pid, 0)."""
-    import ctypes
-    from ctypes import wintypes
-
-    PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
-    STILL_ACTIVE = 259
-    ERROR_ACCESS_DENIED = 5
-
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    open_process = kernel32.OpenProcess
-    open_process.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
-    open_process.restype = wintypes.HANDLE
-    get_exit_code = kernel32.GetExitCodeProcess
-    get_exit_code.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
-    get_exit_code.restype = wintypes.BOOL
-    close_handle = kernel32.CloseHandle
-    close_handle.argtypes = [wintypes.HANDLE]
-    close_handle.restype = wintypes.BOOL
-
-    def last_error() -> int:
-        getter = getattr(ctypes, "get_last_error", None)
-        return int(getter()) if getter is not None else 0
-
-    handle = open_process(PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid))
-    if not handle:
-        return last_error() == ERROR_ACCESS_DENIED
-    try:
-        code = wintypes.DWORD()
-        if not get_exit_code(handle, ctypes.byref(code)):
-            return last_error() == ERROR_ACCESS_DENIED
-        return code.value == STILL_ACTIVE
-    finally:
-        close_handle(handle)
-
-
 def pid_alive(pid: int) -> bool:
     if os.name == "nt":
         return _windows_pid_alive(pid)
@@ -224,112 +191,13 @@ def pid_alive(pid: int) -> bool:
         return False
     except PermissionError:
         return True  # exists, owned by someone else
-    except OSError:
+    except (OSError, OverflowError):  # OverflowError: a corrupt, oversized pid
         return False
     return True
-
-
-def _read_lock(path: Path):
-    try:
-        with open(path, "rb") as fh:
-            raw = fh.read()
-            st = os.fstat(fh.fileno())
-        return raw, st
-    except OSError:
-        return None, None
-
-
-def _lock_info(raw: bytes) -> tuple[int | None, str, dict]:
-    try:
-        held = json.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
-        return None, "", {}
-    if not isinstance(held, dict):
-        return None, "", {}
-    token = held.get("token") if isinstance(held.get("token"), str) else ""
-    pid = None
-    try:
-        candidate = int(held.get("pid"))
-        if candidate > 0:
-            pid = candidate
-    except (TypeError, ValueError):
-        pass
-    return pid, token, held
 
 
 def _lock_key(path: Path) -> str:
     return os.path.abspath(os.fspath(path))
-
-
-def _acquire_guard(path: Path, *, timeout: float = 2.0, stale_after: float = 30.0) -> Path | None:
-    """Short-lived guard that serializes lock state changes between processes."""
-    guard = path.with_name(path.name + ".guard")
-    deadline = time.monotonic() + timeout
-    while True:
-        try:
-            fd = os.open(str(guard), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-            try:
-                os.write(fd, f"{os.getpid()} {time.time()}".encode("ascii"))
-            finally:
-                os.close(fd)
-            return guard
-        except FileExistsError:
-            try:
-                st = guard.stat()
-                if time.time() - st.st_mtime > stale_after:
-                    try:
-                        guard.unlink()
-                    except FileNotFoundError:
-                        pass
-                    continue
-            except FileNotFoundError:
-                continue
-            if time.monotonic() >= deadline:
-                return None
-            time.sleep(0.01)
-
-
-def _release_guard(guard: Path | None) -> None:
-    if guard is None:
-        return
-    try:
-        guard.unlink()
-    except OSError:
-        pass
-
-
-def _remove_lock_if_unchanged(path: Path, expected_raw: bytes) -> bool:
-    """Remove a lock only if its bytes still match what was inspected."""
-    tomb = path.with_name(f"{path.name}.stale-{os.getpid()}-{secrets.token_hex(4)}")
-    try:
-        os.replace(path, tomb)
-    except OSError:
-        return False
-    try:
-        actual = tomb.read_bytes()
-    except OSError:
-        actual = None
-    if actual != expected_raw:
-        try:
-            os.link(tomb, path)
-        except FileExistsError:
-            pass
-        except OSError:
-            if not path.exists():
-                try:
-                    os.replace(tomb, path)
-                except OSError:
-                    pass
-        try:
-            tomb.unlink()
-        except OSError:
-            pass
-        return False
-    try:
-        tomb.unlink()
-    except OSError:
-        pass
-    return True
 
 
 def acquire_lock(path: Path) -> None:

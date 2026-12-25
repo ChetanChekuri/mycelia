@@ -194,6 +194,39 @@ class TimeoutAndCleanup(unittest.TestCase):
                          getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
 
 
+    @unittest.skipUnless(os.name == "posix", "POSIX process groups")
+    def test_helper_that_outlives_its_leader_is_killed(self):
+        """The codex launcher can exit while a helper keeps the output pipe open."""
+        script = ("import subprocess,sys\n"
+                  "p=subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)'])\n"
+                  "open(sys.argv[1],'w',encoding='utf-8').write(str(p.pid))\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            note = Path(tmp, "pid")
+            proc = codex._spawn([sys.executable, "-c", script, str(note)], tmp, dict(os.environ))
+            with self.assertRaises(ProviderTimeout):
+                codex._run_process(proc, b"", 2, threading.Event(), "cancel", "timeout", "failed")
+            helper = int(note.read_text(encoding="utf-8"))
+            for _ in range(50):
+                try:
+                    os.kill(helper, 0)
+                except ProcessLookupError:
+                    break
+                time.sleep(0.1)
+            else:
+                os.kill(helper, signal.SIGKILL)
+                self.fail("the helper survived the timeout")
+        self.assertNotIn(proc, codex._live)
+
+    def test_running_children_are_killed_when_mycelia_exits(self):
+        proc = MagicMock()
+        proc.poll.return_value = None
+        proc.pid = None
+        codex._live.add(proc)
+        self.addCleanup(codex._live.discard, proc)
+        codex._kill_live()
+        proc.kill.assert_called_once()
+
+
 class PartialStdin(unittest.TestCase):
     def test_complete_sends_whole_body_in_one_call(self):
         for module, model, response, kwargs in (
@@ -272,6 +305,13 @@ class DecodeValidation(unittest.TestCase):
         self.assertIn("Usage limit reached", message)
         self.assertNotIn("sk-ant-secret-token", message)
         self.assertLessEqual(len(message), 220)
+
+    def test_claude_error_message_hides_the_account_address(self):
+        blob = json.dumps({"is_error": True, "result": "Limit reached for person@example.com today"}).encode()
+        with self.assertRaises(ProviderFailure) as caught:
+            claude_code._decode(blob, "claude-opus-5-5", [])
+        self.assertNotIn("person", str(caught.exception))
+        self.assertIn("Limit reached", str(caught.exception))
 
     def test_claude_valid_usage_absent_fields(self):
         blob = json.dumps({"result": "{}", "usage": {"input_tokens": None,
@@ -405,6 +445,21 @@ class CatalogHardening(unittest.TestCase):
             self.assertEqual(problem, "ollama returned no models")
             self.assertEqual(len(calls), 1)
             self.assertTrue(calls[0].full_url.startswith("http://localhost:11434/v1"))
+
+    def test_key_is_not_forwarded_on_redirect_and_keyless_lan_is_allowed(self):
+        sent = []
+
+        def opener(req, timeout=None):
+            sent.append(req)
+            return io.BytesIO(b'{"data": [{"id": "m"}]}')
+
+        with patch("urllib.request.urlopen", side_effect=opener):
+            for provider, header in (("openai", "Authorization"), ("anthropic", "X-api-key")):
+                model_catalog.list_models(provider, "https://example.com/v1", "k")
+                self.assertTrue(sent[-1].has_header(header))
+                self.assertNotIn(header, sent[-1].headers)      # only these are copied to a redirect
+            rows, problem = model_catalog.list_models("ollama", "http://192.168.1.5:11434/v1", "")
+        self.assertEqual(([r["id"] for r in rows], problem), (["m"], ""))
 
     def test_connection_errors_do_not_echo_secrets_or_url_credentials(self):
         err = urllib.error.URLError("failed https://user:sk-secret@host/v1")

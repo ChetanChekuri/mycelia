@@ -111,10 +111,19 @@ def _claude_signed_in() -> bool:
 
 
 def provider_key(name: str) -> tuple[str, str]:
-    """(base_url, api_key) for a provider, read the same way as Config.load."""
+    """(base_url, api_key) for listing a provider's models.
+
+    The picker asks every ready provider at once. MYCELIA_API_KEY and
+    MYCELIA_BASE_URL belong to one provider, so they are used only for the one
+    MYCELIA_PROVIDER names; otherwise one company's key would go to all."""
     preset = PRESETS[name]
-    key = (os.environ.get("MYCELIA_API_KEY") or os.environ.get(preset["key_env"], "")) if preset["key_env"] else ""
-    return os.environ.get("MYCELIA_BASE_URL") or preset["base_url"], key
+    key = os.environ.get(preset["key_env"], "") if preset["key_env"] else ""
+    base = preset["base_url"]
+    if name == (os.environ.get("MYCELIA_PROVIDER") or "").lower():
+        base = os.environ.get("MYCELIA_BASE_URL") or base
+        if preset["key_env"]:
+            key = os.environ.get("MYCELIA_API_KEY") or key
+    return base, key
 
 
 def providers() -> list[dict]:
@@ -219,9 +228,11 @@ class RunSession:
                 cfg = Config.load(provider=provider, **overrides)
             except SystemExit as exc:          # Config.load reports setup problems this way
                 raise ValueError(str(exc)) from None
+            harness = Harness(goal, cfg, on_event=self._on_event)
+            # Only now: a run that could not be set up leaves the last one intact.
             self.events, self.offset, self.mode = [], 0, mode
-            self.harness = Harness(goal, cfg, on_event=self._on_event)
-            self.harness.start(step=False)
+            self.harness = harness
+            harness.start(step=False)
             return {"run": self.harness.run_dir.name, "goal": goal}
 
     def _on_event(self, ev: Event) -> None:
@@ -262,7 +273,7 @@ class RunSession:
             "state": {
                 "cycle": snap["cycle"], "max_cycles": h.cfg.max_cycles, "phase": snap["phase"],
                 # Keep the page polling until it has every event.
-                "running": snap["running"] or more, "paused": snap["paused"], "failed": h.failed,
+                "running": snap["running"] or more, "ended": not snap["running"], "paused": snap["paused"], "failed": h.failed,
                 "active": snap["active"], "queued": len(snap["queued"]),
                 "budget": snap["budget"], "verdicts": verdicts,
                 "steering": snap["steering"], "stop_reason": h.stop_reason,
@@ -337,8 +348,13 @@ def run_dir_for(run_root: Path, name: str) -> Path:
     if not name or "/" in name or "\\" in name or ":" in name or name.startswith(".") or name in (".", ".."):
         raise ValueError("unknown run")
     d = Path(run_root) / name
-    if not (d / "events.jsonl").is_file():
-        raise ValueError("unknown run")
+    try:
+        # A link in the runs folder must not lead out of it.
+        inside = d.resolve().parent == Path(run_root).resolve()
+        if not inside or not (d / "events.jsonl").is_file():
+            raise ValueError("unknown run")
+    except OSError:                     # e.g. a name longer than the file system allows
+        raise ValueError("unknown run") from None
     return d
 
 
@@ -409,6 +425,15 @@ class Handler(BaseHTTPRequestHandler):
             return False
 
     def do_GET(self) -> None:
+        try:
+            self._get()
+        except (BrokenPipeError, ConnectionResetError):
+            pass                                    # the page went away
+        except Exception:  # noqa: BLE001 - e.g. an unreadable run log; the page needs an answer
+            traceback.print_exc(file=sys.stderr)
+            self._error(500, "internal error while handling the request; see the terminal log")
+
+    def _get(self) -> None:
         if not self._allowed_host():
             return self._error(HTTPStatus.FORBIDDEN, "forbidden host")
         url = urlsplit(self.path)
@@ -433,8 +458,11 @@ class Handler(BaseHTTPRequestHandler):
             name = path[len("/runs/"):-len("/report.html")]
             if not name or "/" in name or "\\" in name or ":" in name or ".." in name or name.startswith("."):
                 return self._error(404, "not found")
-            f = self.app.session.run_root / name / "report.html"
-            if not f.is_file():
+            try:
+                f = run_dir_for(self.app.session.run_root, name) / "report.html"
+            except ValueError:
+                return self._error(404, "not found")
+            if f.is_symlink() or not f.is_file():
                 return self._error(404, "report not written yet")
             return self._send(200, f.read_bytes(), TYPES[".html"], REPORT_CSP)
         if path.startswith("/runs/") and path.endswith("/brief.html"):
@@ -492,8 +520,10 @@ class Handler(BaseHTTPRequestHandler):
                 if path == "/api/brief":
                     return self._json(b)
                 text, ctype = evidence_brief.export(b, q.get("format", ["json"])[0])
-            except (ValueError, OSError) as exc:
+            except ValueError as exc:
                 return self._error(400, str(exc))
+            except OSError:
+                return self._error(400, "the brief could not be read")
             return self._send(200, text.encode("utf-8"), f"{ctype}; charset=utf-8")
         if path == "/api/projects":
             from . import projects
@@ -571,7 +601,7 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(length) or b"{}")
             if not isinstance(body, dict):
                 raise ValueError
-        except ValueError:
+        except (ValueError, RecursionError):
             return self._error(400, "invalid JSON")
         s = self.app.session
         try:

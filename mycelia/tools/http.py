@@ -8,6 +8,7 @@ so that caching, retry, backoff and polite rate limiting happen once.
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -168,8 +169,18 @@ def _retry_after(headers) -> float | None:
 _REAL_URLOPEN = urllib.request.urlopen
 
 
+def _origin(url: str) -> tuple:
+    p = urllib.parse.urlsplit(url)
+    scheme = p.scheme.lower()
+    return scheme, p.hostname, p.port or {"http": 80, "https": 443}.get(scheme)
+
+
 class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Refuses redirects to non-http(s) schemes, userinfo, or https downgrades."""
+    """Refuses redirects to non-http(s) schemes, userinfo, or https downgrades.
+
+    urllib copies every request header to the redirect target. A credential is
+    meant for one server only, so on a change of origin nothing but the plain
+    descriptive headers goes along."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         current = getattr(req, "full_url", "") or ""
@@ -182,7 +193,10 @@ class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
                 raise HttpError("refusing redirect from https to an insecure URL")
         except HttpError as exc:
             raise HttpError(f"unsafe redirect from {_safe_url(current)}: {exc}") from None
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and _origin(new.full_url) != _origin(current):
+            new.headers = {k: v for k, v in new.headers.items() if k.lower() in ("user-agent", "accept")}
+        return new
 
 
 def _open(req: urllib.request.Request, timeout: int):
@@ -244,7 +258,10 @@ def configure(cache: bool = True) -> None:
     global _cache_enabled
     _cache_enabled = cache
     if cache:
-        _CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        try:
+            _CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass        # read-only folder: requests still work, uncached
 
 
 def _throttle(host: str) -> None:
@@ -345,9 +362,12 @@ def _fetch(
     if headers:
         hdrs.update(headers)
 
-    cacheable = bool(_cache_enabled) and method == "GET"
+    # The one POST user is Open Targets' read-only GraphQL search, so the body
+    # is part of the key and POST answers are cached like GET ones.
+    cacheable = bool(_cache_enabled)
     cache_key = json.dumps(
-        [method, url, bool(as_text), sorted((str(k), str(v)) for k, v in hdrs.items())],
+        [method, url, bool(as_text), sorted((str(k), str(v)) for k, v in hdrs.items()),
+         hashlib.sha256(body or b"").hexdigest()],
         separators=(",", ":"), ensure_ascii=False,
     )
     cp = _cache_path(cache_key)
@@ -398,6 +418,11 @@ def _fetch(
                         raise HttpError(
                             f"response from {_safe_url(url)} is too large "
                             f"(limit {MAX_RESPONSE_BYTES} bytes)")
+                    # read(n) returns a cut-off body without an error, unlike
+                    # read(). Raise so that it is retried and never cached.
+                    left = getattr(resp, "length", None)
+                    if isinstance(left, int) and left > 0:
+                        raise http.client.IncompleteRead(raw_bytes, left)
                     raw_text = raw_bytes.decode("utf-8", "replace")
             if as_text:
                 data: dict | list | str = raw_text
@@ -406,7 +431,8 @@ def _fetch(
                     data = json.loads(raw_text)
                 except (json.JSONDecodeError, ValueError):
                     raise HttpError(f"non-JSON response from {_safe_url(url)}") from None
-            if cacheable:
+            # GraphQL reports a failure as 200 with "errors": do not keep it.
+            if cacheable and not (body is not None and isinstance(data, dict) and data.get("errors")):
                 try:
                     _save_cache(cp, raw_text)
                 except Exception:  # noqa: BLE001
@@ -460,7 +486,7 @@ def _fetch(
                 continue
             break
 
-    detail = _clean_detail(_redact(str(last), url) if last is not None else "unknown error", url)
+    detail = _clean_detail(last if last is not None else "unknown error", url)
     raise HttpError(f"{_safe_url(url)} failed after {retries} attempts: {detail}")
 
 

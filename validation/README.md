@@ -109,7 +109,7 @@ Logs: [`logs/live_run.log`](logs/live_run.log), [`logs/live_resume.log`](logs/li
 ## Verification after fixes
 
 ```text
-python3 -m unittest discover -s tests  -> Ran 546 tests ... OK
+python3 -m unittest discover -s tests  -> OK at the time
 node --test tests/console.test.cjs     -> 3 pass, 0 fail
 python3 -m mycelia --audit validation/live-jak1-crohn/20261219-105159-lxti8fo7 --no-color
   ✓ verified

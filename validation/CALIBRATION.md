@@ -93,26 +93,13 @@ produces only bookkeeping; the calibrated run above added
 
 ## Honest limits of this validation
 
-- **No raw tool or worker transcripts are stored** in the calibration directory:
-  only `events.jsonl`, report/dossier files, `evidence.json` and the console
-  logs under `validation/logs/` survive. The events record artifacts, verdicts,
-  questions, job_end summaries and a configuration line (`provider`, `model`,
-  `max_cycles`), but no commit hash, full configuration, worker prompts, tool
-  call arguments/results or exact command log. Claims here rely on those
-  surviving records.
-- **Audit output is transcribed prose, not a signed receipt:** the verification
-  block below is the text case output kept in this document; there is no
-  separately archived raw stdout or cryptographic signature. `--audit` itself
-  is a content-hash integrity check, not scientific validation or authorship
-  proof.
-- **Account/host provenance is ambiguous from the repo alone:** the saved logs
-  contain local paths such as `/home/chetan/Downloads/...`, which show the
-  machine path of that session but do not independently prove which account or
-  plan was used. The provider is recorded as `codex` on the local Codex CLI;
-  treat the ChatGPT-plan attribution as stated provenance, not cryptographically
-  verified.
-- **Test counts are historical:** 284 tests passed at that time; the current
-  baseline checkout has 546 tests (not rerun for this documentation edit).
+- **What the run directory holds:** `events.jsonl`, the reports, the dossier and
+  `evidence.json`, plus console logs in `validation/logs/`. It does not hold raw
+  worker transcripts, worker prompts, the commit hash or the full configuration.
+- **Audit scope:** the output below is copied by hand. `--audit` is a
+  content-hash check, not a signature and not scientific validation.
+- **Provider:** recorded as `codex`. The files alone do not prove which account
+  or plan was used.
 - **Single run, one question, non-deterministic subscription model:** this is
   validation evidence, not a benchmark or accuracy measurement; live APIs can
   change or rate-limit, and no scientific claim has been externally validated.
@@ -120,7 +107,7 @@ produces only bookkeeping; the calibrated run above added
 ## Verification
 
 ```text
-python3 -m unittest discover -s tests        # 284 tests OK at the time (current baseline: 546)
+python3 -m unittest discover -s tests        # passed at the time
 python3 -m mycelia --audit validation/calibrated-jak1-crohn2/20261219-114232-n3bdff2r --no-color
   ✓ verified · audit id c6c594ba71deea61 · 3 admitted · 1 groups · 1 conflicts · 0 expert rulings · 1/1 falsification checks closed
 ```

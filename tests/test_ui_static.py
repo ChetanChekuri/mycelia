@@ -52,6 +52,13 @@ class BootReattachTests(unittest.TestCase):
         self.assertIn('if (curView === "start") showView("start");', self.js)
         self.assertIn("if (d.run && d.state)", self.boot)
 
+    def test_reopening_respects_new_and_the_current_view(self):
+        self.assertIn("if (runName) return;", self.boot)                        # no second openRun
+        self.assertIn('recall("mycelia-closed") === d.run', self.boot)          # "New" survives a reload
+        self.assertIn('if (!reattaching || curView === "start") showView("run"', self.js)
+        self.assertIn('if (ended) setStatus("idle"', self.js)                   # never shown as running
+        self.assertIn("if (mine !== runName)", self.js)                         # late reply of another run
+
     def test_brief_still_offers_a_visible_save_path(self):
         self.assertIn('text: "Save to project"', self.js)
         self.assertIn("saveRunToProject", self.js)

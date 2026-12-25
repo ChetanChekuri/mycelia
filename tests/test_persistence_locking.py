@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import ctypes
+import errno
 import json
 import os
+import stat
 import sys
 import tempfile
 import threading
@@ -448,7 +450,7 @@ class _FakeMsvcrt:
     def locking(self, fd, mode, nbytes):
         self.calls.append((fd, mode, nbytes))
         if self.fail and mode == self.LK_NBLCK:
-            raise OSError("file is locked")
+            raise OSError(errno.EACCES, "file is locked")
 
 
 class BlackboardLockTest(unittest.TestCase):
@@ -471,12 +473,16 @@ class BlackboardLockTest(unittest.TestCase):
                 try:
                     self.assertTrue(any(mode == fake.LK_NBLCK and n == 1
                                         for _fd, mode, n in fake.calls))
-                    self.assertTrue(any(call[1:] == (0, os.SEEK_SET) for call in lseek_calls))
+                    self.assertTrue(any(call[1:] == (blackboard._WIN_LOCK_OFFSET, os.SEEK_SET)
+                                        for call in lseek_calls))
                 finally:
                     bb.close()
                 self.assertTrue(any(mode == fake.LK_UNLCK
                                     for _fd, mode, _n in fake.calls))
-            self.assertTrue(any(call[1:] == (0, os.SEEK_SET) for call in lseek_calls))
+            # Mandatory lock: a byte inside the log would stop the console reading it.
+            self.assertGreater(blackboard._WIN_LOCK_OFFSET,
+                               (run / "events.jsonl").stat().st_size)
+            self.assertFalse(any(call[1:] == (0, os.SEEK_SET) for call in lseek_calls))
 
     def test_windows_msvcrt_conflict_refuses_new_and_resume(self):
         with tempfile.TemporaryDirectory() as td:
@@ -506,6 +512,94 @@ class BlackboardLockTest(unittest.TestCase):
                 bb.close()
             replayed = blackboard.Blackboard("", run, resume=True)
             replayed.close()
+
+    @unittest.skipIf(blackboard.fcntl is None, "POSIX flock only")
+    def test_filesystem_without_flock_still_runs(self):
+        with tempfile.TemporaryDirectory() as td:
+            with mock.patch.object(blackboard.fcntl, "flock",
+                                   side_effect=OSError(errno.ENOTSUP, "not supported")):
+                blackboard.Blackboard("goal", Path(td) / "run").close()
+
+
+class AtomicWriteTest(unittest.TestCase):
+    def writers(self):
+        return ((pj._write, {"n": 1}), (run_eval.write_json_atomic, {"n": 1}),
+                (blackboard.Blackboard._atomic_write, "text"))
+
+    @unittest.skipIf(os.name == "nt", "POSIX permissions")
+    def test_written_files_keep_umask_permissions(self):
+        old = os.umask(0o022)
+        try:
+            with tempfile.TemporaryDirectory() as td:
+                for i, (write, value) in enumerate(self.writers()):
+                    path = Path(td) / f"{i}.json"
+                    write(path, value)
+                    self.assertEqual(stat.S_IMODE(path.stat().st_mode), 0o644)
+        finally:
+            os.umask(old)
+
+    def test_failed_replace_leaves_no_temp_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            for write, value in self.writers():
+                with mock.patch.object(os, "replace", side_effect=OSError("disk")), \
+                     mock.patch.object(Path, "replace", side_effect=OSError("disk")):
+                    with self.assertRaises(OSError):
+                        write(Path(td) / "x.json", value)
+                self.assertEqual(list(Path(td).iterdir()), [])
+
+
+class ProjectIdTest(unittest.TestCase):
+    def test_same_slug_questions_stay_separate_and_are_found_again(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            goals = ["first?", "second?", "third?"]
+            made = [pj.create(base, g, target="T", disease="D" * 70)["id"] for g in goals]
+            self.assertEqual(len(set(made)), 3)
+            again = [pj.create(base, g, target="T", disease="D" * 70)["id"] for g in goals]
+            self.assertEqual(again, made)
+            self.assertEqual([pj.load(base, i)["goal"] for i in made], goals)
+
+
+class GuardTest(unittest.TestCase):
+    def test_stale_guard_is_taken_over_but_a_replaced_one_is_kept(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / ".refresh.lock"
+            guard = path.with_name(path.name + ".guard")
+            guard.write_bytes(b"old")
+            old = time.time() - 60
+            os.utime(guard, (old, old))
+            stale = pj._read_lock(guard)
+            guard.write_bytes(b"new holder")
+            # The first look still sees the stale guard another waiter just replaced.
+            with mock.patch.object(pj, "_read_lock", return_value=stale):
+                self.assertIsNone(pj._acquire_guard(path, timeout=0.05))
+            self.assertEqual(guard.read_bytes(), b"new holder")
+            os.utime(guard, (old, old))
+            self.assertEqual(pj._acquire_guard(path), guard)
+            pj._release_guard(guard)
+
+    def test_windows_delete_pending_guard_is_retried(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / ".refresh.lock"
+            real_open = os.open
+            seen = []
+
+            def flaky(*args, **kwargs):
+                seen.append(1)
+                if len(seen) == 1:
+                    raise PermissionError(errno.EACCES, "delete pending")
+                return real_open(*args, **kwargs)
+
+            with mock.patch.object(pj.os, "name", "nt"), \
+                 mock.patch.object(pj.os, "open", side_effect=flaky):
+                guard = pj._acquire_guard(path)
+            self.assertTrue(guard.exists())
+            self.assertEqual(len(seen), 2)
+
+    @unittest.skipIf(os.name == "nt", "POSIX os.kill")
+    def test_oversized_pid_is_not_alive(self):
+        self.assertFalse(pj._pid_alive(10 ** 30))
+        self.assertFalse(run_eval.pid_alive(10 ** 30))
 
 
 if __name__ == "__main__":

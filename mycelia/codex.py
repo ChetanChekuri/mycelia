@@ -1,6 +1,7 @@
 """Local Codex CLI transport. Codex alone owns the ChatGPT sign-in."""
 from __future__ import annotations
 
+import atexit
 import json
 import os
 import re
@@ -17,7 +18,10 @@ from .llm import CallCancelled, Completion, ProviderFailure, ProviderTimeout, pa
 # hang the run.
 _REAP_TIMEOUT = 5.0
 _MAX_TOKENS = 10**12
-_SECRET_RE = re.compile(r"(?i)(sk-[a-z0-9_-]{4,}|bearer\s+[^\s,;]+|api[_-]?key\s*[:=]\s*\S+)")
+# Keys, tokens and account addresses. claude_code.py shares this and the process
+# helpers below.
+_SECRET_RE = re.compile(r"(?i)(sk-[a-z0-9_-]{4,}|bearer\s+[^\s,;]+|api[_-]?key\s*[:=]\s*\S+"
+                        r"|[^\s@<>\"'()]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+)")
 
 
 def _environment():
@@ -109,12 +113,19 @@ def _decode(output: bytes, model: str, tools) -> Completion:
 
 
 def _kill_tree(proc) -> None:
+    pid = getattr(proc, "pid", None)
     try:
         if proc.poll() is not None:
+            # The leader is gone, but a helper it started may still run and
+            # hold the output pipe open. Its group id is still the leader's pid.
+            if os.name == "posix" and getattr(proc, "_leads_group", None) is True:
+                try:
+                    os.killpg(pid, signal.SIGKILL)
+                except OSError:
+                    pass
             return
     except Exception:  # noqa: BLE001 (a mock or closed process must not block cleanup)
         pass
-    pid = getattr(proc, "pid", None)
     if os.name == "posix" and isinstance(pid, int) and pid > 0:
         try:
             # Only signal a group this child itself leads. Never getpgid() a
@@ -183,6 +194,17 @@ def _terminate(proc, worker=None) -> None:
         _reap(proc)
 
 
+# Children run in their own process group, so Ctrl+C in the terminal does not
+# reach them. Whatever is still running when Mycelia exits is stopped here.
+_live: set = set()
+
+
+@atexit.register
+def _kill_live() -> None:
+    for proc in list(_live):
+        _kill_tree(proc)
+
+
 def _run_process(proc, data, timeout, stop, cancel_message, timeout_message, failure_message):
     """Feed the whole request once while watching stop/deadline, then reap.
 
@@ -211,6 +233,7 @@ def _run_process(proc, data, timeout, stop, cancel_message, timeout_message, fai
             done.set()
 
     worker = threading.Thread(target=pump, name="mycelia-provider-io", daemon=True)
+    _live.add(proc)
     worker.start()
     try:
         while not done.is_set():
@@ -223,6 +246,8 @@ def _run_process(proc, data, timeout, stop, cancel_message, timeout_message, fai
     except BaseException:
         _terminate(proc, worker)
         raise
+    finally:
+        _live.discard(proc)
     if "error" in result:
         _terminate(proc, worker)
         if isinstance(result["error"], subprocess.TimeoutExpired):
@@ -239,7 +264,10 @@ def _spawn(args, cwd, env):
         kwargs["start_new_session"] = True      # own process group, so killpg reaches grandchildren
     elif os.name == "nt":
         kwargs["creationflags"] = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-    return subprocess.Popen(args, **kwargs)
+    proc = subprocess.Popen(args, **kwargs)
+    if os.name == "posix":
+        proc._leads_group = True
+    return proc
 
 
 def complete(messages, model, tools, timeout, stop, effort="high"):
@@ -259,13 +287,13 @@ def complete(messages, model, tools, timeout, stop, effort="high"):
             "--sandbox", "read-only", "--disable", "shell_tool", "--disable", "hooks",
             "--disable", "plugins", "--disable", "multi_agent", "-c", 'web_search="disabled"',
             "-c", f'model_reasoning_effort="{effort}"', "--model", model, "--json", "-"]
-    with tempfile.TemporaryDirectory(prefix="mycelia-") as cwd:
+    with tempfile.TemporaryDirectory(prefix="mycelia-", ignore_cleanup_errors=True) as cwd:
         try:
             proc = _spawn(args, cwd, _environment())
         except OSError as exc:
             raise ProviderFailure("Could not start the local Codex CLI.") from exc
         output_pair = _run_process(
-            proc, prompt.encode(), timeout, stop,
+            proc, prompt.encode("utf-8", "replace"), timeout, stop,
             "Codex call cancelled", "Codex request timed out.",
             "Codex failed. Check the CLI, ChatGPT login, model and usage limits.")
         output, _ = output_pair if isinstance(output_pair, (tuple, list)) and len(output_pair) == 2 else (output_pair, None)

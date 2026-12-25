@@ -11,11 +11,11 @@ version and records what changed by evidence id against the version before.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import secrets
-import tempfile
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -94,10 +94,10 @@ def _is_due(watch: dict, now: datetime, *, due_days: int | None = None) -> bool:
 def _write(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(data, ensure_ascii=False, indent=2)
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
-    tmp = Path(tmp_name)
+    # open("x"), not mkstemp: the file keeps the user's normal permissions.
+    tmp = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        with open(tmp, "x", encoding="utf-8") as fh:
             fh.write(payload)
             fh.flush()
             os.fsync(fh.fileno())
@@ -209,13 +209,20 @@ def create(base: Path, goal: str, *, target: str = "", disease: str = "", title:
     title = title or (f"{target} in {disease}" if target and disease else goal)
     pid = slug(f"{target}-{disease}" if target and disease else goal)
     with _lock:
-        path = base / pid / "project.json"
-        if path.is_file():
+        # A second question with the same slug gets a suffix from its own text,
+        # so it is found again later and never overwrites another project.
+        digest = hashlib.sha256(goal.encode("utf-8")).hexdigest()
+        for candidate in (pid, f"{pid[:51]}-{digest[:8]}", digest[:60]):
+            path = base / candidate / "project.json"
+            if not path.is_file():
+                pid = candidate
+                break
             p = json.loads(path.read_text(encoding="utf-8"))
             if p.get("goal") == goal:
                 p["watch"] = _watch(p)
                 return p
-            pid = f"{pid[:52]}-{int(time.time()) % 100000}"
+        else:
+            raise ValueError("could not find a free project id for this question")
         created = _now()
         p = {"id": pid, "title": title, "goal": goal, "target": target, "disease": disease,
              "created": created, "updated": created, "versions": [], "notes": [],
@@ -336,6 +343,8 @@ def _windows_pid_alive(pid: int) -> bool:
         # Access denied still means the process exists (owned by another user).
         return last_error() == ERROR_ACCESS_DENIED
     try:
+        # A process that has exited can still be opened while another handle
+        # to it is held, so ask for its exit code (259 means still running).
         code = wintypes.DWORD()
         if not get_exit_code(handle, ctypes.byref(code)):
             return last_error() == ERROR_ACCESS_DENIED
@@ -354,7 +363,7 @@ def _pid_alive(pid: int) -> bool:
         return False
     except PermissionError:
         return True
-    except OSError:
+    except (OSError, OverflowError):  # OverflowError: a corrupt, oversized pid
         return False
 
 
@@ -453,19 +462,17 @@ def _acquire_guard(path: Path, *, timeout: float = 2.0, stale_after: float = 30.
                 os.close(fd)
             return guard
         except FileExistsError:
-            try:
-                st = guard.stat()
-                if time.time() - st.st_mtime > stale_after:
-                    try:
-                        guard.unlink()
-                    except FileNotFoundError:
-                        pass
-                    continue
-            except FileNotFoundError:
-                continue
-            if time.monotonic() >= deadline:
-                return None
-            time.sleep(0.01)
+            raw, st = _read_lock(guard)
+            # Compare before removing: another waiter may have replaced it already.
+            if raw is not None and time.time() - st.st_mtime > stale_after:
+                _remove_lock_if_unchanged(guard, raw)
+        except PermissionError:
+            # Windows reports a guard that is still being deleted this way.
+            if os.name != "nt" or time.monotonic() >= deadline:
+                raise
+        if time.monotonic() >= deadline:
+            return None
+        time.sleep(0.01)
 
 
 def _release_guard(guard: Path | None) -> None:

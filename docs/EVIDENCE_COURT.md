@@ -479,5 +479,4 @@ behavior, failed-job retry, planner-omission injection, showcase schema and
 offline build, audit tamper detection, structured-stance evaluation, verbatim
 quote-gate matching/rejection, expert adjudication rulings and latest-wins
 persistence, CLI adjudication, and mocked HTTP tests for all nine translational
-tools. Test counts are historical in this document; run the suite for the
-current count.
+tools.
