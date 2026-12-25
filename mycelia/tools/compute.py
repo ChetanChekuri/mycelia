@@ -1,4 +1,4 @@
-"""Sandboxed-ish Python execution.
+"""Python execution in an isolated-mode subprocess (not a security sandbox).
 
 OFF BY DEFAULT, and that is a deliberate security decision, not an oversight.
 
@@ -11,16 +11,16 @@ path.
 What is actually implemented here:
 
   * execution in a separate interpreter process (`-I`, isolated mode: no user
-    site-packages, PYTHON* env vars ignored)
+    site-packages, PYTHON* env vars ignored, and provider keys stripped)
   * a hard wall-clock timeout, enforced by killing the process
   * a working directory confined to the run's scratch dir
   * output truncation so a runaway print cannot blow the context budget
 
 What is NOT implemented, and what you should not pretend to yourself:
 
-  * this is NOT a security sandbox. The child process can still read your
-    filesystem, open sockets and spend money. There is no seccomp, no
-    container, no user namespace.
+  * this is NOT an OS or security sandbox. The child process still runs with
+    the user's privileges: it can read your filesystem, open sockets and use
+    the network. There is no seccomp, no container, no user namespace.
 
 If you need this for real, run the whole harness inside a container with no
 credentials mounted and an egress allowlist. Enable with --allow-code-exec
@@ -56,8 +56,10 @@ def register(reg: ToolRegistry, *, enabled: bool = False, workdir: Path | None =
             "Run a short Python snippet and capture stdout. Use it for arithmetic, unit "
             "conversion (pIC50 <-> nM), statistics over values you already retrieved, "
             "and small data wrangling. math, json, statistics, itertools, re, random and "
-            "collections are pre-imported. No network access is intended; do not attempt "
-            "it. Print your result — the return value is not captured."
+            "collections are pre-imported. SECURITY: this starts an isolated-mode Python "
+            "subprocess (-I), NOT an OS or security sandbox: code runs as your user and "
+            "can read local files and use the network. Print your result — the return "
+            "value is not captured."
         ),
         parameters={
             "type": "object",

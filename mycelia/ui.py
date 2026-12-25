@@ -56,6 +56,26 @@ class Theme:
         return {"admit": self.white, "defer": self.gold, "reject": self.grey}.get(state, self.dim)
 
 
+def _enable_windows_vt(kernel32, ctypes_mod) -> bool:
+    """Turn on ANSI escape processing for the Windows console.
+
+    ctypes assumes C int for every argument and return value unless prototypes
+    are set, which truncates a 64-bit HANDLE. Declare the Win32 signatures first.
+    """
+    handle_t = ctypes_mod.c_void_p   # Win32 HANDLE
+    dword_t = ctypes_mod.c_uint32    # Win32 DWORD
+    bool_t = ctypes_mod.c_int        # Win32 BOOL
+    kernel32.GetStdHandle.argtypes = [dword_t]
+    kernel32.GetStdHandle.restype = handle_t
+    kernel32.GetConsoleMode.argtypes = [handle_t, ctypes_mod.POINTER(dword_t)]
+    kernel32.GetConsoleMode.restype = bool_t
+    kernel32.SetConsoleMode.argtypes = [handle_t, dword_t]
+    kernel32.SetConsoleMode.restype = bool_t
+    handle = kernel32.GetStdHandle(-11)  # STD_OUTPUT_HANDLE
+    # ENABLE_PROCESSED_OUTPUT | ENABLE_WRAP_AT_EOL_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING
+    return bool(kernel32.SetConsoleMode(handle, 7))
+
+
 def _supports_colour() -> bool:
     if "NO_COLOR" in os.environ or os.environ.get("TERM") == "dumb":
         return False
@@ -65,9 +85,8 @@ def _supports_colour() -> bool:
         try:
             import ctypes
 
-            k = ctypes.windll.kernel32
             # ENABLE_VIRTUAL_TERMINAL_PROCESSING on stdout
-            return bool(k.SetConsoleMode(k.GetStdHandle(-11), 7))
+            return _enable_windows_vt(ctypes.windll.kernel32, ctypes)
         except Exception:
             return False
     return True

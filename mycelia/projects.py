@@ -11,9 +11,11 @@ version and records what changed by evidence id against the version before.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import secrets
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -22,6 +24,7 @@ from pathlib import Path
 from . import evidence_brief
 
 _lock = threading.Lock()
+_LOCK_GRACE_SECONDS = 5.0
 
 
 def root(run_root: Path) -> Path:
@@ -90,9 +93,21 @@ def _is_due(watch: dict, now: datetime, *, due_days: int | None = None) -> bool:
 
 def _write(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-    os.replace(tmp, path)
+    payload = json.dumps(data, ensure_ascii=False, indent=2)
+    # open("x"), not mkstemp: the file keeps the user's normal permissions.
+    tmp = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
+    try:
+        with open(tmp, "x", encoding="utf-8") as fh:
+            fh.write(payload)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
 
 
 def _dir(base: Path, pid: str) -> Path:
@@ -194,13 +209,20 @@ def create(base: Path, goal: str, *, target: str = "", disease: str = "", title:
     title = title or (f"{target} in {disease}" if target and disease else goal)
     pid = slug(f"{target}-{disease}" if target and disease else goal)
     with _lock:
-        path = base / pid / "project.json"
-        if path.is_file():
+        # A second question with the same slug gets a suffix from its own text,
+        # so it is found again later and never overwrites another project.
+        digest = hashlib.sha256(goal.encode("utf-8")).hexdigest()
+        for candidate in (pid, f"{pid[:51]}-{digest[:8]}", digest[:60]):
+            path = base / candidate / "project.json"
+            if not path.is_file():
+                pid = candidate
+                break
             p = json.loads(path.read_text(encoding="utf-8"))
             if p.get("goal") == goal:
                 p["watch"] = _watch(p)
                 return p
-            pid = f"{pid[:52]}-{int(time.time()) % 100000}"
+        else:
+            raise ValueError("could not find a free project id for this question")
         created = _now()
         p = {"id": pid, "title": title, "goal": goal, "target": target, "disease": disease,
              "created": created, "updated": created, "versions": [], "notes": [],
@@ -292,7 +314,48 @@ def add_note(base: Path, pid: str, text: str, *, version: int | None = None, evi
 from contextlib import contextmanager
 
 
+def _windows_pid_alive(pid: int) -> bool:
+    """Windows liveness check through Win32, never os.kill(pid, 0)."""
+    import ctypes
+    from ctypes import wintypes
+
+    PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+    STILL_ACTIVE = 259
+    ERROR_ACCESS_DENIED = 5
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    open_process = kernel32.OpenProcess
+    open_process.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    open_process.restype = wintypes.HANDLE
+    get_exit_code = kernel32.GetExitCodeProcess
+    get_exit_code.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+    get_exit_code.restype = wintypes.BOOL
+    close_handle = kernel32.CloseHandle
+    close_handle.argtypes = [wintypes.HANDLE]
+    close_handle.restype = wintypes.BOOL
+
+    def last_error() -> int:
+        getter = getattr(ctypes, "get_last_error", None)
+        return int(getter()) if getter is not None else 0
+
+    handle = open_process(PROCESS_QUERY_LIMITED_INFORMATION, False, int(pid))
+    if not handle:
+        # Access denied still means the process exists (owned by another user).
+        return last_error() == ERROR_ACCESS_DENIED
+    try:
+        # A process that has exited can still be opened while another handle
+        # to it is held, so ask for its exit code (259 means still running).
+        code = wintypes.DWORD()
+        if not get_exit_code(handle, ctypes.byref(code)):
+            return last_error() == ERROR_ACCESS_DENIED
+        return code.value == STILL_ACTIVE
+    finally:
+        close_handle(handle)
+
+
 def _pid_alive(pid: int) -> bool:
+    if os.name == "nt":
+        return _windows_pid_alive(pid)
     try:
         os.kill(pid, 0)
         return True
@@ -300,8 +363,125 @@ def _pid_alive(pid: int) -> bool:
         return False
     except PermissionError:
         return True
+    except (OSError, OverflowError):  # OverflowError: a corrupt, oversized pid
+        return False
+
+
+def _read_lock(path: Path):
+    try:
+        with open(path, "rb") as fh:
+            raw = fh.read()
+            st = os.fstat(fh.fileno())
+        return raw, st
+    except OSError:
+        return None, None
+
+
+def _lock_info(raw: bytes) -> tuple[int | None, str, dict]:
+    try:
+        held = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None, "", {}
+    if not isinstance(held, dict):
+        return None, "", {}
+    token = held.get("token") if isinstance(held.get("token"), str) else ""
+    pid = None
+    try:
+        candidate = int(held.get("pid"))
+        if candidate > 0:
+            pid = candidate
+    except (TypeError, ValueError):
+        pass
+    return pid, token, held
+
+
+def _lock_is_stale(raw: bytes, st: os.stat_result, stale_seconds: int) -> tuple[bool, int | None, dict]:
+    pid, _token, held = _lock_info(raw)
+    if pid is not None:
+        if not _pid_alive(pid):
+            return True, pid, held
+        started = _parse_ts(held.get("started"))
+        if started is not None and (datetime.now(timezone.utc) - started).total_seconds() > stale_seconds:
+            return True, pid, held
+        return False, pid, held
+    # Empty or half-written lock: another process may have just created it.
+    age = time.time() - st.st_mtime
+    return age > _LOCK_GRACE_SECONDS, None, held
+
+
+def _remove_lock_if_unchanged(path: Path, expected_raw: bytes) -> bool:
+    """Remove a lock only if its bytes still match what was inspected.
+
+    Moving the lock to a unique tombstone first narrows the window in which a
+    freshly-acquired lock could be deleted; if the bytes changed, put it back.
+    """
+    tomb = path.with_name(f"{path.name}.stale-{os.getpid()}-{secrets.token_hex(4)}")
+    try:
+        os.replace(path, tomb)
     except OSError:
         return False
+    try:
+        actual = tomb.read_bytes()
+    except OSError:
+        actual = None
+    if actual != expected_raw:
+        # A different lock replaced the one inspected. Restore it without
+        # clobbering any even-newer lock at the same path.
+        try:
+            os.link(tomb, path)
+        except FileExistsError:
+            pass
+        except OSError:
+            if not path.exists():
+                try:
+                    os.replace(tomb, path)
+                except OSError:
+                    pass
+        try:
+            tomb.unlink()
+        except OSError:
+            pass
+        return False
+    try:
+        tomb.unlink()
+    except OSError:
+        pass
+    return True
+
+
+def _acquire_guard(path: Path, *, timeout: float = 2.0, stale_after: float = 30.0) -> Path | None:
+    """Short-lived guard that serializes lock state changes between processes."""
+    guard = path.with_name(path.name + ".guard")
+    deadline = time.monotonic() + timeout
+    while True:
+        try:
+            fd = os.open(str(guard), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            try:
+                os.write(fd, f"{os.getpid()} {time.time()}".encode("ascii"))
+            finally:
+                os.close(fd)
+            return guard
+        except FileExistsError:
+            raw, st = _read_lock(guard)
+            # Compare before removing: another waiter may have replaced it already.
+            if raw is not None and time.time() - st.st_mtime > stale_after:
+                _remove_lock_if_unchanged(guard, raw)
+        except PermissionError:
+            # Windows reports a guard that is still being deleted this way.
+            if os.name != "nt" or time.monotonic() >= deadline:
+                raise
+        if time.monotonic() >= deadline:
+            return None
+        time.sleep(0.01)
+
+
+def _release_guard(guard: Path | None) -> None:
+    if guard is None:
+        return
+    try:
+        guard.unlink()
+    except OSError:
+        pass
 
 
 @contextmanager
@@ -309,36 +489,50 @@ def refresh_lock(base: Path, *, stale_seconds: int = 6 * 3600):
     """One project refresh at a time per projects folder. Writes are atomic."""
     base.mkdir(parents=True, exist_ok=True)
     path = base / ".refresh.lock"
+    token = secrets.token_hex(16)
+    payload = {"pid": os.getpid(), "token": token, "started": _now()}
     for _ in range(3):
+        guard = _acquire_guard(path)
+        if guard is None:
+            raise ValueError("another project refresh is already in progress")
+        fd = None
         try:
-            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
             try:
-                held = json.loads(path.read_text(encoding="utf-8"))
-                pid = int(held.get("pid"))
-            except (OSError, ValueError, TypeError):
-                pid, held = None, {}
-            started = _parse_ts(held.get("started"))
-            stale = (pid is None or not _pid_alive(pid)
-                     or (started is not None and (datetime.now(timezone.utc) - started).total_seconds() > stale_seconds))
-            if not stale:
-                raise ValueError("another project refresh is already in progress")
+                fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            except FileExistsError:
+                raw, st = _read_lock(path)
+                if raw is None or st is None:
+                    continue
+                stale, _pid, _held = _lock_is_stale(raw, st, stale_seconds)
+                if not stale:
+                    raise ValueError("another project refresh is already in progress")
+                _remove_lock_if_unchanged(path, raw)
+                continue
+        finally:
+            _release_guard(guard)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh)
+                fh.flush()
+                os.fsync(fh.fileno())
+        except BaseException:
             try:
                 path.unlink()
-            except FileNotFoundError:
+            except OSError:
                 pass
-            continue
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump({"pid": os.getpid(), "started": _now()}, fh)
+            raise
         break
     else:
         raise ValueError("could not acquire the project refresh lock")
     try:
         yield path
     finally:
+        guard = _acquire_guard(path)
         try:
-            held = json.loads(path.read_text(encoding="utf-8"))
-            if held.get("pid") == os.getpid():
-                path.unlink()
-        except (OSError, ValueError):
-            pass
+            raw, _st = _read_lock(path)
+            if raw is not None:
+                pid, held_token, _held = _lock_info(raw)
+                if pid == os.getpid() and held_token == token:
+                    _remove_lock_if_unchanged(path, raw)
+        finally:
+            _release_guard(guard)

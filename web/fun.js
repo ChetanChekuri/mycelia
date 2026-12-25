@@ -26,6 +26,7 @@ function get(id) { return document.getElementById(id); }
   // Each digit is a vertical strip 0-9 that rolls to its final value.
   document.querySelectorAll('.odo').forEach(el => {
     const value = el.dataset.value;
+    el.setAttribute('role', 'img');
     el.setAttribute('aria-label', value);
     for (const ch of value) {
       const col = document.createElement('span');
@@ -88,12 +89,12 @@ function get(id) { return document.getElementById(id); }
   const commands = [
     ['/findings', 'Browse results and sources'],
     ['/inspect', 'Open one finding: /inspect find-0005'],
-    ['/status', 'Cycle, workers and spend'],
+    ['/status', 'Progress of the sample run'],
     ['/replay', 'Run the sample again'],
     ['/clear', 'Clear the screen'],
     ['/help', 'List commands'],
   ];
-  let started = false, running = false, run = 0, reviewed = 0;
+  let started = false, running = false, rechecking = false, run = 0, assigned = 0, reviewed = 0;
   const history = []; let hIndex = 0;
 
   function line(text, cls = '') {
@@ -106,9 +107,18 @@ function get(id) { return document.getElementById(id); }
   }
   function setState(s) { state.textContent = s; }
 
+  // Every async task owns the generation it started. Incrementing `run`
+  // invalidates whatever was in flight; stale tasks return without writing
+  // to the log or the state label.
+  function cancelTasks() {
+    run++;
+    running = false;
+    rechecking = false;
+  }
+
   async function sample() {
     const mine = ++run;
-    running = true; reviewed = 0;
+    running = true; rechecking = false; assigned = reviewed = 0;
     const alive = () => mine === run;
     log.textContent = '';
     setState('Planning');
@@ -123,6 +133,7 @@ function get(id) { return document.getElementById(id); }
     for (const r of records) {
       await wait(450); if (!alive()) return;
       line('  ↳ ' + r.tool.replace('read_', '').padEnd(11) + r.tool + '({})', 'm');
+      assigned++;
     }
     await wait(700); if (!alive()) return;
     setState('Reviewing');
@@ -133,14 +144,30 @@ function get(id) { return document.getElementById(id); }
       reviewed++;
     }
     await wait(500); if (!alive()) return;
-    line('· Cycle 1 · 3 artifacts · 1 admitted · 2 open · 6 model calls', 'm');
+    summary();
+  }
+  // The end state of the sample, reached by playing it or by skipping ahead.
+  function summary() {
+    const count = verdict => records.filter(r => r.verdict === verdict).length;
+    line('· Cycle 1 · ' + records.length + ' artifacts · ' + count('admit') + ' admitted · ' +
+         count('defer') + ' deferred · ' + count('reject') + ' rejected · 6 simulated model calls', 'm');
     line('Type /findings to browse, or /inspect find-0005.', 'm');
-    setState('Done');
+    assigned = reviewed = records.length;
     running = false;
+    setState('Done');
+  }
+  // Asking for results mid-run jumps to the end, so they are never shown
+  // before they were reviewed and no late line lands inside them.
+  function skipAhead() {
+    if (!running) return;
+    cancelTasks();
+    line('  Skipped to the end of the sample.', 'm');
+    summary();
   }
   function startConsole() { if (!started) { started = true; sample(); } }
 
   function findings() {
+    if (!reviewed) { line('No findings yet. Type /replay to run the sample.', 'm'); return; }
     line('Evidence review', 'y');
     for (const r of records) {
       const row = document.createElement('div');
@@ -156,6 +183,7 @@ function get(id) { return document.getElementById(id); }
     log.scrollTop = log.scrollHeight;
   }
   function inspect(id) {
+    if (!reviewed) { line('No findings yet. Type /replay to run the sample.', 'm'); return; }
     const r = records.find(x => x.id === id.trim()) || records.find(x => x.name.toLowerCase().includes(id.trim().toLowerCase()));
     if (!r) { line('No finding “' + id + '”. Try /findings.', 'r'); return; }
     line('  ' + label[r.verdict] + '  ' + r.name);
@@ -163,63 +191,100 @@ function get(id) { return document.getElementById(id); }
       line('  ' + k.padEnd(9) + v, k === 'Excerpt' ? 'y' : 'm');
   }
   function status() {
-    line('Study 17 sample · cycle 1 · ' + (running ? 'running' : 'idle'), 'y');
-    line('  Workers 3/3 · artifacts 3 · reviewed ' + reviewed + ' · simulated spend $0.003', 'm');
+    line('Study 17 sample · cycle 1 · ' + (running ? 'running' : reviewed ? 'done' : 'not running'), 'y');
+    line('  Jobs sent ' + assigned + '/3 · reviewed ' + reviewed + '/3 · simulated, no real spend', 'm');
   }
 
   async function exec(raw) {
     const cmd = raw.trim();
     if (!cmd) return;
     history.push(cmd); hIndex = history.length;
-    line('› ' + cmd, 'y');
     const [head, ...rest] = cmd.split(/\s+/);
-    switch (head.toLowerCase()) {
-      case '/findings': return findings();
-      case '/inspect': return rest.length ? inspect(rest.join(' ')) : line('Usage: /inspect find-0005', 'm');
+    const name = head.toLowerCase();
+    if (name === '/replay') { line('› ' + cmd, 'y'); return sample(); }
+    if (name === '/clear') {
+      // Clearing mid-run stops the run; a finished run keeps its findings.
+      if (running) assigned = reviewed = 0;
+      cancelTasks();
+      log.textContent = '';
+      setState(reviewed ? 'Done' : 'Ready');
+      return;
+    }
+    line('› ' + cmd, 'y');
+    switch (name) {
+      case '/findings': skipAhead(); return findings();
+      case '/inspect':
+        if (!rest.length) return line('Usage: /inspect find-0005', 'm');
+        skipAhead(); return inspect(rest.join(' '));
       case '/status': return status();
-      case '/replay': return sample();
-      case '/clear': log.textContent = ''; return;
       case '/help': for (const [c, d] of commands) line('  ' + c.padEnd(11) + d, 'm'); return;
     }
     if (head.startsWith('/')) { line('Unknown command. Type /help.', 'r'); return; }
     // Plain text is a direction. Match it to a record and recheck that record.
     const r = /trial|clinical|outcome|registry|result/i.test(cmd) ? records[1]
             : /cit|paper|literature|pubmed|index/i.test(cmd) ? records[0]
-            : /record|target|protein|uniprot|link|id/i.test(cmd) ? records[2] : null;
+            : /record|target|protein|uniprot|link|\bid\b/i.test(cmd) ? records[2] : null;
     if (!r) { line('Noted. The planner will take that into account next cycle.', 'm'); return; }
+    skipAhead();
+    if (!reviewed) { line('Nothing to recheck yet. Type /replay to run the sample.', 'm'); return; }
+    if (rechecking) line('  Previous recheck replaced.', 'm');
+    const mine = ++run;
+    rechecking = true;
     setState('Working');
     line('  Rechecking ' + r.name.toLowerCase() + ' with ' + r.tool + '…', 'm');
     await wait(900);
+    if (mine !== run) return;
+    rechecking = false;
     line('  ' + r.source + ' unchanged. ' + label[r.verdict] + ': ' + r.note,
          r.verdict === 'admit' ? 'g' : r.verdict === 'defer' ? 'y' : 'r');
-    setState(running ? 'Working' : 'Done');
+    setState('Done');
   }
 
   // Command palette, shown while the input starts with "/".
   let pick = 0, matches = [];
+  function closePalette() {
+    palette.hidden = true;
+    palette.textContent = '';
+    matches = [];
+    input.setAttribute('aria-expanded', 'false');
+    input.removeAttribute('aria-activedescendant');
+  }
   function showPalette() {
     const v = input.value;
     matches = v.startsWith('/') && !v.includes(' ') ? commands.filter(([c]) => c.startsWith(v.toLowerCase())) : [];
-    palette.hidden = !matches.length;
-    input.setAttribute('aria-expanded', String(!palette.hidden));
+    if (!matches.length) { closePalette(); return; }
+    palette.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
     palette.textContent = '';
-    pick = Math.min(pick, Math.max(0, matches.length - 1));
+    pick = Math.max(0, Math.min(pick, matches.length - 1));
     matches.forEach(([c, d], i) => {
       const b = document.createElement('button');
-      b.type = 'button'; b.setAttribute('role', 'option');
+      b.type = 'button';
+      b.id = 'palette-opt-' + i;
+      b.tabIndex = -1;
+      b.setAttribute('role', 'option');
       b.setAttribute('aria-selected', String(i === pick));
       const name = document.createElement('b'); name.textContent = c;
       const desc = document.createElement('span'); desc.textContent = d;
       b.append(name, desc);
-      b.addEventListener('mousedown', e => { e.preventDefault(); choose(i); });
+      let picked = false;
+      const once = () => { if (picked) return; picked = true; choose(i); };
+      b.addEventListener('mousedown', e => { e.preventDefault(); once(); });
+      b.addEventListener('click', e => { e.preventDefault(); once(); });
       palette.append(b);
     });
+    input.setAttribute('aria-activedescendant', 'palette-opt-' + pick);
   }
   function choose(i) {
-    input.value = matches[i][0] + (matches[i][0] === '/inspect' ? ' ' : '');
-    showPalette(); input.focus();
+    if (!matches[i]) return;
+    const c = matches[i][0];
+    input.value = c + (c === '/inspect' ? ' ' : '');
+    pick = 0;
+    closePalette();
+    input.focus();
   }
   input.addEventListener('input', () => { pick = 0; showPalette(); });
+  input.addEventListener('blur', () => { if (!palette.hidden) closePalette(); });
   input.addEventListener('keydown', e => {
     if (!palette.hidden && matches.length) {
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -227,17 +292,16 @@ function get(id) { return document.getElementById(id); }
         pick = (pick + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
         showPalette(); return;
       }
-      if (e.key === 'Tab') { e.preventDefault(); choose(pick); return; }
       if (e.key === 'Enter' && input.value !== matches[pick][0]) { e.preventDefault(); choose(pick); return; }
-      if (e.key === 'Escape') { palette.hidden = true; return; }
+      if (e.key === 'Escape') { e.preventDefault(); closePalette(); return; }
     }
-    if (e.key === 'ArrowUp' && history.length) { e.preventDefault(); hIndex = Math.max(0, hIndex - 1); input.value = history[hIndex]; }
-    if (e.key === 'ArrowDown' && history.length) { e.preventDefault(); hIndex = Math.min(history.length, hIndex + 1); input.value = history[hIndex] || ''; }
+    if (e.key === 'ArrowUp' && history.length) { e.preventDefault(); hIndex = Math.max(0, hIndex - 1); input.value = history[hIndex]; showPalette(); }
+    if (e.key === 'ArrowDown' && history.length) { e.preventDefault(); hIndex = Math.min(history.length, hIndex + 1); input.value = history[hIndex] || ''; showPalette(); }
   });
   form.addEventListener('submit', e => {
     e.preventDefault();
     startConsole();
-    const v = input.value; input.value = ''; showPalette();
+    const v = input.value; input.value = ''; closePalette();
     exec(v);
   });
   document.querySelectorAll('.quick [data-cmd]').forEach(b =>

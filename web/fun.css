@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 svg{display:block}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-.ink-bg :focus-visible,.review :focus-visible,.foot :focus-visible{outline-color:var(--sun)}
+.ink-bg :focus-visible,.review :focus-visible,.foot :focus-visible,.window :focus-visible{outline-color:var(--sun)}
 .skip{position:absolute;left:12px;top:-60px;z-index:50;padding:10px 14px;background:var(--ink);color:var(--sun);font-family:var(--mono)}
 .skip:focus{top:12px}
 
@@ -173,8 +173,10 @@ mark.sun{--hl:var(--sun);transition-delay:1s}
 .palette button{display:grid;grid-template-columns:9em 1fr;gap:16px;width:100%;padding:8px 12px;border:0;background:none;color:var(--cream);text-align:left;font:14px/1.4 var(--mono)}
 .palette button span{color:var(--mute)}
 .palette button[aria-selected="true"],.palette button:hover{background:#ffd02022;color:var(--sun)}
+.palette button:focus-visible{outline:2px solid var(--sun);outline-offset:-2px}
 .prompt{display:flex;align-items:center;gap:12px;padding:14px 18px;border-top:1px solid #ffffff14}
 .prompt input{flex:1;min-width:0;padding:6px 0;border:0;background:none;color:var(--cream);font:15px var(--mono);outline:0}
+.prompt input:focus-visible{outline:2px solid var(--sun);outline-offset:4px}
 .prompt input::placeholder{color:#6d6c64}
 .prompt .key{cursor:pointer}
 .quick{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px auto 0;max-width:980px}
@@ -231,7 +233,7 @@ dialog .btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:non
 @keyframes look{0%,92%,100%{transform:scaleY(1)}94%{transform:scaleY(.15)}}
 @media (prefers-reduced-motion:reduce){
   *,*:before,*:after{animation:none!important;transition:none!important}
-  html{scroll-behavior:auto}
+  html,.log{scroll-behavior:auto}
 }
 
 /* Layout: tablet and phone */
@@ -304,7 +306,7 @@ symbol rect,svg rect{shape-rendering:crispEdges}
 
 /* Testing */
 .testing .sub{font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.08em;margin:clamp(26px,4vw,40px) 0 14px}
-.testing .setups{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,2vw,22px)}
+.testing .setups{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2vw,22px)}
 .testing .setup{padding:22px;border:2px solid var(--ink);border-radius:14px;background:#fff8}
 .testing .setup b{display:block;font:700 40px/1 var(--mono);letter-spacing:-.04em}
 .testing .setup h4{margin:12px 0 8px;font-size:18px}
@@ -318,12 +320,13 @@ symbol rect,svg rect{shape-rendering:crispEdges}
 .testing .status th,.testing .status td{padding:12px 10px;border-bottom:1px solid #0003;text-align:left;font-weight:400}
 .testing .status thead th{font:12px var(--mono);text-transform:uppercase;letter-spacing:.06em}
 .testing .status td{font-family:var(--mono);width:11em}
+.testing .scores td{width:8em}
 .testing .example{margin-top:clamp(28px,4vw,44px);padding:26px;border-left:6px solid var(--sun);background:var(--ink);color:var(--cream);border-radius:0 14px 14px 0}
 .testing .example h3{font-size:24px;margin-bottom:12px}
 .testing .example p{max-width:70ch;line-height:1.55}
 .testing .fine{max-width:80ch;margin:28px auto 0;line-height:1.6}
-@media (max-width:860px){.testing .setups{grid-template-columns:1fr 1fr}.testing .cols{grid-template-columns:1fr}}
-@media (max-width:520px){.testing .setups{grid-template-columns:1fr}}
+@media (max-width:860px){.testing .setups{grid-template-columns:1fr}.testing .cols{grid-template-columns:1fr}}
+@media (max-width:520px){.testing .scores th,.testing .scores td{width:auto;padding:10px 5px;font-size:13px}.testing .scores thead th{font-size:11px;letter-spacing:0;text-transform:none}}
 
 /* Sample brief: what a pilot customer gets */
 .brief-band .lede{max-width:62ch}

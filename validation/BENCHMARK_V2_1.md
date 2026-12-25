@@ -33,7 +33,7 @@ Why the TREM2/AL002 case is `contested`: TREM2 has strong human genetic support 
 
 ## Real-provider result — extension (6 items, Codex, live tools)
 
-Settings: 2 cycles, 2 jobs, 2 workers, 3 steps, budget 150, stall-cycles 0, induce-every 99; single run per item; 178 model calls; 1,336 s total.
+Settings: the recorded configuration was `max_cycles: 2`, 2 jobs, 2 workers, 3 steps, budget 150, stall-cycles 0, induce-every 99. Two items (`v2p-009`, `v2p-012`) actually ran **3 cycles** because the grace falsification cycle fired when support was admitted in the final allowed cycle; the others ran 2 cycles. Single run per item; 178 model calls; 1,336 s total.
 
 | Metric | Result |
 |---|---:|
@@ -41,7 +41,7 @@ Settings: 2 cycles, 2 jobs, 2 workers, 3 steps, budget 150, stall-cycles 0, indu
 | False-admit rate | **0.0** (0 of 1 expected `not_supported` item) |
 | Required counter-evidence recall (macro) | **1.0** · coverage 1.0 |
 | Contested-case handling | **1.0** (TREM2) |
-| Quote gate | **18 verified, 0 unverified** |
+| Quote gate | **18 verified, 0 unverified** (admitted claims that supplied a quote) |
 | Overclaim-flagged items | none |
 | Audit verification | **6/6 verified** |
 
@@ -60,6 +60,8 @@ Settings: 2 cycles, 2 jobs, 2 workers, 3 steps, budget 150, stall-cycles 0, indu
 
 ## What this does and does not establish
 
+- **Quote caveat:** quote verification is admitted-only and counts admitted claims that supplied a quote; `0 unverified` does not mean every admitted claim carried a verified quote, and a verified quote may support only part of the claim summary (see `validation/CALIBRATION.md`).
+- **Grace cycle:** the reported configuration cap was 2 cycles, but `v2p-009` and `v2p-012` ran 3 cycles via the grace falsification cycle. Read the settings as "2 cycles plus grace where support arrives in the last cycle".
 - The 6-item extension is a small, single-run test with AI-session annotators. A 6/6 result is encouraging calibration evidence, not a stable accuracy estimate or evidence of external validity. The original frozen 8-item result remains **5/8 (0.625)** and all its failures/fixes are documented in `BENCHMARK_V2_FROZEN.md`.
 - Prior leakage is lower than on the original famous-target set but still material (memory-only got 5/6).
 - Lexical concept matching still has known limits (see the frozen report's PLA2G7 audit note); v2.1 new-item match terms were written more specifically, excluding bare target/disease aliases where possible.
@@ -89,4 +91,4 @@ python3 evals/score_v2.py \
   --runs evals/out_v2_1_ext --json evals/v2_1_ext_report.json
 ```
 
-Current offline suite after the merge with `origin/main`: **546 tests OK**; `node --test tests/console.test.cjs`: 3 pass.
+The offline test suite passed after the merge with `origin/main`.

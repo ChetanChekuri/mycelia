@@ -14,20 +14,74 @@ An append-only JSONL log records questions, artifacts and review decisions.
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import itertools
 import json
 import os
+import secrets
 import threading
 import time
 from dataclasses import asdict, dataclass, field
 from itertools import islice
 from pathlib import Path
 
-try:  # POSIX only; elsewhere the single-writer guard is skipped.
+try:  # POSIX single-writer lock.
     import fcntl
 except ImportError:  # pragma: no cover
     fcntl = None
+
+try:  # Windows single-writer lock (best effort via msvcrt).
+    import msvcrt
+except ImportError:  # pragma: no cover
+    msvcrt = None
+
+
+# msvcrt locks are mandatory: a locked byte cannot be read through any other
+# handle. Lock one byte far past the end so the console can still read the log.
+_WIN_LOCK_OFFSET = 0x7FFFFFFE
+
+
+def _lock_log(fh) -> bool | None:
+    """Try a non-blocking exclusive lock on an open log file.
+
+    Returns True when locked, False when another writer holds it, and None
+    when this platform or filesystem has no supported locking primitive.
+    """
+    if fcntl is not None:
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except OSError as exc:
+            if exc.errno in (errno.EWOULDBLOCK, errno.EAGAIN, errno.EACCES):
+                return False
+            return None  # e.g. a network filesystem without flock support
+    if msvcrt is not None:
+        try:
+            # Lock one byte at a fixed offset so every writer contends on the
+            # same region regardless of current file length or append position.
+            fh.flush()
+            os.lseek(fh.fileno(), _WIN_LOCK_OFFSET, os.SEEK_SET)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            return True
+        except OSError:
+            return False
+    return None
+
+
+def _unlock_log(fh) -> None:
+    """Best-effort release of the log lock (closing the file also releases it)."""
+    if fcntl is not None:
+        try:
+            fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        except OSError:
+            pass
+    elif msvcrt is not None:
+        try:
+            os.lseek(fh.fileno(), _WIN_LOCK_OFFSET, os.SEEK_SET)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+        except OSError:
+            pass
 
 # Version of the events.jsonl layout. Bump when replay (resume.py) could
 # misread an older log. Recorded in the run_start event.
@@ -269,13 +323,9 @@ class Blackboard:
         # newline="\n": JSONL stays LF-only on Windows too; resume counts bytes by b"\n".
         self._log = (self.run_dir / "events.jsonl").open("a", encoding="utf-8", newline="\n")
         # One writer per log. A killed process drops the lock, so a stale log resumes.
-        if fcntl is not None:
-            try:
-                fcntl.flock(self._log.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except OSError:
-                if resume:
-                    self._log.close()
-                    raise RuntimeError(f"{self.run_dir} is in use by another running process")
+        if _lock_log(self._log) is False:
+            self._log.close()
+            raise RuntimeError(f"{self.run_dir} is in use by another running process")
 
         if not resume:
             from . import __version__
@@ -298,6 +348,11 @@ class Blackboard:
 
     def close(self) -> None:
         with self._lock:
+            try:
+                self._log.flush()
+                _unlock_log(self._log)
+            except Exception:
+                pass
             try:
                 self._log.close()
             except Exception:
@@ -741,6 +796,18 @@ class Blackboard:
 
     @staticmethod
     def _atomic_write(path: Path, text: str) -> None:
-        draft = path.with_suffix(path.suffix + ".tmp")
-        draft.write_text(text, encoding="utf-8")
-        draft.replace(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        # open("x"), not mkstemp: the file keeps the user's normal permissions.
+        draft = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
+        try:
+            with open(draft, "x", encoding="utf-8") as fh:
+                fh.write(text)
+                fh.flush()
+                os.fsync(fh.fileno())
+            draft.replace(path)
+        except BaseException:
+            try:
+                draft.unlink()
+            except OSError:
+                pass
+            raise

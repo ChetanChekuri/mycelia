@@ -5,10 +5,11 @@ harness that turns public biomedical evidence into decision-ready, auditable
 dossiers.
 
 Give Mycelia a goal. It opens questions, assigns role-scoped agents to parallel
-jobs, checks every claim against its tool result, and then sends each admitted
-claim to an adversarial **redteam** pass that searches for failed trials, safety
-warnings, contradictory genetics and chemical liabilities. Counter-evidence is
-admitted alongside supporting evidence. Every run produces a report, a
+jobs, checks every claim against its tool result, and schedules an adversarial
+**redteam** pass for each admitted supporting claim (subject to run limits) that
+searches for failed trials, safety warnings, contradictory genetics and
+chemical liabilities. Counter-evidence is admitted alongside supporting
+evidence. Every run produces a report, a
 machine-readable evidence ledger and a decision dossier with an explicit
 readiness score. A deterministic **quote gate** verifies verbatim spans against
 the cited tool result, and an **expert adjudication** workflow records human
@@ -22,11 +23,20 @@ and the [engineering review](docs/REVIEW.md).
 
 ## Quickstart
 
-Install once with uv and Python 3.10 or newer.
+Prerequisites: Python 3.10 or newer and [uv](https://docs.astral.sh/uv/) for the
+tool install below; the optional Node.js checks need Node. Live runs need either
+the Codex CLI signed in to a ChatGPT plan (`codex login`), the Claude Code CLI
+signed in to a Claude plan, or an API key for a configured provider.
+
+Install once with uv.
 
 ```sh
 uv tool install git+https://github.com/ChetanChekuri/mycelia.git
 ```
+
+**Access note.** The install command needs read access to the GitHub
+repository. If it is refused, use the editable install below from a checkout you
+have been given.
 
 Then start Mycelia from any directory with one command.
 
@@ -38,8 +48,13 @@ If your shell cannot find the command, run `uv tool update-shell` and open
 a new terminal. For development, use `uv tool install --editable .` from
 the checkout in place of the GitHub install.
 
+With no provider configured, Mycelia uses the `mock` provider (simulated
+reasoning; no model is called). To use a real model, pass `--provider codex`,
+`--provider claude` or another configured provider as described below.
+
 Type a goal or press **Enter** at the empty prompt to launch the Study 17
-sample using your ChatGPT plan. Ctrl+C exits without starting a run.
+sample using your ChatGPT plan (this sets the provider to Codex; it is not a
+recorded replay). Ctrl+C exits without starting a run.
 
 To try the offline walkthrough with synthetic records and simulated reasoning, use
 
@@ -127,8 +142,11 @@ For other runs, `--provider codex` selects the same login and defaults to
 one cycle. Those runs can use the normal registry and send goals and tool
 excerpts to the model. Use `--cycles N` to change the limit. The local
 `--budget` guard uses token weights and does not measure ChatGPT charges or
-remaining plan usage. Without a configured provider, Mycelia still uses mock
-reasoning. Use `--demo` for a completely offline walkthrough.
+remaining plan usage. `--provider claude` uses the local Claude Code CLI sign-in
+on a Claude plan and also defaults to one cycle. Without a configured provider,
+`mycelia <goal>` still uses mock reasoning; the empty-prompt Enter shortcut
+explicitly switches to the Codex sample. Use `--demo` for a completely offline
+walkthrough.
 
 ### Website and other providers
 
@@ -148,8 +166,11 @@ design and is not deployed by `vercel deploy` from the repository root.
 The site is live at https://mycelia-livid.vercel.app. `vercel.json` serves
 `web/` as static files with no build step, and `.vercelignore` keeps everything
 else off Vercel. It is deployed by hand with the Vercel CLI, so pushes do not
-redeploy it. After changing `web/`, run `vercel deploy --prod` from the
-repository root. If the site moves to its own domain, update `og:url`,
+redeploy it. Production deploys need explicit approval before they are run.
+Check which project a folder is linked to before deploying: do **not** run
+`vercel deploy --prod` from the repository root (it ships the wrong tree). Use
+the linked site worktree or project for previews, and only deploy production
+with approval. If the site moves to its own domain, update `og:url`,
 `og:image`, `twitter:image` and the canonical link in `web/index.html`.
 The **Private access** button opens a waitlist form. Set
 `data-waitlist-endpoint` on the `#waitlist` dialog in `web/index.html` to a
@@ -177,7 +198,7 @@ For a configured model provider on Windows, run
 
 ```powershell
 $env:DEEPSEEK_API_KEY = "sk-..."
-mycelia --provider deepseek --workers 8 --budget 2 "find a tractable small-molecule target for Crohn disease"
+mycelia --provider deepseek --workers 6 --budget 2 "find a tractable small-molecule target for Crohn disease"
 ```
 
 See the registry and which tools are gated behind a GPU or a licence:
@@ -186,9 +207,14 @@ See the registry and which tools are gated behind a GPU or a licence:
 mycelia --list-tools
 ```
 
-Providers: `mock`, `codex`, `deepseek`, `groq`, `together`, `openrouter`, `openai`,
-`ollama`, `anthropic`. Anything OpenAI-compatible works via
-`MYCELIA_BASE_URL` + `MYCELIA_API_KEY` + `MYCELIA_MODEL`.
+Providers: `mock`, `codex`, `claude`, `deepseek`, `groq`, `together`,
+`openrouter`, `openai`, `ollama`, `anthropic`. `codex` uses the local Codex CLI
+and ChatGPT plan; `claude` uses the local Claude Code CLI and Claude plan
+(requiring the `claude` CLI installed and signed in). Both plan providers
+default to one cycle unless `--cycles N` is passed. Anything OpenAI-compatible
+works via `MYCELIA_BASE_URL` + `MYCELIA_API_KEY` + `MYCELIA_MODEL`, but still
+needs a non-mock provider preset such as `--provider openai` or
+`--provider deepseek`; `--provider mock` never calls a model endpoint.
 
 ### Installing it
 
@@ -208,46 +234,51 @@ back to their own parser when it is absent.
 py -m unittest discover -s tests
 ```
 
-The offline suite covers terminal layout and input, automatic reporting,
-worker counts, cancellation, steering, budget stops, review decisions,
-adversarial falsification scheduling, the evidence ledger/readiness rubric,
-dossier escaping, audit verification, verbatim quote-gate matching, expert
-adjudication and latest-wins persistence, resume round-trips and the nine new
-translational tools (with simulated HTTP). The optional browser console checks
-run with `node --test tests/console.test.cjs`.
-GitHub Actions (`.github/workflows/ci.yml`) runs both on Linux, macOS and
-Windows with Python 3.10 and 3.13.
+The suite makes no live external API calls: HTTP and model responses are
+simulated. It still starts subprocesses, loopback servers and a pseudo-terminal,
+and some tests are skipped on non-POSIX systems or when Node is absent. It covers
+the terminal, run lifecycle, falsification, the evidence ledger and audit, quote
+matching, expert rulings, resume, the MCP server and the data adapters. The
+website console checks run with `node --test tests/console.test.cjs`.
+GitHub Actions (`.github/workflows/ci.yml`) runs the unit tests, demo smoke test
+and install check on Linux, macOS and Windows with Python 3.10 and 3.13.
 
 ### Evaluation
 
-`validation/` records live end-to-end evidence: an eight-cycle Codex run with
-redteam, quotes, adjudication and verified audit (`validation/README.md`), a
-calibrated JAK1/Crohn run (`validation/CALIBRATION.md`), and benchmark v2
-results. The frozen 8-item v2 set (`evals/target_id_v2.jsonl`, manifest SHA-256
-`0a772281…`, independent annotator agreement 8/8, κ = 1.0) is evaluated with
-real-provider Codex, a memory-only baseline and a no-redteam ablation in
-`validation/BENCHMARK_V2_FROZEN.md`. The frozen primary result was 5/8
-verdicts with 0/3 false admits, 0.833 counter-evidence recall and 23/23 quotes
-verified; a memory-only baseline scored 7/8, showing high prior leakage. The
-hash-verified frozen dataset was not edited. Post-freeze diagnostic reruns with
-the retrieval fixes fixed JAK1 (supported, 6/6 quotes verified), VEGFA
-(contested, contested handling 1.0) and the PLA2G7 verdict (not_supported via a
-negative genetic association; STABILITY trial-failure retrieval remained
-budget-limited and the lexical match was manually flagged). A 6-item
-less-prior-leakage extension (`evals/target_id_v2_1.jsonl`, combined 14 items,
-SHA-256 `c26cd0a2…`; independent-context annotators agreed 6/6, κ = 1.0) scored
-**6/6** on a single real-Codex run (0 false admits, 18/18 quotes verified, all
-6 audits verified) versus a memory-only baseline of 5/6
-(`validation/BENCHMARK_V2_1.md`). A 20-item held-out 3-way comparison
-(`evals/target_id_v2_holdout.jsonl`, source-checked in an earlier session)
-scored Mycelia **14/20 (70%)** vs `plain_agent` 14/17 scored (3 partial, 70%
-overall) and memory-only **19/20 (95%)**: strong priors dominate this set,
-so the harness did not beat memory on raw accuracy, though it had 0/7 false
-admits and all 20 runs passed audit. Six misses and the fixes are documented in
-`validation/BENCHMARK_HOLDOUT_20.md`. These are small results with AI-session
-annotators, not a definitive external benchmark or accuracy claim.
+Mycelia has been scored on three small question sets with a real model
+(GPT-6-Luna, high effort, through Codex). **It has not beaten the same model
+answering from memory on overall accuracy.**
 
-`evals/` holds a first scored evaluation: 40 target–disease questions
+| Question set | Mycelia | Same model, memory only | Same model, same tools, simple loop |
+|---|---:|---:|---:|
+| Frozen v2 (8 items) | 5/8 | **7/8** | not run |
+| v2.1 extension (6 newer items) | **6/6** | 5/6 | not run |
+| Held-out set (20 items) | 14/20 | **19/20** | 14/20 (3 runs did not finish) |
+
+On the held-out set Mycelia never called a failed target supported (0 of 7), but
+it did call one unclear target supported, and it needed a median of 27 model
+calls and 177 seconds per question against 1 call and 8.5 seconds from memory.
+What it adds is a checked source for each claim, a search for counter-evidence
+and a replayable record.
+
+Read these numbers with care:
+
+- The sets are small, each question was run once, and the labels were written and
+  checked by AI sessions, not by outside experts.
+- Most targets are well known, so the model can often answer from memory.
+- The 20-item set has since been used to find and fix faults, so it can no longer
+  serve as a clean test. Later single-item reruns are diagnostic only. The next
+  accuracy claim needs a new frozen set; the 100-question set in
+  [evals/HOLDOUT_PLAN.md](evals/HOLDOUT_PLAN.md) has not been built.
+
+Details, failures and settings:
+[held-out 20](validation/BENCHMARK_HOLDOUT_20.md),
+[frozen v2](validation/BENCHMARK_V2_FROZEN.md),
+[v2.1 extension](validation/BENCHMARK_V2_1.md),
+[calibration](validation/CALIBRATION.md) and
+[the live JAK1/Crohn run](validation/README.md).
+
+`evals/` also holds the first question set, v1: 40 target–disease questions
 (24 supported, 11 not supported, 5 unclear) built from public knowledge, 28 of
 them source-checked. It is a small v1 check, not a benchmark. Run
 `python3 evals/run_eval.py --provider <p>`, then `python3 evals/score.py` for
@@ -336,7 +367,7 @@ real run. Rebuild it with
 `python scripts/build_app_site.py RUN_DIR TRANSCRIPT`, where TRANSCRIPT is the
 `--plain` output of that run.
 
-`mycelia --mcp` serves Mycelia to Claude Code, Claude Desktop, Codex or any MCP client on your own computer; see [docs/MCP.md](docs/MCP.md).
+`mycelia --mcp` serves Mycelia to Claude Code, Claude Desktop, Codex or any MCP client on your own computer; see [docs/MCP.md](docs/MCP.md). It exposes 11 tools over stdio.
 
 ---
 
@@ -391,7 +422,7 @@ mycelia/
     registry.py   role scoping and JSON-schema validation
     bio.py        evidence, target, structure, clinical
     chem.py       compounds, activity, cheminformatics
-    translational.py  ClinVar, GWAS, HPA, STRING, Reactome, ChEMBL mechanisms, openFDA
+    translational.py  nine translational tools: ChEMBL mechanisms, ClinVar, GWAS, HPA, STRING, Reactome, openFDA label/FAERS/approvals
     stubs.py      GPU/licensed tools, registered as unavailable
     compute.py    optional Python execution without a security sandbox (off by default)
     http.py       caching, retry, per-host rate limiting
@@ -467,9 +498,12 @@ the last completed snapshot.
 stable context is what cheap models need.
 
 **Workers are role-scoped.** Tool-selection accuracy falls as a registry grows,
-so roles see only their own tools (5–13 of 33; the redteam falsifier sees 12),
-never the whole registry. `redteam` is a first-class role alongside literature,
-target, structure, chem, clinical and compute.
+so roles see only their own tools (5–19 of 38 available to each role; the
+redteam falsifier sees 12), never the whole registry. `redteam` is a first-class
+role alongside literature, target, structure, chem, clinical and compute.
+Exact per-role counts are literature 13, target 19, structure 5, chem 12,
+clinical 13, compute 0 and redteam 12; the registry has 38 registered tools
+and 30 available (overlapping roles explain the per-role overlap).
 
 **Hard gates before model gates.** Deterministic checks run first and cost
 nothing: does the SMILES parse, is there a provenance record, is this a refusal
@@ -496,11 +530,13 @@ and demo artifacts, but a supplied quote is never taken on trust.
 **Adversarial falsification.** An ordinary critic checks whether a finding is
 supported by its own source; it does not look for evidence *against* it. So
 after each cycle, Mycelia queues a falsification question for every admitted
-support claim (capped per cycle; the backlog is drained in later cycles). The
-loop guarantees each open falsification question gets a `redteam` job even if
-the planner forgets. The redteam worker is instructed to search for terminated
-trials, regulatory warnings, contradictory genetics or expression, and chemical
-liabilities. It may submit only grounded counter-evidence, with stance `opposes`
+support claim (capped per cycle; the backlog is drained in later cycles, and a
+grace cycle can be used when support is admitted in the last allowed cycle). The
+loop injects a `redteam` job for open falsification questions even if the
+planner forgets, but a run that stops at its cycle limit can still end with
+checks unrun (the frozen VEGFA 2-cycle run is an example). The redteam worker is
+instructed to search for terminated trials, regulatory warnings, contradictory
+genetics or expression, and chemical liabilities. It may submit only grounded counter-evidence, with stance `opposes`
 or `qualifies`; if the claim survives, it returns no finding and states what it
 checked. The question closes only after the critic reviews the output. A raw
 search result is never auto-harvested as a refutation. Counter-evidence is

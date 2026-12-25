@@ -98,10 +98,10 @@ the backlog is drained in subsequent cycles. A question's text names the
 artifact ID, title and summary, so the redteam worker knows exactly what it is
 attacking.
 
-### 2.3 Dispatch guarantee
+### 2.3 Dispatch guarantee within a cycle
 
 The planner is told that falsification questions belong to `redteam`, but the
-loop does not depend on it. At the start of each cycle:
+loop does not depend on it. At the start of each cycle that runs:
 
 - if a planner job is assigned to a falsification question, its role is forced
   to `redteam`, its objective is replaced by the question and its
@@ -109,15 +109,23 @@ loop does not depend on it. At the start of each cycle:
 - if an open falsification question has no job, the loop appends a redteam job
   or replaces the last unassigned planner job.
 
-This closes a failure mode where a planner drops the adversarial task and the
-run silently produces one-sided evidence.
+This closes a failure mode where a planner drops the adversarial task inside a
+cycle. It is **not** a promise that every support claim is checked: checks are
+queued after the critic admits support, at most two new checks per cycle, and
+the backlog drains in later cycles. When support is admitted in the last allowed
+cycle, the loop can run one grace falsification cycle (used by `v2p-009` and
+`v2p-012` in the v2.1 extension), but a run stopped at its cycle limit can still
+end with open checks. The frozen VEGFA run (`v2p-008`) admitted support only in
+cycle 2 and had no redteam cycle; a "guaranteed redteam pass" is therefore only
+a scheduled attempt, not a completed check.
 
 ### 2.4 What the redteam worker sees
 
 Redteam is a role-scoped worker, not a general-purpose second opinion. It sees
-11 tools selected for refutation:
+12 tools selected for refutation:
 
-- PubMed, Europe PMC, ClinicalTrials.gov
+- PubMed, Europe PMC (`europepmc_abstracts`), ClinicalTrials.gov search and
+  posted results (`clinicaltrials_search`, `clinicaltrials_results`)
 - openFDA label, FAERS adverse-event summary, Drugs@FDA approvals
 - ClinVar, GWAS Catalog v2, Human Protein Atlas
 - ChEMBL target mechanisms, structural alerts
@@ -236,7 +244,7 @@ points:
 | Triangulation | 20 | 5 per distinct source domain (max 15) + 5 if ≥2 tools produced support |
 | Translational data | 20 | 10 if clinical trials support + 5 if human genetics support + 5 if safety/regulatory support |
 | Falsification | 20 | 20 if every supporting claim closed a check with no admitted challenge; 5 if qualified; 0 if contested, running or not run |
-| Auditability | 10 | 10 if every admitted claim in the group is grounded with a source |
+| Auditability | 10 | 10 if every effective admitted claim in the group (rejected challenges excluded) is grounded and carries a source |
 | **Total** | **100** | |
 
 Evidence channels are mapped from tools: target–disease association, protein
@@ -470,4 +478,5 @@ injection tests, conflict linking, resume round-trips, redteam harvest/no-findin
 behavior, failed-job retry, planner-omission injection, showcase schema and
 offline build, audit tamper detection, structured-stance evaluation, verbatim
 quote-gate matching/rejection, expert adjudication rulings and latest-wins
-persistence, CLI adjudication, and mocked HTTP tests for all nine new tools.
+persistence, CLI adjudication, and mocked HTTP tests for all nine translational
+tools.

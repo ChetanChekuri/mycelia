@@ -7,12 +7,57 @@ queries were validated against the live schema rather than guessed.
 
 from __future__ import annotations
 
+import functools
+import math
 import re
+import urllib.parse
 
 import xml.etree.ElementTree as ET
 
 from . import http
 from .registry import ToolRegistry, ToolResult
+
+
+class _UpstreamError(RuntimeError):
+    """An upstream response problem with a short, already-sanitised message."""
+
+
+def _safe_message(exc: Exception) -> str:
+    if isinstance(exc, _UpstreamError):
+        return str(exc)
+    if isinstance(exc, http.HttpError):
+        text = str(exc)
+        m = re.search(r"\bHTTP (\d{3})\b", text)
+        if m:
+            return f"upstream request failed (HTTP {m.group(1)}); no data returned"
+        if "GraphQL" in text:
+            return "Open Targets GraphQL returned an error; no data returned"
+        if "non-JSON" in text:
+            return "upstream returned a non-JSON response; no data returned"
+        return "upstream request failed; no data returned"
+    return f"could not parse upstream response ({type(exc).__name__})"
+
+
+def _safe_tool(fn):
+    """Turn unexpected upstream/parse failures into a concise ToolResult error.
+
+    This avoids the dispatcher echoing raw HTTP bodies or URLs with query strings.
+    """
+    @functools.wraps(fn)
+    def wrapped(*args, **kwargs):
+        try:
+            return fn(*args, **kwargs)
+        except Exception as exc:  # noqa: BLE001 - tools must return ToolResult
+            return ToolResult(ok=False, error=_safe_message(exc))
+    return wrapped
+
+
+def _num_or_none(value):
+    try:
+        x = float(value)
+    except (TypeError, ValueError):
+        return None
+    return x if math.isfinite(x) else None
 
 OT = "https://api.platform.opentargets.org/api/v4/graphql"
 EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
@@ -84,18 +129,37 @@ def register(reg: ToolRegistry) -> None:
             "required": ["query"],
         },
     )
+    @_safe_tool
     def pubmed_search(query: str, limit: int = 8) -> ToolResult:
+        query = str(query or "").strip()
+        if not query:
+            return ToolResult(ok=False, error="query must not be blank")
         srch = http.get_json(
             f"{EUTILS}/esearch.fcgi",
             {"db": "pubmed", "term": query, "retmode": "json", "retmax": limit},
         )
-        uids = (((srch or {}).get("esearchresult") or {}).get("idlist")) or []
-        total = ((srch or {}).get("esearchresult") or {}).get("count", "0")
+        if not isinstance(srch, dict) or not isinstance(srch.get("esearchresult"), dict):
+            return ToolResult(ok=False, error="PubMed returned an unexpected search response")
+        er = srch["esearchresult"]
+        if srch.get("error") or er.get("ERROR") or er.get("error"):
+            return ToolResult(ok=False, error="PubMed search returned an error")
+        uids = er.get("idlist")
+        if not isinstance(uids, list):
+            return ToolResult(ok=False, error="PubMed search response is missing its id list")
+        try:
+            total_n = int(er.get("count"))
+            if total_n < 0:
+                raise ValueError
+        except (TypeError, ValueError):
+            return ToolResult(ok=False, error="PubMed search response has an invalid total count")
+        uids = [str(u) for u in uids if isinstance(u, (str, int)) and str(u)]
         if not uids:
+            if total_n > 0:
+                return ToolResult(ok=False, error="PubMed search reported hits but returned no ids")
             return ToolResult(
                 ok=True,
                 empty=True,
-                summary=f"no PubMed hits for {query!r} (total={total})",
+                summary=f"no PubMed hits for {query!r} (total={total_n})",
                 data={"hits": [], "total": 0},
                 source=search_url("https://pubmed.ncbi.nlm.nih.gov/", term=query),
             )
@@ -103,10 +167,16 @@ def register(reg: ToolRegistry) -> None:
             f"{EUTILS}/esummary.fcgi",
             {"db": "pubmed", "id": ",".join(uids), "retmode": "json"},
         )
-        res = (summ or {}).get("result") or {}
+        if not isinstance(summ, dict) or not isinstance(summ.get("result"), dict):
+            return ToolResult(ok=False, error="PubMed returned an unexpected summary response")
+        res = summ["result"]
         hits = []
+        missing_ids = []
         for uid in uids:
-            rec = res.get(uid) or {}
+            rec = res.get(uid)
+            if not isinstance(rec, dict):
+                missing_ids.append(uid)
+                continue
             hits.append(
                 {
                     "pmid": uid,
@@ -116,26 +186,38 @@ def register(reg: ToolRegistry) -> None:
                     "url": f"https://pubmed.ncbi.nlm.nih.gov/{uid}/",
                 }
             )
+        if not hits:
+            return ToolResult(ok=False, error="PubMed summary response contained no usable records")
         # Titles alone say a study exists, not what it found. Fetch abstracts
         # for the top hits; a failure here must not lose the search.
-        top = uids[:5]
+        top = [h["pmid"] for h in hits[:5]]
+        abstracts: dict[str, str] = {}
+        abstracts_failed = False
         try:
             abstracts = parse_abstracts(http.get_text(
                 f"{EUTILS}/efetch.fcgi",
                 {"db": "pubmed", "id": ",".join(top), "rettype": "abstract", "retmode": "xml"},
             ))
         except Exception:
+            abstracts_failed = True
             abstracts = {}
         for h in hits:
             if h["pmid"] in abstracts:
                 h["abstract"] = abstracts[h["pmid"]]
         lines = [f"{h['date']} · {h['journal']} · {h['title']} (PMID {h['pmid']})"
                  + (f"\n     {h['abstract']}" if h.get("abstract") else "") for h in hits]
+        notes = []
+        if missing_ids:
+            notes.append(f"{len(missing_ids)} of {len(uids)} summary record(s) missing from response")
+        if abstracts_failed:
+            notes.append("abstract fetch failed; titles only")
+        note_text = ("\n  Note: " + "; ".join(notes)) if notes else ""
         return ToolResult(
             ok=True,
-            summary=f"{total} total PubMed hits for {query!r}; top {len(hits)}:\n"
-            + "\n".join(f"  {i+1}. {l}" for i, l in enumerate(lines)),
-            data={"hits": hits, "total": int(total or 0), "query": query},
+            summary=f"{total_n} total PubMed hits for {query!r}; top {len(hits)}:\n"
+            + "\n".join(f"  {i+1}. {l}" for i, l in enumerate(lines)) + note_text,
+            data={"hits": hits, "total": total_n, "query": query,
+                  **({"partial": True} if (missing_ids or abstracts_failed) else {})},
             source=search_url("https://pubmed.ncbi.nlm.nih.gov/", term=query),
         )
 
@@ -167,7 +249,11 @@ def register(reg: ToolRegistry) -> None:
             "required": ["query"],
         },
     )
+    @_safe_tool
     def europepmc_abstracts(query: str, limit: int = 5, sort: str = "cited") -> ToolResult:
+        query = str(query or "").strip()
+        if not query:
+            return ToolResult(ok=False, error="query must not be blank")
         sort_param = "P_PDATE_D desc" if str(sort).lower() == "recent" else "CITED desc"
         data = http.get_json(
             EPMC,
@@ -202,9 +288,24 @@ def register(reg: ToolRegistry) -> None:
             tail = max_chars - head - 5
             return clean[:head].rstrip() + " … " + clean[-tail:].lstrip()
 
-        rows = (((data or {}).get("resultList") or {}).get("result")) or []
+        if not isinstance(data, dict):
+            return ToolResult(ok=False, error="Europe PMC returned an unexpected response")
+        if data.get("error") or data.get("errors"):
+            return ToolResult(ok=False, error="Europe PMC returned an error response")
+        result_list = data.get("resultList")
+        if not isinstance(result_list, dict):
+            return ToolResult(ok=False, error="Europe PMC response is missing its result list")
+        rows = result_list.get("result")
+        if not isinstance(rows, list):
+            return ToolResult(ok=False, error="Europe PMC result list is missing")
+        if not rows and (_num_or_none(data.get("hitCount")) or 0) > 0:
+            return ToolResult(ok=False, error="Europe PMC reported hits but returned no records")
         hits = []
+        skipped = 0
         for r in rows:
+            if not isinstance(r, dict):
+                skipped += 1
+                continue
             hits.append(
                 {
                     "id": r.get("id"),
@@ -220,17 +321,21 @@ def register(reg: ToolRegistry) -> None:
                             if r.get("source") and r.get("id") else ""),
                 }
             )
+        if rows and not hits:
+            return ToolResult(ok=False, error="Europe PMC returned malformed result records")
         body = "\n\n".join(
             f"[{h['year']}] {h['title']}\n"
             f"  {http.trunc(h['journal'], 45)} · PMID {h['pmid'] or '—'} · cited {h['cited_by'] or 0}\n"
             f"  {h['abstract'] or '(no abstract)'}"
             for h in hits
         )
+        note = (f"\n\nNote: {skipped} malformed record(s) omitted from the response."
+                if skipped else "")
         return ToolResult(
             ok=True,
             empty=not hits,
-            summary=f"{len(hits)} Europe PMC records for {query!r} (sorted by {sort}):\n\n{body}",
-            data={"hits": hits},
+            summary=f"{len(hits)} Europe PMC records for {query!r} (sorted by {sort}):\n\n{body}{note}",
+            data={"hits": hits, **({"partial": True} if skipped else {})},
             source=search_url("https://europepmc.org/search", query=query),
         )
 
@@ -257,13 +362,31 @@ def register(reg: ToolRegistry) -> None:
             "required": ["doi"],
         },
     )
+    @_safe_tool
     def biorxiv_lookup(doi: str, server: str = "biorxiv") -> ToolResult:
-        data = http.get_json(f"{BIORXIV}/{server}/{doi.strip()}")
-        coll = (data or {}).get("collection") or []
+        doi = str(doi or "").strip()
+        if not doi:
+            return ToolResult(ok=False, error="doi must not be blank")
+        server = str(server or "biorxiv").strip().lower() or "biorxiv"
+        data = http.get_json(f"{BIORXIV}/{server}/{urllib.parse.quote(doi, safe='/')}")
+        if not isinstance(data, dict):
+            return ToolResult(ok=False, error="bioRxiv returned an unexpected response")
+        coll = data.get("collection")
+        if coll is None:
+            coll = []
+        if not isinstance(coll, list):
+            return ToolResult(ok=False, error="bioRxiv response has a malformed collection")
         if not coll:
-            msg = ((data or {}).get("messages") or [{}])[0].get("status", "not found")
-            return ToolResult(ok=False, error=f"no {server} record for DOI {doi!r}: {msg}")
+            msgs = data.get("messages")
+            msg = "not found"
+            if isinstance(msgs, list) and msgs and isinstance(msgs[0], dict):
+                msg = str(msgs[0].get("status") or msg)
+            elif isinstance(msgs, dict):
+                msg = str(msgs.get("status") or msg)
+            return ToolResult(ok=False, error=f"no {server} record for DOI {doi!r}: {http.trunc(msg, 80)}")
         rec = coll[-1]
+        if not isinstance(rec, dict):
+            return ToolResult(ok=False, error="bioRxiv returned a malformed record")
         return ToolResult(
             ok=True,
             summary=(
@@ -285,9 +408,13 @@ def register(reg: ToolRegistry) -> None:
         if variables:
             payload["variables"] = variables
         data = http.post_json(OT, payload)
-        if isinstance(data, dict) and data.get("errors"):
-            raise http.HttpError(f"Open Targets GraphQL error: {data['errors'][:1]}")
-        return (data or {}).get("data") or {}
+        if not isinstance(data, dict):
+            raise _UpstreamError("Open Targets returned an unexpected response")
+        if data.get("errors"):
+            raise _UpstreamError("Open Targets GraphQL returned an error")
+        if "data" not in data or not isinstance(data.get("data"), dict):
+            raise _UpstreamError("Open Targets GraphQL response is missing its data object")
+        return data["data"]
 
     @reg.add(
         "opentargets_disease_targets",
@@ -308,15 +435,22 @@ def register(reg: ToolRegistry) -> None:
             "required": ["disease"],
         },
     )
+    @_safe_tool
     def opentargets_disease_targets(disease: str, limit: int = 12) -> ToolResult:
+        disease = str(disease or "").strip()
+        if not disease:
+            return ToolResult(ok=False, error="disease must not be blank")
         found = _ot(
             '{ search(queryString: "%s", entityNames: ["disease"]) { hits { id name } } }'
-            % disease.replace('"', '\\"')
+            % disease.replace("\\", "\\\\").replace('"', '\\"')
         )
-        hits = (((found.get("search") or {}).get("hits")) or [])
+        search = found.get("search")
+        if not isinstance(search, dict) or not isinstance(search.get("hits"), list):
+            raise _UpstreamError("Open Targets returned a malformed disease search response")
+        hits = [h for h in search["hits"] if isinstance(h, dict) and h.get("id")]
         if not hits:
             return ToolResult(ok=False, error=f"Open Targets knows no disease named {disease!r}")
-        efo, name = hits[0]["id"], hits[0]["name"]
+        efo, name = hits[0]["id"], hits[0].get("name") or hits[0]["id"]
 
         d = _ot(
             """{ disease(efoId: "%s") { id name
@@ -324,30 +458,57 @@ def register(reg: ToolRegistry) -> None:
                    count rows { score target { id approvedSymbol approvedName } } } } }"""
             % (efo, limit)
         )
-        dis = d.get("disease") or {}
-        at = dis.get("associatedTargets") or {}
-        rows = at.get("rows") or []
-        targets = [
-            {
-                "symbol": (r.get("target") or {}).get("approvedSymbol"),
-                "name": (r.get("target") or {}).get("approvedName"),
-                "ensembl": (r.get("target") or {}).get("id"),
-                "score": round(r.get("score") or 0.0, 4),
-            }
-            for r in rows
-        ]
+        dis = d.get("disease")
+        if not isinstance(dis, dict):
+            return ToolResult(ok=False, error=f"no Open Targets disease record for {disease!r}")
+        at = dis.get("associatedTargets")
+        if not isinstance(at, dict) or not isinstance(at.get("rows"), list):
+            raise _UpstreamError("Open Targets returned a malformed disease-target response")
+        rows = at["rows"]
+        targets = []
+        skipped = 0
+        for r in rows:
+            if not isinstance(r, dict):
+                skipped += 1
+                continue
+            t = r.get("target")
+            if not isinstance(t, dict):
+                skipped += 1
+                continue
+            score = _num_or_none(r.get("score"))
+            targets.append(
+                {
+                    "symbol": t.get("approvedSymbol"),
+                    "name": t.get("approvedName"),
+                    "ensembl": t.get("id"),
+                    "score": round(score, 4) if score is not None else None,
+                }
+            )
+        count = at.get("count")
+        try:
+            count = int(count) if count is not None else len(targets)
+        except (TypeError, ValueError):
+            count = None
+        # Unusable rows are a failed lookup, not a disease without targets.
+        if not targets and (rows or count is None or count > 0):
+            raise _UpstreamError("Open Targets returned no usable disease-target rows")
         listing = "\n".join(
-            f"  {i+1:2d}. {t['symbol']:<12} {t['score']:.3f}  {http.trunc(t['name'], 60)}"
+            f"  {i+1:2d}. {str(t['symbol'] or '?'):<12} "
+            f"{(format(t['score'], '.3f') if t['score'] is not None else 'n/a'):>5}  "
+            f"{http.trunc(t['name'], 60)}"
             for i, t in enumerate(targets)
         )
+        note = (f"\n  Note: {skipped} malformed row(s) omitted." if skipped else "")
         return ToolResult(
             ok=True,
             empty=not targets,
             summary=(
-                f"{name} ({efo}) has {at.get('count', 0)} associated targets. "
-                f"Top {len(targets)} by aggregate evidence score:\n{listing}"
+                f"{name} ({efo}) has {count if count is not None else 'an unknown number of'} "
+                f"associated targets. Top {len(targets)} by aggregate evidence score:\n"
+                f"{listing}{note}"
             ),
-            data={"disease": name, "efo_id": efo, "total": at.get("count", 0), "targets": targets},
+            data={"disease": name, "efo_id": efo, "total": count, "targets": targets,
+                  **({"partial": True} if skipped else {})},
             source=f"https://platform.opentargets.org/disease/{efo}/associations",
         )
 
@@ -369,12 +530,19 @@ def register(reg: ToolRegistry) -> None:
             "required": ["symbol"],
         },
     )
+    @_safe_tool
     def opentargets_target_profile(symbol: str) -> ToolResult:
+        symbol = str(symbol or "").strip()
+        if not symbol:
+            return ToolResult(ok=False, error="symbol must not be blank")
         found = _ot(
             '{ search(queryString: "%s", entityNames: ["target"]) { hits { id name } } }'
-            % symbol.replace('"', '\\"')
+            % symbol.replace("\\", "\\\\").replace('"', '\\"')
         )
-        hits = (((found.get("search") or {}).get("hits")) or [])
+        search = found.get("search")
+        if not isinstance(search, dict) or not isinstance(search.get("hits"), list):
+            raise _UpstreamError("Open Targets returned a malformed target search response")
+        hits = [h for h in search["hits"] if isinstance(h, dict) and h.get("id")]
         exact = [h for h in hits if (h.get("name") or "").upper() == symbol.upper()]
         pick = (exact or hits or [None])[0]
         if not pick:
@@ -385,17 +553,25 @@ def register(reg: ToolRegistry) -> None:
                  proteinIds { id source } tractability { modality value label } } }"""
             % pick["id"]
         )
-        t = d.get("target") or {}
-        if not t:
+        t = d.get("target")
+        if not isinstance(t, dict) or not t:
             return ToolResult(ok=False, error=f"no Open Targets profile for {symbol!r}")
-
+        protein_ids = t.get("proteinIds") or []
+        if not isinstance(protein_ids, list):
+            raise _UpstreamError("Open Targets returned a malformed target profile")
         swiss = [
-            p["id"] for p in (t.get("proteinIds") or []) if p.get("source") == "uniprot_swissprot"
+            p.get("id") for p in protein_ids
+            if isinstance(p, dict) and p.get("source") == "uniprot_swissprot" and p.get("id")
         ]
         tract: dict[str, list[str]] = {}
-        for row in t.get("tractability") or []:
+        raw_tract = t.get("tractability") or []
+        if not isinstance(raw_tract, list):
+            raise _UpstreamError("Open Targets returned a malformed tractability list")
+        for row in raw_tract:
+            if not isinstance(row, dict):
+                continue
             if row.get("value"):
-                tract.setdefault(row.get("modality", "?"), []).append(row.get("label", "?"))
+                tract.setdefault(str(row.get("modality") or "?"), []).append(str(row.get("label") or "?"))
 
         tr_txt = (
             "\n".join(f"    {m}: {', '.join(v)}" for m, v in sorted(tract.items()))
@@ -437,35 +613,44 @@ def register(reg: ToolRegistry) -> None:
             "required": ["accession"],
         },
     )
+    @_safe_tool
     def uniprot_entry(accession: str, include_sequence: bool = False) -> ToolResult:
-        rec = http.get_json(f"{UNIPROT}/{accession.strip()}", {"format": "json"})
+        accession = str(accession or "").strip()
+        if not accession:
+            return ToolResult(ok=False, error="accession must not be blank")
+        rec = http.get_json(f"{UNIPROT}/{urllib.parse.quote(accession, safe='')}", {"format": "json"})
         if not isinstance(rec, dict) or not rec.get("primaryAccession"):
             return ToolResult(ok=False, error=f"no UniProt entry {accession!r}")
 
         name = (
             ((rec.get("proteinDescription") or {}).get("recommendedName") or {}).get("fullName")
             or {}
-        ).get("value", "")
-        seq = (rec.get("sequence") or {}).get("value", "")
+        )
+        name = (name.get("value") if isinstance(name, dict) else "") or ""
+        seq = (rec.get("sequence") or {}).get("value", "") if isinstance(rec.get("sequence"), dict) else ""
         func = ""
         for c in rec.get("comments") or []:
-            if c.get("commentType") == "FUNCTION":
+            if isinstance(c, dict) and c.get("commentType") == "FUNCTION":
                 texts = c.get("texts") or []
-                if texts:
+                if texts and isinstance(texts[0], dict):
                     func = http.trunc(texts[0].get("value"), 600)
                     break
         pdbs = [
             x.get("id")
             for x in rec.get("uniProtKBCrossReferences") or []
-            if x.get("database") == "PDB"
+            if isinstance(x, dict) and x.get("database") == "PDB" and x.get("id")
         ]
-        genes = [g.get("geneName", {}).get("value") for g in rec.get("genes") or []]
+        genes = [
+            (g.get("geneName") or {}).get("value")
+            for g in rec.get("genes") or []
+            if isinstance(g, dict) and isinstance(g.get("geneName"), dict)
+        ]
 
         data = {
             "accession": rec.get("primaryAccession"),
             "name": name,
             "genes": [g for g in genes if g],
-            "length": (rec.get("sequence") or {}).get("length"),
+            "length": (rec.get("sequence") or {}).get("length") if isinstance(rec.get("sequence"), dict) else None,
             "function": func,
             "pdb_ids": pdbs[:40],
             "pdb_count": len(pdbs),
@@ -503,24 +688,34 @@ def register(reg: ToolRegistry) -> None:
             "required": ["pdb_id"],
         },
     )
+    @_safe_tool
     def rcsb_entry(pdb_id: str) -> ToolResult:
-        pid = pdb_id.strip().upper()
-        rec = http.get_json(f"{RCSB_DATA}/{pid}")
+        pdb_id = str(pdb_id or "").strip()
+        if not pdb_id:
+            return ToolResult(ok=False, error="pdb_id must not be blank")
+        pid = pdb_id.upper()
+        rec = http.get_json(f"{RCSB_DATA}/{urllib.parse.quote(pid, safe='')}")
         if not isinstance(rec, dict) or not rec.get("rcsb_id"):
             return ToolResult(ok=False, error=f"no PDB entry {pid!r}")
-        exp = (rec.get("exptl") or [{}])[0]
-        res = (rec.get("rcsb_entry_info") or {}).get("resolution_combined") or []
+        exptl = rec.get("exptl")
+        exp = exptl[0] if isinstance(exptl, list) and exptl and isinstance(exptl[0], dict) else {}
         info = rec.get("rcsb_entry_info") or {}
+        if not isinstance(info, dict):
+            info = {}
+        res_raw = info.get("resolution_combined") or []
+        res = res_raw if isinstance(res_raw, list) else []
+        resolution = _num_or_none(res[0]) if res else None
+        deposited = str((rec.get("rcsb_accession_info") or {}).get("initial_release_date") or "")
         data = {
             "pdb_id": rec.get("rcsb_id"),
-            "title": (rec.get("struct") or {}).get("title", ""),
+            "title": (rec.get("struct") or {}).get("title", "") if isinstance(rec.get("struct"), dict) else "",
             "method": exp.get("method", ""),
-            "resolution_a": res[0] if res else None,
+            "resolution_a": resolution,
             "polymer_entities": info.get("polymer_entity_count"),
             "ligand_count": info.get("nonpolymer_entity_count"),
-            "deposited": (rec.get("rcsb_accession_info") or {}).get("initial_release_date", ""),
+            "deposited": deposited,
         }
-        dockable = bool(data["resolution_a"] and data["resolution_a"] <= 2.5)
+        dockable = bool(data["resolution_a"] is not None and data["resolution_a"] <= 2.5)
         return ToolResult(
             ok=True,
             summary=(
@@ -539,10 +734,10 @@ def register(reg: ToolRegistry) -> None:
         category="structure_acquisition",
         roles=("structure", "target"),
         description=(
-            "AlphaFold predicted structure for a UniProt accession, with mean pLDDT "
-            "confidence and a download URL for the PDB/CIF. Use when no experimental "
-            "structure exists. pLDDT below 70 means the region is unreliable; below 50 "
-            "usually means disordered. Do not dock into low-pLDDT regions."
+            "AlphaFold predicted structure metadata and download URLs for a UniProt accession. "
+            "Use when no experimental structure exists. The endpoint does not return a mean "
+            "pLDDT score here: check per-residue pLDDT in the downloaded file before docking "
+            "(pLDDT below 70 means the region is unreliable; below 50 usually disordered)."
         ),
         parameters={
             "type": "object",
@@ -550,11 +745,17 @@ def register(reg: ToolRegistry) -> None:
             "required": ["accession"],
         },
     )
+    @_safe_tool
     def alphafold_prediction(accession: str) -> ToolResult:
-        recs = http.get_json(f"{AF}/{accession.strip()}")
+        accession = str(accession or "").strip()
+        if not accession:
+            return ToolResult(ok=False, error="accession must not be blank")
+        recs = http.get_json(f"{AF}/{urllib.parse.quote(accession, safe='')}")
         if not isinstance(recs, list) or not recs:
             return ToolResult(ok=False, error=f"no AlphaFold model for {accession!r}")
         r = recs[0]
+        if not isinstance(r, dict) or not (r.get("uniprotAccession") or r.get("pdbUrl")):
+            return ToolResult(ok=False, error=f"AlphaFold returned a malformed record for {accession!r}")
         data = {
             "accession": r.get("uniprotAccession"),
             "gene": r.get("gene"),
@@ -565,18 +766,20 @@ def register(reg: ToolRegistry) -> None:
             "pae_url": r.get("paeImageUrl"),
             "start": r.get("uniprotStart"),
             "end": r.get("uniprotEnd"),
+            "mean_plddt": _num_or_none(r.get("globalMetricValue")),
         }
         return ToolResult(
             ok=True,
             summary=(
-                f"AlphaFold model for {data['accession']} ({data['gene']}, {data['organism']})\n"
+                f"AlphaFold model for {data['accession'] or accession} ({data['gene'] or '—'}, "
+                f"{data['organism'] or '—'})\n"
                 f"  residues {data['start']}-{data['end']}  model v{data['model_version']}\n"
                 f"  PDB: {data['pdb_url']}\n"
-                f"  NOTE: predicted, not experimental. Check per-residue pLDDT in the "
-                f"file before docking into any pocket."
+                f"  NOTE: predicted, not experimental. Per-residue pLDDT is not returned by this "
+                f"endpoint; check it in the file before docking into any pocket."
             ),
             data=data,
-            source=f"https://alphafold.ebi.ac.uk/entry/{data['accession']}",
+            source=f"https://alphafold.ebi.ac.uk/entry/{urllib.parse.quote(str(data['accession'] or accession), safe='')}",
         )
 
     # =================================================== 4. clinical
@@ -597,13 +800,16 @@ def register(reg: ToolRegistry) -> None:
             "required": ["nct"],
         },
     )
+    @_safe_tool
     def clinicaltrials_study(nct: str) -> ToolResult:
         from ..evidence import trial_record
         nct = str(nct or "").strip().upper()
         if not re.fullmatch(r"NCT\d{8}", nct):
             return ToolResult(ok=False, error=f"not an NCT id: {nct!r}")
         data = http.get_json(f"{CTGOV}/{nct}", {"format": "json"})
-        rec = trial_record(data or {})
+        if not isinstance(data, dict) or not isinstance(data.get("protocolSection"), dict):
+            return ToolResult(ok=False, error=f"ClinicalTrials.gov returned an unexpected record for {nct}")
+        rec = trial_record(data)
         if rec is None:
             return ToolResult(ok=False, error=f"no study found for {nct}")
         return ToolResult(ok=True, summary=rec.line(1200), data={"record": rec.to_dict()}, source=rec.url)

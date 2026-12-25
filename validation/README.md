@@ -8,6 +8,20 @@
 
 This is the first validation of the Evidence Court on a **live model provider with live public tools** rather than mocks or the curated snapshot. It used the user's ChatGPT plan through Codex; no API key was configured or copied into the repo.
 
+> **Archived artifact caveats.** This directory is the report as produced on
+> 2026-12-19 and has not been regenerated after later fixes. In particular:
+> the archived redteam qualification `find-0033` still says "The label search
+> did not find Crohn disease among the indications" (the pre-fix false
+> negative from `openfda_label`); the possessive-label matching fix and the redteam
+> prompt change are verified by unit tests, a live recheck (`matched True`) and
+> the later calibrated run, not by rewriting this archived run. Also:
+> `quotes_unverified: 0` is admitted-only — `find-0011` is a legacy
+> auto-harvested context artifact with no quote and is not counted there; the
+> deferred verdict for `find-0014` is not listed in any group's deferred IDs
+> (6 of 7 deferred claims are listed); and the report prints "resumed 4x" while
+> `events.jsonl` contains three explicit `resumed` events (the initial segment
+> plus three resumes).
+
 Follow-up after this run: prompt/claim calibration and a posted-results tool were validated in [`CALIBRATION.md`](CALIBRATION.md), and the four-question benchmark v2 pilot is recorded in [`BENCHMARK_V2_PILOT.md`](BENCHMARK_V2_PILOT.md). The frozen 8-item benchmark v2 with dual independent-context annotation, real-provider results, memory-only baseline, no-redteam ablation and post-fix diagnostic reruns is documented in [`BENCHMARK_V2_FROZEN.md`](BENCHMARK_V2_FROZEN.md) (comparison table: [`BENCHMARK_V2_COMPARISON.md`](BENCHMARK_V2_COMPARISON.md)). The 6-item less prior-leakage v2.1 extension (combined 14-item dataset) is in [`BENCHMARK_V2_1.md`](BENCHMARK_V2_1.md): single real-Codex run 6/6 with 18/18 quotes verified vs memory-only 5/6. The 20-item held-out 3-way comparison (`no_tools`, `plain_agent`, full harness) is in [`BENCHMARK_HOLDOUT_20.md`](BENCHMARK_HOLDOUT_20.md): Mycelia 14/20 vs plain_agent 14/17 scored (3 partial) vs no_tools 19/20, with failure analysis and post-run fixes.
 
 ## What was exercised
@@ -15,7 +29,7 @@ Follow-up after this run: prompt/claim calibration and a posted-results tool wer
 - Live planner, role-scoped workers (clinical, literature, redteam) and critic on the then-24 keyless public tools (25 enabled after the later posted-results tool).
 - 8 cycles, 16 completed jobs, 93 model calls; run time reported by the harness: 606.4 s.
 - 23 artifacts: 10 admitted, 7 deferred, 6 rejected.
-- **Quote gate on live output:** 9 of 10 admitted claims carried a verbatim quote verified against the cited tool summary; 0 verified false. The one admitted artifact without a quote is the legacy auto-harvest `context` artifact from the first pre-fix run.
+- **Quote gate on live output:** 9 of 10 admitted claims carried a verbatim quote verified against the cited tool summary; 0 verified false. Quote verification is admitted-only: the one admitted artifact without a quote is the legacy auto-harvest `context` artifact `find-0011` from the first pre-fix run, and it does not appear in `quotes_unverified` because no quote was supplied. A verified quote is evidence of faithful extraction from that summary, not that the summary proves the whole claim.
 - **Live redteam pass:** after structured supports were admitted, the loop queued a falsification check, injected a `redteam` job, and the redteam worker called `openfda_label`, `clinicaltrials_search` and `openfda_adverse_events`. The critic admitted a quote-verified qualification `find-0033` (FDA class boxed warning) against `find-0024` (CELEST extension publication).
 - **Live expert adjudication:** `mycelia --adjudicate ... --challenge find-0033 --ruling narrow` appended `adj-0041`, rewrote the reports/dossier/ledger, and `--audit` still verified.
 - **Dossier outputs:** 3 groups, 1 conflict, expert adjudication section, verified quotes, deferred evidence, 10 open questions, no JavaScript in HTML, CSP present.
@@ -57,7 +71,7 @@ This is deliberately not a "diligence-ready" result. The live planner and worker
    Resume intentionally does not persist priorities, so replaying an otherwise unchanged run reordered `open_questions` and failed the audit comparison. Fixed in `build_ledger`: open questions are sorted by immutable `(opened, id)`, not mutable priority. Regression test: `tests/test_evidence.py::ResumeRoundTripTests::test_open_question_order_is_stable_across_resume_and_priority_changes`.
 
 3. **`openfda_label(indication="Crohn disease")` falsely reported "NOT FOUND".**
-   The live label text says “Crohn’s disease”; the old substring match missed the possessive and the redteam summary repeated the false negative. Fixed with token/boundary matching that tolerates possessive `'s`/`’s` and punctuation (`mycelia/tools/translational.py::_indication_positions`). Regression test: `tests/test_translational.py::OpenFDATests::test_label_indication_matching_handles_possessives`. A live recheck returned `matched True` and the Crohn’s Disease section excerpt.
+   The live label text says “Crohn’s disease”; the old substring match missed the possessive and the redteam summary repeated the false negative (the pre-fix text remains in the archived `find-0033`). Fixed with token/boundary matching that tolerates possessive `'s`/`’s` and punctuation (`mycelia/tools/translational.py::_indication_positions`). Regression test: `tests/test_translational.py::OpenFDATests::test_label_indication_matching_handles_possessives`. A live recheck returned `matched True` and the Crohn’s Disease section excerpt, and the later calibrated run matched the same label; this archived live report/dossier was not regenerated with the fix.
 
 ## Commands run
 
@@ -95,7 +109,7 @@ Logs: [`logs/live_run.log`](logs/live_run.log), [`logs/live_resume.log`](logs/li
 ## Verification after fixes
 
 ```text
-python3 -m unittest discover -s tests  -> Ran 546 tests ... OK
+python3 -m unittest discover -s tests  -> OK at the time
 node --test tests/console.test.cjs     -> 3 pass, 0 fail
 python3 -m mycelia --audit validation/live-jak1-crohn/20261219-105159-lxti8fo7 --no-color
   ✓ verified

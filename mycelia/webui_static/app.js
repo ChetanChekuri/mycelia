@@ -53,6 +53,10 @@
   let since = 0, polling = null, live = false, runName = null, cycle = 0;
   let verdicts = [];                 // {verdict, score, cycle}
   let findingsDue = false;
+  // Notes that outlive a reload of this tab: the run the person closed with
+  // "New", and the project a refresh in progress will be saved to.
+  const recall = (k) => { try { return sessionStorage.getItem(k) || ""; } catch (_) { return ""; } };
+  const remember = (k, v) => { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (_) { /* storage off */ } };
 
   function setStatus(state, text) { $("status").dataset.state = state; $("status-text").textContent = text; }
 
@@ -441,6 +445,7 @@
     try {
       const r = await api("/api/run", body);
       if (project) runProject[r.run] = project;
+      remember("mycelia-save", project ? `${r.run}\n${project}` : "");
       openRun(r, body);
       return true;
     } catch (e) {
@@ -459,12 +464,16 @@
   $("demo").addEventListener("click", () => start({ mode: "demo" }));
   $("sample").addEventListener("click", () => start({ mode: "sample" }));
 
-  function openRun(r, body) {
+  // reattaching: the server's run state when a reload reopens its session.
+  function openRun(r, body, reattaching) {
+    const ended = !!(reattaching && reattaching.ended);     // a finished run is never shown as running
     if (REPLAY) replay.reset();
     said(r.goal);
-    line("m", { demo: "Offline demo with sample records.", sample: "ChatGPT sample: three records.", live: REPLAY ? "Replaying a recorded run." : `Working on it with ${modelLabel(body.provider || "mock")}.` }[body.mode] || "Started.");
+    const startLine = { demo: "Offline demo with sample records.", sample: "ChatGPT sample: three records.", live: REPLAY ? "Replaying a recorded run." : `Working on it with ${modelLabel(body.provider || "mock")}.` }[body.mode] || "Started.";
+    const reattachLine = { demo: "Offline demo with sample records.", sample: "ChatGPT sample: three records." }[body.mode] || "Reattached to this run.";
+    line("m", reattaching ? reattachLine : startLine);
     lastToolJob = null;
-    $("prompt-tag").textContent = "running";
+    $("prompt-tag").textContent = ended ? "loading" : "running";
     $("prompt-hint").textContent = "Type to steer the agents · /pause · /stop · /help";
     $("prompt-text").placeholder = REPLAY ? "This is a recording: steering works in the installed app" : "Steer the agents, e.g. focus on phase 3 trials";
     runName = r.run; since = 0; live = true; cycle = 0; verdicts = [];
@@ -478,11 +487,12 @@
     $("steer-msg").textContent = "";
     // The start form is about to be hidden: keep keyboard focus on the page.
     const focusLost = $("start").contains(document.activeElement) || document.activeElement === document.body;
-    showView("run", focusLost && THEME !== "serious");
+    // Reattaching must not pull the person out of Projects or a brief.
+    if (!reattaching || curView === "start") showView("run", focusLost && THEME !== "serious");
     $("report").hidden = true; $("new").hidden = true; $("brief-btn").hidden = true;
-    $("pause").hidden = false; $("stop").hidden = false; $("pause").textContent = "Pause";
-    $("steer").hidden = false;
-    setStatus("running", "Running");
+    $("pause").hidden = ended; $("stop").hidden = ended; $("pause").textContent = "Pause";
+    $("steer").hidden = ended;
+    if (ended) setStatus("idle", "Opening the last run"); else setStatus("running", "Running");
     drawScores(); drawCycles(); drawGauge({ spent_usd: 0, budget_usd: 5, calls: 0 }, null);
     clearInterval(polling);
     polling = setInterval(poll, 450);
@@ -490,6 +500,7 @@
   }
 
   $("new").addEventListener("click", () => {
+    remember("mycelia-closed", runName);
     showView("start");
     setStatus("idle", "Ready");
     $("prompt-hint").textContent = "Enter to ask · / for commands";
@@ -525,8 +536,10 @@
     if (busy) return;
     busy = true;
     let backlog = false;
+    const mine = runName;
     try {
       const d = await api(`/api/events?since=${since}`);
+      if (mine !== runName) { busy = false; return; }       // another run was opened meanwhile
       since = d.next;
       for (const ev of d.events) handle(ev);
       if (d.state) update(d);
@@ -642,13 +655,15 @@
 
   function update(d) {
     const s = d.state;
-    $("phase").textContent = s.running ? (s.paused ? "paused" : s.phase) : "finished";
+    // "running" stays true until every event is delivered; "ended" says the run itself is over.
+    const active = s.running && !s.ended;
+    $("phase").textContent = active ? (s.paused ? "paused" : s.phase) : "finished";
     $("cycle-label").textContent = s.max_cycles ? `cycle ${s.cycle} of ${s.max_cycles}` : `cycle ${s.cycle}`;
     $("pause").textContent = s.paused ? "Resume" : "Pause";
     lastBudget = s.budget; lastState = s;
     drawGauge(s.budget, s);
     if (s.running) {
-      setStatus(s.paused ? "paused" : "running", s.paused ? "Paused" : `Running · cycle ${s.cycle}`);
+      if (active) setStatus(s.paused ? "paused" : "running", s.paused ? "Paused" : `Running · cycle ${s.cycle}`);
     } else if (live) {
       live = false;
       clearInterval(polling); polling = null;
@@ -1396,6 +1411,7 @@
     $("nav-brief").hidden = false;
     lineAction("m ok", "Evidence brief.", "Decision, evidence for and against, gaps and a searchable appendix.", "Open the brief", () => openBrief({ run }));
     const pid = runProject[run];
+    remember("mycelia-save", "");
     if (!pid) return;
     if (s.failed) return note("The run stopped with a problem, so it was not saved to the project.");
     try {
@@ -1534,9 +1550,19 @@
     if (refresh) refresh.addEventListener("click", () => conn.load(true));
     conn.load(true);
     if (REPLAY) return replay.intro();
-    // A reload while a run is in progress re-attaches to it.
+    // A reload re-attaches to the server's session: a run still in progress or
+    // the last finished run, so its transcript, report and brief stay reachable.
     const d = await api("/api/events?since=0");
-    if (d.run && d.state && d.state.running) openRun({ run: d.run, goal: d.goal }, { mode: d.mode || "live" });
+    if (runName) return;                       // a run was started while the page loaded
+    if (d.run && d.state) {
+      if (d.state.ended && recall("mycelia-closed") === d.run) {      // closed with "New": stay on the start page
+        lastRun = d.run; $("nav-brief").hidden = false;
+        return;
+      }
+      const [run, project] = recall("mycelia-save").split("\n");
+      if (project && run === d.run) runProject[run] = project;
+      openRun({ run: d.run, goal: d.goal }, { mode: d.mode || "live", provider: d.provider }, d.state);
+    }
   }
   boot().catch((e) => { $("start-err").textContent = "Cannot reach Mycelia: " + e.message; });
 })();

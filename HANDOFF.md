@@ -1,5 +1,16 @@
 # Mycelia handoff
 
+> **Historical record — current status as of 2026-12-22.** This file is a
+> session-by-session log last updated 2026-12-14; details below are kept as
+> written at that time. Since then the Evidence Court, benchmark v2 (8-item
+> frozen), v2.1 extension (6-item), holdout-20, Evidence Watchlist and an MCP
+> server with 11 tools have been added.
+> The "benchmark work deferred" notes below were superseded when the benchmarks
+> were run; current facts and limits are in `README.md`,
+> `validation/BENCHMARK_HOLDOUT_20.md`, `validation/BENCHMARK_V2_FROZEN.md`,
+> `validation/BENCHMARK_V2_1.md`, `docs/REVIEW.md` and `docs/MCP.md`. How
+> outside users get access is still a founder decision.
+
 Updated 2026-12-14. Each session reads this first and updates it before ending.
 
 ## State
@@ -8,7 +19,7 @@ Updated 2026-12-14. Each session reads this first and updates it before ending.
   - 620c57c Do not call a target valid when its drug was blocked
   - 89ff789 Add a held-out 20-item target eval (v2)
   - Conflicts resolved in `mycelia/htmlreport.py` (kept main's dark report theme, added `.conclusion` styles) and `mycelia/llm.py` (kept main's Codex effort/timeout call, added the ProviderTimeout retry).
-  - Full suite: 236 tests OK (macOS, Python 3.12).
+  - Full suite at that time: 236 tests OK (macOS, Python 3.12).
   - 25a762b Make the eval rubric match the conclusion rule (evals/README.md; no label changes).
 - Session 1 (2026-12-14): branch pushed, PR #10 into main opened. CI on PR #10: Ubuntu 3.10 and 3.13 pass; Windows jobs fail; macOS was still running. Main's own CI also fails (71a63ca), so the Windows failure predates this PR. Session 2 fixes it.
 - Tracker sheet: "Mycelia build tracker" in Google Drive. Mark each session Complete there.
@@ -62,7 +73,7 @@ After each merge, retarget the next PR's base to main.
 
 ## Session 7 (2026-12-14): development set
 - evals/dev_v1.jsonl, 25 items (12/6/7), sources checked by Haiku agents, labels by the lead, all pending scientist review. Disputed-likely: dev-004/005, 009, 012, 014, 018.
-- evals/HOLDOUT_PLAN.md: rules only; holdout not built.
+- evals/HOLDOUT_PLAN.md: rules only; holdout not built at that time. Superseded by the actual 20-item holdout in `evals/target_id_v2_holdout.jsonl` (see `validation/BENCHMARK_HOLDOUT_20.md`); the 100-item plan itself was never built.
 
 ## Session 9 (2026-12-14): research brief
 - mycelia/brief.py (brief-v1): templates for target-validity and drug-efficacy questions skip the planner and seed calls; other questions use one planner call. Shown in CLI, dashboard, browser, both reports; restored on resume. `--brief off` keeps the old path.
@@ -90,12 +101,13 @@ After each merge, retarget the next PR's base to main.
 Chosen stop: before any benchmark runs (sessions 8, 13, 14, 15 wait for funding/spending limit).
 - Live sample brief: ITGB7 / ulcerative colitis, GPT-6-Luna high via Codex, 45 model calls, answer Supported (vedolizumab label + BLA; etrolizumab GARDENIA trial cited against). Run folder was in the session scratchpad; the exported page is committed in #23 (web/sample-brief.html).
 - Two harness fixes found by that run, on #22: 20a6c2a (a call cap keeps calls for the final answer: non-final stages stop up to 3 calls early) and bd6733e (another drug's discontinuation does not undo an approval; code keeps supported when an approval or label record is cited for it). ITGB7 is a dev case.
-- MCP server (#24): mycelia-mcp / mycelia --mcp, stdio only, 8 tools, runs in ~/.mycelia/runs. Checked with Claude Code headless and a clean venv install. Live start_research through MCP, with the server started from / as Claude Desktop does, passed on 2026-12-14 (TACR1 / CINV, Codex, answer Supported) after fix 662b893: the HTTP cache had been written to .cache/http in the client's folder, which failed with OSError 30 on a read-only folder.
+- MCP server (#24): mycelia-mcp / mycelia --mcp, stdio only, 8 tools at that time (now 11 tools; see `docs/MCP.md`), runs in ~/.mycelia/runs. Checked with Claude Code headless and a clean venv install. Live start_research through MCP, with the server started from / as Claude Desktop does, passed on 2026-12-14 (TACR1 / CINV, Codex, answer Supported) after fix 662b893: the HTTP cache had been written to .cache/http in the client's folder, which failed with OSError 30 on a read-only folder.
 - Site PRs have no Vercel preview attached; a preview deploy needs the founders' yes. Pilot form needs the Formspree URL.
 - Installing from git+https://github.com/ChetanChekuri/mycelia.git (site Get started) stops working once the repo is private.
 
 ## Next
-All remaining sessions wait on founders: 8, 13, 14 (spending limit), 7 labels (scientist), 14 (Gemini), 15 (user's browser), 17 (Formspree ID, production approval).
+
+Historical note (2026-12-14): the session plan listed benchmark sessions as waiting on founders; those benchmark runs were later completed and are recorded under `validation/`. Founder-dependent items still open include the site waitlist endpoint, production deploy approval, external access/install path, music licence/ad audio decisions and private-repo access mechanism. See `README.md` and `docs/REVIEW.md` for current limits.
 
 ## Blocked on founders
 - Session 8, 13, 14, 15: need a usage/spending limit for benchmark runs (tracker row F5).

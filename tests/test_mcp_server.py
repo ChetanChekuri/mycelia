@@ -154,7 +154,7 @@ class McpTest(unittest.TestCase):
         self.assertIn("Not evidence", self.text(md))
         self.assertIn("## Decision", self.text(md))
         js = self.c.tool("get_brief", run="latest", format="json")
-        self.assertEqual(json.loads(self.text(js).split("\n\n", 1)[1])["mode"], "demo")
+        self.assertEqual(json.loads(self.text(js))["mode"], "demo")
         self.assertEqual(js["structuredContent"]["run"], run)
         self.assertTrue(self.c.tool("get_brief", run=run, format="pdf")["isError"])
 
@@ -239,7 +239,8 @@ class StdoutLeakTest(unittest.TestCase):
             req = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
                               "params": {"name": "list_projects", "arguments": {}}}) + "\n"
             r = subprocess.run([sys.executable, "-c", code, str(Path(tmp) / "runs")], input=req,
-                               capture_output=True, text=True, env=env, cwd=str(ROOT), timeout=60)
+                               capture_output=True, text=True, encoding="utf-8", env=env,
+                               cwd=str(ROOT), timeout=60)
         lines = [ln for ln in r.stdout.splitlines() if ln.strip()]
         self.assertEqual(len(lines), 1, r.stdout)
         self.assertFalse(json.loads(lines[0])["result"]["isError"])
@@ -248,13 +249,27 @@ class StdoutLeakTest(unittest.TestCase):
         self.assertIn("CHILD-LEAK", r.stderr)
 
 
+class BadBytesTest(unittest.TestCase):
+    def test_server_survives_bad_bytes_and_absurd_nesting(self):
+        ping = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "ping"}).encode()
+        with tempfile.TemporaryDirectory() as tmp:
+            env = dict(os.environ, MYCELIA_PROJECTS=str(Path(tmp) / "p"), PYTHONPATH=str(ROOT))
+            r = subprocess.run([sys.executable, "-m", "mycelia.mcp_server", "--run-dir", str(Path(tmp) / "runs")],
+                               input=b"\xff\xfe\n" + b"[" * 200000 + b"\n" + ping + b"\n",
+                               capture_output=True, env=env, cwd=str(ROOT), timeout=60)
+        replies = [json.loads(ln) for ln in r.stdout.splitlines()]
+        self.assertEqual([x.get("error", {}).get("code") for x in replies], [-32700, -32700, None])
+        self.assertEqual(replies[2]["id"], 1)
+
+
 class CliEntryTest(unittest.TestCase):
     def test_mycelia_dash_dash_mcp(self):
         with tempfile.TemporaryDirectory() as tmp:
             env = dict(os.environ, MYCELIA_PROJECTS=str(Path(tmp) / "p"), PYTHONPATH=str(ROOT))
             req = json.dumps({"jsonrpc": "2.0", "id": 7, "method": "ping"}) + "\n"
             r = subprocess.run([sys.executable, "-m", "mycelia", "--mcp", "--run-dir", str(Path(tmp) / "runs")],
-                               input=req, capture_output=True, text=True, env=env, cwd=str(ROOT), timeout=60)
+                               input=req, capture_output=True, text=True, encoding="utf-8",
+                               env=env, cwd=str(ROOT), timeout=60)
         self.assertEqual(json.loads(r.stdout), {"jsonrpc": "2.0", "id": 7, "result": {}})
 
 

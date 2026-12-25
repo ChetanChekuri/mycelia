@@ -4,7 +4,9 @@
 
 This document is the research step: what a harness has to contain before it can do
 useful work in drug discovery, what the published prior art already achieves, and the
-architecture that follows from both.
+architecture that follows from both. **Sections 1–4 describe the design thesis and
+prior art; sections 5–8 separate what is implemented in this repository today from
+what is only planned/aspirational.**
 
 ---
 
@@ -48,8 +50,7 @@ should only ever claim these three:
 2. **Variance reduction by consensus.** N cheap samples with a filter beats 1 expensive
    sample when the filter is cheap and sound — which it is here, because docking scores,
    structural alerts, and ADMET predictors are deterministic programs, not model opinions.
-3. **Failure isolation.** 40 independent workers means one hallucinated tool call kills one
-   job, not the run. Prior art lists exactly this as a top failure mode.
+3. **Failure isolation.** Independent workers (up to six for API providers, two for ChatGPT and Claude plans, one for Ollama) mean one hallucinated tool call kills one job, not the run. Prior art lists exactly this as a top failure mode.
 
 ### What this cannot do (write this on the wall)
 
@@ -178,18 +179,18 @@ These are the documented reasons scientific agent systems fail. The architecture
 exists to address each one. Do not design around imagined problems when the real ones are
 catalogued.
 
-| Failure mode | Source | Mitigation in this design |
+| Failure mode | Source | Mitigation in this design (implemented unless marked planned) |
 |---|---|---|
-| Tool selection degrades as the registry grows | Mozi §5.3 | Role-scoped registries; a worker never sees all tools |
-| Repeated failed tool calls → infinite loop | Mozi, STELLA | Per-job strike limit; failures are terminal for the job, not the run |
-| Parameter hallucination (invented args, type errors) | Mozi §5.3 | Hard JSON-schema validation before dispatch; error returned as data |
-| Search without execution ("researching forever") | Mozi | Alternation rule: a search must be followed by an execute |
-| Retrieval blows the token budget | MiroThinker | Retrieval returns artifact handles, not full text; summaries only |
-| Over-reliance on model priors instead of tools | Biomni critique | Claims without a provenance record are rejected by the critic |
-| Brittle custom code | Biomni critique | Tools are pinned library calls, not agent-authored scripts |
-| Error accumulation across long runs | all | Critic admit/reject/defer gate between every stage |
-| Context rot on perpetual runs | — | Rolling summary + external artifact store, never one growing transcript |
-| No uncertainty quantification on surrogate models | Mozi §6 | Consensus scoring across ≥2 independent methods before promotion |
+| Tool selection degrades as the registry grows | Mozi §5.3 | Role-scoped registries; a worker never sees all tools (implemented) |
+| Repeated failed tool calls → infinite loop | Mozi, STELLA | Per-job strike limit; a job is killed after repeated failed calls, not the run (implemented) |
+| Parameter hallucination (invented args, type errors) | Mozi §5.3 | JSON-schema validation before dispatch; coercion and clamping are lenient where safe, hard problems reject the call, unknown keys are dropped with a warning; errors return as data (implemented) |
+| Search without execution ("researching forever") | Mozi | Soft alternation nudge after two consecutive literature searches; not a hard rule (implemented). A hard alternation rule is planned. |
+| Retrieval blows the token budget | MiroThinker | Retrieval passes bounded result summaries and excerpts (`RESULT_CHARS` / `EVIDENCE_CHARS`), not full text or artifact handles (implemented). Handles are planned. |
+| Over-reliance on model priors instead of tools | Biomni critique | Findings without grounded provenance are rejected by hard gates before the critic (implemented) |
+| Brittle custom code | Biomni critique | Tools are pinned HTTP/library calls, not agent-authored scripts; optional `python_exec` is off by default and is not a security sandbox (implemented) |
+| Error accumulation across long runs | all | Critic admit/reject/defer after each worker batch and a checked conclusion at the end; not a gate between every stage (implemented) |
+| Context rot on perpetual runs | — | Each call gets a bounded blackboard context block (recent admitted findings, open questions, state) instead of one growing transcript (implemented). A rolling model-written summary field exists but has no callers; cross-run memory is planned, not implemented. |
+| No uncertainty quantification on surrogate models | Mozi §6 | Consensus scoring across ≥2 independent methods is **planned, not implemented** |
 
 ---
 
@@ -229,73 +230,118 @@ catalogued.
                      │  experience → reusable skill       │
                      └────────────────────────────────────┘
                                       │
-                                      └──▶ back to ORCHESTRATOR, forever
+                                      └──▶ back to ORCHESTRATOR until a stop condition
 ```
 
-### Design decisions and why
+### Design decisions: implemented vs planned
 
-**Perpetual, not terminating.** The loop maintains a *frontier* of open questions. A job
-completing does not end the run, it mutates the frontier. There is no "done" state because
-drug discovery has no done state. The user stops it.
+**Terminating loop (implemented; "perpetual" by default, not immortal).** The loop
+maintains a frontier of open questions, and a completed job mutates the frontier
+rather than ending the run. With `--cycles` unset, ordinary runs have no fixed
+cycle count and continue until stopped by the operator, an access failure, the
+budget/call/job cap, or the stall limit (default five consecutive cycles without new
+source data). Subscription-plan providers (`codex` and `claude`) default to **one
+cycle** unless `--cycles N` is passed. An explicit cycle limit can trigger one grace
+falsification cycle when support was admitted in the last allowed cycle.
 
-**Steering is a queue, not an interrupt.** User input is drained at turn boundaries and
-injected as a high-priority directive into the orchestrator's next context. This means
-steering never corrupts an in-flight tool call, and it never gets lost. Three kinds:
-`steer` (change priorities), `constrain` (a hard rule added to every future prompt), and
-`ask` (answer from the blackboard without disturbing the loop).
+**Steering is a queue, not an interrupt (implemented, four kinds).** User input is
+drained at cycle/planning boundaries and applied to the next planning turn; it never
+interrupts an in-flight tool call. `steer` changes priorities for one planning turn,
+`constrain` adds a standing rule to future planner prompts until removed, `focus`
+pins the frontier to a subject, and `ask` is answered from the blackboard out of
+band without disturbing the loop. Directions still queued at shutdown remain unapplied;
+a resumed run restores constraints, focus and unapplied one-shot directives.
 
-**The orchestrator cannot touch science tools.** It plans and nothing else. This is Mozi's
-"Strict Mode" and it is the single highest-leverage guardrail: it makes the planner's
-context small and stable, which is what cheap models need.
+**The orchestrator cannot touch science tools (implemented).** It plans and nothing
+else. This is Mozi's "Strict Mode" and keeps the planner's context bounded, which is
+what cheap models need. Orchestrator prompts are not given tool definitions.
 
-**Workers are role-scoped and ephemeral.** A `literature` worker sees 7 tools, a `chem`
-worker sees 11 and a `redteam` falsifier sees 12. None sees all 33. Tool-selection
-accuracy is inversely proportional to registry size, so the registry a model sees is
-always bounded.
+**Workers are role-scoped and ephemeral (implemented).** Seven roles: literature
+(13 tools), target (19), structure (5), chem (12), clinical (13), compute (0, no
+available code-exec tool by default) and the redteam falsifier (12). The registry
+has 38 registered tools, 30 available keyless; eight are unavailable by default
+(seven GPU/licence placeholders plus `python_exec`). No worker sees the whole
+registry. Parameter validation coerces safe types, clamps out-of-range numbers in
+the clean result while still reporting them as problems (the call is rejected), and
+drops unknown keys with a warning.
 
-**The critic is cheap model + hard rules, in that order.** Deterministic gates run first
-and for free: does the SMILES parse, is the Tanimoto in range, did PAINS fire, is there a
-provenance record. Only survivors cost a model call. This is where cheap-model economics
-actually come from — not from the model being cheap, but from most candidates dying before
-a model ever looks at them.
+**The critic is hard rules first, then a cheap model call (as implemented — not the
+stricter design listed elsewhere).** Deterministic gates run before the critic call:
+grounded provenance is required; summaries under 25 characters, refusals, and
+supplied quotes that do not appear in the cited result are rejected; empty results
+and auto-harvested raw tool output are deferred; candidate molecular claims with
+invalid SMILES or no tool behind them are rejected/deferred. Gates such as SMILES
+parsing, Tanimoto range, PAINS firing and consensus scoring are **not** wired into
+the claim critic; cheminformatics tools run checks when a worker calls them, and the
+rest is planned.
 
-**Everything is an artifact with provenance.** A claim with no `(agent, tool, params,
-timestamp)` record is not a finding, it is a hallucination, and the critic rejects it
-automatically. This is both a correctness mechanism and the thing you sell to a regulated
-buyer.
+**Everything is an artifact with provenance (implemented).** A claim with no
+`(agent, tool, params, timestamp)` record is rejected automatically. Provenance
+records origin; it does not establish scientific truth.
 
-**Skill induction is the moat.** Periodically, an inducer reads a batch of completed jobs
-and writes a skill: a goal, an *observable applicability condition*, and a recommended
-action, with sources. At dispatch, conditions are evaluated against visible state as
-supported / contradicted / unknown. A review agent admits, rejects, or defers each skill.
-This is the mechanism that produced 62.2% → 81.1% in the prior art, and it compounds:
-every run makes the next run better, on a model you do not own and do not pay to train.
+**Skill induction exists, but is not yet a compounding moat (implemented per run;
+cross-run persistence is planned).** Periodically an inducer reads recent job
+records, proposes up to two skills (goal, observable condition, action, evidence),
+and a review model admits or rejects each skill (a deferred skill is not admitted).
+Skills are offered to the planner
+and workers in the *same run*, and a resumed run restores that run's skills from its
+log. There is no cross-run skill store, so "every run makes the next run better" is a
+goal rather than a current property. The 62.2% → 81.1% figure is DrugHarness prior
+art, not a Mycelia result.
 
 ---
 
-## 6. What is built here vs. what is stubbed
+## 6. What is built here vs. what is stubbed or planned
 
-Implemented and runnable, zero dependencies, stdlib only:
+Implemented and runnable, zero required dependencies, stdlib only:
 
-- The full perpetual loop, steering queue, blackboard, provenance, budget accounting
-- Role-scoped tool registry with JSON-schema parameter validation
-- 30 real keyless tools (of 38 registered): PubMed, Europe PMC, bioRxiv, ClinicalTrials.gov
-  v2, Open Targets, UniProt, Human Protein Atlas, STRING, Reactome, ClinVar, GWAS Catalog
-  v2, RCSB PDB, AlphaFold DB, ChEMBL (targets, activities, mechanisms), PubChem, openFDA
-  (labels, FAERS, Drugs@FDA), plus local cheminformatics
-- Critic with hard gates + model gate, skill induction, skill review
-- Adversarial `redteam` falsification pass with guaranteed dispatch, structured claim
-  stances, a deterministic Evidence Court ledger, decision dossier (Markdown + HTML),
-  readiness rubric and an offline `--audit` integrity check
-- Claude-Code-style TUI: streaming, spinner, mid-run input, `/` commands and `/dossier`
+- The autonomous loop with steering queue, blackboard, provenance, budget accounting
+  and automatic stop conditions (cycle/stall/call/job/budget limits)
+- Role-scoped tool registry with JSON-schema parameter validation (lenient
+  coercion/clamping where safe; problems reject the call)
+- 38 registered tools, 30 available keyless: PubMed, Europe PMC (`europepmc_abstracts`),
+  bioRxiv, ClinicalTrials.gov v2 (`clinicaltrials_search`, `clinicaltrials_results`),
+  Open Targets, UniProt, Human Protein Atlas, STRING, Reactome, ClinVar, GWAS Catalog
+  v2, RCSB PDB, AlphaFold DB, ChEMBL (targets, activities, mechanisms), PubChem,
+  openFDA (labels, FAERS, Drugs@FDA), plus local cheminformatics
+- Critic with hard gates + model gate, per-run skill induction and skill review
+- Adversarial `redteam` falsification scheduling (one grace cycle at a cycle limit;
+  not a guarantee every support claim is checked before the run ends), structured
+  claim stances, a deterministic Evidence Court ledger, decision dossier (Markdown +
+  HTML), readiness rubric and an offline `--audit` integrity check
+- Claude-Code-style TUI with live event streaming (not token streaming), spinner,
+  mid-run input, `/` commands and `/dossier`
 - A curated, offline public-record showcase (`mycelia --showcase`) and a mock model
   provider so the whole thing runs with no API key
+
+Implemented but limited:
+
+- `python_exec` is an optional, off-by-default code-execution tool. Enabled child
+  interpreters use separate working directories and a minimal environment, but this
+  is **not a security sandbox**: subprocesses can still read local files, make network
+  requests and consume resources. It is disabled through MCP and not exposed by
+  default.
+- Context management is a bounded blackboard view rebuilt per call. The
+  `set_summary` rolling-summary field exists but has no callers. Skills persist only
+  in the run log for same-run resume, not across runs.
+- There is no `candidates.smi` deliverable writer/reader or other candidate file I/O;
+  candidate molecules are stored as artifacts and shown in reports/dossiers only.
+- Default parallelism is six workers / six jobs per cycle for API providers; `codex`
+  and `claude` are held to two workers and `ollama` to one. These are also the
+  maximums, whatever `--workers` asks for.
+  It is not 40-worker parallelism.
 
 Stubbed behind a clear interface, because they need a GPU or a license:
 
 - `dock_vina`, `cofold_boltz2`, `generate_diffsbdd`, `admet_ai`, `retrosynth_aizynth`,
   `pocket_detect`, `prepare_receptor` — each raises `ToolUnavailable` with the exact
   install command. Swap in real ones without touching the loop.
+
+**Planned / not implemented (roadmap):** cross-run skill persistence, hard
+search/execute alternation, artifact-handle retrieval, consensus scoring across
+methods, Tanimoto/PAINS gates in the claim critic, a durable `candidates.smi`
+deliverable contract, hosted workspace/team features, patent/full-text literature
+sources, and a production security sandbox for code execution.
 
 RDKit is detected at import and used if present; the fallbacks are honest approximations
 and label themselves as such in provenance.
@@ -308,13 +354,16 @@ A one-sided research agent is dangerous precisely because it looks productive. T
 critic answers "is this claim grounded in the source it cites?"; it does not answer
 "what evidence would change our mind?". Mycelia adds a second, adversarial layer:
 
-- Every admitted support claim queues a falsification question (capped per cycle,
-  backlog drained over later cycles). The loop injects a `redteam` job even if the
-  planner omits it, so an untested claim cannot silently pass.
-- Redteam tries to refute the claim using a focused safety/genetics/trial/literature
-  tool registry. It returns no finding when the claim survives; raw search output is
-  never auto-harvested as a refutation. Failed redteam jobs release the question for
-  retry.
+- Every admitted support claim queues a falsification question (at most two per cycle,
+  backlog drained over later cycles). At the start of each cycle the loop forces or
+  appends a `redteam` job for open checks even if the planner omits them, and one grace
+  falsification cycle can run at a cycle limit when checks remain open. This is a
+  scheduled attempt, not a guarantee of a completed redteam pass: the frozen VEGFA run
+  (`v2p-008`) admitted support only in cycle 2 and had no redteam cycle. A claim with an
+  open check is shown as running, not passed.
+- Redteam tries to refute the claim using a 12-tool safety/genetics/trial/literature
+  registry. It returns no finding when the claim survives; raw search output is never
+  auto-harvested as a refutation. Failed redteam jobs release the question for retry.
 - Counter-evidence that passes the same hard gates and critic is admitted alongside the
   original claim with stance `opposes` or `qualifies`. It is never silently merged or
   dropped.
@@ -352,14 +401,17 @@ probability of truth or a clinical verdict.
 1. **Cheap-model tool-call reliability.** Below a certain capability, models produce
    malformed tool calls faster than you can validate them. Mitigate with schema
    validation, one retry with the error as input, then kill the job.
-2. **Cost of fan-out.** 40 workers × a long context is not cheap just because the
-   per-token price is low. The budget module caps spend and the orchestrator is told its
-   remaining budget in every prompt.
+2. **Cost of fan-out.** Even the default six workers × a long context is not cheap
+   just because the per-token price is low; production plans discuss 40-worker scale
+   only as a goal. The budget module caps estimated spend and the orchestrator is told
+   its remaining budget (or plan) in every prompt.
 3. **Benchmark honesty.** There is no accepted benchmark. PharmaBench (88 tasks) and
-   MolBench exist but are author-proposed. If you quote a number, say whose benchmark it
-   is and who wrote it.
-4. **The demo gap.** Everything impressive in Stages 3–4 needs a GPU. Your Stage 1–2 demo
-   runs on a laptop. Build the demo there.
+   MolBench exist but are author-proposed. If you quote a number, say whose benchmark
+   it is and who wrote it. Mycelia's own frozen 8-item benchmark v2 and 20-item holdout
+   are small, AI-annotated and (for the holdout) now burned for tuning; see
+   `validation/` and `docs/REVIEW.md` for the actual numbers and limits.
+4. **The demo gap.** Everything impressive in Stages 3–4 needs a GPU. The Stage 1–2
+   target-evidence demo runs on a laptop. Build the demo there.
 
 ---
 

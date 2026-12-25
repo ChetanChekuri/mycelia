@@ -18,6 +18,7 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 import subprocess
 import sys
 import time
@@ -30,8 +31,14 @@ sys.path.insert(0, str(HERE))
 
 import score  # noqa: E402
 
+sys.path.insert(1, str(ROOT))
+from mycelia.projects import (  # noqa: E402
+    _LOCK_GRACE_SECONDS, _acquire_guard, _lock_info, _read_lock, _release_guard,
+    _remove_lock_if_unchanged, _windows_pid_alive)
+
 BASELINE_MODES = ("no_tools", "plain_agent")
 RUNNABLE_MODES = ("mycelia",) + BASELINE_MODES
+_HELD_LOCKS: dict[str, str] = {}
 
 
 class LockError(RuntimeError):
@@ -142,12 +149,22 @@ def config_key(config: dict) -> str:
 # ---- files ----------------------------------------------------------------
 
 def write_json_atomic(path: Path, obj) -> None:
-    """Write a temp file in the same dir, then os.replace."""
+    """Write a unique temp file in the same dir, then os.replace."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(f"{path.name}.{os.getpid()}.tmp")
-    with tmp.open("w", encoding="utf-8") as fh:
-        json.dump(obj, fh, indent=2)
-    os.replace(tmp, path)
+    # open("x"), not mkstemp: the file keeps the user's normal permissions.
+    tmp = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
+    try:
+        with open(tmp, "x", encoding="utf-8") as fh:
+            json.dump(obj, fh, indent=2)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    except BaseException:
+        try:
+            tmp.unlink()
+        except OSError:
+            pass
+        raise
 
 
 def now_iso() -> str:
@@ -167,60 +184,85 @@ def slot_has_success(slot: Path) -> bool:
 
 def pid_alive(pid: int) -> bool:
     if os.name == "nt":
-        import ctypes
-        k32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
-        h = k32.OpenProcess(0x1000, False, pid)
-        if not h:
-            return False
-        # A process that has exited can still be opened while another handle
-        # to it is held, so ask for its exit code (259 means still running).
-        code = ctypes.c_ulong()
-        ok = k32.GetExitCodeProcess(h, ctypes.byref(code))
-        k32.CloseHandle(h)
-        return not ok or code.value == 259
+        return _windows_pid_alive(pid)
     try:
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
     except PermissionError:
         return True  # exists, owned by someone else
-    except OSError:
+    except (OSError, OverflowError):  # OverflowError: a corrupt, oversized pid
         return False
     return True
 
 
+def _lock_key(path: Path) -> str:
+    return os.path.abspath(os.fspath(path))
+
+
 def acquire_lock(path: Path) -> None:
-    """Exclusive create of path with pid and start time. Takes over a stale lock."""
+    """Exclusive create of path with pid, ownership token and start time. Takes over a stale lock."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    token = secrets.token_hex(16)
+    payload = {"pid": os.getpid(), "token": token, "started": now_iso()}
     for _ in range(3):
+        guard = _acquire_guard(path)
+        if guard is None:
+            raise LockError(f"another run_eval is writing {path.parent}. Wait for it or stop it.")
+        fd = None
         try:
-            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
             try:
-                held = json.loads(path.read_text(encoding="utf-8"))
-                pid = int(held["pid"])
-            except (OSError, ValueError, KeyError, TypeError):
-                pid, held = None, {}
-            if pid is not None and pid_alive(pid):
-                raise LockError(f"another run_eval (pid {pid}, started {held.get('started')}) "
-                                f"is writing {path.parent}. Wait for it or stop it.")
-            print(f"stale lock {path} (pid {pid} not running): taking over")
+                fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            except FileExistsError:
+                raw, st = _read_lock(path)
+                if raw is None or st is None:
+                    continue
+                pid, _held_token, held = _lock_info(raw)
+                if pid is not None:
+                    if pid_alive(pid):
+                        raise LockError(f"another run_eval (pid {pid}, started {held.get('started')}) "
+                                        f"is writing {path.parent}. Wait for it or stop it.")
+                else:
+                    # Empty or half-written lock: allow the creator a moment to finish writing.
+                    if (time.time() - st.st_mtime) <= _LOCK_GRACE_SECONDS:
+                        raise LockError(f"another run_eval is writing {path.parent}. "
+                                        f"Wait for it or stop it.")
+                print(f"stale lock {path} (pid {pid} not running): taking over")
+                _remove_lock_if_unchanged(path, raw)
+                continue
+        finally:
+            _release_guard(guard)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as fh:
+                json.dump(payload, fh)
+                fh.flush()
+                os.fsync(fh.fileno())
+        except BaseException:
             try:
-                path.unlink()
-            except FileNotFoundError:
+                os.unlink(path)
+            except OSError:
                 pass
-            continue
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump({"pid": os.getpid(), "started": now_iso()}, fh)
+            raise
+        _HELD_LOCKS[_lock_key(path)] = token
         return
     raise LockError(f"could not take lock {path}")
 
 
 def release_lock(path: Path) -> None:
+    token = _HELD_LOCKS.pop(_lock_key(path), None)
+    if token is None:
+        return
+    guard = _acquire_guard(path)
     try:
-        path.unlink()
-    except FileNotFoundError:
-        pass
+        raw, _st = _read_lock(path)
+        if raw is None:
+            return
+        pid, held_token, _held = _lock_info(raw)
+        if pid != os.getpid() or held_token != token:
+            return
+        _remove_lock_if_unchanged(path, raw)
+    finally:
+        _release_guard(guard)
 
 
 # ---- the one patchable subprocess call -------------------------------------

@@ -4,14 +4,18 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ["3.10", "3.13"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -30,7 +34,7 @@ jobs:
         run: |
           python -m pip install --quiet .
           cd "$RUNNER_TEMP"
-          python -c "import mycelia, pathlib; d = pathlib.Path(mycelia.__file__).with_name('webui_static'); names = {p.name for p in d.iterdir()}; missing = {'index.html', 'app.js', 'app.css', 'replay.js'} - names; assert not missing, missing"
+          python -c "import mycelia, pathlib; d = pathlib.Path(mycelia.__file__).with_name('webui_static'); names = {p.name for p in d.iterdir()}; missing = {'index.html', 'app.js', 'app.css', 'replay.js'} - names; assert not missing, missing; assert (d.parent / 'cases' / 'jak1_crohn.json').is_file()"
           mycelia --demo --plain --cycles 1 > demo.log 2>&1
           grep -q "conclusion" demo.log
           grep -q '"kind": "conclusion"' runs/*/events.jsonl
